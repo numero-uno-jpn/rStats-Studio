@@ -93,7 +93,7 @@ export function compareOutcome({ rows, design, weightit, causal, outcome, confLe
         const limits = core.coefci(fit.glm, { vcov: fit.vcov, df: fit.dfResidual, level: confLevel });
         return { fit, numbers: { estimate: shown(fit.coefficients[1]), stdError: fit.se[1], lower: shown(limits.lower[1]), upper: shown(limits.upper[1]), p: fit.pValue[1] } };
       }
-      const model = family === 'gaussian' ? core.lm(x, y, { weights: given }) : core.glm(x, y, { family, weights: given });
+      const model = family === 'gaussian' ? core.lm('outcome ~ treat', { outcome: y, treat: x }, { weights: given }) : core.glm('outcome ~ treat', { outcome: y, treat: x }, { family, weights: given });
       const variance = core.vcovCL(model, cluster ? { cluster: people.map((i) => String(cluster[i])) } : {});
       const [tests, limits] = [core.coeftest(model, { vcov: variance }), core.coefci(model, { vcov: variance, level: confLevel })];
       return { fit: tests, numbers: { estimate: shown(tests.estimate[1]), stdError: tests.stdError[1], lower: shown(limits.lower[1]), upper: shown(limits.upper[1]), p: tests.pValue[1] } };

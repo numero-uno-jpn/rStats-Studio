@@ -141,8 +141,20 @@ test('reports: the code in the page, without the data', async () => {
   const record = { id: 'n', section, title: 'Body "mass"', comment: '# not a heading\n`code`', options, result: JSON.parse(JSON.stringify(result)), inputSnapshot: { dataset } };
   const report = { title: 'A: "b"', createdAt: '2026-12-27T00:00:00Z', sections: [reportSection(record, { dataset, locale: 'ja' })] };
   const html = serializeReportHtml(report, 'ja');
-  assert.ok(html.includes('計算のコード (JavaScript)') && html.includes('tTest(column(d1, &quot;body_mass_g&quot;)') && !html.includes('t.test('));
+  assert.ok(html.includes('計算のコード (JavaScript)') && html.includes('tTest(column(d1, &quot;body_mass_g&quot;)') && html.includes('計算のコード (R)') && html.includes('t.test('));
   assert.ok(!serializeReportHtml({ ...report, sections: [{ ...report.sections[0], includeCode: false }] }, 'ja').includes('tTest('));
+});
+
+test('several columns in one list, and parts of earlier results, are written in both languages', async () => {
+  const repeated = await runPreset('repeated-grades');
+  const { js, r } = repeated.result.code;
+  assert.ok(js.includes('data.flatMap((row) => [row["G1"], row["G2"], row["G3"]])') && js.includes('[...column(data, "G1"), ...column(data, "G2"), ...column(data, "G3")]'), js);
+  assert.ok(r.code.includes('rbind(data$G1, data$G2, data$G3)') && r.code.includes('c(data$G1, data$G2, data$G3)') && r.complete, r.code);
+  await runCode(js, repeated.dataset.rows);
+  for (const id of ['regression-penguins', 'quality-control-iris', 'multivariate-iris-kmeans', 'groups-dose-trend', 'bland-altman-students']) {
+    const { result } = await runPreset(id);
+    assert.ok(result.code.r && !/it uses a part|only the form with a formula/.test(result.code.r.code), id);
+  }
 });
 
 test('the words are there in eight languages', () => {

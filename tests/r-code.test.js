@@ -6,7 +6,7 @@ import * as r from '@numero-uno-jpn/rstats/r-code';
 import { REPORT_CODE_TEXTS } from '../src/i18n/report-code.js';
 import { analysisCode } from '../src/services/analysis-code.js';
 import { formulaName } from '../src/services/formula-words.js';
-import { loadRCode, SHOWS_R_CODE } from '../src/services/r-code.js';
+import { loadRCode } from '../src/services/r-code.js';
 import { serializeReportHtml } from '../src/services/report-export.js';
 
 const N = 24;
@@ -72,22 +72,25 @@ test('what has no R code is named, and what is made of it too', () => {
   const line = model(9);
   const fit = model(1);
   const { code, complete } = codeOf([
-    call('lm', ['count ~ hole', { count: column('count'), hole: column('hole') }], line),
+    call('ppr', ['count ~ hole', { count: column('count'), hole: column('hole') }], line),
     call('emmeans', [line, ['hole']]),
     glm(['group'], fit),
     call('glmConfint', [fit]),
   ]).r;
   assert.ok(!complete);
-  assert.match(code, /# No R code yet: lm\(\)$/);
-  assert.match(code, /# emmeans\(\): no R code\. it uses the result of lm\(\), which has no R code here/);
+  assert.match(code, /# ppr\(\): no R code\. \S/);
+  assert.match(code, /# emmeans\(\): no R code\. it uses the result of ppr\(\), which has no R code here/);
   assert.match(code, /# glmConfint\(\): no R code\./);
   assert.doesNotMatch(code, /^[^#]*(emmeans|confint)\(/m);
-  assert.deepEqual(codeOf([call('lm', ['count ~ hole', { count: column('count'), hole: column('hole') }], line)]).r, { code: null, complete: false });
+  assert.deepEqual(codeOf([call('ppr', ['count ~ hole', { count: column('count'), hole: column('hole') }], line)]).r, { code: null, complete: false });
 });
 
-test('not shown to the public yet, and the JavaScript is the same with it', async () => {
-  assert.equal(SHOWS_R_CODE, false);
-  assert.equal(await loadRCode(), null);
+test('the basic tests have R code, and the JavaScript is the same with it', async () => {
+  assert.equal(typeof (await loadRCode()).rCode, 'function');
+  const a = column('count');
+  const { code, complete } = codeOf([call('tTest', [a, column('a "b"\\c'), { paired: true }])]).r;
+  assert.ok(complete);
+  assert.match(code, /t\.test\([\s\S]*paired = TRUE/);
   const calls = [glm(['group'])];
   assert.equal(codeOf(calls).js, codeOf(calls, { r: null }).js);
 });

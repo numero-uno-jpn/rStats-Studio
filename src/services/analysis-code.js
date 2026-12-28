@@ -14,6 +14,7 @@ const MOST_VALUES = 200; // written out as numbers
 const MOST_LEVELS = 30;
 const FEWEST_ROWS = 6;
 const MOST_RUNS = 40; // of the same value one after another, in values made in the app
+const MOST_STACK = 12; // columns one after another in one list, such as repeated measurements
 const MOST_TIME = 700; // ms spent on looking for selections of rows
 
 const EVERY_COLUMN = /(?<![\p{L}\p{N}._])\.(?![\p{L}\p{N}._])/u; // y ~ .
@@ -140,6 +141,29 @@ function tracer(dataset, chosen, taken) {
     }
     return null;
   }
+  /** The column, from the rows selected so far only. */
+  const known = (values, hint) => {
+    for (const frame of frames) { const found = inFrame(frame, values, hint); if (found) return found; }
+    return null;
+  };
+  /** Several columns of the same rows in one list: one column after another, or one row after another (`byRow`). */
+  const stack = (values) => {
+    for (let k = 2; k <= MOST_STACK && values.length / k >= FEWEST_ROWS; k += 1) {
+      if (values.length % k) continue;
+      const n = values.length / k;
+      for (const byRow of [false, true]) {
+        const items = [];
+        for (let j = 0; j < k; j += 1) {
+          const one = Array.from({ length: n }, (_, i) => values[byRow ? i * k + j : j * n + i]);
+          const found = j ? inFrame(items[0].frame, one) : column(one);
+          if (!['column', 'codes'].includes(found?.kind)) break;
+          items.push(found);
+        }
+        if (items.length === k) return { kind: 'stack', frame: items[0].frame, byRow, items };
+      }
+    }
+    return null;
+  };
   /** The column of this name, when the values are its own. */
   const named = (values, name) => {
     for (const frame of frames) {
@@ -148,7 +172,7 @@ function tracer(dataset, chosen, taken) {
     }
     return null;
   };
-  return { byFormulaName, column, frames, groupsOf, named };
+  return { byFormulaName, column, frames, groupsOf, known, named, stack };
 }
 
 /** Everything a call was given, as { kind, … }, which each language writes in its own way. */
@@ -169,8 +193,17 @@ function reader({ trace, results }) {
     }
     return runs.length * 3 < list.length ? { kind: 'runs', items: runs.map(({ item, count }) => ({ kind: 'run', count, items: [read(item)] })) } : null;
   };
+  // The labels that go with columns in one list, row after row: the names of the columns, or s1, s1, s2, s2, … for the rows.
+  const readLabels = (list) => {
+    if (list.length < 2 * FEWEST_ROWS || !list.every((item) => typeof item === 'string')) return null;
+    const width = list.findIndex((item) => item !== list[0]);
+    if (width > 1 && list.length % width === 0 && list.every((item, i) => item === `s${Math.floor(i / width) + 1}`)) return { kind: 'rows', count: list.length / width, each: width };
+    const again = list.indexOf(list[0], 1);
+    if (again < 2 || again > MOST_STACK || list.length % again || !list.every((item, i) => item === list[i % again])) return null;
+    return { kind: 'labels', items: list.slice(0, again), count: list.length / again };
+  };
   function read(value, { hint, formula, settings } = {}) {
-    if (typeof value === 'function') throw new Untraced('a function');
+    if (typeof value === 'function') return { kind: 'function', value };
     if (value === null || value === undefined || typeof value !== 'object') return { kind: typeof value === 'string' && value.includes('~') ? 'formula' : 'value', value };
     const own = hint && isList(value) && trace.named(value, hint);
     if (own) return own;
@@ -182,15 +215,15 @@ function reader({ trace, results }) {
       if (problem) continue;
       if (!isPlain(earlier) || !isList(value) || value.length < 4) continue;
       const property = Object.keys(earlier).find((key) => isList(earlier[key]) && (earlier[key] === value || (typeof value[0] === 'number' && equalLists(value, earlier[key]))));
-      if (property) return { kind: 'property', name, property };
+      if (property) return trace.known(Array.from(value), hint) ?? readRuns(Array.from(value)) ?? { kind: 'property', name, property };
     }
     if (isList(value)) {
       const list = Array.from(value);
       if (!isPlain(list[0]) && !isList(list[0])) {
         const found = trace.column(list, hint);
         if (found) return found;
-        const runs = readRuns(list);
-        if (runs) return runs;
+        const made = readLabels(list) ?? readRuns(list) ?? trace.stack(list);
+        if (made) return made;
         if (list.length > MOST_VALUES) throw new Untraced('values made in the app');
         return { kind: 'list', items: list };
       }
@@ -199,6 +232,7 @@ function reader({ trace, results }) {
         if (list.every((row) => row.length === width) && list.length > 3 && width < 60) {
           const found = Array.from({ length: width }, (_, j) => trace.column(list.map((row) => row[j])));
           if (found.every((item) => item?.kind === 'column' && item.frame === found[0].frame)) return { kind: 'matrix', frame: found[0].frame, names: found.map(({ name }) => name) };
+          if (found.every((item) => item && item.frame === found[0].frame)) return { kind: 'cells', frame: found[0].frame, items: found };
         }
         const runs = readRuns(list);
         if (runs) return runs;
@@ -220,7 +254,7 @@ function reader({ trace, results }) {
       .filter(([key, item]) => key !== 'levels' || item.entries?.length !== 0);
     const whole = given.length && given.every(([key, item]) => item.kind === 'column' && !item.text && trace.byFormulaName.get(key)?.name === item.name && item.frame === given[0][1].frame);
     if (whole) return { kind: 'frame', frame: given[0][1].frame, names: given.map(([, item]) => item.name), entries: given };
-    return { kind: 'object', entries: given, table: given.length > 0 && given.every(([, item]) => ['column', 'is', 'codes', 'property'].includes(item.kind)) };
+    return { kind: 'object', entries: given, table: given.length > 0 && given.every(([, item]) => ['column', 'is', 'codes', 'property', 'stack', 'labels', 'rows'].includes(item.kind)) };
   }
   return read;
 }
@@ -246,8 +280,19 @@ function writeParts({ calls, frames }) {
   const names = shortNames([...escaped]);
   const rename = (text) => changeWords(text, (word) => names.get(word));
   const key = (name) => { const text = names.get(name) ?? name; return /^[\p{L}_$][\p{L}\p{N}_$]*$/u.test(text) ? text : jsText(text); };
+  const cell = ({ kind, name, text, level, levels, conditions }) => {
+    const own = `row[${jsText(name)}]`;
+    if (kind === 'is') return `${own} === ${jsText(level)} ? 1 : 0`;
+    if (kind === 'codes') return `${jsText(levels)}.indexOf(${own}) + 1 || null`;
+    if (kind === 'where') return `${conditions.map((condition) => `${jsText(condition.levels)}.includes(row[${jsText(condition.name)}])`).join(' && ')} ? 1 : 0`;
+    return text ? `String(${own})` : own;
+  };
   const write = (node) => {
     switch (node.kind) {
+      case 'cells': return `${node.frame.id}.map((row) => [${node.items.map(cell).join(', ')}])`;
+      case 'stack': return node.byRow ? `${node.frame.id}.flatMap((row) => [${node.items.map(cell).join(', ')}])` : `[${node.items.map((item) => `...${write(item)}`).join(', ')}]`;
+      case 'labels': return `Array.from({ length: ${node.count} }, () => ${jsText(node.items)}).flat()`;
+      case 'rows': return `Array.from({ length: ${node.count * node.each} }, (_, i) => "s" + (Math.floor(i / ${node.each}) + 1))`;
       case 'value': case 'formula': return typeof node.value === 'string' ? jsText(rename(node.value)) : String(node.value);
       case 'result': return node.name;
       case 'property': return `${node.name}${/^[\w$]+$/.test(node.property) ? `.${node.property}` : `[${jsText(node.property)}]`}`;
@@ -271,7 +316,7 @@ function writeParts({ calls, frames }) {
     names: { of: (name) => names.get(name) ?? name, rename },
     frames: frames.filter(({ id }) => id !== 'data').map((frame) => ({ name: frame.id, text: where(frame) })),
     lines: calls.map(({ call, name, args, problem }) => {
-      if (problem) return { fn: call.name, problem };
+      if (problem) return { fn: call.name, name, problem };
       // The columns a formula reads stand apart: calls that read the same ones share them, as models that are compared must.
       const formula = args.find(({ kind }) => kind === 'formula');
       const at = formula && !EVERY_COLUMN.test(formula.value) ? args.findIndex((node) => node.kind === 'frame' || node.table) : -1;
@@ -420,15 +465,18 @@ export function analysisCode(noted, { dataset, chosen = new Set(), engine = '', 
       if (!(error instanceof Untraced)) throw error;
       problem = error.message;
     }
+    const inR = !problem && args.some(({ kind }) => kind === 'function'); // the engine may have R code that needs no function
+    if (inR) problem = 'a function';
     const key = `${call.name} ${problem || JSON.stringify(args, (name, value) => (name === 'rows' ? undefined : value))}`;
     if (seen.has(key)) continue;
     seen.add(key);
     times[call.name] = (times[call.name] ?? 0) + 1;
     if (times[call.name] > MOST_CALLS) continue;
     const base = RESULT_NAMES[call.name];
-    const name = problem ? '' : base ? freeName(base, taken) : freeName('result', taken, 1);
-    calls.push({ call, name, args, problem });
-    if (!problem) { taken.add(name); results.push({ name, value: call.value }); }
+    const name = problem && !inR ? '' : base ? freeName(base, taken) : freeName('result', taken, 1);
+    calls.push({ call, name, args, problem, inR });
+    if (name) taken.add(name);
+    if (!problem) results.push({ name, value: call.value });
   }
   if (!calls.some(({ problem }) => !problem)) return null;
   const more = Object.entries(times).filter(([, count]) => count > MOST_CALLS).map(([name, count]) => `// ${name}: ${count - MOST_CALLS} more calls of the same kind are not shown.`);

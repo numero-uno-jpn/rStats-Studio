@@ -126,11 +126,13 @@ export async function run({ api, executionDataset, executionLocale, getOption, l
     }
     const newDataInput = newDataVariable ? buildQccInput(newDataVariable, newSizeVariable) : null;
     if (['p', 'np', 'u'].includes(qccType)) validateSampleSizes(newDataInput?.sizes);
+    const [runLength, k] = [Number(getOption('qualityRunLength')), Number(getOption('qualityK'))];
+    // The defaults of qcc() are left out: in R the length of a run is a setting of the session, and `k` is not used.
     const qccOptions = {
       type: qccType,
       nsigmas: Number(getOption('qualityNSigmas')),
-      runLength: Number(getOption('qualityRunLength')),
-      k: Number(getOption('qualityK')),
+      ...(runLength === 7 ? {} : { runLength }),
+      ...(k === 2 ? {} : { k }),
       ...(center === undefined ? {} : { center }),
       ...(stdDev === undefined ? {} : { stdDev }),
       ...(limits ? { limits } : {}),

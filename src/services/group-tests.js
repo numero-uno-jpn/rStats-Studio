@@ -20,7 +20,7 @@ const labelsOf = (samples, levels) => samples.flatMap((values, i) => values.map(
 
 /** The slope of the means over the numbers of the groups (1, 2, 3, …), as the trend of Table 1. */
 export function linearTrend(samples, { confLevel = 0.95 }, tests) {
-  const fit = tests.lm(samples.flatMap((values, i) => values.map(() => i + 1)), flat(samples));
+  const fit = tests.lm('value ~ group', { value: flat(samples), group: samples.flatMap((values, i) => values.map(() => i + 1)) });
   const { estimate, stdError, tValue, pValue } = fit.coefTable;
   const { lower: low, upper } = tests.confint(fit, { level: confLevel });
   return { engine: fit, slope: estimate[1], stdErr: stdError[1], statistic: tValue[1], df: fit.dfResidual, pValue: pValue[1], confInt: [low[1], upper[1]], confLevel };

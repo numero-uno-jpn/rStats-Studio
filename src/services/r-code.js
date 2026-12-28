@@ -3,10 +3,8 @@
 // the columns, the selected rows and the earlier results. What has no R code is named with the reason, never left out in silence.
 import { mentions } from './formula-words.js';
 
-/** Not shown to the public until the engine has the basic tests in R (the user's decision, 2026-12-27): in the development server only. */
-export const SHOWS_R_CODE = Boolean(import.meta.env?.DEV);
-/** { rCode, ref } of the engine, or null while the code is not shown. */
-export const loadRCode = async () => (SHOWS_R_CODE ? import('@numero-uno-jpn/rstats/r-code') : null);
+/** { rCode, ref } of the engine, loaded with the first analysis. */
+export const loadRCode = () => import('@numero-uno-jpn/rstats/r-code');
 
 // The names of the code itself (data, d1, fit) are marked until the text is complete: they can be renamed when the code of
 // another card comes first, and a column of the same name is never taken for one. The engine reads a marked name as a name.
@@ -34,11 +32,35 @@ const rKey = (name) => (isName(name) ? name : `\`${name.replace(/[\\`]/g, '\\$&'
 const columnOf = (frame, name) => `${mark(frame.id)}${/^[A-Za-z][\w.]*$/.test(name) && isName(name) ? `$${name}` : `[[${rValue(name)}]]`}`;
 const holds = (column, levels) => (levels.length === 1 ? `${column} == ${rValue(levels[0])}` : `${column} %in% ${rVector(levels)}`);
 
-const VECTORS = new Set(['column', 'is', 'codes', 'where', 'list', 'runs', 'property']);
+/** The parts of a result that have the same name and the same values in R. */
+const SAME_PARTS = { weightit: ['treat', 'weights', 'ps'], kmeans: ['cluster'], blandAltman: ['diffs', 'means'], metagen: ['TE', 'seTE'] };
+for (const name of ['forecastArima', 'autoArima', 'ets']) SAME_PARTS[name] = ['x', 'fitted', 'residuals'];
+/** The part that is the whole result in R. */
+const WHOLE_PARTS = { cutree: 'values' };
+/** The argument with such parts marked: `fnOf(name)` is the function that an earlier result is from. */
+function withParts(node, fnOf) {
+  if (node?.kind === 'property' && SAME_PARTS[fnOf(node.name)]?.includes(node.property)) return { ...node, kind: 'part' };
+  if (node?.kind === 'property' && WHOLE_PARTS[fnOf(node.name)] === node.property) return { ...node, kind: 'part', property: null };
+  if (!node?.entries && !node?.items) return node;
+  return { ...node,
+    ...(node.entries ? { entries: node.entries.map(([name, item]) => [name, withParts(item, fnOf)]) } : {}),
+    ...(node.items ? { items: node.items.map((item) => withParts(item, fnOf)) } : {}) };
+}
+
+const asColumns = (node) => (['array', 'table'].includes(node?.kind) ? { ...node, kind: 'cells' } : node);
+/** Settings that are lists of columns. */
+const COLUMN_LISTS = new Set(['xreg', 'newxreg']);
+
+const VECTORS = new Set(['column', 'is', 'codes', 'where', 'list', 'runs', 'property', 'part', 'stack', 'labels', 'rows']);
 /** Data as an R expression. */
 function expression(node) {
   switch (node.kind) {
     case 'result': return mark(node.name);
+    case 'part': return `as.vector(${mark(node.name)}${node.property ? `$${node.property}` : ''})`;
+    case 'cells': return `cbind(${node.items.map(expression).join(', ')})`;
+    case 'stack': return node.byRow ? `as.vector(rbind(${node.items.map(expression).join(', ')}))` : `c(${node.items.map(expression).join(', ')})`;
+    case 'labels': return `rep(${rVector(node.items)}, times = ${node.count})`;
+    case 'rows': return `rep(paste0("s", 1:${node.count}), each = ${node.each})`;
     case 'column': return node.text ? `as.character(${columnOf(node.frame, node.name)})` : columnOf(node.frame, node.name);
     case 'is': return `as.integer(${holds(columnOf(node.frame, node.name), [node.level])})`;
     case 'codes': return `match(${columnOf(node.frame, node.name)}, ${rVector(node.levels)})`;
@@ -71,8 +93,13 @@ function argument(node, { names, ref, matrix, factors }) {
     case 'formula': return names.rename(node.value);
     case 'list': return node.items.map((item) => (typeof item === 'string' ? names.of(item) : item));
     case 'table': case 'array': return node.items.map(go);
-    case 'object': case 'frame': return Object.fromEntries(node.entries.map(([name, item]) => [names.of(name), VECTORS.has(item.kind) && factors.has(names.of(name)) ? ref(`factor(${expression(item)}${factors.get(names.of(name))}`) : go(item)]));
-    case 'matrix': return ref(matrix(expression(node)));
+    case 'object': case 'frame': {
+      const { cols, values } = Object.fromEntries(node.entries);
+      if (cols && values?.kind === 'matrix') return go(values); // a matrix with the names of its columns
+      return Object.fromEntries(node.entries.map(([name, item]) => [names.of(name), VECTORS.has(item.kind) && factors.has(names.of(name)) ? ref(`factor(${expression(item)}${factors.get(names.of(name))}`) : go(COLUMN_LISTS.has(name) ? asColumns(item) : item)]));
+    }
+    case 'matrix': case 'cells': return ref(matrix(expression(node)));
+    case 'function': return node.value;
     default: return ref(expression(node));
   }
 }
@@ -87,27 +114,39 @@ const isText = ({ kind, frame, name, text }) => kind === 'column' && (text || fr
 
 /** The names of the earlier results in the arguments. */
 const resultsIn = (node) => [
-  ...(node.kind === 'result' ? [node.name] : []),
+  ...(['result', 'part'].includes(node.kind) ? [node.name] : []),
   ...(node.entries ?? []).flatMap(([, item]) => resultsIn(item)),
   ...(node.items ?? []).filter((item) => item?.kind).flatMap(resultsIn),
 ];
 
 /**
- * The R code of one call: { call, before, setup, packages, notes, sorts, table, own }, or { problem }, with `missing` where the
- * function has none yet. `without`: the results that have no R code, with the function each is from; `lineOf(name)`: the line
- * of an earlier result.
+ * The R code of one call: { call, before, setup, packages, notes, sorts, table, own }, or { problem }: why there is none.
+ * `without`: the results that have no R code, with the function each is from; `lineOf(name)`: the line of an earlier result.
+ * `inR`: only the JavaScript cannot be written.
  */
-export function writeCall({ call, args, problem }, { rCode, ref }, { names, without, lineOf }) {
-  if (problem) return { problem: `it was given ${problem}` };
+export function writeCall({ call, args: traced, problem, inR }, { rCode, ref }, { names, without, lineOf }) {
+  if (problem && !inR) return { problem: `it was given ${problem}` };
+  const args = traced.map((node) => withParts(node, (name) => lineOf(name)?.fn));
+  // Several series are a list here, and the columns of a matrix in R.
+  if (call.name === 'specPgram') args[0] = asColumns(args[0]);
+  // R takes the number of parameters, `df` here, from the model.
+  if (call.name === 'checkresiduals' && args[0]?.kind === 'part' && args[0].property === 'residuals') {
+    args[0] = { kind: 'result', name: args[0].name };
+    if (args[1]?.entries) args[1] = { ...args[1], entries: args[1].entries.filter(([name]) => !['df', 'frequency'].includes(name)) };
+  }
   try {
     const formula = args.find(({ kind }) => kind === 'formula');
     const at = dataAt(args, formula);
     const used = args.flatMap(resultsIn);
     const lost = used.find((name) => without.has(name));
-    if (rCode(call.name, []).unsupported.some(({ code }) => code === 'function')) return { problem: 'no R code yet', missing: true };
+    // Whatever it is given, R has nothing like it, or gives other values.
+    const never = rCode(call.name, []).unsupported.filter(({ code }) => ['function', 'not-in-r', 'different-in-r'].includes(code));
+    if (never.length) return { problem: never.map(({ message }) => message).join('; ') };
     if (lost) return { problem: `it uses the result of ${without.get(lost)}(), which has no R code here` };
     const before = [];
-    const matrix = (text) => { before.push(`matrix${before.length + 1} <- ${text}`); return `matrix${before.length}`; };
+    // mjca() of R reads categories from a data frame only.
+    const written = (text) => (call.name === 'mjca' ? text.replace(/^as\.matrix\((.*)\)$/, '$1') : text);
+    const matrix = (text) => { before.push(`matrix${before.length + 1} <- ${written(text)}`); return `matrix${before.length}`; };
     const factors = new Map(used.flatMap((name) => lineOf(name)?.r?.setup ?? []).map((text) => text.match(FACTOR)).filter(Boolean).map(([, name, levels]) => [name, levels]));
     const given = args.map((node, i) => (i === at ? ref(mark(TABLE)) : argument(node, { names, ref, matrix, factors })));
     const { setup, call: text, packages, unsupported, notes } = rCode(call.name, given);
@@ -193,7 +232,6 @@ export function wholeR({ frames, lines, drew }, { engine, file, more = [], blank
   const said = new Set();
   const body = all.flatMap((line) => {
     const { fn, name, r } = line;
-    if (r.missing) return [];
     if (r.problem) return ['', ...comment(`${fn}(): no R code. ${r.problem}`)];
     const table = tables.find((item) => item.lines.includes(line));
     const first = table && !table.name;
@@ -221,7 +259,6 @@ export function wholeR({ frames, lines, drew }, { engine, file, more = [], blank
   const rows = frames.filter(({ name }) => wanted.has(name));
   const reads = wanted.has('data') || rows.length > 0;
   const packages = [...new Set([...(reads ? ['jsonlite'] : []), ...good.flatMap(({ r }) => r.packages)])].sort();
-  const missing = [...new Set(all.filter(({ r }) => r.missing).map(({ fn }) => `${fn}()`))];
   const code = [
     `# The calculations of rStats.js ${engine} in R. The last digits can differ.`,
     ...(packages.length ? comment(`Packages: install.packages(${rVector(packages)})`) : []),
@@ -232,7 +269,6 @@ export function wholeR({ frames, lines, drew }, { engine, file, more = [], blank
     ...rows.map(({ name, r }) => `${name} <- data[which(${r}), ]`),
     '', text,
     ...more.map((item) => item.replace(/^\/\//, '#')),
-    ...(missing.length ? ['', ...comment(`No R code yet: ${missing.join(', ')}`)] : []),
   ].join('\n');
   return { code: unmarked(code), complete };
 }

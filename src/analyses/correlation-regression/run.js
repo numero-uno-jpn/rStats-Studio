@@ -176,7 +176,7 @@ export async function run({ api, executionDataset, executionLocale, executionSec
     const customFormula = String(getOption('regressionFormula') || '').trim();
     const formula = customFormula || (y + ' ~ ' + x);
     const lmOptions = {
-      ...(customFormula ? {} : { intercept: getOption('regressionIntercept') }),
+      ...(customFormula || getOption('regressionIntercept') ? {} : { intercept: false }),
       naAction: getOption('regressionNaAction'),
     };
     const weightVariable = check.variable('regressionWeights', 'regressionWeights', { numeric: true, optional: true });

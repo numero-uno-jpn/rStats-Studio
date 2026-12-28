@@ -71,7 +71,7 @@ if (what === 'dedicated') {
   const state = useAnalysisOptions(ref({ variables: [], rows: [] }));
   for (const [i, preset] of analysisPresets.entries()) {
     if (only ? preset.id !== only : i % parts != part) continue;
-    // Nothing of these has R code yet, and they take the most time.
+    // These take the most time.
     if (!only && /ets|arima|forecast|tscv/i.test(preset.section)) { count.later = (count.later ?? 0) + 1; continue; }
     const data = await load(preset);
     const { dataset } = buildAnalysisDataset(data);
