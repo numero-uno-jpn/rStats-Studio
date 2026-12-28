@@ -1,8 +1,8 @@
 # 79. ColumnRow／InfoTip の Escape 処理で親ダイアログまで閉じる
 
 - **対象ブランチ:** `review/chatgpt-2026-12`
-- **対象ファイル:** `src/components/ColumnRow.vue`、`src/components/InfoTip.vue`、`src/components/ColumnListPicker.vue`、`src/components/DataReshapeDialog.vue`、`src/components/TestWizard.vue`、`src/components/VariableDefinitionsEditor.vue`、`src/components/VariableInspectorDialog.vue`
-- **該当箇所:** `ColumnRow.vue` 71–83行、`InfoTip.vue` 34–45行、`ColumnListPicker.vue` 103–106行、`DataReshapeDialog.vue` 184行、`TestWizard.vue` 192・230行、`VariableDefinitionsEditor.vue` 115・157行、`VariableInspectorDialog.vue` 157・266行
+- **対象ファイル:** `src/components/ColumnRow.vue`、`src/components/InfoTip.vue`、`src/components/ColumnListPicker.vue`、`src/components/DataReshapeDialog.vue`、`src/components/TestWizard.vue`、`src/components/VariableDefinitionsEditor.vue`、`src/components/VariableInspectorDialog.vue`、`src/components/SampleDataDialog.vue`、`src/components/WorksheetSearchDialog.vue`
+- **該当箇所:** `ColumnRow.vue` 71–83行、`InfoTip.vue` 34–45行、`ColumnListPicker.vue` 103–106行、`DataReshapeDialog.vue` 184行、`TestWizard.vue` 192・230行、`VariableDefinitionsEditor.vue` 115・157行、`VariableInspectorDialog.vue` 157・266行、`SampleDataDialog.vue` 65・67行、`WorksheetSearchDialog.vue` 35・37行
 - **重要度:** 中（ツールチップを閉じる操作で、編集中の親ダイアログまで閉じてしまう）
 
 ## 発生条件
@@ -12,6 +12,8 @@
 - TestWizard 内の ColumnRow
 - DataReshapeDialog 内の ColumnListPicker 経由の ColumnRow
 - VariableInspectorDialog 内の VariableDefinitionsEditor 経由の InfoTip
+- SampleDataDialog 内の InfoTip
+- WorksheetSearchDialog 内の InfoTip
 
 ## 原因
 
@@ -23,7 +25,7 @@ InfoTip も document の keydown リスナーで Escape を受けると `close()
 
 ## 影響
 
-ツールチップを閉じるために Escape を押しただけで、TestWizard、DataReshapeDialog、VariableInspectorDialog 自体が閉じる。特に DataReshapeDialog では編集中の変換設定、TestWizard では回答途中の内容を確定せずにダイアログを閉じてしまう可能性がある。局所 UI の Escape 処理が親ダイアログの Escape 操作と競合している。
+ツールチップを閉じるために Escape を押しただけで、TestWizard、DataReshapeDialog、VariableInspectorDialog、SampleDataDialog、WorksheetSearchDialog 自体が閉じる。編集中の設定や回答途中の内容を確定せずにダイアログを閉じてしまう可能性がある。局所 UI の Escape 処理が親ダイアログの Escape 操作と競合している。
 
 ## 修正の方向
 
@@ -36,4 +38,5 @@ InfoTip も document の keydown リスナーで Escape を受けると `close()
 - **ソースを読んで確認:** TestWizard.vue 192行はネイティブ dialog の cancel を close に結び付け、230行で ColumnRow をその内部に描画する。
 - **ソースを読んで確認:** DataReshapeDialog.vue 184行もネイティブ dialog の cancel を close に結び付け、ColumnListPicker を内部に描画する。ColumnListPicker.vue 103–106行は候補行に ColumnRow を使う。
 - **ソースを読んで確認:** VariableInspectorDialog.vue 157行はネイティブ dialog の cancel を close に結び付け、266行で VariableDefinitionsEditor を内部に描画する。同コンポーネントの115・157行は InfoTip を配置する。
+- **ソースを読んで確認:** SampleDataDialog.vue 65・67行、および WorksheetSearchDialog.vue 35・37行は、InfoTip をネイティブ dialog 内に配置し、dialog の cancel で close を実行する。
 - **未確認:** 実ブラウザーで各ツールチップ表示中に Escape を押し、親ダイアログが閉じることの操作確認。
