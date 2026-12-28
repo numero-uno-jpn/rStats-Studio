@@ -2,6 +2,7 @@
 
 - **対象ブランチ:** `review/chatgpt-2026-12`
 - **対象ファイル:** `src/services/test-wizard/survival.js`
+- **関連ファイル:** `src/analyses/survival/run.js`
 - **関連ファイル:** `src/services/data-definitions.js`、`src/services/transforms/derived-columns.js`
 - **該当箇所:** `survivalFlow.steps()` の時間値検証、`drawnTimes()`
 - **重要度:** 中（生存曲線のプレビューが描画できず、解析可能と案内した後に実行エラーとなる可能性）
@@ -23,9 +24,9 @@
 
 ## 影響
 
-- 累積発生率のプレビューが表示されず、Wizard のデータ説明が不完全になる。
-- 時間列に非有限値があることを検出できず、解析可能なデータとして案内される。
-- 後続の分析フォームで同じ列を使うと、解析側で失敗する可能性がある。
+- Wizard のプレビュー計算には Infinity の行が含まれる一方、実際の `survival/run.js` は `Number.isFinite()` でその行を除外するため、プレビューの人数・イベント数と実行時の対象データが一致しない。
+- 累積発生率のプレビューでは `drawnTimes()` が NaN を作り、曲線が表示されない場合がある。
+- 利用者は Wizard のプレビューに含まれた行が実際の解析では除外されることを知らないまま実行する可能性がある。
 
 ## 修正の方向
 
@@ -37,5 +38,6 @@
 - **ソースを読んで確認:** `isBlank()` は NaN を欠損とするが Infinity は欠損としない。
 - **ソースを読んで確認:** `drawnTimes()` は最大値を200で割って幅を作り、各時刻をその幅へ丸める。
 - **ソースを読んで確認:** `curveOf()` は累積発生率計算の例外を catch して null を返す。
+- **ソースを読んで確認:** `survival/run.js` は実行時に `Number.isFinite(Number(timeValue))` を条件に含め、Infinity の行を除外する。
 - **ソースを読んで確認:** `derived-columns.js` は計算結果の値を有限性チェックなしで行へ格納する。
 - **未確認:** Infinity を含む時間列で200を超える異なる時刻を用意し、プレビューが空になる実ブラウザー再現。
