@@ -147,6 +147,7 @@ test('an analysis of earlier work keeps its own order, says so, and can follow t
   });
   await page.reload();
   await page.locator('input.work-menu-file').setInputFiles({ name: 'old.json', mimeType: 'application/json', buffer: Buffer.from(project) });
+  await page.locator('.app-dialog').getByRole('button', { name: 'Open', exact: true }).click(); // replaces unsaved work
   await expect(page.locator('#research-notebook .notebook-block')).toHaveCount(1);
   await page.locator('#research-notebook .notebook-block-open').first().click();
   const rows = page.locator('.generated-levels [data-sortable-index]');

@@ -3059,6 +3059,8 @@ test('versioned project export and import preserve the complete dataset and Note
   await expect(page.locator('.analysis-worksheet-heading')).toContainText('8 Variables');
 
   await page.locator('input.work-menu-file').setInputFiles({ name: 'roundtrip.yaml', mimeType: 'application/yaml', buffer: await readFile(downloadPath) });
+  // The added variable is saved nowhere: opening a file asks first.
+  await page.getByRole('button', { name: 'Open', exact: true }).last().click();
   await expect(page.locator('.analysis-worksheet-heading')).toContainText('24 rows');
   await expect(page.locator('.analysis-worksheet-heading')).toContainText('7 Variables');
   await dataMenu(page, 'Change history');

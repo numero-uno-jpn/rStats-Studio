@@ -102,6 +102,7 @@ test('linear regression: an order moved in the form is that of the column, for t
 
   await page.reload();
   await page.locator('input.work-menu-file').setInputFiles({ name: 'old.json', mimeType: 'application/json', buffer: Buffer.from(old) });
+  await page.locator('.app-dialog').getByRole('button', { name: 'Open', exact: true }).click(); // replaces unsaved work
   await expect(page.locator('#research-notebook .notebook-block')).toHaveCount(1);
   await page.locator('#research-notebook .notebook-block-open').first().click();
   await expect(items).toHaveText([/^\s*z/, /^\s*y/, /^\s*x/, /^\s*w/]);

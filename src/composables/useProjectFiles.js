@@ -112,23 +112,36 @@ export function useProjectFiles(ctx) {
     analysisStatus.value = 'idle';
   }
 
-  /** A project file chosen by the user; true when it was loaded. */
-  async function importProjectFile(event) {
+  /** A project file chosen by the user, read and checked, with the work left as it is: { name, load }, or null when it cannot be opened. */
+  async function readProjectFile(event) {
     const file = event.target.files?.[0];
     event.target.value = '';
-    if (!file) return false;
+    if (!file) return null;
+    const invalid = () => { notify(t('projectInvalid'), { tone: 'error' }); };
     try {
-      applyProject(parseProjectSnapshot(await readProjectText(await file.text())), { fromFile: true });
-      notify(t('projectLoaded'), { tone: 'success' });
-      return true;
+      const project = parseProjectSnapshot(await readProjectText(await file.text()));
+      if (validateDataset(project.dataset, { allowEmpty: true }).length) { invalid(); return null; }
+      return {
+        name: file.name,
+        load() {
+          try {
+            applyProject(project, { fromFile: true });
+            notify(t('projectLoaded'), { tone: 'success' });
+            return true;
+          } catch {
+            invalid();
+            return false;
+          }
+        },
+      };
     } catch {
-      notify(t('projectInvalid'), { tone: 'error' });
-      return false;
+      invalid();
+      return null;
     }
   }
 
   return {
     reportDrafts, exportTextFile,
-    saveReportDrafts, currentProject, downloadProject, importProjectFile, applyProject,
+    saveReportDrafts, currentProject, downloadProject, readProjectFile, applyProject,
   };
 }

@@ -531,7 +531,7 @@ const {
 });
 const {
   reportDrafts, exportTextFile,
-  saveReportDrafts, currentProject, downloadProject, importProjectFile, applyProject,
+  saveReportDrafts, currentProject, downloadProject, readProjectFile, applyProject,
 } = useProjectFiles({
   analysisError, analysisHistory, analysisResult, analysisStatus, applyDatasetDefaults, dataset, datasetAudit,
   datasetHistory, datasetVersions, dropRuns, locale, t,
@@ -547,7 +547,7 @@ const tabState = useTabState({
 });
 const { workId, dirty: workDirty, savedAt: workSavedAt, autosave: workAutosave, saving: workSaving, resumeOpen, works: savedWorks } = workSession;
 function exportProjectFile() { if (downloadProject()) workSession.markExported(); }
-function openProjectFile(event) { return workSession.startFromFile(() => importProjectFile(event)); }
+function openProjectFile(event) { return workSession.startFromFile(() => readProjectFile(event)); }
 // Automated browsers only (Playwright sets navigator.webdriver): a read-only copy of the work for e2e checks, and a
 // rerun of the open card with its saved settings (the reproducibility checks; the app offers a rerun only after a data change),
 // and the details of the selected column (the app opens them from the column's right-click menu).
