@@ -5,7 +5,6 @@ import { RESULT_TABLE_LOCALES } from './result-tables.js';
 export const RESULT_FIGURE_TEXTS = {
   figures: ['Figures', '図', '图', '그림', 'Figuras', 'Abbildungen', 'Figures', 'Figuras'],
   means: ['Means and CI', '平均と信頼区間', '均值与置信区间', '평균과 신뢰구간', 'Medias e IC', 'Mittelwerte und KI', 'Moyennes et IC', 'Médias e IC'],
-  denseNote: ['Every value is drawn: the stronger the colour, the more points lie on each other.', '全員の値を描いています。色が濃い所ほど、点が多く重なっています。', '所有数值均已绘出：颜色越浓，重叠的点越多。', '모든 값을 그렸습니다. 색이 진한 곳일수록 점이 많이 겹쳐 있습니다.', 'Se dibujan todos los valores: cuanto más intenso es el color, más puntos se superponen.', 'Alle Werte sind gezeichnet: Je kräftiger die Farbe, desto mehr Punkte liegen übereinander.', 'Toutes les valeurs sont tracées : plus la couleur est intense, plus les points se superposent.', 'Todos os valores são desenhados: quanto mais intensa a cor, mais pontos se sobrepõem.'],
   box: ['Box plot', '箱ひげ図', '箱线图', '상자그림', 'Diagrama de caja', 'Boxplot', 'Boîte à moustaches', 'Boxplot'],
   histogram: ['Histogram', 'ヒストグラム', '直方图', '히스토그램', 'Histograma', 'Histogramm', 'Histogramme', 'Histograma'],
   qq: ['Normal Q–Q', '正規 Q–Q', '正态 Q–Q', '정규 Q–Q', 'Q–Q normal', 'Normal-Q–Q', 'Q–Q normal', 'Q–Q normal'],

@@ -25,6 +25,7 @@ import { chartOptionMessages, chartTypeMessages, sampleDataMessages } from '../i
 import { chartKindText } from '../i18n/chart-kinds.js';
 import { chartExampleLabel, chartExamplesFor, TOOL_SETTINGS } from '../data/chart-examples.js';
 import { chartTarget, equalsCondition, targetFilters } from '../charts/chart-targets.js';
+import { usePointNote } from '../composables/usePointDrawing.js';
 import { notify } from '../composables/useNotifications.js';
 import { keepTabSetting, tabSetting } from '../services/tab-settings.js';
 
@@ -191,6 +192,7 @@ const sizeVariable = computed(() => (['scatter', 'scatter3d', 'bubble'].includes
 const facetVariable = computed(() => categoricalVariables.value.find((v) => v.id === options.value.facetBy));
 const chartPanels = ref([]);
 // Points chosen by dragging a rectangle over a scatter or line chart (their rows are marked in the worksheet).
+const pointNote = usePointNote();
 const BRUSH_KINDS = ['scatter', 'line'];
 const brushable = computed(() => BRUSH_KINDS.includes(chartType.value));
 const brushedCount = ref(null);
@@ -507,6 +509,7 @@ onBeforeUnmount(() => { computeVersion += 1; });
           :accepts="{ ids: listColumns.map((v) => v.id), reason: 'scale' }" :required="slots.columns.min > 0" :min="slots.columns.min" :max="slots.columns.max" :order="slots.columns.order" :dataset="dataset" :locale="locale" @update:model-value="setColumns" />
       </ChartOptionsPanel>
     </div>
+    <p v-if="pointNote" class="chart-hint">{{ pointNote }}</p>
     <p v-if="brushedCount !== null" class="chart-brush-status" role="status">{{ optionCopy[markedBy === 'brush' ? 'brushed' : brushedCount === 1 ? 'markedOne' : 'marked'].replace('{n}', brushedCount) }}
       <button type="button" class="ui-button ui-button--text" @click="clearBrush">{{ optionCopy[markedBy === 'brush' ? 'brushClear' : 'context.clear'] }}</button></p>
     <p v-else-if="contextMenuOn && chartPayload" class="chart-hint">{{ (brushable ? optionCopy.brushHint + ' ' : '') + optionCopy.contextHint }}</p>

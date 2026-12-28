@@ -65,6 +65,8 @@ import { createSampleDataset } from './data/sample.js';
 import { createTranslator, supportedLocales } from './i18n/messages.js';
 import { firstLocale } from './i18n/first-locale.js';
 import { useAnalysisOptions } from './composables/useAnalysisOptions.js';
+import { POINT_DRAWINGS, pointDrawing } from './composables/usePointDrawing.js';
+import { pointDrawingText } from './i18n/point-drawing.js';
 import { useTheme } from './composables/useTheme.js';
 import { useProjectFiles } from './composables/useProjectFiles.js';
 import { useAnalysisChoices } from './composables/useAnalysisChoices.js';
@@ -401,6 +403,7 @@ const guideOpen = ref(false);
 const referencesOpen = ref(false);
 const reportButtonLabel = computed(() => reportButtonLabels[locale.value] || 'Create report');
 const notebookCopy = computed(() => notebookCopyMessages[locale.value] || {});
+const pointCopy = computed(() => pointDrawingText(locale.value));
 const themeCopy = computed(() => themeSettingMessages[locale.value] || themeSettingMessages.en);
 const uiCopy = computed(() => uiMessages[locale.value] || uiMessages.en);
 const THIRD_PARTY_LICENSES_URL = import.meta.env.BASE_URL + 'third-party-licenses.txt';
@@ -1269,7 +1272,8 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
     <section ref="settingsDialogRef" class="settings-dialog" role="dialog" aria-modal="true" aria-labelledby="settings-dialog-title" aria-describedby="settings-dialog-description">
       <div class="settings-dialog-heading"><div><span class="eyebrow">rStats Studio</span><h2 id="settings-dialog-title">{{ t('settings') }}</h2></div><button type="button" class="icon-close" :aria-label="t('closeSettings')" @click="closeSettings(true)"><AppIcon name="close" /></button></div>
       <p id="settings-dialog-description" class="settings-dialog-description">{{ t('settingsDescription') }}</p>
-      <div class="settings-section"><h3>{{ t('displaySettings') }}</h3><label class="settings-language" for="settings-locale">{{ t('language') }}<select id="settings-locale" :value="locale" @change="setLocale($event.target.value)"><option v-for="item in supportedLocales" :key="item.code" :value="item.code">{{ item.label }}</option></select></label><p class="settings-hint">{{ t('settingsLanguageHint') }}</p><template v-if="theme.selectionEnabled"><label class="settings-language settings-theme" for="settings-theme">{{ themeCopy.label }}<select id="settings-theme" v-model="theme.preference.value"><option v-for="item in ['system', ...theme.themes]" :key="item" :value="item">{{ themeCopy[item] }}</option></select></label><InfoTip :label="interfaceTip('theme').label" :text="interfaceTip('theme').text" /><p class="settings-hint">{{ themeCopy.hint }}</p></template></div>
+      <div class="settings-section"><h3>{{ t('displaySettings') }}</h3><label class="settings-language" for="settings-locale">{{ t('language') }}<select id="settings-locale" :value="locale" @change="setLocale($event.target.value)"><option v-for="item in supportedLocales" :key="item.code" :value="item.code">{{ item.label }}</option></select></label><p class="settings-hint">{{ t('settingsLanguageHint') }}</p><template v-if="theme.selectionEnabled"><label class="settings-language settings-theme" for="settings-theme">{{ themeCopy.label }}<select id="settings-theme" v-model="theme.preference.value"><option v-for="item in ['system', ...theme.themes]" :key="item" :value="item">{{ themeCopy[item] }}</option></select></label><InfoTip :label="interfaceTip('theme').label" :text="interfaceTip('theme').text" /><p class="settings-hint">{{ themeCopy.hint }}</p></template>
+        <label class="settings-language settings-theme" for="settings-points">{{ pointCopy.label }}<select id="settings-points" v-model="pointDrawing" aria-describedby="settings-points-hint"><option v-for="item in POINT_DRAWINGS" :key="item" :value="item">{{ pointCopy[item] }}</option></select></label><p id="settings-points-hint" class="settings-hint">{{ pointCopy.hint }}</p></div>
       <section class="settings-section settings-about"><h3>{{ aboutCopy.title }}</h3>
         <p class="settings-about-beta"><span class="beta-badge">{{ aboutCopy.beta }}</span> {{ aboutCopy.betaNote }}</p>
         <dl class="settings-about-versions"><dt>{{ aboutCopy.studio }}</dt><dd>{{ STUDIO_VERSION }}</dd><dt>{{ aboutCopy.engine }}</dt><dd>{{ RSTATS_ENGINE_NAME }} {{ RSTATS_ENGINE_VERSION }}</dd></dl>

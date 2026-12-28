@@ -5,6 +5,7 @@
 // dnorm / pnorm); for categories the counts. Plot data come from rStats.js /plot.
 import { computed, ref, watch } from 'vue';
 import PlotChart from './PlotChart.vue';
+import { usePointNote } from '../composables/usePointDrawing.js';
 import { boxPointsSpec, categoryCountsSpec, ecdfNormalSpec, histogramNormalSpec, normalQqSpec } from '../charts/variable-distribution.js';
 import { variableInspectorMessages } from '../i18n/app-copy.js';
 import { createTranslator } from '../i18n/messages.js';
@@ -70,6 +71,7 @@ async function refresh() {
 }
 watch(() => [props.values, props.continuous, bins.value], refresh, { immediate: true });
 
+const pointNote = usePointNote();
 const histogramSpec = computed(() => {
   const data = { bars: plots.value.bars, normal: compareNormal.value ? plots.value.histNormal : null, xLabel: props.label, yLabel: t.value('count') };
   return (Plot, context) => histogramNormalSpec(Plot, context, data);
@@ -127,6 +129,7 @@ const histogramTable = computed(() => ({
           <PlotChart :paper="false" :spec="ecdfSpec" :title="copy.ecdf" :summary="compareNormal ? copy.normalCdfNote : ''" :height="240" :locale="locale" host-class="variable-chart-ecdf" filename="ecdf" />
         </figure>
       </div>
+      <p v-if="pointNote" class="form-hint">{{ pointNote }}</p>
     </template>
     <figure v-else-if="frequencies?.length" class="variable-distribution-chart"><figcaption>{{ copy.counts }}</figcaption>
     <PlotChart :paper="false" :spec="countsSpec" :title="copy.counts" :height="240" :locale="locale" host-class="variable-chart-counts" filename="counts" />

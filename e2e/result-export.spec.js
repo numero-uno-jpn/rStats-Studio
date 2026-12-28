@@ -108,11 +108,24 @@ test('a figure draws more than 1,000 values as one image, on the page, in the ed
   figures = await load(1001);
   await expect(figures.locator('svg image')).toHaveAttribute('data-points', '1001');
   await expect(figures.locator('svg circle')).toHaveCount(2);
-  await expect(figures.locator('.result-figures-note').first()).toContainText('Every value is drawn');
+  await expect(figures.locator('.figure-point-note')).toContainText('Every point is drawn');
 
   await page.locator('.result-export-button').click();
   const [report] = await Promise.all([page.waitForEvent('download'), page.locator('[data-export="save-report"]').click()]);
   expect(await readFile(await report.path(), 'utf8')).toMatch(/<image[^>]*data-points="1001"/);
+
+  // The setting of the app, kept in this browser: every point by itself, and back.
+  const draw = async (value) => {
+    await page.getByRole('button', { name: 'Settings', exact: true }).first().click();
+    await page.locator('#settings-points').selectOption(value);
+    await page.keyboard.press('Escape');
+  };
+  await draw('each');
+  await expect(figures.locator('svg circle')).toHaveCount(1003);
+  await expect(figures.locator('.figure-point-note')).toHaveCount(0);
+  expect(await page.evaluate(() => localStorage.getItem('rStatsStudioPoints'))).toBe('each');
+  await draw('shade');
+  await expect(figures.locator('svg image')).toHaveCount(1);
 
   // The colour of an image cannot be changed; it can be hidden.
   await figures.locator('.plot-chart-menu-button').click();
