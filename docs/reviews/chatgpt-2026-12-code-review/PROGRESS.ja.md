@@ -3,12 +3,12 @@
 - **対象リポジトリ:** `numero-uno-jpn/rStats-Studio`
 - **対象ブランチ:** `review/chatgpt-2026-12` のみ
 - **レビュー範囲:** 数値計算そのものの正確性は前提とし、Vue UI、状態管理、非同期処理、ファイル操作、ブラウザー API、画面遷移・アクセシビリティ、生成フォームなどのアプリ構築コードを確認する。
-- **この更新の直前の HEAD:** `72ca5b55599925e60cc589d6fd19f5933b436c27`
+- **この更新の直前の HEAD:** `9cfe3344daafd1970cacf0576f0e494f21423d53`
 
 ## 指摘の記録状況
 
 - 既存の 25〜39 番は前回レビューで扱ったものとして重複確認の基準にする。
-- 40〜57 番、59〜72 番、74〜79 番の個別指摘ファイルが `findings/` に存在する（計 38 ファイル）。
+- 40〜57 番、59〜72 番、74〜80 番の個別指摘ファイルが `findings/` に存在する（計 39 ファイル）。
 - 58 番は一度作成したが、`worksheet-window.js` の `fill()` が同期処理であることを確認し、誤指摘として削除した。
 - 73 番も一度作成したが、`usedRows()` が `buildAnalysisDataset()` の例外を捕捉して全行へフォールバックすることを確認し、誤指摘として削除した。無効なフィルターは RowFilterBar にエラー表示され、分析実行時にも報告される設計であり、当初の「usedRows から例外が伝播する」という指摘は誤りだった。
 - 40 番は Notebook 再計算の中断後再開について追加検証し、既存ファイルに詳細を統合した。
@@ -19,6 +19,7 @@
 - 55 番は ColumnListPicker に加え ModelListPicker の同種の欠損 ID 消失も統合した。
 - 78 番は ARIMA 結果を切り替えたとき、非リアクティブな分割代入のためモデル次数の表示だけが前の結果のまま残る問題を記録した。
 - 79 番は ColumnRow の Escape 処理が親ネイティブ dialog の cancel まで発生させ、ツールチップだけでなく TestWizard／DataReshapeDialog も閉じる問題を記録した。
+- 80 番は別の列の既存再コード変換を編集すると、初期化 watcher が保存済みの値の対応表を消してしまう問題を記録した。
 
 ## 主に確認済みの領域
 
@@ -28,14 +29,14 @@
 - Analysis forms: 全 32 個の Form.vue を検索し、非同期処理・watch を持つものを中心に確認。Regression、DID、frequencies、multivariate、group-tests、summary-means、group-comparison の関連フォームを個別確認。
 - Services/workers: Worksheet 仮想化・同期、分析実行 Worker、データ読込 Worker、ペア計算 Worker、Notebook 状態、データ定義、Work/Tab 保存、コード生成、tab-store／WorkStore の排他・永続化・クロスタブ通知、row-filter。
 - E2E／unit tests: Notebook、Work セッション、Worksheet 同期・フィルター、画面履歴などの関連テストを必要に応じて照合。
-- 今回の追加確認: `AnalysisBrowser.vue`、`AnalysisDiagnostics.vue`、`AnalysisResultsPanels.vue`、`AnalysisRowsField.vue`、`AnalysisVariablePicker.vue`、`AppDialogHost.vue`、`AppToastHost.vue`、`ArimaResults.vue`、`ColumnMiniDistribution.vue`、`ColumnOverviewItem.vue`、`ColumnResizer.vue`、`ColumnRow.vue`、`ConsortForm.vue`、`ContingencyResults.vue`。79 番は ColumnRow とそのネイティブ dialog 内での利用経路を照合して登録した。
+- 今回の追加確認: `AnalysisBrowser.vue`、`AnalysisDiagnostics.vue`、`AnalysisResultsPanels.vue`、`AnalysisRowsField.vue`、`AnalysisVariablePicker.vue`、`AppDialogHost.vue`、`AppToastHost.vue`、`ArimaResults.vue`、`ColumnMiniDistribution.vue`、`ColumnOverviewItem.vue`、`ColumnResizer.vue`、`ColumnRow.vue`、`ConsortForm.vue`、`ContingencyResults.vue`、`ColumnMappingDialog.vue`、`CorrelogramChart.vue`、`CorrespondenceAnalysisResults.vue`、`CountTable.vue`、`CoxphZphDiagnostics.vue`、`DataMenu.vue`、`DataReshapeDialog.vue`、`DataTransformDialog.vue`、`DecompositionResults.vue`、`DirectEntryPane.vue`、`EmmResults.vue`、`ErrorBanner.vue`、`EstimatesChart.vue`、`EtsResults.vue`、`EventValuePicker.vue`、`ExcludedColumnsPanel.vue`、`ExpressionInput.vue`。80 番は DataTransformDialog の再コード編集時の watcher と App 側の常時マウントを照合して登録した。
 
 ## 次の作業
 
 1. `src/components` をファイル順に継続し、未確認の結果表示・ChartBuilder 関連・各種 dialog/menu を確認する。
 2. 静的 Form.vue の条件付き表示・disabled・値リセットなど、UI と状態管理の整合性を引き続き確認する。
 3. 既存指摘との重複を避け、再現条件・原因・影響がコードから確定できるものだけを新規登録する。
-4. 新規指摘は 80 番から連番にし、各指摘を独立したコミットとしてこのブランチだけに追加する。
+4. 新規指摘は 81 番から連番にし、各指摘を独立したコミットとしてこのブランチだけに追加する。
 5. 必要に応じて既存指摘を再検証し、誤りがあれば根拠を確認して修正または撤回する。
 
 **レビューは未完了。** PR 作成、他ブランチへの書き込み、アプリ本体コードの修正は行わない。
