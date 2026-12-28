@@ -1,6 +1,6 @@
 # 7. 病院の情報管理の担当者
 
-- 見たもの: `src/services/project-file.js`、`src/composables/useWorkSession.js`、`src/composables/useTabState.js`、`src/services/work-store.js`、`src/services/tab-store.js`、`src/services/rstats-io.js`、`src/services/report-export.js`、`src/components/FigureEditor.vue)、`index.html`、`public/_headers`、`docs/DEPLOYMENT.ja.md)、`docs/UI_SPECIFICATION.ja.md` §71・§74。指定された保存・読み込みの周辺実装も追いました。
+- 見たもの: `src/services/project-file.js`、`src/composables/useWorkSession.js`、`src/composables/useTabState.js`、`src/services/work-store.js`、`src/services/tab-store.js`、`src/services/rstats-io.js`、`src/services/report-export.js`、`src/components/FigureEditor.vue`、`index.html`、`public/_headers`、`docs/DEPLOYMENT.ja.md`、`docs/UI_SPECIFICATION.ja.md` §71・§74。指定された保存・読み込みの周辺実装も追いました。
 - 見られなかったもの: 病院の管理端末での実動作、実際の通信ログ、Cloudflare の本番レスポンスヘッダー、依存パッケージ全体の脆弱性監査、第三者による侵入テスト。指定された通信観察結果は依頼書に記載されたものとして扱い、私が再測定したとはしていません。本番版 `b802314e` とこのブランチの全ファイルの同一性も SHA で照合していません。
 
 ## ひとことで
