@@ -43,11 +43,13 @@ function tracer(dataset, chosen, taken) {
   const variables = [...dataset.variables].sort((a, b) => chosen.has(b.id) - chosen.has(a.id));
   const byFormulaName = new Map((dataset.allVariables ?? dataset.variables).map((variable) => [formulaName(variable.name), variable]));
   const frames = [{ id: 'data', equals: null, complete: [], rows }];
-  const columns = new Map();
+  // By the frame itself: selections that are tried one after another have the same id.
+  const columns = new WeakMap();
   const columnOf = (frame, name) => {
-    const key = `${frame.id}\n${name}`;
-    if (!columns.has(key)) columns.set(key, frame.rows.map((row) => row[name]));
-    return columns.get(key);
+    if (!columns.has(frame)) columns.set(frame, new Map());
+    const own = columns.get(frame);
+    if (!own.has(name)) own.set(name, frame.rows.map((row) => row[name]));
+    return own.get(name);
   };
   const levelsOf = new Map();
   const groupsOf = ({ name }) => {
@@ -103,12 +105,40 @@ function tracer(dataset, chosen, taken) {
     }
     return null;
   };
+  // The squares of a column, such as variances from standard errors.
+  const squares = (frame, values) => {
+    if (!Array.prototype.every.call(values, (value) => typeof value === 'number' && value >= 0)) return null;
+    const found = variables.find(({ name }) => columnOf(frame, name).every((cell, i) => typeof cell === 'number' && cell * cell === values[i]));
+    return found ? { kind: 'square', frame, name: found.name } : null;
+  };
+  // The share of one column of the settings in another, such as events of a total.
+  const shares = (frame, values) => {
+    if (!Array.prototype.every.call(values, (value) => typeof value === 'number' && value >= 0 && value <= 1)) return null;
+    const used = variables.filter(({ name }) => isChosen(name) && columnOf(frame, name).every((cell) => typeof cell === 'number'));
+    for (const a of used) for (const b of used) {
+      const [events, totals] = [a, b].map(({ name }) => columnOf(frame, name));
+      if (a !== b && Array.prototype.every.call(values, (value, i) => value === events[i] / totals[i])) return { kind: 'ratio', frame, names: [a.name, b.name] };
+    }
+    return null;
+  };
+  // Some rows of a column on end, such as the first part of a series.
+  const slices = (values) => {
+    if (values.length < FEWEST_ROWS || typeof values[0] !== 'number' || new Set(values).size < 3) return null;
+    for (const frame of frames) for (const { name } of variables) {
+      const all = columnOf(frame, name);
+      for (let from = 0; from + values.length <= all.length; from += 1) {
+        if (all[from] === values[0] && Array.prototype.every.call(values, (value, i) => value === all[from + i])) return { kind: 'slice', frame, name, from, to: from + values.length };
+      }
+    }
+    return null;
+  };
   const inFrame = (frame, values, hint) => {
     if (frame.rows.length !== values.length) return null;
     const names = [...(hint ? [hint] : []), ...variables.map(({ name }) => name)];
     for (const name of names) { const found = matches(frame, values, name); if (found) return found; }
-    return indicator(frame, values) ?? codes(frame, values);
+    return indicator(frame, values) ?? codes(frame, values) ?? squares(frame, values) ?? shares(frame, values);
   };
+  const isChosen = (name) => variables.some((variable) => variable.name === name && chosen.has(variable.id));
   const cached = new Map();
   let spent = 0;
   // Columns that leave no row out say nothing: fewer conditions with as many rows are the same rows.
@@ -131,17 +161,20 @@ function tracer(dataset, chosen, taken) {
       if (cached.get(key) === length) yield { equals: group, complete: needed(group, names, length), rows: select(group, names) };
     }
   }
-  function column(values, hint) {
-    if (values.length < 2) return null;
+  /** `whole`: an argument of its own, or a list in one, such as the values of a group; not a list in the settings. */
+  function column(values, hint, whole = false) {
+    const few = values.length < FEWEST_ROWS;
+    if (values.length < 2 && !(whole && typeof values[0] === 'number')) return null;
     for (const frame of frames) { const found = inFrame(frame, values, hint); if (found) return found; }
-    // A few values may be those of some rows by chance.
-    if (values.length < FEWEST_ROWS) return null;
+    // A few values may be those of some rows by chance: only a group and a column of the settings.
+    if (few && !(whole && Array.prototype.every.call(values, (value) => typeof value === 'number'))) return null;
     for (const selection of selections(values.length)) {
+      if (few && !isChosen(selection.equals?.name)) continue;
       const frame = { id: freeName('d', taken, 1), ...selection };
       const found = inFrame(frame, values, hint);
-      if (found) { taken.add(frame.id); frames.push(frame); return found; }
+      if (found && !(few && (found.kind !== 'column' || !isChosen(found.name)))) { taken.add(frame.id); frames.push(frame); return found; }
     }
-    return null;
+    return slices(values);
   }
   /** The column, from the rows selected so far only. */
   const known = (values, hint) => {
@@ -163,6 +196,21 @@ function tracer(dataset, chosen, taken) {
         }
         if (items.length === k) return { kind: 'stack', frame: items[0].frame, byRow, items };
       }
+    }
+    return groups(values);
+  };
+  /** One column of several selections of the rows, one after another: the groups of a test in one list. */
+  const groups = (values) => {
+    for (const { name } of variables) {
+      const items = [];
+      for (let at = 0; at < values.length;) {
+        const frame = frames.find((item) => item.equals && item.rows.length <= values.length - at && !items.some((other) => other.frame === item)
+          && matches(item, values.slice(at, at + item.rows.length), name));
+        if (!frame) break;
+        items.push({ kind: 'column', frame, name });
+        at += frame.rows.length;
+      }
+      if (items.length > 1 && items.reduce((sum, { frame }) => sum + frame.rows.length, 0) === values.length) return { kind: 'stack', frame: items[0].frame, byRow: false, items };
     }
     return null;
   };
@@ -204,7 +252,7 @@ function reader({ trace, results }) {
     if (again < 2 || again > MOST_STACK || list.length % again || !list.every((item, i) => item === list[i % again])) return null;
     return { kind: 'labels', items: list.slice(0, again), count: list.length / again };
   };
-  function read(value, { hint, formula, settings } = {}) {
+  function read(value, { hint, formula, settings, own: alone = false } = {}) {
     if (typeof value === 'function') return { kind: 'function', value };
     if (value === null || value === undefined || typeof value !== 'object') return { kind: typeof value === 'string' && value.includes('~') ? 'formula' : 'value', value };
     const own = hint && isList(value) && trace.named(value, hint);
@@ -222,7 +270,7 @@ function reader({ trace, results }) {
     if (isList(value)) {
       const list = Array.from(value);
       if (!isPlain(list[0]) && !isList(list[0])) {
-        const found = trace.column(list, hint);
+        const found = trace.column(list, hint, alone);
         if (found) return found;
         const made = readLabels(list) ?? readRuns(list) ?? trace.stack(list);
         if (made) return made;
@@ -234,7 +282,7 @@ function reader({ trace, results }) {
         if (list.every((row) => row.length === width) && list.length > 3 && width < 60) {
           const found = Array.from({ length: width }, (_, j) => trace.column(list.map((row) => row[j])));
           if (found.every((item) => item?.kind === 'column' && item.frame === found[0].frame)) return { kind: 'matrix', frame: found[0].frame, names: found.map(({ name }) => name) };
-          if (found.every((item) => item && item.frame === found[0].frame)) return { kind: 'cells', frame: found[0].frame, items: found };
+          if (found.every((item) => item && !['ratio', 'slice'].includes(item.kind) && item.frame === found[0].frame)) return { kind: 'cells', frame: found[0].frame, items: found };
         }
         const runs = readRuns(list);
         if (runs) return runs;
@@ -245,7 +293,7 @@ function reader({ trace, results }) {
         }
       }
       if (list.length > MOST_VALUES) throw new Untraced('values made in the app');
-      return { kind: list.every((row) => isList(row) && !isList(row[0]) && !isPlain(row[0])) ? 'table' : 'array', items: list.map((item) => read(item)) };
+      return { kind: list.every((row) => isList(row) && !isList(row[0]) && !isPlain(row[0])) ? 'table' : 'array', items: list.map((item) => read(item, { own: alone })) };
     }
     const entries = Object.entries(value).filter(([, item]) => item !== undefined);
     if (entries.length > 60 && !entries.every(([, item]) => isList(item))) throw new Untraced('a result made in the app');
@@ -256,7 +304,7 @@ function reader({ trace, results }) {
       .filter(([key, item]) => key !== 'levels' || item.entries?.length !== 0);
     const whole = given.length && given.every(([key, item]) => item.kind === 'column' && !item.text && trace.byFormulaName.get(key)?.name === item.name && item.frame === given[0][1].frame);
     if (whole) return { kind: 'frame', frame: given[0][1].frame, names: given.map(([, item]) => item.name), entries: given };
-    return { kind: 'object', entries: given, table: given.length > 0 && given.every(([, item]) => ['column', 'is', 'codes', 'property', 'stack', 'labels', 'rows'].includes(item.kind)) };
+    return { kind: 'object', entries: given, table: given.length > 0 && given.every(([, item]) => ['column', 'is', 'codes', 'property', 'stack', 'labels', 'rows', 'square', 'ratio', 'slice'].includes(item.kind)) };
   }
   return read;
 }
@@ -274,6 +322,12 @@ function shortNames(names) {
   }));
 }
 
+/**
+ * Whether code, in JavaScript or R, has long lists of numbers written in it: values of the data that could not be traced back to a
+ * column, or values calculated from them, such as those that a curve is drawn at. Looked for in the text, so that code made by earlier versions is covered too.
+ */
+export const hasNumbers = (code) => /(?:\[|\bc\()\s*(?:(?:-?\d[\d.eE+-]*|null|NA)\s*,\s*){5,}(?:-?\d[\d.eE+-]*|null|NA)\s*[\])]/.test(code ?? '');
+
 /** The parts of the code: the selections of rows, and a line for each call. */
 function writeParts({ calls, frames }) {
   const escaped = new Set();
@@ -284,6 +338,7 @@ function writeParts({ calls, frames }) {
   const key = (name) => { const text = names.get(name) ?? name; return /^[\p{L}_$][\p{L}\p{N}_$]*$/u.test(text) ? text : jsText(text); };
   const cell = ({ kind, name, text, level, levels, conditions }) => {
     const own = `row[${jsText(name)}]`;
+    if (kind === 'square') return `${own} * ${own}`;
     if (kind === 'is') return `${own} === ${jsText(level)} ? 1 : 0`;
     if (kind === 'codes') return `${jsText(levels)}.indexOf(${own}) + 1 || null`;
     if (kind === 'where') return `${conditions.map((condition) => `${jsText(condition.levels)}.includes(row[${jsText(condition.name)}])`).join(' && ')} ? 1 : 0`;
@@ -301,6 +356,9 @@ function writeParts({ calls, frames }) {
       case 'column': return `column(${node.frame.id}, ${jsText(node.name)})${node.text ? '.map(String)' : ''}`;
       case 'is': return `column(${node.frame.id}, ${jsText(node.name)}).map((value) => (value === ${jsText(node.level)} ? 1 : 0))`;
       case 'codes': return `column(${node.frame.id}, ${jsText(node.name)}).map((value) => ${jsText(node.levels)}.indexOf(value) + 1 || null)`;
+      case 'square': return `column(${node.frame.id}, ${jsText(node.name)}).map((value) => value * value)`;
+      case 'ratio': return `${node.frame.id}.map((row) => ${node.names.map((name) => `row[${jsText(name)}]`).join(' / ')})`;
+      case 'slice': return `column(${node.frame.id}, ${jsText(node.name)}).slice(${node.from}, ${node.to})`;
       case 'where': return `${node.frame.id}.map((row) => (${node.conditions.map(({ name, levels }) => (levels.length === 1 ? `row[${jsText(name)}] === ${jsText(levels[0])}` : `${jsText(levels)}.includes(row[${jsText(name)}])`)).join(' && ')} ? 1 : 0))`;
       case 'runs': return `[${node.items.map(({ count, items: [item] }) => `...Array(${count}).fill(${write(item)})`).join(', ')}]`;
       case 'matrix': return `${node.frame.id}.map((row) => [${node.names.map((name) => `row[${jsText(name)}]`).join(', ')}])`;
@@ -470,7 +528,7 @@ export function analysisCode(noted, { dataset, chosen = new Set(), engine = '', 
     try {
       const formula = call.args.find((item) => typeof item === 'string' && item.includes('~'));
       const settings = new Set(call.args.filter((item) => isPlain(item) && !Object.values(item).every(isList)).flatMap((item) => Object.values(item)).filter((item) => typeof item === 'string'));
-      args = call.args.map((value) => read(value, { formula, settings }));
+      args = call.args.map((value) => read(value, { formula, settings, own: true }));
       while (args.length && args.at(-1).kind === 'value' && args.at(-1).value === undefined) args.pop();
     } catch (error) {
       if (!(error instanceof Untraced)) throw error;

@@ -57,7 +57,7 @@ const asColumns = (node) => (['array', 'table'].includes(node?.kind) ? { ...node
 /** Settings that are lists of columns. */
 const COLUMN_LISTS = new Set(['xreg', 'newxreg']);
 
-const VECTORS = new Set(['column', 'is', 'codes', 'where', 'list', 'runs', 'property', 'part', 'stack', 'labels', 'rows']);
+const VECTORS = new Set(['column', 'is', 'codes', 'where', 'list', 'runs', 'property', 'part', 'stack', 'labels', 'rows', 'square', 'ratio', 'slice']);
 /** Data as an R expression. */
 function expression(node) {
   switch (node.kind) {
@@ -68,6 +68,9 @@ function expression(node) {
     case 'labels': return `rep(${rVector(node.items)}, times = ${node.count})`;
     case 'rows': return `rep(paste0("s", 1:${node.count}), each = ${node.each})`;
     case 'column': return node.text ? `as.character(${columnOf(node.frame, node.name)})` : columnOf(node.frame, node.name);
+    case 'square': return `${columnOf(node.frame, node.name)}^2`;
+    case 'ratio': return node.names.map((name) => columnOf(node.frame, name)).join(' / ');
+    case 'slice': return `${columnOf(node.frame, node.name)}[${node.from + 1}:${node.to}]`;
     case 'is': return `as.integer(${holds(columnOf(node.frame, node.name), [node.level])})`;
     case 'codes': return `match(${columnOf(node.frame, node.name)}, ${rVector(node.levels)})`;
     case 'where': return `as.integer(${node.conditions.map(({ name, levels }) => holds(columnOf(node.frame, name), levels)).join(' & ')})`;

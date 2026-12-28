@@ -30,6 +30,10 @@ test('one menu copies and saves a result and the report of this analysis alone',
   expect(html).toContain('<svg');
   // The code of the calculation (§82).
   expect(html).toContain('const result1 = tTest(');
+  // Both groups of the sample have 12 people: neither is written as values.
+  expect(html).toContain('column(d2, ');
+  expect(html).toContain('not in this report');
+  expect(html).not.toContain('written in this code');
 
   await expect(button).toBeEnabled();
   await button.click();

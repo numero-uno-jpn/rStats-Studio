@@ -1,4 +1,5 @@
 import { reportCodeText } from '../i18n/report-code.js';
+import { hasNumbers } from './analysis-code.js';
 import { resultTableText } from '../i18n/result-tables.js';
 
 const reportLabels = {
@@ -110,8 +111,10 @@ function renderCode({ snapshot: { code }, includeCode, includeRCode = true }, lo
     + notes.map((key) => '<p class="code-note">' + escapeHtml(say(key)) + '</p>').join('')
     + (text ? '<pre class="code">' + escapeHtml(text) + '</pre>' : '');
   const { js, r } = code;
-  return (includeCode ? part('code', js, js.includes('const data = ') ? ['data'] : []) : '')
-    + (r && includeRCode ? part('codeR', r.code, !r.code ? ['noR'] : [...(r.complete ? [] : ['someR']), ...(r.code.includes('jsonlite::fromJSON(') ? ['data'] : [])]) : '');
+  // Never "the data are not in this report" when the code has some of them.
+  const dataNotes = (text, reads) => (hasNumbers(text) ? [...(reads ? ['dataSome'] : []), 'values'] : reads ? ['data'] : []);
+  return (includeCode ? part('code', js, dataNotes(js, js.includes('const data = '))) : '')
+    + (r && includeRCode ? part('codeR', r.code, !r.code ? ['noR'] : [...(r.complete ? [] : ['someR']), ...dataNotes(r.code, r.code.includes('jsonlite::fromJSON('))]) : '');
 }
 function renderSection(section, locale, labels, index) {
   const snapshot = section.snapshot || {};
