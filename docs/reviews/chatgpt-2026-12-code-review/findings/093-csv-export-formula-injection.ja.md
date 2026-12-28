@@ -1,8 +1,8 @@
 # 93. CSV／TSV 書き出しで数式として解釈される文字列を無害化せず、CSV Injection を許す
 
 - **対象ブランチ:** `review/chatgpt-2026-12`
-- **対象ファイル:** `src/data/csv.js`、`src/services/text-export.js`
-- **該当箇所:** `csv.js` 77–85行、91–103行、`text-export.js` 43–46行
+- **対象ファイル:** `src/data/csv.js`、`src/services/text-export.js`、`src/services/table-one-format.js`
+- **該当箇所:** `csv.js` 77–85行、91–103行、`text-export.js` 43–46行、`table-one-format.js` 165–191行
 - **重要度:** 高（外部データに含まれた文字列が、CSV／TSVを開いた表計算ソフトで数式として実行され得る）
 
 ## 発生条件
@@ -17,6 +17,8 @@
 
 CSV／TSV の引用符は構文上のフィールド境界を保護するだけであり、表計算ソフトがセル内容を数式として評価することを防がない。したがって、外部データの文字列がそのまま書き出され、Excel 等で開いた際に数式として評価され得る。
 
+同じ問題は Table 1 の CSV／TSV 出力にもある。`tableOneClipboard()` は CSV では引用符付けだけを行い、TSV では `oneLine()` の後にタブで連結するだけで、どちらも数式開始文字を無害化しない。列ラベルやカテゴリ水準など、データ由来の文字列が出力される。
+
 ## 影響
 
 悪意あるデータ提供者が、セルに数式を含む文字列を仕込んでおくと、そのデータを利用者が CSV／TSV に書き出して第三者へ渡した際、受け取った側がファイルを開くことで意図しない数式が実行される可能性がある。外部データの受け渡しを想定する統計アプリでは、テキスト表形式のエクスポートが攻撃の伝播経路になる。
@@ -30,5 +32,7 @@ CSV／TSV の引用符は構文上のフィールド境界を保護するだけ�
 - **ソースを読んで確認:** csv.js 77–85行の escapeDelimited() は CSV／TSV の引用符付けだけを行い、数式開始文字を無害化しない。
 - **ソースを読んで確認:** 同ファイル91–103行の serializeDelimited() はすべてのデータ値を escapeDelimited() に渡し、そのまま行へ連結する。
 - **ソースを読んで確認:** text-export.js 43–46行の textFile() は CSV と TSV の両方を serializeCsv()／serializeTsv() で出力する。
+- **ソースを読んで確認:** table-one-format.js 165–184行の tableOneClipboard() も CSV／TSV を引用符付け・改行処理だけで生成し、数式開始文字を無害化しない。
+- **ソースを読んで確認:** 同ファイル188–191行の tableOneFile() は同じ tableOneClipboard() の結果を CSV／TSV ファイルとして出力する。
 - **仕様上確認:** Excel 等の表計算ソフトは CSV／TSV のセル内容を数式として解釈し得るため、引用符で囲むだけでは CSV Injection の対策にならない。
 - **未確認:** 数式文字列を含むデータを実際に CSV／TSV 出力し、Excel で開いて評価されることの操作確認。
