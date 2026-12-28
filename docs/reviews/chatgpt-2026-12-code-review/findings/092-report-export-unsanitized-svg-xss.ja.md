@@ -2,7 +2,7 @@
 
 - **対象ブランチ:** `review/chatgpt-2026-12`
 - **対象ファイル:** `src/services/report-export.js`、`src/services/project-file.js`
-- **該当箇所:** `report-export.js` 137–143行、`project-file.js` 89–112行、221–225行
+- **該当箇所:** `report-export.js` 138行、`project-file.js` 118–145行・276行
 - **重要度:** 高（細工されたプロジェクトを開いてレポートを書き出すと、出力 HTML を開いた環境で任意スクリプトが実行され得る）
 
 ## 発生条件
@@ -29,8 +29,8 @@
 
 ## 根拠の区分
 
-- **ソースを読んで確認:** report-export.js 137–143行は `figure.svg` を escapeHtml や sanitizer に通さず、そのまま HTML に挿入する。
-- **ソースを読んで確認:** project-file.js 89–112行の `assertReports()` は section.snapshot が object であることだけを確認し、figures や svg の内容を検証しない。
-- **ソースを読んで確認:** project-file.js 221–225行はレポートを readNumbers() で復元した後、構造検証だけで受け入れる。
+- **ソースを読んで確認:** report-export.js 138行は `figure.svg` を escapeHtml や sanitizer に通さず、そのまま HTML に挿入する。
+- **ソースを読んで確認:** project-file.js 118–145行の `assertReports()` は section.snapshot が object であることだけを確認し、figures や svg の内容を検証しない。
+- **ソースを読んで確認:** project-file.js 276行で parseProjectSnapshot() は assertReports(project.reports) を呼ぶが、SVG 内容の検証は行わない。
 - **仕様上確認:** HTML 文書内に埋め込まれた SVG は、SVG の実行可能要素・イベント属性を通じてスクリプト実行の起点になり得る。
 - **未確認:** 細工した project JSON をインポートし、生成した HTML を開いて実行が発生することの実操作確認。
