@@ -1,0 +1,25 @@
+// rStats.js 1.51.1
+import { readFileSync } from 'node:fs';
+import { mean, sd } from '@numero-uno-jpn/rstats/descriptive';
+import { etaSquared, gamesHowellTest, lm, omegaSquared, onewayTest } from '@numero-uno-jpn/rstats/tests';
+
+const { columns: saved } = JSON.parse(readFileSync('rstats-studio-code-data.json', 'utf8'));
+const data = Object.values(saved)[0].map((_, i) => Object.fromEntries(Object.entries(saved).map(([name, values]) => [name, values[i]])));
+const column = (rows, name) => rows.map((row) => row[name]);
+const known = (row, ...names) => names.every((name) => row[name] !== null && row[name] !== '');
+const d1 = data.filter((row) => row["species"] === "Adelie" && known(row, "body_mass_g"));
+const d2 = data.filter((row) => row["species"] === "Chinstrap");
+const d3 = data.filter((row) => row["species"] === "Gentoo" && known(row, "body_mass_g"));
+const d4 = data.filter((row) => known(row, "body_mass_g"));
+
+const result1 = mean(column(d1, "body_mass_g"));
+const result2 = sd(column(d1, "body_mass_g"));
+const result3 = mean(column(d2, "body_mass_g"));
+const result4 = sd(column(d2, "body_mass_g"));
+const result5 = mean(column(d3, "body_mass_g"));
+const result6 = sd(column(d3, "body_mass_g"));
+const result7 = onewayTest(column(d4, "body_mass_g"), column(d4, "species"), { varEqual: false });
+const result8 = gamesHowellTest(column(d4, "body_mass_g"), column(d4, "species"), { levels: { g: ["Adelie", "Chinstrap", "Gentoo"] } });
+const fit = lm("value ~ group", { value: column(d4, "body_mass_g"), group: column(d4, "species") });
+const result9 = etaSquared(fit, { alternative: "two.sided" });
+const result10 = omegaSquared(fit, { alternative: "two.sided" });

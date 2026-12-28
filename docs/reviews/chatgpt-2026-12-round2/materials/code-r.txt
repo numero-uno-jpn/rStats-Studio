@@ -1,0 +1,135 @@
+# The calculations of rStats.js 1.51.1 in R. The last digits can differ.
+# Packages: install.packages(c("PMCMRplus", "effectsize"))
+
+Sys.setlocale("LC_COLLATE", "C") # categories without an order of their own are sorted as in the app
+
+data <- data.frame(
+  species = c(
+    "Adelie", "Adelie", "Adelie", "Adelie", "Adelie", "Adelie", "Adelie", "Adelie", "Adelie", "Adelie",
+    "Adelie", "Adelie", "Adelie", "Adelie", "Adelie", "Adelie", "Adelie", "Adelie", "Adelie", "Adelie",
+    "Adelie", "Adelie", "Adelie", "Adelie", "Adelie", "Adelie", "Adelie", "Adelie", "Adelie", "Adelie",
+    "Adelie", "Adelie", "Adelie", "Adelie", "Adelie", "Adelie", "Adelie", "Adelie", "Adelie", "Adelie",
+    "Adelie", "Adelie", "Adelie", "Adelie", "Adelie", "Adelie", "Adelie", "Adelie", "Adelie", "Adelie",
+    "Adelie", "Adelie", "Adelie", "Adelie", "Adelie", "Adelie", "Adelie", "Adelie", "Adelie", "Adelie",
+    "Adelie", "Adelie", "Adelie", "Adelie", "Adelie", "Adelie", "Adelie", "Adelie", "Adelie", "Adelie",
+    "Adelie", "Adelie", "Adelie", "Adelie", "Adelie", "Adelie", "Adelie", "Adelie", "Adelie", "Adelie",
+    "Adelie", "Adelie", "Adelie", "Adelie", "Adelie", "Adelie", "Adelie", "Adelie", "Adelie", "Adelie",
+    "Adelie", "Adelie", "Adelie", "Adelie", "Adelie", "Adelie", "Adelie", "Adelie", "Adelie", "Adelie",
+    "Adelie", "Adelie", "Adelie", "Adelie", "Adelie", "Adelie", "Adelie", "Adelie", "Adelie", "Adelie",
+    "Adelie", "Adelie", "Adelie", "Adelie", "Adelie", "Adelie", "Adelie", "Adelie", "Adelie", "Adelie",
+    "Adelie", "Adelie", "Adelie", "Adelie", "Adelie", "Adelie", "Adelie", "Adelie", "Adelie", "Adelie",
+    "Adelie", "Adelie", "Adelie", "Adelie", "Adelie", "Adelie", "Adelie", "Adelie", "Adelie", "Adelie",
+    "Adelie", "Adelie", "Adelie", "Adelie", "Adelie", "Adelie", "Adelie", "Adelie", "Adelie", "Adelie",
+    "Adelie", "Adelie", "Gentoo", "Gentoo", "Gentoo", "Gentoo", "Gentoo", "Gentoo", "Gentoo", "Gentoo",
+    "Gentoo", "Gentoo", "Gentoo", "Gentoo", "Gentoo", "Gentoo", "Gentoo", "Gentoo", "Gentoo", "Gentoo",
+    "Gentoo", "Gentoo", "Gentoo", "Gentoo", "Gentoo", "Gentoo", "Gentoo", "Gentoo", "Gentoo", "Gentoo",
+    "Gentoo", "Gentoo", "Gentoo", "Gentoo", "Gentoo", "Gentoo", "Gentoo", "Gentoo", "Gentoo", "Gentoo",
+    "Gentoo", "Gentoo", "Gentoo", "Gentoo", "Gentoo", "Gentoo", "Gentoo", "Gentoo", "Gentoo", "Gentoo",
+    "Gentoo", "Gentoo", "Gentoo", "Gentoo", "Gentoo", "Gentoo", "Gentoo", "Gentoo", "Gentoo", "Gentoo",
+    "Gentoo", "Gentoo", "Gentoo", "Gentoo", "Gentoo", "Gentoo", "Gentoo", "Gentoo", "Gentoo", "Gentoo",
+    "Gentoo", "Gentoo", "Gentoo", "Gentoo", "Gentoo", "Gentoo", "Gentoo", "Gentoo", "Gentoo", "Gentoo",
+    "Gentoo", "Gentoo", "Gentoo", "Gentoo", "Gentoo", "Gentoo", "Gentoo", "Gentoo", "Gentoo", "Gentoo",
+    "Gentoo", "Gentoo", "Gentoo", "Gentoo", "Gentoo", "Gentoo", "Gentoo", "Gentoo", "Gentoo", "Gentoo",
+    "Gentoo", "Gentoo", "Gentoo", "Gentoo", "Gentoo", "Gentoo", "Gentoo", "Gentoo", "Gentoo", "Gentoo",
+    "Gentoo", "Gentoo", "Gentoo", "Gentoo", "Gentoo", "Gentoo", "Gentoo", "Gentoo", "Gentoo", "Gentoo",
+    "Gentoo", "Gentoo", "Gentoo", "Gentoo", "Gentoo", "Gentoo", "Chinstrap", "Chinstrap", "Chinstrap",
+    "Chinstrap", "Chinstrap", "Chinstrap", "Chinstrap", "Chinstrap", "Chinstrap", "Chinstrap",
+    "Chinstrap", "Chinstrap", "Chinstrap", "Chinstrap", "Chinstrap", "Chinstrap", "Chinstrap",
+    "Chinstrap", "Chinstrap", "Chinstrap", "Chinstrap", "Chinstrap", "Chinstrap", "Chinstrap",
+    "Chinstrap", "Chinstrap", "Chinstrap", "Chinstrap", "Chinstrap", "Chinstrap", "Chinstrap",
+    "Chinstrap", "Chinstrap", "Chinstrap", "Chinstrap", "Chinstrap", "Chinstrap", "Chinstrap",
+    "Chinstrap", "Chinstrap", "Chinstrap", "Chinstrap", "Chinstrap", "Chinstrap", "Chinstrap",
+    "Chinstrap", "Chinstrap", "Chinstrap", "Chinstrap", "Chinstrap", "Chinstrap", "Chinstrap",
+    "Chinstrap", "Chinstrap", "Chinstrap", "Chinstrap", "Chinstrap", "Chinstrap", "Chinstrap",
+    "Chinstrap", "Chinstrap", "Chinstrap", "Chinstrap", "Chinstrap", "Chinstrap", "Chinstrap",
+    "Chinstrap", "Chinstrap"
+  ),
+  body_mass_g = c(
+    3750, 3800, 3250, NA, 3450, 3650, 3625, 4675, 3475, 4250, 3300, 3700, 3200, 3800, 4400, 3700, 3450,
+    4500, 3325, 4200, 3400, 3600, 3800, 3950, 3800, 3800, 3550, 3200, 3150, 3950, 3250, 3900, 3300, 3900,
+    3325, 4150, 3950, 3550, 3300, 4650, 3150, 3900, 3100, 4400, 3000, 4600, 3425, 2975, 3450, 4150, 3500,
+    4300, 3450, 4050, 2900, 3700, 3550, 3800, 2850, 3750, 3150, 4400, 3600, 4050, 2850, 3950, 3350, 4100,
+    3050, 4450, 3600, 3900, 3550, 4150, 3700, 4250, 3700, 3900, 3550, 4000, 3200, 4700, 3800, 4200, 3350,
+    3550, 3800, 3500, 3950, 3600, 3550, 4300, 3400, 4450, 3300, 4300, 3700, 4350, 2900, 4100, 3725, 4725,
+    3075, 4250, 2925, 3550, 3750, 3900, 3175, 4775, 3825, 4600, 3200, 4275, 3900, 4075, 2900, 3775, 3350,
+    3325, 3150, 3500, 3450, 3875, 3050, 4000, 3275, 4300, 3050, 4000, 3325, 3500, 3500, 4475, 3425, 3900,
+    3175, 3975, 3400, 4250, 3400, 3475, 3050, 3725, 3000, 3650, 4250, 3475, 3450, 3750, 3700, 4000, 4500,
+    5700, 4450, 5700, 5400, 4550, 4800, 5200, 4400, 5150, 4650, 5550, 4650, 5850, 4200, 5850, 4150, 6300,
+    4800, 5350, 5700, 5000, 4400, 5050, 5000, 5100, 4100, 5650, 4600, 5550, 5250, 4700, 5050, 6050, 5150,
+    5400, 4950, 5250, 4350, 5350, 3950, 5700, 4300, 4750, 5550, 4900, 4200, 5400, 5100, 5300, 4850, 5300,
+    4400, 5000, 4900, 5050, 4300, 5000, 4450, 5550, 4200, 5300, 4400, 5650, 4700, 5700, 4650, 5800, 4700,
+    5550, 4750, 5000, 5100, 5200, 4700, 5800, 4600, 6000, 4750, 5950, 4625, 5450, 4725, 5350, 4750, 5600,
+    4600, 5300, 4875, 5550, 4950, 5400, 4750, 5650, 4850, 5200, 4925, 4875, 4625, 5250, 4850, 5600, 4975,
+    5500, 4725, 5500, 4700, 5500, 4575, 5500, 5000, 5950, 4650, 5500, 4375, 5850, 4875, 6000, 4925, NA,
+    4850, 5750, 5200, 5400, 3500, 3900, 3650, 3525, 3725, 3950, 3250, 3750, 4150, 3700, 3800, 3775, 3700,
+    4050, 3575, 4050, 3300, 3700, 3450, 4400, 3600, 3400, 2900, 3800, 3300, 4150, 3400, 3800, 3700, 4550,
+    3200, 4300, 3350, 4100, 3600, 3900, 3850, 4800, 2700, 4500, 3950, 3650, 3550, 3500, 3675, 4450, 3400,
+    4300, 3250, 3675, 3325, 3950, 3600, 4050, 3350, 3450, 3250, 4050, 3800, 3525, 3950, 3650, 3650, 4000,
+    3400, 3775, 4100, 3775
+  ),
+  check.names = FALSE
+)
+d1 <- data[which(data$species == "Adelie" & !is.na(data$body_mass_g)), , drop = FALSE]
+d2 <- data[which(data$species == "Chinstrap"), , drop = FALSE]
+d3 <- data[which(data$species == "Gentoo" & !is.na(data$body_mass_g)), , drop = FALSE]
+d4 <- data[which(!is.na(data$body_mass_g)), , drop = FALSE]
+
+# Note: for data far from 0 against their spread, R loses digits that rStats.js keeps (values near
+#   1e9 with a spread of 1: about 1e-6).
+
+# App: F = 317.5723, num df = 2, denom df = 189.4784, p-value = 3.093701e-61
+result7 <- oneway.test(x ~ g, data = data.frame(x = d4$body_mass_g, g = factor(d4$species)), var.equal = FALSE)
+result7
+
+# App: Chinstrap - Adelie: statistic = 0.7680456, p-value = 0.850154
+# App: Gentoo - Adelie: statistic = 33.07284, p-value = 2.312947e-64
+# App: Gentoo - Chinstrap: statistic = 29.17211, p-value = 1.024189e-47
+result8 <- PMCMRplus::gamesHowellTest(d4$body_mass_g, droplevels(factor(d4$species, levels = c("Adelie", "Chinstrap", "Gentoo"))))
+result8
+columns <- data.frame(value = d4$body_mass_g, group = d4$species)
+
+# App: (Intercept): estimate = 3700.662, std. error = 37.61935, statistic = 98.37123,
+#   p-value = 2.488024e-251
+# App: groupChinstrap: estimate = 32.42598, std. error = 67.51168, statistic = 0.4803018,
+#   p-value = 0.6313226
+# App: groupGentoo: estimate = 1375.354, std. error = 56.14797, statistic = 24.49517,
+#   p-value = 5.420612e-77
+# App: dfResidual = 339, sigma = 462.2744, rSquared = 0.669672, adjRSquared = 0.6677231,
+#   fPValue = 2.892368e-82, rss = 72443480, F = 343.6263, df1 = 2, df2 = 339
+fit <- lm(value ~ group, data = columns)
+summary(fit)
+
+# Note: R finds the limits of the interval by an optimiser: they can differ from the exact ones of
+#   rStats.js by up to about 3e-3 of their value.
+
+# App: group: Eta2 = 0.669672, CI = 0.95, CI_low = 0.6177031, CI_high = 0.7122654
+result9 <- effectsize::eta_squared(fit, alternative = "two.sided")
+result9
+
+# App: group: Omega2 = 0.6670731, CI = 0.95, CI_low = 0.6147597, CI_high = 0.7099684
+result10 <- effectsize::omega_squared(fit, alternative = "two.sided")
+result10
+
+# App: 3700.662
+result1 <- mean(d1$body_mass_g)
+result1
+
+# App: 458.5661
+result2 <- sd(d1$body_mass_g)
+result2
+
+# App: 3733.088
+result3 <- mean(d2$body_mass_g)
+result3
+
+# App: 384.3351
+result4 <- sd(d2$body_mass_g)
+result4
+
+# App: 5076.016
+result5 <- mean(d3$body_mass_g)
+result5
+
+# App: 504.1162
+result6 <- sd(d3$body_mass_g)
+result6
