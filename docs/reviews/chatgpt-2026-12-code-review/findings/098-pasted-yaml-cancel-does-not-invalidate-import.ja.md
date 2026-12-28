@@ -1,4 +1,4 @@
-# 97. YAML貼り付けの検証中に閉じても、遅れてインポートが開始される
+# 98. YAML貼り付けの検証中に閉じても、遅れてインポートが開始される
 
 - **対象ブランチ:** `review/chatgpt-2026-12`
 - **対象ファイル:** `src/components/PasteTableDialog.vue`、`src/services/pasted-data.js`、`src/services/yaml.js`、`src/App.vue`
