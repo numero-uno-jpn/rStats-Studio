@@ -42,7 +42,7 @@ watch([binding, locale], async ([current, code]) => {
     const [manifest, translator] = await Promise.all([loadUiManifest(current.area), loadUiTranslator(code, current.area)]);
     if (binding.value === current && locale.value === code) loaded.value = { manifest, translator };
   } catch (error) {
-    loadError.value = error.message || String(error);
+    if (binding.value === current && locale.value === code) loadError.value = error.message || String(error);
   }
 }, { immediate: true });
 

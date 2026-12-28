@@ -7,6 +7,7 @@ import MoreOptions from '../../components/fields/MoreOptions.vue';
 import NumberField from '../../components/fields/NumberField.vue';
 import { optionText } from '../../i18n/options/index.js';
 import { isOrderedWords, orderCodes, orderedLevels } from '../../services/data-definitions.js';
+import { limitsOf } from '../../services/limits.js';
 import { usedRows } from '../../services/used-rows.js';
 
 defineProps({ groupCount: { type: Number, required: true }, goal: { type: String, default: null } });
@@ -25,7 +26,7 @@ const groups = computed(() => {
 // Two groups without any overlap have no variance for the Brunner–Munzel test: its p-value would be missing.
 const separated = computed(() => {
   if (groups.value.length !== 2 || groups.value.some((group) => !group.values.length)) return false;
-  const [a, b] = groups.value.map((group) => [Math.min(...group.values), Math.max(...group.values)]);
+  const [a, b] = groups.value.map((group) => limitsOf(group.values));
   return a[1] < b[0] || b[1] < a[0];
 });
 // "0" means the same as "true", and "fdr" the same as "BH": offered only where they were chosen before.

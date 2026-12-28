@@ -11,6 +11,7 @@ import TablePreview from './transforms/TablePreview.vue';
 import { rowFilterMessages } from '../i18n/app-copy.js';
 import { reshapeText } from '../i18n/data-reshape.js';
 import { compileRowExpression, parseRowFilter } from '../services/row-filter.js';
+import { workMessages } from '../i18n/app-copy.js';
 import { loadCore } from '../services/transforms/derived-columns.js';
 import { DUPLICATE_RULES, RESHAPE_OPERATIONS, SUMMARY_STATS, joined, repeatedRows, rowsWithMissing, toLong, toSummary, toWide, withoutColumns, withoutRows } from '../services/transforms/reshape.js';
 
@@ -25,6 +26,8 @@ const OPERATIONS = RESHAPE_OPERATIONS;
 const element = ref(null);
 const settings = ref(null);
 const core = shallowRef(null);
+const loadError = ref(false);
+const partMissing = computed(() => (workMessages[props.locale] ?? workMessages.en).partMissing);
 const op = ref('rows');
 const chosen = ref(false); // on a narrow screen: the operations first, then the settings
 const draft = reactive({});
@@ -53,7 +56,8 @@ watch(() => props.open, async (open) => {
   if (open) {
     opener = document.activeElement;
     begin();
-    loadCore().then((loaded) => { core.value = loaded; });
+    loadError.value = false;
+    loadCore().then((loaded) => { core.value = loaded; }, () => { loadError.value = true; });
     await nextTick();
     if (!element.value.open) element.value.showModal();
   } else if (element.value?.open) {
@@ -111,7 +115,7 @@ const deletedRows = computed(() => (op.value === 'rows' ? props.dataset.rows.fil
 // ---------- the result ----------
 const outcome = computed(() => {
   const problem = (key, values) => ({ problem: key ? T.value(key, values) : '', result: null });
-  if (!core.value) return problem('loading');
+  if (!core.value) return loadError.value ? { problem: partMissing.value, result: null } : problem('loading');
   const { dataset } = props;
   const name = `${dataset.name} (${T.value('op.' + op.value)})`;
   if (op.value === 'rows') {
@@ -148,7 +152,8 @@ const outcome = computed(() => {
     const result = toSummary(dataset, { groups, values, stats: SUMMARY_STATS.filter((stat) => stats.includes(stat)), statNames: Object.fromEntries(SUMMARY_STATS.map((stat) => [stat, T.value('stat.' + stat)])), countName: T.value('countName'), name }, core.value);
     return { problem: result.dataset ? '' : T.value('noRows'), result };
   }
-  const { other, keys, keep } = draft.join;
+  const { other, keys, keep, reading } = draft.join;
+  if (reading) return problem('reading');
   if (!other) return problem('chooseFile');
   if (keys.some((pair) => !pair[0] || !pair[1])) return problem('chooseColumns');
   const result = joined(dataset, other, { keys, keep, name }, core.value);

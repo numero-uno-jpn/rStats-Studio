@@ -215,21 +215,23 @@ async function exportSvg(size = props.exportSize) {
   holder.setAttribute('data-theme', 'standard');
   document.body.append(holder);
   holder.append(chart);
-  return { svg: standaloneChartSvg(chart), done: () => holder.remove(), scales };
+  try { return { svg: standaloneChartSvg(chart), done: () => holder.remove(), scales }; } catch (error) { holder.remove(); throw error; }
 }
 
-async function saveSvg() {
-  const { svg, done } = await exportSvg();
-  try { triggerChartDownload(svgBlob(svg), props.filename + '.svg'); } catch { notify(copy.value.saveFailed, { tone: 'error' }); } finally { done(); }
+/** `use` with the figure as it is saved; a failure, of the drawing too, is said with `failure` (a key of the words). */
+async function withExport(use, failure) {
+  let made = null;
+  try {
+    made = await exportSvg();
+    await use(made.svg);
+  } catch { notify(copy.value[failure], { tone: 'error' }); } finally { made?.done(); }
 }
-async function savePng() {
-  const { svg, done } = await exportSvg();
-  try { triggerChartDownload(await svgToPngBlob(svg, { scale: props.exportSize?.scale }), props.filename + '.png'); } catch { notify(copy.value.saveFailed, { tone: 'error' }); } finally { done(); }
-}
-async function copyImage() {
-  const { svg, done } = await exportSvg();
-  try { await copyPng(svg, { scale: props.exportSize?.scale }); notify(copy.value.copied, { tone: 'success' }); } catch { notify(copy.value.copyFailed, { tone: 'error' }); } finally { done(); }
-}
+const saveSvg = () => withExport((svg) => triggerChartDownload(svgBlob(svg), props.filename + '.svg'), 'saveFailed');
+const savePng = () => withExport(async (svg) => triggerChartDownload(await svgToPngBlob(svg, { scale: props.exportSize?.scale }), props.filename + '.png'), 'saveFailed');
+const copyImage = () => withExport(async (svg) => {
+  await copyPng(svg, { scale: props.exportSize?.scale });
+  notify(copy.value.copied, { tone: 'success' });
+}, 'copyFailed');
 
 // The figure at its printed size (FigureSaveDialog.vue).
 const printing = ref(false);
@@ -308,7 +310,7 @@ function onMenuKeydown(event, close = closeMenu) {
   else if (event.key === 'Home') { event.preventDefault(); focusItem(0, element); }
   else if (event.key === 'End') { event.preventDefault(); focusItem(-1, element); }
   else if (event.key === 'Escape') { event.preventDefault(); close(); }
-  else if (event.key === 'Tab') close(false);
+  else if (event.key === 'Tab') close(); // from the button on: the browser then moves on to what is next to it
 }
 function choose(item) {
   closeMenu(!['edit', 'print'].includes(item.id));

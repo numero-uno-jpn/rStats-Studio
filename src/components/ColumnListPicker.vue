@@ -10,7 +10,7 @@ import SortableList from './SortableList.vue';
 import { cardStatusMessages } from '../i18n/app-copy.js';
 import { columnCountText, columnPickerLabel } from '../i18n/column-picker.js';
 import { columnCandidates, columnCountProblem, columnLimits } from '../services/column-candidates.js';
-import { moveItem } from '../services/sortable.js';
+import { moveShown } from '../services/sortable.js';
 
 const props = defineProps({
   id: { type: String, required: true },
@@ -114,7 +114,7 @@ function onListKeydown(event) {
     <template v-if="order && chosen.length">
       <p class="column-list-heading">{{ L('chosen') }} <span>({{ L('order.' + order) }})</span></p>
       <SortableList :items="chosen" :item-key="(variable) => variable.id" :item-label="nameOf" :label="L('chosen')" :locale="locale" numbered list-class="column-list-chosen"
-        @move="(from, to) => emit('update:modelValue', moveItem(chosen.map((variable) => variable.id), from, to))">
+        @move="(from, to) => emit('update:modelValue', moveShown(modelValue, chosen.map((variable) => variable.id), from, to))">
         <template #default="{ item: variable }">
           <ColumnRow :variable="variable" :dataset="dataset" :locale="locale" tag="div" :note="unfit.find((item) => item.id === variable.id)?.note">
             <template #action><button type="button" class="column-list-remove" :aria-label="L('remove', { name: nameOf(variable) })" @click="toggle(variable.id)"><AppIcon name="close" /></button></template>

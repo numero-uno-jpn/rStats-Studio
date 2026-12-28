@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue';
 import ResultFigure from './ResultFigure.vue';
+import { limitsOf } from '../services/limits.js';
 import { COLOURS } from '../charts/figure-look.js';
 import { linearRegressionCalibrationSpec } from '../charts/linear-regression.js';
 
@@ -70,8 +71,7 @@ const calibrationPoints = computed(() => (props.result.calibrationData ?? []).ma
 const calibrationChartSpec = computed(() => {
   const data = calibrationPoints.value;
   const values = data.flatMap((point) => [point.x, point.y]);
-  const min = Math.min(...values);
-  const max = Math.max(...values);
+  const [min, max] = limitsOf(values);
   const reference = min < max ? [{ x: min, y: min }, { x: max, y: max }] : [];
   const chartData = {
     points: data,

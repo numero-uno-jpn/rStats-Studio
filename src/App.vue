@@ -730,11 +730,13 @@ function handleGlobalKeydown(event) {
   }
   // Esc restores the three panes, unless a dialog or a menu takes it.
   if (event.key === 'Escape' && (dataPaneExpanded.value || centrePaneExpanded.value) && !event.defaultPrevented
-    && !document.activeElement?.closest?.('[role="dialog"], [role="menu"], [role="listbox"]') && !document.querySelector('[role="dialog"][aria-modal="true"]')) {
+    && !event.target?.closest?.('dialog, [role="dialog"], [role="menu"], [role="listbox"]') && !document.querySelector('dialog[open], [role="dialog"][aria-modal="true"]')) {
     dataPaneExpanded.value = false;
     centrePaneExpanded.value = false;
     return;
   }
+  // A dialog over the drawers has these keys for itself.
+  if (['Escape', 'Tab'].includes(event.key) && document.querySelector('dialog[open]')) return;
   if (notebookOpen.value && notebookDrawerViewport.value) {
     if (event.key === 'Escape') {
       event.preventDefault();
@@ -779,7 +781,8 @@ function handleGlobalKeydown(event) {
       return;
     }
   }
-  handleDatasetHistoryShortcut(event);
+  // Undo is of the data behind: not while a dialog is over them, except the one that changes a column at once.
+  if (!document.querySelector('dialog[open]:not(.variable-inspector), [role="dialog"][aria-modal="true"]')) handleDatasetHistoryShortcut(event);
 }
 function onVariableSelect(id) { selectedVariableId.value = id; }
 
@@ -867,7 +870,7 @@ const { operationLog } = useOperationLog({
 const { exportBusy, exportResult } = useResultExport({ analysisResult, captureFigures: captureReportFigures, copyResults, dataset, downloadResults, locale, operationLog, printResults, resultLocale, section });
 const { sampleDialogOpen, presetBusy, currentPresets, openSampleDataset, loadPreset, loadChartExample } = useAnalysisPresets({
   analysisError, analysisOptionDefaults: analysisOptionState.analysisOptionDefaults, analysisOptionRefs: analysisOptionState.analysisOptionRefs, analysisResult, analysisStatus, applyDatasetDefaults,
-  builders: { buildCoxFormula, buildGlmFormula }, commitDatasetChange, dataset, locale, runAnalysis, section, t,
+  builders: { buildCoxFormula, buildGlmFormula }, commitDatasetChange, dataset, goQuietly: viewHistory.goQuietly, locale, runAnalysis, section, t,
   onSampleOpened: () => navigate('data'), showChart: (request) => { chartRequest.value = request; },
 });
 // Loaded when it is first opened, with the words of all its questions.
@@ -1230,7 +1233,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
     <section ref="importDialogRef" class="import-dialog" role="dialog" aria-modal="true" aria-labelledby="import-preview-title" aria-describedby="import-preview-description" @keydown="handleImportDialogKeydown">
       <div class="results-heading"><div><span class="eyebrow">{{ t('importData') }}</span><h2 id="import-preview-title">{{ t('importPreview') }}</h2></div><button class="icon-close" :aria-label="t('cancel')" @click="cancelImport"><AppIcon name="close" /></button></div>
       <p id="import-preview-description" class="preview-summary">{{ pendingDataset.name }} · {{ pendingDataset.rows.length }} {{ t('rows') }} · {{ pendingDataset.variables.length }} {{ t('variables') }}</p>
-      <label v-if="pendingDataset.importMetadata?.availableSheets?.length > 1" class="import-sheet-select">{{ t('excelSheet') }} <select :value="pendingDataset.importMetadata.sheet" @change="changeImportSheet($event.target.value)"><option v-for="sheet in pendingDataset.importMetadata.availableSheets" :key="sheet" :value="sheet">{{ sheet }}</option></select></label>
+      <label v-if="pendingDataset.importMetadata?.availableSheets?.length > 1" class="import-sheet-select">{{ t('excelSheet') }} <select :value="pendingDataset.importMetadata.sheet" :disabled="importSettingsBusy" @change="changeImportSheet($event.target.value)"><option v-for="sheet in pendingDataset.importMetadata.availableSheets" :key="sheet" :value="sheet">{{ sheet }}</option></select></label>
       <details class="import-settings">
         <summary>{{ t('importSettings') }}</summary>
         <div v-if="['csv','csv2','tsv','tab','txt'].includes(importFileExtension)" class="import-reader-controls">

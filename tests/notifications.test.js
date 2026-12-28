@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { confirmDialog, dismissToast, notify, useNotifications } from '../src/composables/useNotifications.js';
+import { confirmDialog, dismissToast, holdToast, notify, useNotifications } from '../src/composables/useNotifications.js';
 
 const { state } = useNotifications();
 
@@ -25,4 +25,21 @@ test('confirmDialog resolves with the answer and a new dialog cancels the open o
   state.dialog.resolve(true);
   assert.equal(await second, true);
   assert.equal(state.dialog, null);
+});
+
+test('a toast stays while the pointer is on it or the focus is in it, also when it is shown again', (context) => {
+  context.mock.timers.enable({ apis: ['setTimeout'] });
+  const id = notify('Kept', { timeout: 100 });
+  const shown = () => state.toasts.some((toast) => toast.id === id);
+  holdToast(id, 'pointer', true);
+  holdToast(id, 'focus', true);
+  holdToast(id, 'focus', false);
+  context.mock.timers.tick(200);
+  assert.ok(shown(), 'the pointer is still on it');
+  notify('Kept', { timeout: 100 });
+  context.mock.timers.tick(200);
+  assert.ok(shown(), 'a repeat does not start the time');
+  holdToast(id, 'pointer', false);
+  context.mock.timers.tick(200);
+  assert.ok(!shown());
 });

@@ -1,45 +1,56 @@
 <script setup>
 // Settings of "Join another file": the file, which columns say that two rows belong together, and which rows stay.
-import { computed, ref } from 'vue';
+import { computed, onBeforeUnmount, ref } from 'vue';
 import { encodingChoices, importNotes, naTextNote, reshapeText } from '../../i18n/data-reshape.js';
 import { readData } from '../../services/read-data.js';
 
-const params = defineModel({ type: Object, required: true }); // { other, keys: [[id, id]], keep }
+const params = defineModel({ type: Object, required: true }); // { other, keys: [[id, id]], keep, reading }
 const props = defineProps({ locale: { type: String, required: true }, dataset: { type: Object, required: true } });
 const T = computed(() => reshapeText(props.locale));
-const busy = ref(false);
+const busy = computed(() => Boolean(params.value.reading)); // while it is read, nothing can be joined
 const problem = ref('');
+const input = ref(null);
 let file = null;
 let options = {}; // of the reader, for this file
+let request = 0; // only the file asked for last counts
 const set = (patch) => { params.value = { ...params.value, ...patch }; };
 
-async function open(change = {}) {
+const NO_FILE = { other: null, keys: [['', '']] };
+async function open(change = {}, before = {}) {
+  const mine = ++request;
   options = { ...options, ...change };
-  busy.value = true;
+  set({ ...before, reading: true });
   problem.value = '';
   try {
     const other = await readData(file, options, { locale: props.locale });
+    if (mine !== request) return;
     // Columns with the same name probably mean the same: an ID first.
     const same = props.dataset.variables.flatMap((variable) => { const partner = other.variables.find(({ name }) => name.trim().toLowerCase() === variable.name.trim().toLowerCase()); return partner ? [[variable, partner]] : []; });
     const [found] = [...same].sort(([a], [b]) => (b.role === 'id') - (a.role === 'id'));
-    set({ other, keys: [found ? found.map(({ id }) => id) : ['', '']] });
+    set({ other, reading: false, keys: [found ? found.map(({ id }) => id) : ['', '']] });
   } catch (error) {
-    set({ other: null, keys: [['', '']] });
+    if (mine !== request) return;
+    set({ ...NO_FILE, reading: false });
+    if (input.value) input.value.value = ''; // the same file can be chosen again once it is put right
     problem.value = `${T.value('cannotRead')} (${error.message})`;
-  } finally { busy.value = false; }
+  }
 }
 function choose(event) {
   [file] = event.target.files;
   options = {};
-  if (file) open();
+  if (file) open({}, NO_FILE);
 }
+onBeforeUnmount(() => {
+  request += 1;
+  if (busy.value) set({ ...NO_FILE, reading: false });
+});
 const setKey = (at, side, id) => set({ keys: params.value.keys.map((pair, i) => (i === at ? pair.map((old, j) => (j === side ? id : old)) : pair)) });
 </script>
 
 <template>
   <div class="transform-field">
     <label for="reshape-file">{{ T('otherFile') }}</label>
-    <input id="reshape-file" class="transform-input" type="file" accept=".csv,.csv2,.tsv,.tab,.txt,.json,.yaml,.yml,.xlsx,.sas7bdat,.xpt,.sav,.zsav,.por,.dta" @change="choose">
+    <input id="reshape-file" ref="input" class="transform-input" type="file" accept=".csv,.csv2,.tsv,.tab,.txt,.json,.yaml,.yml,.xlsx,.sas7bdat,.xpt,.sav,.zsav,.por,.dta" @change="choose">
     <p v-if="busy" class="transform-note" role="status">{{ T('reading') }}</p>
     <p v-else-if="problem" class="transform-problem" role="alert">{{ problem }}</p>
     <p v-else class="transform-note">{{ T('fileNote') }}</p>

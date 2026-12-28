@@ -224,3 +224,24 @@ test('ordinal regression and a regression with an interaction: examples with mad
   await expect(page.locator('.results-card')).toContainText('Does the effect of treatment depend on sex?', { timeout: 20000 });
   expect(requests).toEqual([]);
 });
+
+test('a long table of a result is printed whole', async ({ page }) => {
+  await serveSamples(page);
+  await page.goto('/');
+  await selectAnalysis(page, 'meta-influence');
+  await loadExample(page, 'meta-influence-sample');
+  await confirmDownload(page);
+  await page.locator('.run-button').click();
+  const table = page.locator('.result-figure-table').filter({ has: page.locator('.paper-table-more') }).first();
+  await expect(table.locator('tbody tr')).toHaveCount(20, { timeout: 15000 });
+  // The browser's own print.
+  const printed = await page.evaluate(async () => { window.dispatchEvent(new Event('beforeprint')); await Promise.resolve(); return Math.max(...[...document.querySelectorAll('.paper-table tbody')].map((body) => body.rows.length)); });
+  expect(printed).toBeGreaterThan(25);
+  await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
+  await expect(table.locator('tbody tr')).toHaveCount(20);
+  // The app's: all rows are there when the page is taken.
+  await page.evaluate(() => { window.print = () => { window.__rows = Math.max(...[...document.querySelectorAll('.paper-table tbody')].map((body) => body.rows.length)); }; });
+  await page.locator('.result-export-button').click();
+  await page.locator('[data-export="print"]').click();
+  await expect.poll(() => page.evaluate(() => window.__rows)).toBe(printed);
+});

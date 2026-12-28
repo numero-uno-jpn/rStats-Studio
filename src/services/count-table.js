@@ -40,6 +40,13 @@ export function readNumber(value) {
   return /^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(text) ? Number(text) : NaN;
 }
 
+/** As readNumber, for one number typed in the language of the screen: "1,5" where the comma is the decimal sign. */
+export function readDecimal(value, locale) {
+  const text = plainText(value);
+  const comma = (1.5).toLocaleString(locale).includes(',') && /^[+-]?\d*,\d+$/.test(text);
+  return readNumber(comma ? text.replace(',', '.') : text);
+}
+
 /** { value, problem }: a count to keep. problem: 'notNumber' and 'notWhole' leave the cell empty, 'range' moves to the limit. */
 export function readCount(value) {
   const number = readNumber(value);

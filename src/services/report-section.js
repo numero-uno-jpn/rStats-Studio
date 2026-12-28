@@ -77,7 +77,7 @@ export function reportSection(record, { dataset, locale }) {
 /** The report of one card alone: its title is the title of the report. `captured`: its figures (ReportFigureCapture). */
 export function singleReport(record, { dataset, locale, captured }) {
   const section = reportSection(record, { dataset, locale });
-  if (captured) Object.assign(section.snapshot, { figures: captured.figures, figuresSkipped: captured.skipped });
+  if (captured) Object.assign(section.snapshot, { figures: captured.figures, figuresSkipped: captured.skipped, figuresFailed: captured.failed });
   return {
     title: section.title,
     single: true,

@@ -168,10 +168,16 @@ export function useWorkSession(ctx) {
       scheduleAutosave();
     }
   }
-  const loadWork = (meta, options) => whileOpening(() => loadWorkNow(meta, options));
+  // Of works and files chosen one after another, the last one counts, whichever is read first.
+  let request = 0;
+  function loadWork(meta, options) {
+    const mine = ++request;
+    return whileOpening(() => loadWorkNow(meta, { ...options, isLast: () => mine === request }));
+  }
   // The list entry is read again with the contents: another tab may have saved the work since the list was shown.
-  async function loadWorkNow({ id }, { quiet = false } = {}) {
+  async function loadWorkNow({ id }, { quiet = false, isLast }) {
     const { meta, project: saved } = await getWork(id);
+    if (!isLast()) return false;
     const project = parseProjectSnapshot(saved);
     loading = true;
     try {
@@ -183,6 +189,7 @@ export function useWorkSession(ctx) {
     setWork({ id: meta.id, name: meta.name, time: meta.savedAt, auto: Boolean(meta.autosave) });
     dirty.value = false;
     if (!quiet) notify(fill(copy.value.resumed, { name: meta.name }), { tone: 'success' });
+    return true;
   }
 
   /** Whether the work may be replaced by `name`: asked only when it has changes that are saved nowhere. */
@@ -196,7 +203,7 @@ export function useWorkSession(ctx) {
   async function resumeWork(meta) {
     if (!(await mayReplace(meta.name))) return false;
     try {
-      await loadWork(meta);
+      if (!(await loadWork(meta))) return false;
       resumeOpen.value = false;
       return true;
     } catch (error) {
@@ -273,8 +280,9 @@ export function useWorkSession(ctx) {
   // `read` gives { name, load } or null; the work is replaced only by load(), after the question about unsaved changes.
   const startFromFile = (read) => whileOpening(() => startFromFileNow(read));
   async function startFromFileNow(read) {
+    const mine = ++request;
     const file = await read();
-    if (!file || !(await mayReplace(file.name))) return false;
+    if (!file || mine !== request || !(await mayReplace(file.name))) return false;
     loading = true;
     let loaded = false;
     try {

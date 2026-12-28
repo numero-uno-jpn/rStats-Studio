@@ -81,3 +81,14 @@ test('levelComparator puts defined levels first, in order, then the fallback ord
   assert.deepEqual([3, 1, 2].sort(levelComparator(['2'], (a, b) => a - b)), [2, 1, 3]);
   assert.deepEqual([3, 1, 2].sort(levelComparator(null, (a, b) => a - b)), [1, 2, 3]);
 });
+
+test('a range of missing values without ends is refused: it does not mean 0', () => {
+  for (const missingRange of [{ low: null, high: null }, { low: '', high: ' ' }, {}]) {
+    const invalid = dataset();
+    invalid.variables[0].missingRange = missingRange;
+    assert.equal(validateDataset(invalid).length, 1, JSON.stringify(missingRange));
+  }
+  const text = dataset();
+  text.variables[0].missingRange = { low: '-99', high: '-90' };
+  assert.deepEqual(validateDataset(text), []);
+});

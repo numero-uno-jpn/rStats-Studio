@@ -8,6 +8,7 @@ const REPEAT_COOLDOWN_MS = 2000;
 
 const state = reactive({ toasts: [], dialog: null });
 const timers = new Map();
+const held = new Map(); // id -> what holds it: 'pointer', 'focus'
 const recentlyClosed = new Map(); // key -> time it was closed
 let nextId = 1;
 
@@ -15,7 +16,7 @@ const toastKey = (message, tone) => tone + '\u0000' + message;
 
 function schedule(toast) {
   clearTimeout(timers.get(toast.id));
-  if (toast.timeout > 0) timers.set(toast.id, setTimeout(() => dismissToast(toast.id), toast.timeout));
+  if (toast.timeout > 0 && !held.get(toast.id)?.size) timers.set(toast.id, setTimeout(() => dismissToast(toast.id), toast.timeout));
 }
 
 /**
@@ -45,16 +46,19 @@ export function dismissToast(id) {
   if (index < 0) return;
   clearTimeout(timers.get(id));
   timers.delete(id);
+  held.delete(id);
   recentlyClosed.set(state.toasts[index].key, Date.now());
   state.toasts.splice(index, 1);
 }
 
-/** Pause a toast's timer while it is hovered or focused (it closes again afterwards). */
-export function holdToast(id, holding) {
+/** Pause a toast's timer while the pointer is on it or the focus is in it (`by`: 'pointer' | 'focus'); without both it closes again. */
+export function holdToast(id, by, holding) {
   const toast = state.toasts.find((item) => item.id === id);
   if (!toast) return;
-  if (holding) clearTimeout(timers.get(id));
-  else schedule(toast);
+  const holders = held.get(id) ?? new Set();
+  if (holding) holders.add(by); else holders.delete(by);
+  held.set(id, holders);
+  schedule(toast);
 }
 
 /**

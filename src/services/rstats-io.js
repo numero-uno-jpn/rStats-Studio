@@ -1,3 +1,4 @@
+import { isReservedName } from '../data/reserved-names.js';
 import { defaultNumericRole } from './column-role.js';
 import { parseJson, readTableOf } from './pasted-data.js';
 import { readYaml } from './yaml.js';
@@ -114,7 +115,7 @@ export function makeVariables(parsed, kind, options = {}) {
   const used = new Set();
   const uniqueName = (raw, index) => {
     const base = String(raw || 'Variable ' + (index + 1)).trim() || 'Variable ' + (index + 1);
-    let name = base === '__rowId' ? 'source___rowId' : base;
+    let name = isReservedName(base) ? 'source_' + base : base;
     let suffix = 2;
     while (used.has(name)) name = base + '_' + suffix++;
     used.add(name);

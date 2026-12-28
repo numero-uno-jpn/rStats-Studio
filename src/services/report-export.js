@@ -15,6 +15,17 @@ const reportLabels = {
   'pt-BR': { report:'Relatório de pesquisa',analysis:'Análise',noResult:'Não há resultado salvo para este bloco.',contents:'Sumário',dataset:'Conjunto de dados',name:'Nome',revision:'Revisão',rows:'Linhas',variables:'Variáveis',introduction:'Introdução',result:'Resultado',comment:'Comentário',options:'Configurações da análise',provenance:'Informações de reprodutibilidade',datasetRevision:'Revisão do conjunto de dados',engine:'Mecanismo',runAt:'Data da execução',created:'Criado',locale:'Idioma',printHint:'Para criar um PDF, abra a caixa de impressão do navegador e escolha “Salvar como PDF”.',plotNote:'Os dados dos gráficos são preservados no relatório e no Notebook; um ou mais formatos não puderam ser exibidos neste HTML.',figuresSkipped:'Figuras omitidas por serem grandes demais para o relatório: {n}. Elas continuam no Notebook.' },
 };
 
+const figuresFailed = {
+  en: 'Figures left out because they could not be drawn: {n}.',
+  ja: '描けなかったため入れなかった図: {n} 個。',
+  zh: '因无法绘制而未放入报告的图: {n} 个。',
+  ko: '그릴 수 없어서 제외한 그림: {n}개.',
+  es: 'Figuras omitidas porque no se pudieron dibujar: {n}.',
+  de: 'Abbildungen, die nicht gezeichnet werden konnten und daher fehlen: {n}.',
+  fr: 'Figures omises car elles n’ont pas pu être tracées : {n}.',
+  'pt-BR': 'Figuras omitidas porque não puderam ser desenhadas: {n}.',
+};
+
 function escapeHtml(value) {
   return String(value ?? '').replace(/[&<>"']/g, (character) => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
@@ -152,9 +163,8 @@ function renderSection({ section, number, level }, locale, labels) {
   const open = `<section class="report-section${level > 1 ? ' report-part' : ''}" id="${escapeHtml(reportSectionId(section))}">`;
   if (Array.isArray(snapshot.figures)) {
     const figures = snapshot.figures.map((figure) => '<figure class="report-plot"><figcaption>' + escapeHtml(figure.title) + '</figcaption>' + drawingOf(figure) + '</figure>').join('');
-    const skippedNote = snapshot.figuresSkipped > 0
-      ? '<p class="plot-note">' + escapeHtml(labels.figuresSkipped.replace('{n}', snapshot.figuresSkipped)) + '</p>'
-      : '';
+    const note = (text, n) => (n > 0 ? '<p class="plot-note">' + escapeHtml(text.replace('{n}', n)) + '</p>' : '');
+    const skippedNote = note(labels.figuresSkipped, snapshot.figuresSkipped) + note(figuresFailed[locale] ?? figuresFailed.en, snapshot.figuresFailed);
     return open + heading
       + result + figures + comment + options + code + provenance + skippedNote + '</section>';
   }

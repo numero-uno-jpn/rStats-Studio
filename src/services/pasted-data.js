@@ -1,5 +1,6 @@
 // Data pasted as text (docs/UI_SPECIFICATION.ja.md §77): which of CSV, TSV, JSON and YAML it is, and JSON or YAML as a table.
 // The table has the form of the file readers, so that the rest of the import is the same (services/rstats-io.js).
+import { limitsOf } from './limits.js';
 import { readYaml } from './yaml.js';
 
 const isObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
@@ -32,7 +33,7 @@ function cellCounts(text, separator, limit = 50) {
 export function separatorOf(text) {
   const found = ['\t', ',', ';'].map((separator) => {
     const counts = cellCounts(text, separator);
-    return { separator, first: counts[0] ?? 1, least: Math.min(...counts), even: new Set(counts).size === 1 };
+    return { separator, first: counts[0] ?? 1, least: limitsOf(counts)[0], even: new Set(counts).size === 1 };
   });
   const everywhere = found.filter(({ least }) => least > 1);
   // "1,5;2,5": both are in every line, but the header tells how many columns there are.
@@ -66,7 +67,7 @@ function fromRecords(records) {
 function fromLists(lists, header) {
   const first = header ?? lists[0];
   const named = Boolean(header) || (lists.length > 1 && first.every((name) => typeof name === 'string'));
-  const width = Math.max(0, ...lists.map((list) => list.length), first.length);
+  const width = limitsOf([0, first.length], lists.map((list) => list.length))[1];
   const body = !header && named ? lists.slice(1) : lists;
   const cell = (value) => (value && typeof value === 'object' ? JSON.stringify(value) : value ?? null);
   return width ? {

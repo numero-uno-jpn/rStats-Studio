@@ -22,7 +22,10 @@ let version = 0;
 
 async function draw() {
   const current = ++version;
-  Plot ??= await import('@observablehq/plot');
+  try { Plot ??= await import('@observablehq/plot'); } catch (error) {
+    if (current === version && host.value) host.value.textContent = error?.message || String(error);
+    return;
+  }
   if (current === version) inPageTurn(drawNow);
 }
 function drawNow() {

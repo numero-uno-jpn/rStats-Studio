@@ -14,7 +14,8 @@ let opener = null;
 
 watch(() => state.dialog, async (dialog) => {
   if (dialog) {
-    opener = document.activeElement;
+    // A question that takes the place of another goes back to where the first one was asked.
+    if (!element.value?.open) opener = document.activeElement;
     await nextTick();
     if (!element.value?.open) element.value?.showModal();
     // Start on the safe choice.

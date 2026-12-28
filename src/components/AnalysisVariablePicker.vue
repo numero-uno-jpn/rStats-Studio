@@ -125,8 +125,8 @@ function onTriggerKeydown(event) {
   }
   if (key === 'ArrowDown') { event.preventDefault(); moveActive(1); }
   else if (key === 'ArrowUp') { event.preventDefault(); moveActive(-1); }
-  else if (key === 'Home') { event.preventDefault(); activeIndex.value = -1; moveActive(1); }
-  else if (key === 'End') { event.preventDefault(); activeIndex.value = options.value.length; moveActive(-1); }
+  else if (key === 'Home') { event.preventDefault(); activeIndex.value = options.value.findIndex((option) => !option.disabled); }
+  else if (key === 'End') { event.preventDefault(); activeIndex.value = options.value.findLastIndex((option) => !option.disabled); }
   else if (key === 'Enter' || key === ' ') { event.preventDefault(); choose(options.value[activeIndex.value]); }
   else if (key === 'Escape') { event.preventDefault(); closeList(); }
   else if (key === 'i' || key === 'I') { event.preventDefault(); inspect(options.value[activeIndex.value]); }

@@ -3,6 +3,7 @@
 // here changes its argument. The reshaping, summaries and joins themselves are done by the engine (`core`).
 //
 // Rows or columns left out: the same data (id and rows are kept). The others make other data, with a new id.
+import { isReservedName } from '../../data/reserved-names.js';
 import { formulaName } from '../formula-words.js';
 import { isUserMissing, orderedLevels } from '../data-definitions.js';
 import { defaultNumericRole } from '../column-role.js';
@@ -25,7 +26,7 @@ const keyOf = (row, variables) => JSON.stringify(variables.map((variable) => { c
 /** A name that is not in `used`, which it joins. */
 export function freeName(wanted, used) {
   let name = wanted;
-  for (let i = 2; used.has(name) || name === '__rowId'; i += 1) name = `${wanted}_${i}`;
+  for (let i = 2; used.has(name) || isReservedName(name); i += 1) name = `${wanted}_${i}`;
   used.add(name);
   return name;
 }

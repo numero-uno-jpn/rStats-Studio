@@ -9,7 +9,7 @@ import { followedRowFilters } from '../services/analysis-rows.js';
 import { groupChoices, GROUP_SECTIONS, GROUP_SETTINGS } from '../services/group-choices.js';
 import { usedRows } from '../services/used-rows.js';
 
-const COLUMN_SETTINGS = /(Variables?|Responses|Predictors|LdaGrouping|CaRows|CaColumns|psCovariates|didCovariates)$|^regressionWeights$/;
+const COLUMN_SETTINGS = /(Variables?|Responses|Predictors|LdaGrouping|CaRows|CaColumns|psCovariates|didCovariates)$|^(regressionWeights|glmWeights|glmOffset|coxWeights)$/;
 
 /**
  * Dataset-derived choices for the analysis forms (variable lists by type, levels, Cox survival

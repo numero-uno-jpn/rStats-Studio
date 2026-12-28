@@ -2,6 +2,7 @@
 // data kept with it, and after the work is saved and opened again.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { watch } from 'vue';
 import { notebookApp, withColumn, withoutColumn } from './helpers/notebook-app.js';
 import { createSampleDataset } from '../src/data/sample.js';
 import { createProjectSnapshot, parseProjectSnapshot } from '../src/services/project-file.js';
@@ -206,6 +207,23 @@ test('the queue makes the models first, and a model that fails leaves no card wa
   await new Promise((resolve) => { setTimeout(resolve, 300); });
   assert.equal(app.notebook.analysisHistory.value.some((card) => card.status === 'running'), false);
   assert.notEqual(app.card(means).status, 'latest');
+});
+
+test('a run of the reader stops the queue while it makes a model; the card is calculated after it', async () => {
+  const app = notebookApp();
+  const { means } = await modelAndMeans(app);
+  app.change({ ...app.dataset.value, rowFilter: { expression: 'Age > 50' } });
+  const together = [];
+  const stop = watch(app.notebook.analysisHistory, (cards) => {
+    if (app.notebook.analysisStatus.value === 'running') together.push(...cards.filter((card) => card.status === 'running' && card.id === means.id));
+  }, { flush: 'sync' });
+  app.notebook.enqueueNotebookRecalculations([means.id]);
+  assert.ok(await app.run('descriptives', { analysisVariable: 'age' }), app.error());
+  const until = Date.now() + 5000;
+  while (app.card(means).status !== 'latest' && Date.now() < until) await new Promise((resolve) => { setTimeout(resolve, 5); });
+  stop();
+  assert.equal(together.length, 0);
+  assert.match(shown(app.card(means)), /20\.25/);
 });
 
 test('after the work is saved and opened again, a model can still be used by other analyses', async () => {

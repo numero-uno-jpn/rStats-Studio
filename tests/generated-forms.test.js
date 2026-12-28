@@ -98,6 +98,16 @@ test('a column that is no longer in the data is a problem, not a call with a mis
   assert.equal(resolved.values.x, undefined);
 });
 
+test('a column that is gone is no problem in a field that is not shown', () => {
+  const setupResult = setup('escalc', 'sig-01');
+  const values = { ...setupResult.state.values, measure: 'PLO', 'options.xi': { column: 'v-time' }, 'options.ni': { column: 'v-score' }, 'options.ri': { column: 'v-gone' } };
+  const hidden = resolveCall({ ...setupResult, state: { ...setupResult.state, values }, dataset: study() });
+  assert.deepEqual(hidden.problems, []);
+  assert.deepEqual(hidden.columnIds, ['v-score', 'v-time']);
+  const shown = resolveCall({ ...setupResult, state: { ...setupResult.state, values: { ...values, measure: 'ZCOR' } }, dataset: study() });
+  assert.deepEqual(shown.problems, [{ path: 'options.ri', code: 'columnMissing' }]);
+});
+
 test('a column that is set not to be used is a problem, as a value and in a formula made from the choices', () => {
   const unused = (id) => { const dataset = study(); return { ...dataset, variables: dataset.variables.map((variable) => (variable.id === id ? { ...variable, excluded: true } : variable)) }; };
   const setupResult = setup('tTest', 'sig-01');

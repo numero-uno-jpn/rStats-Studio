@@ -61,6 +61,11 @@ export function latestUndoId() {
   return state.undo[state.undo.length - 1]?.id ?? null;
 }
 
+/** The area of the most recent entry (null when there is none). */
+export function latestUndoDomain() {
+  return state.undo[state.undo.length - 1]?.domain ?? null;
+}
+
 /** Undo one specific entry if it is still the most recent operation (used by "Undo" in toasts). */
 export function undoIfLatest(id) {
   if (state.undo[state.undo.length - 1]?.id !== id) return false;

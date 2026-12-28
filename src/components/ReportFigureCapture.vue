@@ -36,8 +36,15 @@ async function waitForCharts() {
   }
 }
 
-/** Map of record id → { figures: [{ title, svg }], skipped } for the given Notebook records. */
-async function capture(list) {
+// One after another: all are drawn in the same place.
+let last = Promise.resolve();
+function capture(list) {
+  const made = last.then(() => captureNow(list));
+  last = made.catch(() => {});
+  return made;
+}
+/** Map of record id → { figures: [{ title, svg }], skipped (too large), failed (not drawn) } for the given Notebook records. */
+async function captureNow(list) {
   const out = new Map();
   if (!list?.length) return out;
   records.value = list;
@@ -47,15 +54,15 @@ async function capture(list) {
     for (const element of root.value?.querySelectorAll('[data-record-id]') ?? []) {
       const figures = [];
       let skipped = 0;
+      let failed = 0;
       for (const host of element.querySelectorAll('.plot-chart-host')) {
-        if (host.dataset.rendered !== 'true' || !host.firstElementChild) continue;
-        const svg = standaloneChartSvg(host.firstElementChild);
-        if (!svg) continue;
+        const svg = host.dataset.rendered === 'true' && host.firstElementChild ? standaloneChartSvg(host.firstElementChild) : null;
+        if (!svg) { failed += 1; continue; }
         const source = serializeChartSvg(svg).source;
         if (source.length > MAX_FIGURE_CHARS) { skipped += 1; continue; }
         figures.push({ title: svg.getAttribute('aria-label') || '', svg: source });
       }
-      out.set(element.dataset.recordId, { figures, skipped });
+      out.set(element.dataset.recordId, { figures, skipped, failed });
     }
   } finally {
     records.value = [];

@@ -239,6 +239,8 @@ test('Notebook report builder saves and reopens an independent report draft', as
   await expect(dialog).toBeVisible();
   const headerClose = dialog.locator('.report-builder-header').getByRole('button', { name: 'Close' });
   await expect(headerClose).toBeFocused();
+  // Once its figures are there, the report can be saved.
+  await expect(dialog.getByRole('button', { name: 'Save report' })).toBeEnabled({ timeout: 15000 });
   await page.keyboard.press('Shift+Tab');
   await expect(dialog.getByRole('button', { name: 'Save report' })).toBeFocused();
   await page.keyboard.press('Tab');
@@ -2434,6 +2436,26 @@ test('cumulative meta-analysis respects selected study order and displays cumula
   await expect(results).toContainText('研究の順序');
 });
 
+
+test('the order of an ARIMA model is that of the card that is shown', async ({ page }) => {
+  await page.goto('/');
+  await selectAnalysis(page, 'arima');
+  await loadExample(page, 'arima-builtin');
+  const model = page.locator('.arima-results dl dd').first();
+  const run = page.getByRole('button', { name: /Run analysis/ });
+  await run.click();
+  await expect(model).toContainText(',1,', { timeout: 20000 });
+  const first = await model.innerText();
+  await page.locator('#arima-seasonal-d').fill('0');
+  await run.click();
+  const cards = page.locator('#research-notebook .notebook-block-open');
+  await expect(cards).toHaveCount(2, { timeout: 20000 });
+  await expect(model).not.toHaveText(first);
+  const second = await model.innerText();
+  const shown = [];
+  for (const i of [0, 1]) { await cards.nth(i).click(); await page.waitForTimeout(500); shown.push(await model.innerText()); }
+  expect(shown.sort()).toEqual([first, second].sort());
+});
 
 test('ARIMA workflow fits a seasonal model and renders forecast intervals', async ({ page }) => {
   await page.goto('/');

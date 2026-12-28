@@ -5,6 +5,7 @@ import { computed, ref } from 'vue';
 import ColumnResizer from './ColumnResizer.vue';
 import TableOneExportMenu from './TableOneExportMenu.vue';
 import { notify } from '../composables/useNotifications.js';
+import { printing } from '../composables/usePrinting.js';
 import { resultTableText } from '../i18n/result-tables.js';
 import { tableOneLabel } from '../i18n/table-one.js';
 import { imageMatrix, resultMatrix } from '../services/result-table.js';
@@ -21,11 +22,11 @@ const props = defineProps({
 const L = computed(() => tableOneLabel(props.uiLocale));
 const T = computed(() => resultTableText(props.uiLocale));
 const matrix = computed(() => resultMatrix(props.table, props.locale));
-// A long table is folded on the screen; copies and files have every row.
+// A long table is folded on the screen; copies, files and the print have every row.
 const FOLDED_ROWS = 20;
 const open = ref(false);
 const long = computed(() => matrix.value.body.length > FOLDED_ROWS + 5);
-const shownRows = computed(() => (long.value && !open.value ? matrix.value.body.slice(0, FOLDED_ROWS) : matrix.value.body));
+const shownRows = computed(() => (long.value && !open.value && !printing.value ? matrix.value.body.slice(0, FOLDED_ROWS) : matrix.value.body));
 // Spreadsheets and other programs read "-", not the typographic minus.
 const plainMatrix = computed(() => resultMatrix(props.table, props.locale, { minus: '-' }));
 

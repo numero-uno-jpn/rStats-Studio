@@ -15,11 +15,13 @@ const WIDTH = 360;
 const HEIGHT = 130;
 const svg = ref(null);
 const bars = ref([]);
+const problem = ref('');
 let version = 0;
 watch(() => props.numbers, async (numbers) => {
   const current = ++version;
-  const plot = numbers.length ? await loadRStatsPlot() : null;
-  if (current === version) bars.value = plot ? plot.histPlotData(numbers).layers.bars : [];
+  let [made, failure] = [[], ''];
+  try { if (numbers.length) made = (await loadRStatsPlot()).histPlotData(numbers).layers.bars; } catch (error) { failure = error?.message || String(error); }
+  if (current === version) [bars.value, problem.value] = [made, failure];
 }, { immediate: true });
 
 const range = computed(() => (bars.value.length ? [bars.value[0].x0, bars.value.at(-1).x1] : [0, 1]));
@@ -68,7 +70,8 @@ function onKeydown(event, { index, value }) {
         :aria-label="lineLabel(line.index)" :aria-valuenow="line.value" :aria-valuemin="range[0]" :aria-valuemax="range[1]"
         @pointerdown.prevent="start($event, line.index); $event.currentTarget.focus()" @pointermove="drag" @pointerup="dragged = null" @pointercancel="dragged = null" @keydown="onKeydown($event, line)"><span>{{ line.value }}</span></div>
     </div>
-    <div class="value-histogram-ends"><span>{{ range[0] }}</span><span>{{ range[1] }}</span></div>
+    <p v-if="problem" class="value-histogram-problem" role="alert">{{ problem }}</p>
+    <div v-else class="value-histogram-ends"><span>{{ range[0] }}</span><span>{{ range[1] }}</span></div>
   </div>
 </template>
 
@@ -78,6 +81,7 @@ function onKeydown(event, { index, value }) {
 .value-histogram rect { fill: var(--theme-chart-numeric); }
 .value-histogram line { stroke: var(--theme-chart-axis); }
 .value-histogram-ends { display: flex; justify-content: space-between; color: var(--theme-text-secondary); font-size: 13px; font-variant-numeric: tabular-nums; }
+.value-histogram-problem { margin: 0; color: var(--theme-text-secondary); font-size: 13px; }
 .value-histogram-cut { position: absolute; top: 0; bottom: 0; width: 24px; margin-left: -12px; cursor: ew-resize; touch-action: none; }
 .value-histogram-cut::before { position: absolute; top: 20px; bottom: 0; left: 11px; width: 2px; background: var(--theme-text-primary); content: ''; }
 .value-histogram-cut span { position: absolute; top: 0; left: 50%; padding: 0 5px; transform: translateX(-50%); border-radius: 4px; background: var(--theme-text-primary); color: var(--theme-bg-primary); font-size: 13px; font-weight: 700; line-height: 20px; white-space: nowrap; }

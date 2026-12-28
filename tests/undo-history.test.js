@@ -48,3 +48,23 @@ test('a domain can be reset and seeded (project load)', () => {
   resetUndoDomain('a');
   assert.equal(state.undo.filter((entry) => entry.domain === 'a').length, 0);
 });
+
+test('edits of the grid with something else between them are undone one by one', async () => {
+  const { notebookApp } = await import('./helpers/notebook-app.js');
+  const app = notebookApp();
+  const first = app.dataset.value.variables[0].name;
+  const value = () => app.dataset.value.rows[0][first];
+  const before = value();
+  const type = (text) => app.editing.commitDatasetChange({ ...app.dataset.value, rows: app.dataset.value.rows.map((row, i) => (i ? row : { ...row, [first]: text })) }, { historyGroup: 'worksheet' });
+  type('one');
+  registerUndoDomain('between', { undo: () => {}, redo: () => {} });
+  recordUndo({ domain: 'between', label: 'title' });
+  type('two');
+  type('three'); // at once after the one before: the same step
+  undo();
+  assert.equal(value(), 'one');
+  undo();
+  assert.equal(value(), 'one');
+  undo();
+  assert.equal(value(), before);
+});

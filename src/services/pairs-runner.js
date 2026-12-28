@@ -39,7 +39,8 @@ export function createPairsRunner(onCell) {
   }
   const failed = (message) => ({ error: message });
   function start() {
-    const started = new Worker(new URL('../workers/pairs.worker.js', import.meta.url), { type: 'module' });
+    let started;
+    try { started = new Worker(new URL('../workers/pairs.worker.js', import.meta.url), { type: 'module' }); } catch { inPage = true; return; }
     let ready = false;
     const giveUp = () => { inPage = true; stop(); next(); };
     started.onmessage = ({ data }) => {
@@ -76,8 +77,8 @@ export function createPairsRunner(onCell) {
     const job = wanted.find(({ key }) => !cells.has(key));
     if (!job) return;
     active = job;
+    if (!inPage && !worker) start();
     if (inPage) { void calculateHere(job); return; }
-    if (!worker) start();
     for (const variable of [job.a, job.b]) {
       if (!variable || sent.has(variable.name)) continue;
       worker.postMessage({ column: variable.name, values: rows.map((row) => row[variable.name]) });

@@ -414,7 +414,8 @@ function highlightMatches() {
       if (!text.toLocaleLowerCase().includes(query)) return;
       cell.classList.add('worksheet-search-hit');
       highlightedCells.push(cell);
-      matches.push({ x: index + 1, y, row: y + 1, column: titleOf(variable), value: text });
+      // One in a row that a filter under the headers hides cannot be gone to.
+      if (isShown(worksheetInstance, y)) matches.push({ x: index + 1, y, row: y + 1, column: titleOf(variable), value: text });
     });
   });
   return matches;
@@ -489,7 +490,9 @@ async function mountGrid({ keepPlace = false } = {}) {
   if (!element) return;
   const request = ++mountVersion;
   if (!jspreadsheetPromise) jspreadsheetPromise = import('jspreadsheet-ce');
-  const library = await jspreadsheetPromise;
+  let library;
+  // The app says that a part is missing (useWorkSession.js); the next change of the columns tries again.
+  try { library = await jspreadsheetPromise; } catch { jspreadsheetPromise = null; return; }
   if (request !== mountVersion || !element.isConnected) return;
   jspreadsheet = library.default || library;
   const place = keepPlace && worksheetInstance?.content ? [worksheetInstance.content.scrollLeft, worksheetInstance.content.scrollTop] : null;

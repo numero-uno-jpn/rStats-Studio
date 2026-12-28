@@ -10,13 +10,19 @@ const localeFiles = import.meta.glob('/node_modules/@numero-uno-jpn/rstats-ui/lo
 const UI_LOCALES = { zh: 'zh-Hans' };
 export const uiLocale = (locale) => UI_LOCALES[locale] ?? locale;
 
+/** Keeps what is loaded; a load that failed is tried again the next time. */
+function keep(cache, key, loading) {
+  cache.set(key, loading);
+  loading.catch(() => { if (cache.get(key) === loading) cache.delete(key); });
+}
+
 const manifests = new Map();
 /** The metadata of one area (`tests`, `emmeans`, …), as `metadata/<area>.json`. */
 export function loadUiManifest(area) {
   if (!manifests.has(area)) {
     const load = metadataFiles[`/node_modules/@numero-uno-jpn/rstats-ui/metadata/${area}.json`];
     if (!load) throw new Error(`rstats-ui has no metadata for the area "${area}"`);
-    manifests.set(area, load());
+    keep(manifests, area, load());
   }
   return manifests.get(area);
 }
@@ -33,7 +39,7 @@ function loadResource(locale, name) {
   const key = `${locale}/${name}`;
   if (!resources.has(key)) {
     const load = localeFiles[`/node_modules/@numero-uno-jpn/rstats-ui/locales/${key}.json`];
-    resources.set(key, load ? load().then(withAppName) : Promise.resolve(null));
+    keep(resources, key, load ? load().then(withAppName) : Promise.resolve(null));
   }
   return resources.get(key);
 }
@@ -46,7 +52,7 @@ export function loadUiTranslator(locale, area) {
   if (!translators.has(key)) {
     const names = [area, 'renderer'];
     const tags = tag === 'en' ? ['en'] : ['en', tag];
-    translators.set(key, Promise.all(tags.flatMap((item) => names.map((name) => loadResource(item, name))))
+    keep(translators, key, Promise.all(tags.flatMap((item) => names.map((name) => loadResource(item, name))))
       .then((loaded) => createUiTranslator(createUiLocalizationCatalog(...loaded.filter(Boolean)), tag)));
   }
   return translators.get(key);

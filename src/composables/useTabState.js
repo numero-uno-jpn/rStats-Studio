@@ -199,6 +199,11 @@ export function useTabState(ctx) {
     else if (reloadKey || event.key === 'F5') reloadBegins();
   }
   function onPointerdown() { startOver = false; }
+  // Still here some time after the question was answered (the first timer waits for the answer): it was "cancel", and leaving
+  // later is not starting over.
+  function onBeforeUnload() {
+    if (startOver) setTimeout(() => setTimeout(() => { startOver = false; }, 5000), 0);
+  }
   function onHide() {
     if (startOver) {
       ready = false;
@@ -210,12 +215,14 @@ export function useTabState(ctx) {
   }
   window.addEventListener('keydown', onKeydown, true);
   window.addEventListener('pointerdown', onPointerdown, true);
+  window.addEventListener('beforeunload', onBeforeUnload);
   window.addEventListener('pagehide', onHide);
   // The development server reloads the page by itself after some changes of the code.
   import.meta.hot?.on('vite:beforeFullReload', reloadBegins);
   onBeforeUnmount(() => {
     window.removeEventListener('keydown', onKeydown, true);
     window.removeEventListener('pointerdown', onPointerdown, true);
+    window.removeEventListener('beforeunload', onBeforeUnload);
     window.removeEventListener('pagehide', onHide);
     clearTimeout(viewTimer);
     clearTimeout(projectTimer);

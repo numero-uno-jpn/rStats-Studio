@@ -79,6 +79,8 @@ function hide() {
 }
 function onKeydown(event) {
   if (event.key !== 'Escape') return;
+  // The panes behind it stay; a dialog it is in closes with it, since the tip comes with the focus.
+  if (!row.value?.closest('dialog')) event.preventDefault();
   hide();
 }
 function soon(action, wait) { clearTimeout(timer); timer = setTimeout(action, wait); }

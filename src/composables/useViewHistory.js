@@ -15,6 +15,8 @@ export function useViewHistory({ analysisHistory, analysisResult, analysisStatus
   let returning = false;
   let stopScrolling = () => {};
   let leftChart = null;
+  let shownBefore = null; // the view the user is in, while the app itself goes through others (goQuietly)
+  let quiet = false;
   // Of the view that is left: the direct input changes the setting just before the view.
   let source = contingencySource.value;
   watch(contingencySource, (value) => { source = value; }, { flush: 'post' });
@@ -80,11 +82,14 @@ export function useViewHistory({ analysisHistory, analysisResult, analysisStatus
   // At once, while the view that is left is still on the page.
   watch(section, (id, before) => {
     stopScrolling();
+    if (quiet) return;
+    const from = shownBefore ?? before;
+    shownBefore = null;
     if (!ready || returning) return;
-    write(leave(before));
+    write(leave(from));
     write({ section: id, source: contingencySource.value }, 'pushState');
   }, { flush: 'sync' });
-  watch(() => analysisResult.value?.id, () => { if (ready) write(shown()); });
+  watch(() => analysisResult.value?.id, () => { if (ready && !shownBefore) write(shown()); });
 
   function onPopState({ state }) {
     const entry = state?.[MARK];
@@ -96,6 +101,13 @@ export function useViewHistory({ analysisHistory, analysisResult, analysisStatus
       open.dispatchEvent(new Event('cancel', { cancelable: true }));
       return;
     }
+    // The windows that are not <dialog> elements (settings, import, report) close as with Esc.
+    const modal = [...document.querySelectorAll('[role="dialog"][aria-modal="true"]')].at(-1);
+    if (modal) {
+      write(shown(), 'pushState');
+      modal.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+      return;
+    }
     if (entry.section === section.value) return;
     leave(section.value);
     returning = true;
@@ -104,10 +116,18 @@ export function useViewHistory({ analysisHistory, analysisResult, analysisStatus
   window.addEventListener('popstate', onPopState);
   onBeforeUnmount(() => { stopScrolling(); window.removeEventListener('popstate', onPopState); });
 
+  /** The app goes to another view for a moment and back (the models of an example): no step of the user's. */
+  function goQuietly(id) {
+    shownBefore ??= section.value;
+    quiet = true;
+    try { section.value = id; } finally { quiet = false; }
+    if (id === shownBefore) shownBefore = null;
+  }
+
   /** Once the state from before a reload is back. */
   function start() {
     ready = true;
     write(shown());
   }
-  return { returnToAnalysis, start };
+  return { goQuietly, returnToAnalysis, start };
 }

@@ -130,3 +130,65 @@ test('text that begins with "=" is text, in the sheet too', async ({ page }) => 
   await edit(page, 1, 1, '=abc');
   await expectRows(page, ['=A2,1', '=abc,2', 'C,3']);
 });
+
+test('the search lists only the rows that a filter under the headers shows', async ({ page }) => {
+  await load(page, 'g,x\nA,1\nB,11\nA,12\nB,4\n');
+  const search = async () => { await page.locator('.worksheet-search-input').fill('1'); await page.keyboard.press('Enter'); };
+  await search();
+  const list = page.locator('dialog[open]');
+  await expect(list).toContainText('11');
+  await page.keyboard.press('Escape');
+  await page.locator('.worksheet-host thead tr').nth(1).locator('td[data-x="1"]').dblclick();
+  await page.locator('.jdropdown-item').filter({ hasText: 'A' }).first().click();
+  await page.keyboard.press('Escape');
+  await page.locator('.jdropdown-backdrop').click({ force: true, timeout: 1000 }).catch(() => {});
+  await expect.poll(() => shown(page)).toEqual(['A,1', 'A,12']);
+  await search();
+  await expect(list).toContainText('12');
+  await expect(list).not.toContainText('11');
+});
+
+test('the order of the categories can be reset also when there are too many to list', async ({ page }) => {
+  await load(page, `g,x\n${Array.from({ length: 51 }, (_, i) => `c${i + 10},${i}`).join('\n')}\n`);
+  await page.locator('.column-overview .column-overview-item').first().click();
+  const details = page.locator('dialog.variable-inspector');
+  await expect(details.locator('.level-order-list')).toHaveCount(0);
+  await details.getByLabel('Value treated as missing').fill('c60');
+  await details.getByRole('button', { name: 'Add', exact: true }).click();
+  await details.getByRole('button', { name: 'c10: drag to reorder' }).focus();
+  await page.keyboard.press('Alt+ArrowDown');
+  const levels = async () => (await project(page)).dataset.variables[0].levels?.length ?? 0;
+  await expect.poll(levels).toBe(50);
+  await details.getByRole('button', { name: 'Remove: c60' }).click();
+  await expect(details.locator('.level-order-list')).toHaveCount(0);
+  await details.locator('.level-order-reset').click();
+  await expect.poll(levels).toBe(0);
+  await expect(details.locator('.level-order-reset')).toHaveCount(0);
+});
+
+test('the range of missing values takes the decimal comma of the language', async ({ page }) => {
+  await load(page, 'x\n1\n1.7\n2.4\n3\n');
+  await page.locator('.settings-button').click();
+  await page.locator('#settings-locale').selectOption('de');
+  await page.locator('.settings-dialog .button-primary').click();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+  await page.locator('.column-overview .column-overview-item').first().click();
+  const details = page.locator('dialog.variable-inspector');
+  await details.locator('[id$="-range-low"]').fill('1,5');
+  await details.locator('[id$="-range-high"]').fill('2,5');
+  await details.locator('[id$="-range-high"]').locator('xpath=../../button[1]').click();
+  await expect.poll(async () => (await project(page)).dataset.variables[0].missingRange).toEqual({ low: 1.5, high: 2.5 });
+  await expect(details.locator('.variable-user-missing-count')).toHaveText('2');
+});
+
+test('a row filter that was typed and not applied does not stay beside other data', async ({ page }) => {
+  await load(page, CSV);
+  const field = page.locator('#analysis-row-filter-input');
+  await field.fill('y > 10');
+  await edit(page, 1, 0, 'C');
+  await expect(field).toHaveValue('y > 10');
+  await page.locator('input[data-kind="data"]').first().setInputFiles({ name: 'e.csv', mimeType: 'text/csv', buffer: Buffer.from('x,y\n1,2\n3,4\n') });
+  await page.getByRole('button', { name: 'Import data' }).last().click();
+  await expect(page.locator('.import-dialog')).toHaveCount(0);
+  await expect(field).toHaveValue('');
+});

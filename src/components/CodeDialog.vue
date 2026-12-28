@@ -32,7 +32,7 @@ const reasons = computed(() => Object.entries(code.value?.reasons ?? {}));
 const holds = computed(() => !(code.value?.rWithData && include.value) && (hasNumbers(code.value?.js) || hasNumbers(code.value?.r)));
 const missing = computed(() => reasons.value.reduce((sum, [, count]) => sum + count, 0));
 
-watch(() => props.open, async (open) => {
+watch([() => props.open, () => props.record?.id], async ([open]) => {
   if (open) {
     opening += 1;
     const mine = opening;
@@ -42,8 +42,9 @@ watch(() => props.open, async (open) => {
     const made = codeToCheck(record);
     preparing.value = made?.data === 'many';
     saveWhenReady.value = false;
-    code.value = made?.data === 'few' ? await withData(record, made) : made;
+    const first = made?.data === 'few' ? await withData(record, made) : made;
     if (stopped()) return;
+    code.value = first;
     include.value = true;
     side.value = 'r';
     said.value = { of: '', key: '' };

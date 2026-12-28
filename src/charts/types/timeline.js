@@ -69,7 +69,7 @@ export async function data({ data, xVariable, groupVariable, columnVariables = [
       const measured = series.filter(({ y }) => y !== null);
       if (!measured.length) continue;
       names.push(group);
-      points.push(...(options.timeGaps ? series : measured));
+      for (const point of options.timeGaps ? series : measured) points.push(point);
       if (options.timeTrend !== 'none') trends.push(...(await trendOf(measured, options)).map((point) => ({ ...point, group })));
     }
   }

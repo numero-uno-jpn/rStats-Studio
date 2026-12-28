@@ -252,3 +252,22 @@ test('opening another work while a change is about to be saved: neither work is 
   await page.waitForTimeout(500);
   expect(await stored()).toEqual([10, 24]);
 });
+
+test('Tab in an open menu goes on from its button', async ({ page }) => {
+  await page.goto('/');
+  for (const selector of ['.work-menu-button', '.data-menu-button']) {
+    const button = page.locator(selector + ':visible').first();
+    await button.waitFor();
+    for (const key of ['Tab', 'Shift+Tab']) {
+      await button.focus();
+      await page.keyboard.press(key);
+      const next = await page.evaluateHandle(() => document.activeElement);
+      await button.focus();
+      await page.keyboard.press('ArrowDown');
+      await expect(page.locator('[role="menuitem"]:focus')).toHaveCount(1);
+      await page.keyboard.press(key);
+      await expect(page.locator('[role="menuitem"]:visible')).toHaveCount(0);
+      expect(await page.evaluate((element) => document.activeElement === element, next), `${selector} ${key}`).toBe(true);
+    }
+  }
+});

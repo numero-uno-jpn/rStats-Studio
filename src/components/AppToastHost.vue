@@ -21,8 +21,8 @@ function runAction(toast) {
     <TransitionGroup name="toast">
       <div v-for="toast in state.toasts" :key="toast.id" class="app-toast pointer-events-auto flex items-center gap-3 rounded-lg px-4 py-3 font-sans text-base"
         :role="toast.tone === 'error' ? 'alert' : 'status'" :data-tone="toast.tone"
-        @mouseenter="holdToast(toast.id, true)" @mouseleave="holdToast(toast.id, false)"
-        @focusin="holdToast(toast.id, true)" @focusout="holdToast(toast.id, false)">
+        @mouseenter="holdToast(toast.id, 'pointer', true)" @mouseleave="holdToast(toast.id, 'pointer', false)"
+        @focusin="holdToast(toast.id, 'focus', true)" @focusout="holdToast(toast.id, 'focus', false)">
         <p class="m-0 min-w-0 flex-1 leading-normal">
           {{ toast.message }}<span v-if="toast.count > 1" class="ml-2 text-sm font-bold">×{{ toast.count }}</span>
         </p>

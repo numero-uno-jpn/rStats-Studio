@@ -33,6 +33,7 @@ function onDocumentPointerDown(event) {
 }
 function onDocumentKeydown(event) {
   if (event.key !== 'Escape') return;
+  event.preventDefault(); // only the tip closes, not what is behind it
   close();
   button.value?.focus();
 }

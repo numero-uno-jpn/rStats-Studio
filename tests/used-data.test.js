@@ -298,3 +298,15 @@ test('a study without a name goes by its row in the worksheet, whatever rows are
   assert.deepEqual((await runAnalysis('meta-influence', data, options)).result.studyLabels, ['Study 1', 'Lee', 'Study 4']);
   assert.match(JSON.stringify((await runAnalysis('meta', data, options)).result.forestData), /Study 1.*Lee.*Study 4/);
 });
+
+test('new data leave no column of the data before in the settings of a model', () => {
+  const dataset = ref(table([column('x'), column('w')], [[1, 2], [3, 4]]));
+  const options = useAnalysisOptions(dataset);
+  const refs = options.analysisOptionRefs;
+  const choices = useAnalysisChoices({ ...options, ...refs, dataset, section: ref('glm'), selectedVariableId: ref('x') });
+  const names = ['glmWeights', 'glmOffset', 'coxWeights', 'regressionWeights'];
+  for (const name of names) refs[name].value = 'w';
+  dataset.value = table([column('a'), column('b')], [[1, 2], [3, 4]]);
+  choices.applyDatasetDefaults(dataset.value);
+  assert.deepEqual(names.map((name) => refs[name].value), ['', '', '', '']);
+});

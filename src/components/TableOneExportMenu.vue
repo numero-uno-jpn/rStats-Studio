@@ -55,7 +55,7 @@ function onButtonKeydown(event) {
   else if (event.key === 'ArrowUp') { event.preventDefault(); show(-1); }
 }
 function onMenuKeydown(event) {
-  if (event.key === 'Tab') { close(false); return; }
+  if (event.key === 'Tab') { close(); return; } // from the button on: the browser then moves on to what is next to it
   const current = document.activeElement;
   const count = formats.value.length;
   const row = formats.value.findIndex((format) => format.id === current?.closest('[data-format]')?.dataset.format);

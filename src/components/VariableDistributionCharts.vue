@@ -10,6 +10,7 @@ import { boxPointsSpec, categoryCountsSpec, ecdfNormalSpec, histogramNormalSpec,
 import { variableInspectorMessages } from '../i18n/app-copy.js';
 import { createTranslator } from '../i18n/messages.js';
 import { loadRStats, loadRStatsPlot } from '../services/rstats.js';
+import { limitsOf } from '../services/limits.js';
 import { orderedPosition } from '../services/frequencies.js';
 
 const props = defineProps({
@@ -46,8 +47,7 @@ async function refresh() {
     const bars = breaks ? plot.histPlotData(numbers, { breaks }).layers.bars : standard;
     const mean = api.core.mean(numbers);
     const sd = api.core.sd(numbers);
-    const low = Math.min(bars[0].x0, ...numbers);
-    const high = Math.max(bars.at(-1).x1, ...numbers);
+    const [low, high] = limitsOf([bars[0].x0, bars.at(-1).x1], numbers);
     const grid = Array.from({ length: 101 }, (_, index) => low + ((high - low) * index) / 100);
     const width = bars[0].x1 - bars[0].x0;
     const normalOk = Number.isFinite(sd) && sd > 0;

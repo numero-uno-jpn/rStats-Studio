@@ -36,3 +36,16 @@ test('one state, remembered, following the UI language; nothing to switch with a
   fallback.setMode('en');
   assert.equal(fallback.resultLocale.value, 'en');
 });
+
+test('where the page may not store anything, the outputs follow the screen', () => {
+  const before = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  Object.defineProperty(globalThis, 'localStorage', { configurable: true, get() { throw new Error('SecurityError'); } });
+  try {
+    const state = useResultLanguage(ref('ja'));
+    assert.equal(state.resultLocale.value, 'ja');
+    state.setMode('en');
+    assert.equal(state.resultLocale.value, 'en');
+  } finally {
+    if (before) Object.defineProperty(globalThis, 'localStorage', before); else delete globalThis.localStorage;
+  }
+});

@@ -1,5 +1,7 @@
 // The points of a small figure as one image instead of an element each: thousands of elements in every cell of the pairs
 // grid hold up the page. The axes and the lines stay vector.
+import { limitsOf } from '../services/limits.js';
+
 export const RASTER_FROM = 1500;
 const SCALE = 3; // pixels per unit, for sharp points also in a saved image
 
@@ -32,13 +34,6 @@ export function rasterDots(count, at, { r, fill = null, stroke = null, opacity =
 
 /** The smallest and the largest of several lists of numbers. */
 export function extentOf(...lists) {
-  let low = Infinity;
-  let high = -Infinity;
-  for (const list of lists) {
-    for (const value of list) {
-      if (value < low) low = value;
-      if (value > high) high = value;
-    }
-  }
+  const [low, high] = limitsOf(...lists);
   return low < high ? [low, high] : [low - 0.5, low + 0.5];
 }

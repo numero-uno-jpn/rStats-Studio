@@ -22,7 +22,8 @@ const props = defineProps({
   captureFigures: { type: Function, default: null },
 });
 const emit = defineEmits(['close', 'save']);
-const capturingFigures = ref(false);
+const captures = ref(0); // going on
+const capturingFigures = computed(() => captures.value > 0);
 const dialog = ref(null);
 const draft = ref(null);
 const selectedReportId = ref('');
@@ -107,18 +108,19 @@ function addCurrentBlocks() {
   addFigures(records);
 }
 // The figures as drawn in the app (standard colours), kept in the snapshot with the rest of it.
-// The sections are looked up in the draft when the figures are ready (the draft is reactive).
+// They belong to the sections of now: meanwhile another report can be opened, which keeps its own, or one of them be updated.
 async function addFigures(records) {
   if (!props.captureFigures || !records.length) return;
-  capturingFigures.value = true;
+  const waiting = (draft.value?.sections ?? []).map((section) => ({ section, snapshot: section.snapshot }));
+  captures.value += 1;
   try {
     const captured = await props.captureFigures(records);
-    for (const section of draft.value?.sections ?? []) {
+    for (const { section, snapshot } of waiting) {
       const entry = captured.get(section.sourceBlockId);
-      if (entry) Object.assign(section.snapshot, { figures: entry.figures, figuresSkipped: entry.skipped });
+      if (entry && section.snapshot === snapshot) Object.assign(snapshot, { figures: entry.figures, figuresSkipped: entry.skipped, figuresFailed: entry.failed });
     }
   } finally {
-    capturingFigures.value = false;
+    captures.value -= 1;
   }
 }
 function isSourceChanged(section) {
@@ -394,9 +396,10 @@ watch(() => props.open, async (open) => {
       </section>
       </div>
       <footer class="report-builder-footer">
+        <p v-if="capturingFigures" class="report-figures-wait" role="status">{{ say('figuresWait') }}</p>
         <button type="button" class="button button-secondary" @click="close">{{ t('close') }}</button>
-        <button type="button" class="button button-secondary" :disabled="!draft" @click="exportReport">{{ t('download') }}</button>
-        <button type="button" class="button button-primary" :disabled="!draft" @click="saveReport">{{ t('save') }}</button>
+        <button type="button" class="button button-secondary" :disabled="!draft || capturingFigures" @click="exportReport">{{ t('download') }}</button>
+        <button type="button" class="button button-primary" :disabled="!draft || capturingFigures" @click="saveReport">{{ t('save') }}</button>
       </footer>
     </section>
   </div>

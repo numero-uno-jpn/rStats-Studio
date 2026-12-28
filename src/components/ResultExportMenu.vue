@@ -66,7 +66,7 @@ function onButtonKeydown(event) {
   else if (event.key === 'ArrowUp') { event.preventDefault(); show(-1); }
 }
 function onMenuKeydown(event) {
-  if (event.key === 'Tab') { close(false); return; }
+  if (event.key === 'Tab') { close(); return; } // from the button on: the browser then moves on to what is next to it
   if (event.key === 'Escape') { event.preventDefault(); close(); return; }
   const list = items();
   const now = list.indexOf(document.activeElement);

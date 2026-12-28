@@ -629,6 +629,7 @@ ol.report-parts.sortable-list{gap:4px;margin:4px 0 0 26px}
 .report-source-changed button{border:1px solid var(--theme-warning-border);border-radius:4px;background:var(--theme-warning-bg);color:var(--theme-warning-text);padding:4px 7px;font-size:14px}
 .report-plot-note{margin:12px 0 0;padding:9px 11px;border-left:3px solid var(--theme-border-hover);background:var(--theme-bg-secondary);color:var(--theme-text-secondary);font-size:14px;line-height:1.5}
 .report-empty{padding:24px;text-align:center;color:var(--muted);font-size:14px}
+.report-figures-wait{margin:0 auto 0 0;align-self:center;color:var(--theme-text-secondary)}
 .report-builder-footer{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px;padding:12px 20px;border-top:1px solid var(--line);background:var(--theme-bg-secondary)}
 @media(max-width:640px){
   .report-builder-backdrop{padding:0}
