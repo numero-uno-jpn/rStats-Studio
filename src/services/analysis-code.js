@@ -3,6 +3,7 @@
 // rows left after a selection, the result of an earlier call, or the model of another card, whose code then comes first.
 // A call with something that cannot be traced is named in a comment, never left out in silence.
 import { changeWords, formulaName, mentions, plainText } from './formula-words.js';
+import { appValues } from './app-values.js';
 import { renamedR, wholeR, writeCall, writeFrame } from './r-code.js';
 
 export const DATA_FILE = 'rstats-studio-data';
@@ -13,6 +14,7 @@ const MOST_CALLS = 8; // of one function: the cross-validation of a series makes
 const MOST_VALUES = 200; // written out as numbers
 const MOST_LEVELS = 30;
 const FEWEST_ROWS = 6;
+const STEP = 20000; // values looked at before the screen may move (dataKeySteps)
 const MOST_RUNS = 40; // of the same value one after another, in values made in the app
 const MOST_STACK = 12; // columns one after another in one list, such as repeated measurements
 const MOST_TIME = 700; // ms spent on looking for selections of rows
@@ -362,10 +364,13 @@ function neededFor({ frames, lines }, names) {
 }
 
 /** Stands for the rows and the values of these columns: the same data give the same key. */
-function dataKey({ rows }, columns) {
+export function* dataKeySteps({ rows }, columns) {
   if (!columns.length) return '';
   let [a, b] = [2166136261, 5381];
+  let done = 0;
   for (const name of columns) for (const row of rows) {
+    done += 1;
+    if (done % STEP === 0) yield;
     const text = missing(row[name]) ? '\u0000' : `${row[name]}\u0001`;
     for (let i = 0; i < text.length; i += 1) {
       const code = text.charCodeAt(i);
@@ -374,6 +379,10 @@ function dataKey({ rows }, columns) {
     }
   }
   return `${rows.length}:${a.toString(36)}:${b.toString(36)}`;
+}
+export function dataKey(dataset, columns) {
+  const steps = dataKeySteps(dataset, columns);
+  for (;;) { const { done, value } = steps.next(); if (done) return value; }
 }
 
 /** The code of the models of other cards, one after another; what two of them share is there once. */
@@ -433,12 +442,14 @@ function wholeText({ frames, lines, drew }, engine) {
   ].join('\n');
 }
 
+const countOf = (keys) => { const counts = {}; for (const key of keys) counts[key] = (counts[key] ?? 0) + 1; return counts; };
 const RESULT_NAMES = { lm: 'fit', glm: 'fit', coxph: 'fit', lmer: 'fit', glmer: 'fit', polr: 'fit', clm: 'fit', metagen: 'meta1', emmeans: 'means', survfit: 'curves' };
 
 /**
- * { js, parts } of a run, or null when nothing was calculated. `parts`: what the code of an analysis that uses this result as
+ * { js, parts, check } of a run, or null when nothing was calculated. `parts`: what the code of an analysis that uses this result as
  * its model is made of. `dataset`: as it was calculated with; `chosen`: the ids of the columns in the settings, tried first;
- * `r`: { rCode, ref } of the engine, to have the R code too: { code, complete } in `r` of the result.
+ * `r`: { rCode, ref } of the engine, to have the R code too: { code, complete } in `r` of the result,
+ * and in `check` { r, reasons, columns, key }: the code beside the values of the app (services/code-check.js).
  * `drew`: random numbers were drawn; `models`: [{ values, code }] of the cards whose models it used; `main`: the function whose result other analyses may use.
  */
 export function analysisCode(noted, { dataset, chosen = new Set(), engine = '', models = [], main = null, drew = false, r = null }) {
@@ -488,6 +499,7 @@ export function analysisCode(noted, { dataset, chosen = new Set(), engine = '', 
     for (const [i, line] of written.lines.entries()) {
       line.r = writeCall(calls[i], r, { names: written.names, without, lineOf: (name) => [...before.lines, ...written.lines].find((item) => item.name === name) });
       if (line.r.problem && line.name) without.set(line.name, line.fn);
+      if (!line.r.problem) line.app = appValues(calls[i].call.value).map(written.names.rename);
     }
   }
   const used = new Set(written.lines.flatMap((line) => [...namesIn(allText(line))]));
@@ -511,6 +523,13 @@ export function analysisCode(noted, { dataset, chosen = new Set(), engine = '', 
   return {
     js: [wholeText(parts, engine), ...more].join('\n'),
     ...(r ? { r: wholeR(parts, { engine, file: DATA_FILE, more, blank }) } : {}),
+    // For "Check the code" (services/code-check.js): not in reports.
+    ...(r ? { check: {
+      r: wholeR(parts, { engine, file: DATA_FILE, more, blank, check: true }).code,
+      reasons: countOf(parts.lines.filter((line) => !line.r || line.r.problem).map((line) => line.r?.reason ?? 'earlier')),
+      columns: [...columns],
+      key: dataKey(dataset, [...columns]),
+    } } : {}),
     ...(result ? { parts: { ...parts, main: result.name, columns: [...columns], key: dataKey(dataset, [...columns]) } } : {}),
   };
 }

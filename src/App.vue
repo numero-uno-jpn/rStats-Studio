@@ -23,6 +23,8 @@ import { needsData, ownRowFilter, readsRows, usesNoData } from './services/analy
 import { withReadableRows } from './services/used-rows.js';
 import ExcludedColumnsPanel from './components/ExcludedColumnsPanel.vue';
 import DataTransformDialog from './components/DataTransformDialog.vue';
+import CodeDialog from './components/CodeDialog.vue';
+import { codeDialogText } from './i18n/code-dialog.js';
 import ResultColumnsDialog from './components/ResultColumnsDialog.vue';
 import { readsColumn, resultColumns, resultColumnState } from './analyses/result-columns.js';
 import { resultColumnText } from './i18n/result-columns.js';
@@ -358,6 +360,7 @@ watch(centreNavRef, (nav, _, onCleanup) => {
   onCleanup(() => observer.disconnect());
 });
 const mobileNavOpen = ref(false);
+const codeOpen = ref(false); // "Check the code"
 const mobileViewport = ref(false);
 const settingsOpen = ref(false);
 const settingsDialogRef = ref(null);
@@ -1143,7 +1146,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
       <p class="sr-only" aria-live="polite">{{ runStatusAnnouncement }}</p>
       <!-- The results area shows only once there is something in it: a result, an error, or a run under way. -->
       <div v-if="analysisResult || analysisError || analysisStatus==='running'" class="results-card">
-        <div class="results-heading"><div><span class="eyebrow">{{ t('output') }}</span><h2>{{ t(section) }}</h2></div><div v-if="analysisResult || analysisError" class="results-actions"><ResultLanguageToggle v-if="analysisResult" /><ResultExportMenu :locale="locale" :t="t" :busy="exportBusy" :has-result="Boolean(analysisResult?.result)" @choose="exportResult" /></div></div>
+        <div class="results-heading"><div><span class="eyebrow">{{ t('output') }}</span><h2>{{ t(section) }}</h2></div><div v-if="analysisResult || analysisError" class="results-actions"><ResultLanguageToggle v-if="analysisResult" /><button v-if="analysisResult?.result" type="button" class="button button-secondary check-code-button" aria-haspopup="dialog" @click="codeOpen = true">{{ codeDialogText(locale)('open') }}</button><ResultExportMenu :locale="locale" :t="t" :busy="exportBusy" :has-result="Boolean(analysisResult?.result)" @choose="exportResult" /></div></div>
         <CardStatusBand v-if="analysisResult && activeCardStatus" :record="analysisResult" :status="activeCardStatus" :settings-changed="settingsChanged" @run-changed="runAndShowResults" @restore-settings="openHistory(analysisResult)" :locale="locale" :format-date="formatDate" :can-load-creation="canLoadCreation" @load-creation="loadCreationData(analysisResult)" @map-columns="mappingRecord = analysisResult" @unfix="toggleNotebookFixed()" @rerun="rerunNotebookBlock()" @fix="toggleNotebookFixed()" @duplicate-run="duplicateAndRun(analysisResult)" @new-card="runCardAsNew(analysisResult)" @compare="compareNotebookBlock()" @run-on-current="runCardAsNew(analysisResult)" @review-settings="reviewCardSettings" />
         <div v-if="analysisResult && !analysisResult.draft" class="notebook-editor">
           <label>{{ notebookCopy.title }}<input :value="analysisResult.title || analysisResult.label" maxlength="160" @input="updateNotebookField('title',$event.target.value)"></label>
@@ -1295,6 +1298,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
   @update-definition="(patch) => updateVariableDefinition(patch, inspectorVariableId)" @set-excluded="(excluded) => setVariablesExcluded([inspectorVariableId], excluded)"
   @edit-transform="(editId) => openTransform({ editId })" @fix-transform="fixDerivedColumn"
   :result-state="inspectedResultState" @open-record="openSourceRecord" @update-result="updateFromResult" />
+<CodeDialog :open="codeOpen" :record="analysisResult" :name="t(section)" :locale="locale" @close="codeOpen = false" />
 <ResultColumnsDialog :open="resultColumnsOpen" :offer="resultColumnOffer" :dataset="dataset" :name-problem="nameProblem" :locale="locale" @add="addFromResult" @close="resultColumnsOpen = false" />
 <DataTransformDialog :open="Boolean(transformRequest)" :request="transformRequest ?? undefined" :dataset="dataset" :locale="locale" @create="createColumns" @update="changeColumn" @close="transformRequest = null" />
 <DataReshapeDialog :open="reshapeOpen" :dataset="dataset" :locale="locale" @apply="applyReshape" @close="reshapeOpen = false" />

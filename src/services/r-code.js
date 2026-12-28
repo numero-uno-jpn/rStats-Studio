@@ -17,18 +17,24 @@ const marksIn = (text) => [...text.matchAll(MARKED)].map(([, name]) => name);
 
 class NoRCode extends Error {}
 
+/** Why a call has no R code, by the codes of the engine: 'different' (R gives other values), 'notInR', or 'other'. */
+const reasonOf = (unsupported) => {
+  const codes = new Set(unsupported.map(({ code }) => code));
+  return codes.has('different-in-r') ? 'different' : codes.has('not-in-r') ? 'notInR' : 'other';
+};
+
 const EVERY_COLUMN = /(?<![\p{L}\p{N}._])\.(?![\p{L}\p{N}._])/u; // y ~ .
 const RESERVED = /^(if|else|repeat|while|function|for|next|break|in|TRUE|FALSE|NULL|Inf|NaN|NA|NA_\w+_)$/;
 const isName = (text) => /^(\p{L}|\.(?!\p{N}))[\p{L}\p{N}._]*$/u.test(text) && !RESERVED.test(text);
 /** A value of the data, or a name, as R reads it. */
-const rValue = (value) => {
+export const rValue = (value) => {
   if (value === null || value === undefined || Number.isNaN(value)) return 'NA';
   if (typeof value === 'boolean') return value ? 'TRUE' : 'FALSE';
   if (typeof value === 'number') return Number.isFinite(value) ? String(value) : value > 0 ? 'Inf' : '-Inf';
   return JSON.stringify(String(value));
 };
 const rVector = (values) => (values.length === 1 ? rValue(values[0]) : `c(${values.map(rValue).join(', ')})`);
-const rKey = (name) => (isName(name) ? name : `\`${name.replace(/[\\`]/g, '\\$&')}\``);
+export const rKey = (name) => (isName(name) ? name : `\`${name.replace(/[\\`]/g, '\\$&')}\``);
 const columnOf = (frame, name) => `${mark(frame.id)}${/^[A-Za-z][\w.]*$/.test(name) && isName(name) ? `$${name}` : `[[${rValue(name)}]]`}`;
 const holds = (column, levels) => (levels.length === 1 ? `${column} == ${rValue(levels[0])}` : `${column} %in% ${rVector(levels)}`);
 
@@ -120,12 +126,13 @@ const resultsIn = (node) => [
 ];
 
 /**
- * The R code of one call: { call, before, setup, packages, notes, sorts, table, own }, or { problem }: why there is none.
+ * The R code of one call: { call, before, setup, packages, notes, sorts, table, own }, or { problem, reason }: why there is
+ * none, in words for the code and as a key of i18n/code-dialog.js.
  * `without`: the results that have no R code, with the function each is from; `lineOf(name)`: the line of an earlier result.
  * `inR`: only the JavaScript cannot be written.
  */
 export function writeCall({ call, args: traced, problem, inR }, { rCode, ref }, { names, without, lineOf }) {
-  if (problem && !inR) return { problem: `it was given ${problem}` };
+  if (problem && !inR) return { problem: `it was given ${problem}`, reason: 'made' };
   const args = traced.map((node) => withParts(node, (name) => lineOf(name)?.fn));
   // Several series are a list here, and the columns of a matrix in R.
   if (call.name === 'specPgram') args[0] = asColumns(args[0]);
@@ -141,8 +148,8 @@ export function writeCall({ call, args: traced, problem, inR }, { rCode, ref }, 
     const lost = used.find((name) => without.has(name));
     // Whatever it is given, R has nothing like it, or gives other values.
     const never = rCode(call.name, []).unsupported.filter(({ code }) => ['function', 'not-in-r', 'different-in-r'].includes(code));
-    if (never.length) return { problem: never.map(({ message }) => message).join('; ') };
-    if (lost) return { problem: `it uses the result of ${without.get(lost)}(), which has no R code here` };
+    if (never.length) return { problem: never.map(({ message }) => message).join('; '), reason: reasonOf(never) };
+    if (lost) return { problem: `it uses the result of ${without.get(lost)}(), which has no R code here`, reason: 'earlier' };
     const before = [];
     // mjca() of R reads categories from a data frame only.
     const written = (text) => (call.name === 'mjca' ? text.replace(/^as\.matrix\((.*)\)$/, '$1') : text);
@@ -150,7 +157,7 @@ export function writeCall({ call, args: traced, problem, inR }, { rCode, ref }, 
     const factors = new Map(used.flatMap((name) => lineOf(name)?.r?.setup ?? []).map((text) => text.match(FACTOR)).filter(Boolean).map(([, name, levels]) => [name, levels]));
     const given = args.map((node, i) => (i === at ? ref(mark(TABLE)) : argument(node, { names, ref, matrix, factors })));
     const { setup, call: text, packages, unsupported, notes } = rCode(call.name, given);
-    if (text === null) return { problem: unsupported.map(({ message }) => message).join('; ') };
+    if (text === null) return { problem: unsupported.map(({ message }) => message).join('; '), reason: reasonOf(unsupported) };
     return {
       call: text, before, setup, packages,
       // Told by the code itself: the order of sorting is set, and new data have the categories of the model.
@@ -160,7 +167,7 @@ export function writeCall({ call, args: traced, problem, inR }, { rCode, ref }, 
       ...(at < 0 ? {} : { table: args[at].entries.map(([name, item]) => [names.of(name), expression(item)]), own: EVERY_COLUMN.test(formula.value) }),
     };
   } catch (error) {
-    return { problem: error.message };
+    return { problem: error.message, reason: error instanceof NoRCode ? 'made' : 'other' };
   }
 }
 
@@ -186,10 +193,10 @@ function writeTable(name, entries) {
   return unmarked(line).length < 100 ? line : `${name} <- data.frame(\n${lines.map((text) => `  ${text}`).join(',\n')}\n)`;
 }
 
-/** Comment lines of a readable width. */
+/** Comment lines of a readable width; a name stays on the line of its value ("p-value = 0.03"). */
 function comment(text) {
   const lines = [''];
-  for (const word of text.split(/\s+/)) {
+  for (const word of text.split(/(?<!=)\s+(?!=)/)) {
     if (lines.at(-1) && lines.at(-1).length + word.length > 96) lines.push('');
     lines[lines.length - 1] += ` ${word}`;
   }
@@ -217,11 +224,25 @@ function sharedTables(lines) {
   return tables;
 }
 
+const MODELS = new Set(['lm', 'glm', 'coxph']);
+// Descriptions of the data: they follow the tests in the code to check, unless something is made of them.
+const DESCRIBE = new Set(['mean', 'median', 'sd', 'variance', 'quantile', 'IQR', 'mad', 'skewness', 'kurtosis', 'boxplotStats', 'table', 'cor']);
+function testsFirst(lines) {
+  const made = new Set(lines.flatMap(({ r }) => (r?.problem || !r ? [] : [r.call, ...r.before, ...r.setup, ...(r.table ?? []).map(([, text]) => text)].flatMap(marksIn))));
+  const last = lines.filter(({ fn, name }) => DESCRIBE.has(fn) && !made.has(name));
+  return last.length === lines.length ? lines : [...lines.filter((line) => !last.includes(line)), ...last];
+}
+
+/** The line that reads the file of the data. "Check the code" puts the data themselves in its place (services/code-check.js). */
+export const READS_DATA = /^data <- jsonlite::fromJSON\(.*$/m;
+
 /**
  * { code, complete } of the parts of analysis-code.js, whose `r` was written above. `code`: null when no call has R code;
  * `complete`: every call has. `blank`: the data have empty texts, which stand for missing values.
+ * `check`: the code to compare with the app: the tests first, and the values of the app beside each calculation.
  */
-export function wholeR({ frames, lines, drew }, { engine, file, more = [], blank = false }) {
+export function wholeR({ frames, lines: given, drew }, { engine, file, more = [], blank = false, check = false }) {
+  const lines = check ? testsFirst(given) : given;
   const all = lines.map((line) => ({ ...line, r: line.r ?? { problem: 'the model of another analysis has no R code' } }));
   const good = all.filter(({ r }) => !r.problem);
   const complete = good.length === all.length;
@@ -230,6 +251,12 @@ export function wholeR({ frames, lines, drew }, { engine, file, more = [], blank
   const taken = new Set([...lines, ...frames].map(({ name }) => name));
   const usedLater = new Set(good.flatMap(({ r }) => [r.call, ...r.before, ...r.setup].flatMap(marksIn)));
   const said = new Set();
+  // Beside its values in the app, also a result that others are made of is shown; a model with its tests.
+  const shownToo = ({ fn, name, app }) => {
+    if (!check || !app?.length) return [];
+    const text = MODELS.has(fn) ? `summary(${name})` : name;
+    return good.some(({ r }) => unmarked(r.call) === text) ? [] : [text];
+  };
   const body = all.flatMap((line) => {
     const { fn, name, r } = line;
     if (r.problem) return ['', ...comment(`${fn}(): no R code. ${r.problem}`)];
@@ -249,16 +276,17 @@ export function wholeR({ frames, lines, drew }, { engine, file, more = [], blank
       ...(first ? [writeTable(table.name, [...table.entries]), ...[...table.setup].map(here)] : []),
       ...r.before,
       ...(table ? [] : r.setup),
+      ...(check && line.app?.length ? ['', ...line.app.flatMap((text) => comment(`App: ${text}`))] : []),
       `${name} <- ${here(r.call)}`,
       // A result that nothing else is made of is what the reader looks for.
-      ...(usedLater.has(name) ? [] : [name]),
+      ...(usedLater.has(name) ? shownToo(line) : [name]),
     ];
   });
   const text = body.join('\n').trim();
   const wanted = new Set(marksIn(text));
   const rows = frames.filter(({ name }) => wanted.has(name));
   const reads = wanted.has('data') || rows.length > 0;
-  const packages = [...new Set([...(reads ? ['jsonlite'] : []), ...good.flatMap(({ r }) => r.packages)])].sort();
+  const packages = [...new Set([...(reads && !check ? ['jsonlite'] : []), ...good.flatMap(({ r }) => r.packages)])].sort();
   const code = [
     `# The calculations of rStats.js ${engine} in R. The last digits can differ.`,
     ...(packages.length ? comment(`Packages: install.packages(${rVector(packages)})`) : []),
@@ -266,7 +294,7 @@ export function wholeR({ frames, lines, drew }, { engine, file, more = [], blank
     ...(good.some(({ r }) => r.sorts) ? ['', 'Sys.setlocale("LC_COLLATE", "C") # categories without an order of their own are sorted as in the app'] : []),
     ...(reads ? ['', `data <- jsonlite::fromJSON(${rValue(`${file}.json`)})$rows`] : []),
     ...(reads && blank ? ['data[] <- lapply(data, function(x) if (is.character(x)) replace(x, which(x == ""), NA) else x)'] : []),
-    ...rows.map(({ name, r }) => `${name} <- data[which(${r}), ]`),
+    ...rows.map(({ name, r }) => `${name} <- data[which(${r}), , drop = FALSE]`),
     '', text,
     ...more.map((item) => item.replace(/^\/\//, '#')),
   ].join('\n');

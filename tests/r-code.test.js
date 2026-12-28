@@ -36,7 +36,7 @@ test('the rows left out, and the order of the categories', () => {
   const known = rows.filter((row) => row.hole !== null);
   const args = ['count ~ hole + group', { count: column('count', known), hole: column('hole', known), group: column('group', known) }, { family: 'poisson', levels: { group: ['c', 'a', 'b'] } }];
   const { code } = codeOf([call('glm', args, model(1))]).r;
-  assert.ok(code.includes('d1 <- data[which(!is.na(data$hole)), ]'), code);
+  assert.ok(code.includes('d1 <- data[which(!is.na(data$hole)), , drop = FALSE]'), code);
   assert.ok(code.includes('group = d1$group'), code);
   assert.ok(code.includes('columns$group <- factor(columns$group, levels = c("c", "a", "b"))'), code);
   // Without an order of their own, categories are sorted as in the app whatever the language of R.
