@@ -70,10 +70,10 @@ const LEGEND_SIDE_WIDTH = 160;
 
 // Plot's options from the spec, with the theme's colours and font. The spec may also give `legendPosition` ('top',
 // the default, 'bottom' or 'right'), which is not Plot's: the legend Plot puts above the chart is moved here.
-async function plotFor(width, themeColors, height = props.height) {
+async function plotFor(width, themeColors, height = props.height, saving = false) {
   const Plot = await loadPlot();
   const colors = lookColors(themeColors, look?.value);
-  const { legendPosition = 'top', ...given } = withLook(props.spec(Plot, { width, height, colors, locale: props.locale, look: look?.value }), look?.value);
+  const { legendPosition = 'top', ...given } = withLook(props.spec(Plot, { width, height, colors, saving, locale: props.locale, look: look?.value }), look?.value);
   const drawn = legendPosition === 'right' ? Math.max(200, width - LEGEND_SIDE_WIDTH) : width;
   const options = props.paper ? fitAxisNames(paperStyle(Plot, given), { width: drawn, height }) : given;
   const chart = Plot.plot({
@@ -197,7 +197,7 @@ function scheduleRender() {
 const sized = (value, fallback) => (Number(value) > 0 ? Math.round(Math.min(4000, Math.max(200, Number(value)))) : fallback);
 async function exportSvg(size = props.exportSize) {
   const width = sized(size?.width, Math.max(heightFor ? 200 : 480, host.value?.clientWidth || 720));
-  const chart = await plotFor(width, readStandardColors(), sized(size?.height, heightFor?.(width) ?? props.height));
+  const chart = await plotFor(width, readStandardColors(), sized(size?.height, heightFor?.(width) ?? props.height), true);
   label(chart);
   const scales = Object.fromEntries(['x', 'y', 'fx', 'fy'].map((name) => [name, chart.scale?.(name)?.type]));
   const holder = document.createElement('div');

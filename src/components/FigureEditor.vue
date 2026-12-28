@@ -391,7 +391,7 @@ const hint = computed(() => W.value(tool.value === 'select' ? (look.value?.size 
               <label v-if="look.size !== null">{{ W('size') }} <input data-editor-size type="number" :min="SMALLEST_TEXT" :max="LARGEST_TEXT" step="1" :value="look.size" @change="restyle({ size: Number($event.target.value) })"></label>
               <label v-if="look.angle !== null">{{ W('angle') }} <input data-editor-angle type="number" min="-180" max="180" step="1" :value="look.angle" @change="turnTo($event.target)"></label>
               <label v-if="look.width !== null">{{ W('lineWidth') }} <input data-editor-width type="number" min="0" max="20" step="0.25" :value="look.width" @change="restyle({ width: Number($event.target.value) })"></label>
-              <label>{{ W('colour') }} <input data-editor-colour type="color" :value="look.colour" @input="restyle({ colour: $event.target.value }, false)" @change="changed()"></label>
+              <label v-if="look.colour !== null">{{ W('colour') }} <input data-editor-colour type="color" :value="look.colour" @input="restyle({ colour: $event.target.value }, false)" @change="changed()"></label>
             </div>
             <div v-if="look.size !== null" class="figure-editor-checks">
               <label><input data-editor-bold type="checkbox" :checked="look.bold" @change="restyle({ bold: $event.target.checked })"> {{ W('bold') }}</label>

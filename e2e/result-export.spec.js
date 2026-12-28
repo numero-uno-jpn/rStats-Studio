@@ -80,3 +80,44 @@ test('the code of a result is shown in JavaScript and in R, with the values of t
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
 });
+
+// Many points of a figure (docs/UI_SPECIFICATION.ja.md §63): every one counted, in one image.
+test('a figure draws more than 1,000 values as one image, on the page, in the editor and in the report', async ({ page }) => {
+  const load = async (count) => {
+    await page.goto('/');
+    const rows = Array.from({ length: count }, (_, i) => `${50 + ((i * 7919) % 401) / 10},${'AB'[i % 2]}`);
+    await page.locator('input[data-kind="data"]').first().setInputFiles({ name: `values-${count}.csv`, mimeType: 'text/csv', buffer: Buffer.from(['value,group', ...rows].join('\n')) });
+    await page.locator('.import-dialog').locator('button').last().click();
+    await expect(page.locator('.import-dialog')).toBeHidden();
+    await selectAnalysis(page, 'groups');
+    await page.locator('.run-button').click();
+    const figures = page.locator('.result-figures').first();
+    await figures.locator('[data-figure-choice="means"]').click();
+    await expect(figures).toHaveAttribute('data-figure', 'means');
+    await expect(figures.locator('.plot-chart-host')).toHaveAttribute('data-rendered', 'true');
+    return figures;
+  };
+  let figures = await load(1000);
+  await expect(figures.locator('svg circle')).toHaveCount(1002);
+  await expect(figures.locator('svg image')).toHaveCount(0);
+
+  figures = await load(1001);
+  await expect(figures.locator('svg image')).toHaveAttribute('data-points', '1001');
+  await expect(figures.locator('svg circle')).toHaveCount(2);
+  await expect(figures.locator('.result-figures-note').first()).toContainText('Every value is drawn');
+
+  await page.locator('.result-export-button').click();
+  const [report] = await Promise.all([page.waitForEvent('download'), page.locator('[data-export="save-report"]').click()]);
+  expect(await readFile(await report.path(), 'utf8')).toMatch(/<image[^>]*data-points="1001"/);
+
+  // The colour of an image cannot be changed; it can be hidden.
+  await figures.locator('.plot-chart-menu-button').click();
+  await page.locator('.plot-chart-menu').getByRole('menuitem', { name: 'Edit', exact: true }).click();
+  const editor = page.locator('.figure-editor');
+  const image = editor.locator('svg image[data-points]');
+  await editor.locator('select').first().selectOption(await image.getAttribute('data-edit'));
+  await expect(editor.locator('[data-editor-away]')).toBeVisible();
+  await expect(editor.locator('[data-editor-colour]')).toHaveCount(0);
+  await editor.locator('[data-editor-away]').click();
+  await expect(image).toBeHidden();
+});

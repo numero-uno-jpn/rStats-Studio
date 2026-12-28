@@ -170,12 +170,13 @@ export function lookOf(svg, id) {
   const text = wordsOf(node);
   const shape = added && added !== 'text' ? node.querySelector('[data-shape]') : node;
   const style = getComputedStyle(text ?? shape);
+  const picture = node.matches('image'); // many points in one image (charts/dense-dots.js): its colours are fixed
   return {
     id, added, kind: added ?? (text ? 'text' : 'marks'),
     text: textOf(node), size: text ? Math.round(parseFloat(style.fontSize) * 10) / 10 : null,
     bold: Number(style.fontWeight) >= 600, italic: style.fontStyle === 'italic',
-    colour: hexOf(paintOf(added && added !== 'text' ? shape : node) === 'none' ? getComputedStyle(shape).stroke : paintOf(added && added !== 'text' ? shape : node)),
-    width: text && !DRAWN.includes(added) ? null : Math.round(parseFloat(getComputedStyle(shape).strokeWidth) * 100) / 100,
+    colour: picture ? null : hexOf(paintOf(added && added !== 'text' ? shape : node) === 'none' ? getComputedStyle(shape).stroke : paintOf(added && added !== 'text' ? shape : node)),
+    width: picture || (text && !DRAWN.includes(added)) ? null : Math.round(parseFloat(getComputedStyle(shape).strokeWidth) * 100) / 100,
     angle: text ? angleOf(text) : null,
     tick: node.dataset.tick ?? null,
     movable: Boolean(added) || (Boolean(text) && !node.dataset.tick),

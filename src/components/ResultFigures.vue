@@ -11,6 +11,7 @@ import { useResultFigure } from '../composables/useResultFigure.js';
 import { chartBuilderSpec } from '../charts/chart-builder.js';
 import { chartData, chartDataTable } from '../charts/chart-data.js';
 import { MAX_BRACKETS } from '../charts/brackets.js';
+import { DENSE_FROM } from '../charts/dense-dots.js';
 import { loadRStats } from '../services/rstats.js';
 import { createTranslator } from '../i18n/messages.js';
 import { resultFigureText } from '../i18n/result-figures.js';
@@ -83,7 +84,7 @@ const optionContext = computed(() => {
 const tool = computed(() => ({ look, sections: figureSections({ drawn: !figure.value.payload }), context: optionContext.value }));
 
 const spec = computed(() => {
-  const data = { ...payload.value, options: options.value, pairs: pairs.value, locale: props.locale };
+  const data = { ...payload.value, dense: true, options: options.value, pairs: pairs.value, locale: props.locale };
   return (Plot, context) => ({ ...chartBuilderSpec(Plot, context, data), showGrid: data.options.grid });
 });
 const table = computed(() => chartDataTable(payload.value, payload.value?.groupLabel || figure.value.group?.label || figure.value.group?.name));
@@ -91,11 +92,12 @@ const title = computed(() => {
   const about = [figure.value.y, figure.value.x].find((column) => column && !column.id.startsWith('figure:'));
   return (about ? `${about.label || about.name}: ` : '') + figure.value.label;
 });
-const notes = computed(() => (significance.value === 'none' ? [] : [
+const dense = computed(() => figure.value.kind === 'summary' && options.value.summaryPoints && payload.value?.layers?.points?.length > DENSE_FROM);
+const notes = computed(() => [...(dense.value ? [T.value('denseNote')] : []), ...(significance.value === 'none' ? [] : [
   significance.value === 'stars' ? T.value('starsNote') : '',
   figure.value.adjusted ? T.value('adjusted') : '',
   pairs.value.length > MAX_BRACKETS ? T.value('onlySmall') : '',
-].filter(Boolean)));
+].filter(Boolean))]);
 
 const columns = computed(() => [figure.value.x, figure.value.y, figure.value.group].filter(Boolean));
 const canOpen = computed(() => Boolean(openChart && figure.value.source) && columns.value.every((column) => props.variables.some((item) => item.id === column.id)));
