@@ -1,8 +1,8 @@
 # 95. `__proto__` を列名として許し、インポート・Worksheet 編集時に列値が失われる
 
 - **対象ブランチ:** `review/chatgpt-2026-12`
-- **対象ファイル:** `src/data/validation.js`、`src/services/rstats-io.js`、`src/services/worksheet-sync.js`
-- **該当箇所:** `validation.js` 17行、`rstats-io.js` 115–120行・329–353行、`worksheet-sync.js` 29行
+- **対象ファイル:** `src/services/project-file.js`、`src/services/rstats-io.js`、`src/services/worksheet-sync.js`
+- **該当箇所:** `project-file.js` 76–86行・259行、`rstats-io.js` 115–120行・329–353行、`worksheet-sync.js` 29行
 - **重要度:** 中（特定の列名を持つ CSV 等を読み込むと、その列の値が欠落する）
 
 ## 発生条件
@@ -11,7 +11,7 @@ CSV 等の入力ファイルに `__proto__` という列名がある。あるい
 
 ## 原因
 
-`makeVariables()` の `uniqueName()` は予約名として `__rowId` だけを別名へ変更し、`__proto__` はそのまま列名として許可する。validateDataset() も `__rowId` 以外の予約名を拒否しない。
+`makeVariables()` の `uniqueName()` は予約名として `__rowId` だけを別名へ変更し、`__proto__` はそのまま列名として許可する。プロジェクト読み込み時の `assertDataset()` も変数名が文字列で一意であることだけを確認し、`__proto__` を予約名として拒否しない。
 
 一方、`readDataFile()` は通常の `{}` で row を作成し、`row[variable.name] = value` で各列の値を設定する。通常のオブジェクトで `row['__proto__']` に文字列や数値を代入すると、通常の own property として保存されず、特殊な prototype setter として処理される。そのため当該列の値が row に格納されない。
 
@@ -27,7 +27,7 @@ Worksheet の同期処理も同じく `row[variable.name] = value` を使うた�
 
 ## 根拠の区分
 
-- **ソースを読んで確認:** validation.js 17行は `__rowId` だけを予約名として扱い、`__proto__` を拒否しない。
+- **ソースを読んで確認:** project-file.js 76–86行の `assertDataset()` は変数名の文字列型・一意性を確認するが、`__proto__` を拒否しない。259行でプロジェクト読み込み時にこの検証が実行される。
 - **ソースを読んで確認:** rstats-io.js 117行は `__rowId` だけを別名にし、他の列名はそのまま使用する。
 - **ソースを読んで確認:** rstats-io.js 329–353行は通常の object を作り、列名を動的プロパティとして代入する。
 - **ソースを読んで確認:** worksheet-sync.js 29行も列名を動的プロパティとして代入する。
