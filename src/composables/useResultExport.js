@@ -23,11 +23,8 @@ async function asPicture({ title, svg }) {
   const mounted = document.importNode(new DOMParser().parseFromString(svg, 'image/svg+xml').documentElement, true);
   const unmount = mountOffscreen(mounted);
   try {
-    const image = document.createElement('img');
-    image.setAttribute('alt', title);
-    image.setAttribute('width', String(Math.min(PASTED_WIDTH, Math.round(mounted.getBoundingClientRect().width) || PASTED_WIDTH)));
-    image.setAttribute('src', await dataUrl(await svgToPngBlob(mounted, { scale: 2 })));
-    return { title, svg: image.outerHTML };
+    const width = Math.min(PASTED_WIDTH, Math.round(mounted.getBoundingClientRect().width) || PASTED_WIDTH);
+    return { title, picture: { src: await dataUrl(await svgToPngBlob(mounted, { scale: 2 })), width } };
   } finally { unmount(); }
 }
 

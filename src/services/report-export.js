@@ -1,6 +1,7 @@
 import { reportCodeText } from '../i18n/report-code.js';
 import { hasNumbers } from './analysis-code.js';
 import { resultTableText } from '../i18n/result-tables.js';
+import { safeSvg } from './safe-svg.js';
 
 const reportLabels = {
   en: { report:'Research report',analysis:'Analysis',noResult:'No saved result is available for this block.',contents:'Contents',dataset:'Dataset',name:'Name',revision:'Revision',rows:'Rows',variables:'Variables',introduction:'Introduction',result:'Result',comment:'Commentary',options:'Analysis settings',provenance:'Reproducibility information',datasetRevision:'Dataset revision',engine:'Engine',runAt:'Run timestamp',created:'Created',locale:'Locale',printHint:'To create a PDF, open the browser print dialog and choose “Save as PDF”.',plotNote:'Plot data is preserved in the report snapshot and remains available in the project Notebook; one or more plot shapes could not be rendered in this HTML export.',figuresSkipped:'Figures left out because they are too large for the report: {n}. They remain in the Notebook.' },
@@ -102,6 +103,10 @@ function renderPlotSvg(plotData, title) {
     + marks + '</svg></figure>';
 }
 
+// A figure as it is drawn, or as a picture for word processors (composables/useResultExport.js).
+const drawingOf = ({ title, svg, picture }) => (/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(picture?.src)
+  ? `<img alt="${escapeHtml(title)}" width="${escapeHtml(picture.width)}" src="${picture.src}">`
+  : safeSvg(svg));
 // `index` null: the only section of a report that has its title (report-section.js, `singleReport`).
 /** The code as it was run, and the same in R. */
 function renderCode({ snapshot: { code }, includeCode, includeRCode = true }, locale) {
@@ -138,7 +143,7 @@ function renderSection(section, locale, labels, index) {
       + '</dl>'
     : '';
   if (Array.isArray(snapshot.figures)) {
-    const figures = snapshot.figures.map((figure) => '<figure class="report-plot"><figcaption>' + escapeHtml(figure.title) + '</figcaption>' + figure.svg + '</figure>').join('');
+    const figures = snapshot.figures.map((figure) => '<figure class="report-plot"><figcaption>' + escapeHtml(figure.title) + '</figcaption>' + drawingOf(figure) + '</figure>').join('');
     const skippedNote = snapshot.figuresSkipped > 0
       ? '<p class="plot-note">' + escapeHtml(labels.figuresSkipped.replace('{n}', snapshot.figuresSkipped)) + '</p>'
       : '';
@@ -178,7 +183,9 @@ export function serializeReportHtml(report, locale = 'en') {
   const author = report.author ? '<p class="author">' + escapeHtml(report.author) + '</p>' : '';
   const subtitle = report.subtitle ? '<p class="subtitle">' + escapeHtml(report.subtitle) + '</p>' : '';
   const introduction = report.introduction ? '<section class="introduction"><h2>' + escapeHtml(labels.introduction) + '</h2><p>' + escapeHtml(report.introduction) + '</p></section>' : '';
-  return '<!doctype html><html lang="' + escapeHtml(locale) + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'
+  return '<!doctype html><html lang="' + escapeHtml(locale) + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+    // Nothing in the page runs, and nothing is read from elsewhere: a project it is made from may come from someone else.
+    + `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">` + '<title>'
     + escapeHtml(report.title || labels.report) + '</title><style>'
     + '.report-plot{margin:22px 0;break-inside:avoid-page}.report-plot figcaption{font-weight:650;margin-bottom:8px}.report-plot svg{display:block;width:100%;height:auto;max-height:520px;background:#fff;border:1px solid #dce3ea;border-radius:6px}.report-plot circle{stroke:#fff;stroke-width:.7}'
     + 'body{font:15px/1.6 system-ui,sans-serif;color:#182635;max-width:900px;margin:40px auto;padding:0 28px}h1{font-size:30px;line-height:1.2;margin:0 0 8px}h2{font-size:21px;margin:28px 0 10px;border-bottom:1px solid #d8e0e8;padding-bottom:6px}h3{font-size:14px;margin:18px 0 6px}p{white-space:pre-wrap}.subtitle{font-size:18px;color:#526477}.author,.source,.plot-note{font-size:12px;color:#64748b}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f5f7fa;border:1px solid #dce3ea;border-radius:6px;padding:12px;font:12px/1.55 ui-monospace,monospace}dl{display:grid;grid-template-columns:160px 1fr;gap:4px 12px;font-size:12px}dt{font-weight:700;color:#526477}dd{margin:0;overflow-wrap:anywhere}.report-section{break-inside:avoid-page;margin:30px 0}.report-section+.report-section{break-before:page}.toc{break-after:page}.result{max-height:none}.comment{border-left:3px solid #8ba8c3;padding-left:12px}.print-hint{font-size:11px;color:#64748b;margin-top:40px}@media print{body{max-width:none;margin:0;padding:0 12mm}a{color:inherit;text-decoration:none}.report-section{break-inside:avoid-page}.report-section+.report-section{break-before:page}}'
