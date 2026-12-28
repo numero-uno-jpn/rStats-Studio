@@ -1,5 +1,6 @@
 import { reportCodeText } from '../i18n/report-code.js';
 import { hasNumbers } from './analysis-code.js';
+import { reportOutline } from './report-outline.js';
 import { resultTableText } from '../i18n/result-tables.js';
 import { safeSvg } from './safe-svg.js';
 
@@ -103,16 +104,11 @@ function renderPlotSvg(plotData, title) {
     + marks + '</svg></figure>';
 }
 
-// A figure as it is drawn, or as a picture for word processors (composables/useResultExport.js).
-const drawingOf = ({ title, svg, picture }) => (/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(picture?.src)
-  ? `<img alt="${escapeHtml(title)}" width="${escapeHtml(picture.width)}" src="${picture.src}">`
-  : safeSvg(svg));
-// `index` null: the only section of a report that has its title (report-section.js, `singleReport`).
 /** The code as it was run, and the same in R. */
-function renderCode({ snapshot: { code }, includeCode, includeRCode = true }, locale) {
+function renderCode({ snapshot: { code }, includeCode, includeRCode = true }, locale, sub) {
   if (!code) return '';
   const say = reportCodeText(locale);
-  const part = (title, text, notes) => '<h3>' + escapeHtml(say(title)) + '</h3>'
+  const part = (title, text, notes) => sub(escapeHtml(say(title)))
     + notes.map((key) => '<p class="code-note">' + escapeHtml(say(key)) + '</p>').join('')
     + (text ? '<pre class="code">' + escapeHtml(text) + '</pre>' : '');
   const { js, r } = code;
@@ -121,33 +117,45 @@ function renderCode({ snapshot: { code }, includeCode, includeRCode = true }, lo
   return (includeCode ? part('code', js, dataNotes(js, js.includes('const data = '))) : '')
     + (r && includeRCode ? part('codeR', r.code, !r.code ? ['noR'] : [...(r.complete ? [] : ['someR']), ...dataNotes(r.code, r.code.includes('jsonlite::fromJSON('))]) : '');
 }
-function renderSection(section, locale, labels, index) {
+// A figure as it is drawn, or as a picture for word processors (composables/useResultExport.js).
+const drawingOf = ({ title, svg, picture }) => (/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(picture?.src)
+  ? `<img alt="${escapeHtml(title)}" width="${escapeHtml(picture.width)}" src="${picture.src}">`
+  : safeSvg(svg));
+/** The id of a section in the page: the preview goes to it (components/ReportBuilder.vue). */
+export const reportSectionId = (section) => 'section-' + section.id;
+const titleOf = (section, labels) => section.title || section.snapshot?.title || section.snapshot?.section || labels.analysis;
+// `number` null: the only section of a report that has its title (report-section.js, `singleReport`).
+// The headings of a part (level 2) are one lower than those of a chapter.
+function renderSection({ section, number, level }, locale, labels) {
+  const headingAt = (step) => (text) => `<h${level + step}>${text}</h${level + step}>`;
+  const [head, sub, small] = [headingAt(1), headingAt(2), headingAt(3)];
   const snapshot = section.snapshot || {};
-  const heading = index === null ? '' : '<h2>' + (index + 1) + '. ' + escapeHtml(section.title || snapshot.title || snapshot.section || labels.analysis) + '</h2>';
+  const heading = number === null ? '' : head(number + '. ' + escapeHtml(titleOf(section, labels)));
   const tables = renderTables(snapshot, locale);
   const result = section.includeResult
-    ? '<h3>' + escapeHtml(labels.result) + '</h3>' + tables + (tables ? '<h4>' + escapeHtml(resultTableText(locale)('output')) + '</h4>' : '') + '<pre class="result">' + escapeHtml(getResultText(snapshot, locale)) + '</pre>'
+    ? sub(escapeHtml(labels.result)) + tables + (tables ? small(escapeHtml(resultTableText(locale)('output'))) : '') + '<pre class="result">' + escapeHtml(getResultText(snapshot, locale)) + '</pre>'
     : '';
   const comment = section.includeComment && section.comment
-    ? '<h3>' + escapeHtml(labels.comment) + '</h3><p class="comment">' + escapeHtml(section.comment) + '</p>'
+    ? sub(escapeHtml(labels.comment)) + '<p class="comment">' + escapeHtml(section.comment) + '</p>'
     : '';
   const options = section.includeOptions && snapshot.options
-    ? '<h3>' + escapeHtml(labels.options) + '</h3><pre>' + escapeHtml(JSON.stringify(snapshot.options, null, 2)) + '</pre>'
+    ? sub(escapeHtml(labels.options)) + '<pre>' + escapeHtml(JSON.stringify(snapshot.options, null, 2)) + '</pre>'
     : '';
-  const code = renderCode({ ...section, snapshot }, locale);
+  const code = renderCode({ ...section, snapshot }, locale, sub);
   const provenance = section.includeProvenance
-    ? '<h3>' + escapeHtml(labels.provenance) + '</h3><dl>'
+    ? sub(escapeHtml(labels.provenance)) + '<dl>'
       + '<dt>' + escapeHtml(labels.datasetRevision) + '</dt><dd>' + escapeHtml(section.sourceDatasetRevision ?? '—') + '</dd>'
       + '<dt>' + escapeHtml(labels.engine) + '</dt><dd>' + escapeHtml(snapshot.engineName || 'rStats.js') + ' ' + escapeHtml(snapshot.engineVersion || '—') + '</dd>'
       + '<dt>' + escapeHtml(labels.runAt) + '</dt><dd>' + escapeHtml(snapshot.runAt || snapshot.updatedAt || snapshot.createdAt || '—') + '</dd>'
       + '</dl>'
     : '';
+  const open = `<section class="report-section${level > 1 ? ' report-part' : ''}" id="${escapeHtml(reportSectionId(section))}">`;
   if (Array.isArray(snapshot.figures)) {
     const figures = snapshot.figures.map((figure) => '<figure class="report-plot"><figcaption>' + escapeHtml(figure.title) + '</figcaption>' + drawingOf(figure) + '</figure>').join('');
     const skippedNote = snapshot.figuresSkipped > 0
       ? '<p class="plot-note">' + escapeHtml(labels.figuresSkipped.replace('{n}', snapshot.figuresSkipped)) + '</p>'
       : '';
-    return '<section class="report-section">' + heading
+    return open + heading
       + result + figures + comment + options + code + provenance + skippedNote + '</section>';
   }
   // Reports saved before figures were stored: a simple drawing of the saved plot data.
@@ -161,16 +169,16 @@ function renderSection(section, locale, labels, index) {
   const plotNote = plotItems.length > renderedPlots.length
     ? '<p class="plot-note">' + escapeHtml(labels.plotNote) + '</p>'
     : '';
-  return '<section class="report-section">' + heading
+  return open + heading
     + result + plotSvgs + comment + options + code + provenance + plotNote + '</section>';
 }
 
 export function serializeReportHtml(report, locale = 'en') {
   const labels = reportLabels[locale] || reportLabels.en;
-  const sections = (report.sections || []).filter((section) => section.included !== false);
-  const contents = sections.map((section, index) => renderSection(section, locale, labels, report.single ? null : index)).join('\n');
+  const outline = report.single ? report.sections.map((section) => ({ section, number: null, level: 1 })) : reportOutline(report.sections);
+  const contents = outline.map((item) => renderSection(item, locale, labels)).join('\n');
   const toc = report.includeToc
-    ? '<nav class="toc"><h2>' + escapeHtml(labels.contents) + '</h2><ol>' + sections.map((section) => '<li>' + escapeHtml(section.title || section.snapshot?.title || section.snapshot?.section || labels.analysis) + '</li>').join('') + '</ol></nav>'
+    ? '<nav class="toc"><h2>' + escapeHtml(labels.contents) + '</h2><ol>' + outline.map(({ section, number, level }) => `<li${level > 1 ? ' class="part"' : ''}>${number}. ${escapeHtml(titleOf(section, labels))}</li>`).join('') + '</ol></nav>'
     : '';
   const dataset = report.includeDatasetSummary
     ? '<section class="dataset-summary"><h2>' + escapeHtml(labels.dataset) + '</h2><dl>'
@@ -188,8 +196,8 @@ export function serializeReportHtml(report, locale = 'en') {
     + `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">` + '<title>'
     + escapeHtml(report.title || labels.report) + '</title><style>'
     + '.report-plot{margin:22px 0;break-inside:avoid-page}.report-plot figcaption{font-weight:650;margin-bottom:8px}.report-plot svg{display:block;width:100%;height:auto;max-height:520px;background:#fff;border:1px solid #dce3ea;border-radius:6px}.report-plot circle{stroke:#fff;stroke-width:.7}'
-    + 'body{font:15px/1.6 system-ui,sans-serif;color:#182635;max-width:900px;margin:40px auto;padding:0 28px}h1{font-size:30px;line-height:1.2;margin:0 0 8px}h2{font-size:21px;margin:28px 0 10px;border-bottom:1px solid #d8e0e8;padding-bottom:6px}h3{font-size:14px;margin:18px 0 6px}p{white-space:pre-wrap}.subtitle{font-size:18px;color:#526477}.author,.source,.plot-note{font-size:12px;color:#64748b}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f5f7fa;border:1px solid #dce3ea;border-radius:6px;padding:12px;font:12px/1.55 ui-monospace,monospace}dl{display:grid;grid-template-columns:160px 1fr;gap:4px 12px;font-size:12px}dt{font-weight:700;color:#526477}dd{margin:0;overflow-wrap:anywhere}.report-section{break-inside:avoid-page;margin:30px 0}.report-section+.report-section{break-before:page}.toc{break-after:page}.result{max-height:none}.comment{border-left:3px solid #8ba8c3;padding-left:12px}.print-hint{font-size:11px;color:#64748b;margin-top:40px}@media print{body{max-width:none;margin:0;padding:0 12mm}a{color:inherit;text-decoration:none}.report-section{break-inside:avoid-page}.report-section+.report-section{break-before:page}}'
-    + '.paper{margin:14px 0 22px;overflow-x:auto;break-inside:avoid-page}.paper table{border-collapse:collapse;border-block:2px solid;font-variant-numeric:tabular-nums}.paper caption{padding:0 0 6px;text-align:left;font-weight:650;white-space:nowrap}.paper th,.paper td{padding:6px 12px;text-align:right;vertical-align:bottom}.paper td,.paper tbody th{white-space:nowrap}.paper .text{text-align:left}.paper thead th{border-bottom:1px solid}.paper tbody th{font-weight:400}.paper .pad{visibility:hidden}.paper-note{margin:6px 0 0;font-size:13px}h4{margin:18px 0 6px;font-size:14px}'
+    + 'body{font:15px/1.6 system-ui,sans-serif;color:#182635;max-width:900px;margin:40px auto;padding:0 28px}h1{font-size:30px;line-height:1.2;margin:0 0 8px}h2{font-size:21px;margin:28px 0 10px;border-bottom:1px solid #d8e0e8;padding-bottom:6px}h3{font-size:14px;margin:18px 0 6px}p{white-space:pre-wrap}.subtitle{font-size:18px;color:#526477}.author,.source,.plot-note{font-size:12px;color:#64748b}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f5f7fa;border:1px solid #dce3ea;border-radius:6px;padding:12px;font:12px/1.55 ui-monospace,monospace}dl{display:grid;grid-template-columns:160px 1fr;gap:4px 12px;font-size:12px}dt{font-weight:700;color:#526477}dd{margin:0;overflow-wrap:anywhere}.report-section{break-inside:avoid-page;margin:30px 0}.report-section+.report-section:not(.report-part){break-before:page}.toc{break-after:page}.toc ol{list-style:none;padding-left:0}.toc .part{padding-left:1.6em}.result{max-height:none}.comment{border-left:3px solid #8ba8c3;padding-left:12px}.print-hint{font-size:11px;color:#64748b;margin-top:40px}@media print{body{max-width:none;margin:0;padding:0 12mm}a{color:inherit;text-decoration:none}.report-section{break-inside:avoid-page}.report-section+.report-section:not(.report-part){break-before:page}}'
+    + '.paper{margin:14px 0 22px;overflow-x:auto;break-inside:avoid-page}.paper table{border-collapse:collapse;border-block:2px solid;font-variant-numeric:tabular-nums}.paper caption{padding:0 0 6px;text-align:left;font-weight:650;white-space:nowrap}.paper th,.paper td{padding:6px 12px;text-align:right;vertical-align:bottom}.paper td,.paper tbody th{white-space:nowrap}.paper .text{text-align:left}.paper thead th{border-bottom:1px solid}.paper tbody th{font-weight:400}.paper .pad{visibility:hidden}.paper-note{margin:6px 0 0;font-size:13px}h4,h5{margin:18px 0 6px;font-size:14px}.report-part>h3:first-child{font-size:18px;border-bottom:1px solid #d8e0e8;padding-bottom:4px}'
     + '</style></head><body><header><h1>' + escapeHtml(report.title || labels.report) + '</h1>' + subtitle + author
     + '<p class="source">' + escapeHtml(labels.created) + ': ' + escapeHtml(report.createdAt || '—') + ' · ' + escapeHtml(labels.locale) + ': ' + escapeHtml(locale) + '</p></header>'
     + dataset + introduction + toc + contents

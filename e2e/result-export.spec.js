@@ -25,7 +25,7 @@ test('one menu copies and saves a result and the report of this analysis alone',
   const [download] = await Promise.all([page.waitForEvent('download'), page.locator('[data-export="save-report"]').click()]);
   expect(download.suggestedFilename()).toBe('rstats-studio-groups-report.html');
   const html = await readFile(await download.path(), 'utf8');
-  expect(html.match(/<section class="report-section">/g)).toHaveLength(1);
+  expect(html.match(/<section class="report-section[" ]/g)).toHaveLength(1);
   expect(html).toContain('<table>');
   expect(html).toContain('<svg');
   // The code of the calculation (§82).

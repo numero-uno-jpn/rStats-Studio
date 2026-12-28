@@ -244,8 +244,10 @@ test('Notebook report builder saves and reopens an independent report draft', as
   await page.keyboard.press('Tab');
   await expect(headerClose).toBeFocused();
   await dialog.getByLabel('Report title').fill('Primary outcome report');
+  await dialog.locator('.report-cover summary').click();
   await dialog.getByLabel('Introduction').fill('This report documents the primary outcome analysis.');
   await expect(dialog.locator('.report-section-editor')).toHaveCount(1);
+  await dialog.locator('.report-section-toggle').click();
   await dialog.locator('.report-section-title input').fill('Primary outcome summary');
   await dialog.locator('.report-comment textarea').fill('Review this result in the clinical context.');
   await dialog.getByRole('button', { name: 'Save report' }).click();
@@ -261,7 +263,7 @@ test('Notebook report builder saves and reopens an independent report draft', as
   await restoredNotebook.locator('.notebook-report-button').click();
   await expect(dialog).toBeVisible();
   await expect(dialog.getByLabel('Report title')).toHaveValue('Primary outcome report');
-  await expect(dialog.locator('.report-section-title input')).toHaveValue('Primary outcome summary');
+  await expect(dialog.locator('.report-section-toggle')).toContainText('Primary outcome summary');
 
   await dialog.getByLabel('Report title').fill('Primary outcome report v2');
   await dialog.getByRole('button', { name: 'Save report' }).click();
@@ -4470,12 +4472,13 @@ test('the report builder previews the exported HTML and follows the settings', a
   await page.locator('.notebook-report-button').click();
   const dialog = page.locator('.report-builder-dialog');
   const preview = page.frameLocator('.report-preview-frame');
-  await dialog.locator('.report-cover-fields input').first().fill('Preview check report');
+  await dialog.locator('.report-title-field input').fill('Preview check report');
   await expect(preview.locator('h1')).toHaveText('Preview check report');
   // The calculations in both languages (docs/UI_SPECIFICATION.ja.md §82).
   await expect(preview.getByText('Code (JavaScript)')).toHaveCount(1);
   await expect(preview.getByText('Code (R)')).toHaveCount(1);
   await expect(preview.locator('.dataset-summary')).toHaveCount(1);
+  await dialog.locator('.report-cover summary').click();
   await dialog.getByLabel('Include dataset summary').uncheck();
   await expect(preview.locator('.dataset-summary')).toHaveCount(0);
   // Side by side on a wide screen.
@@ -4495,15 +4498,15 @@ test('report sections are reordered with the handle (Alt+arrows or a drag), with
   await expect(page.locator('.notebook-block')).toHaveCount(2);
   await page.locator('.notebook-report-button').click();
   const dialog = page.locator('.report-builder-dialog');
-  const titles = dialog.locator('.report-section-title input');
+  const titles = dialog.locator('.report-section-name strong');
   await expect(titles).toHaveCount(2);
-  const [first, second] = [await titles.nth(0).inputValue(), await titles.nth(1).inputValue()];
+  const [first, second] = [await titles.nth(0).textContent(), await titles.nth(1).textContent()];
   await expect(dialog.locator('.report-section-editor button[aria-label="Move up"]')).toHaveCount(0);
   await dialog.getByRole('button', { name: first + ': drag to reorder' }).focus();
   await page.keyboard.press('Alt+ArrowDown');
-  await expect(titles.nth(0)).toHaveValue(second);
+  await expect(titles.nth(0)).toHaveText(second);
   await expect(dialog.getByRole('button', { name: first + ': drag to reorder' })).toBeFocused();
   await dialog.locator('.report-section-handle').nth(1).scrollIntoViewIfNeeded();
   await dragHandle(page, dialog.locator('.report-section-handle').nth(1), dialog.locator('.report-section-editor').nth(0));
-  await expect(titles.nth(0)).toHaveValue(first);
+  await expect(titles.nth(0)).toHaveText(first);
 });

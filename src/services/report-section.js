@@ -1,7 +1,7 @@
 // A Notebook card as a section of a report, for the report builder (components/ReportBuilder.vue) and for the report
 // of one analysis (composables/useResultExport.js): both say the same of a card.
 import { analysisTableTexts } from '../analyses/registry.js';
-import { reportOptions } from './report-options.js';
+import { reportColumns, reportOptions } from './report-options.js';
 
 const clone = (value) => JSON.parse(JSON.stringify(value));
 
@@ -60,6 +60,7 @@ export function reportSection(record, { dataset, locale }) {
     sourceDatasetRevision: revision,
     sourceTitle: title,
     sourceComment: record.comment || '',
+    sourceColumns: reportColumns(record, dataset),
     title,
     comment: record.comment || '',
     included: true,
