@@ -5,13 +5,12 @@ import { readInLanguage } from './file-encoding.js';
 import { excelDateLayout, mixedExcelDates, timesOfDay } from './xlsx-dates.js';
 import { mergedCells } from './xlsx-merged.js';
 
-const VERSION = '1.51.1';
-const CDN = 'https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@' + VERSION;
+// The readers come with the app, not from another server: files open also where that one cannot be reached.
 let ioPromise;
 
 async function loadIo() {
   if (!ioPromise) {
-    ioPromise = import(/* @vite-ignore */ CDN + '/dist/entries/io.js').catch((error) => {
+    ioPromise = import('@numero-uno-jpn/rstats/io').catch((error) => {
       ioPromise = undefined;
       throw new Error('The file readers could not be loaded: ' + error.message);
     });

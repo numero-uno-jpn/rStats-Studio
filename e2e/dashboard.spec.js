@@ -3905,6 +3905,20 @@ test('local project save reports storage quota failures without overwriting the 
 });
 
 
+test('files are read without any other server', async ({ page, context, baseURL }) => {
+  const elsewhere = [];
+  const own = new URL(baseURL).origin;
+  await context.route((url) => url.protocol.startsWith('http') && url.origin !== own, (route) => { elsewhere.push(route.request().url()); return route.abort(); });
+  await page.goto('/');
+  await page.locator('input[data-kind="data"]').first().setInputFiles({ name: 'offline.csv', mimeType: 'text/csv', buffer: Buffer.from('height,group\n1.5,a\n2.5,b\n') });
+  const dialog = page.locator('.import-dialog');
+  await expect(dialog).toBeVisible();
+  await dialog.locator('button').last().click();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByText('height').first()).toBeVisible();
+  expect(elsewhere).toEqual([]);
+});
+
 test('import preview traps keyboard focus, closes with Escape and restores its opener', async ({ page }) => {
   await page.goto('/');
   await page.locator('.data-menu-file[data-kind="data"]').setInputFiles({
