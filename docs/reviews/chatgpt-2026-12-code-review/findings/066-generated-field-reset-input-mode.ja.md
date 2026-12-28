@@ -1,4 +1,4 @@
-# 66. GeneratedField の MoreOptions リセットが「列から入力」モードを解除しない
+# 66. GeneratedField の MoreOptions リセットがローカルの入力方式状態を解除しない
 
 - **対象ブランチ:** `review/chatgpt-2026-12`
 - **対象ファイル:** `src/generated/GeneratedField.vue`、`src/generated/GeneratedForm.vue`
@@ -7,24 +7,27 @@
 
 ## 発生条件
 
-生成分析フォームの「入力値を直接指定／列から取得」を切り替えられるフィールドで、一度「列から取得」を選び、その後 MoreOptions のリセットを実行する。
+生成分析フォームの入力方式をローカル状態で切り替えるフィールドで、列から取得するモード、または自由入力モードを選んだ後、MoreOptions のリセットを実行する。
 
 ## 原因
 
-`GeneratedField` は入力方式をローカル ref の `fromColumn` で保持し、`usesColumn` を `props.value?.column || fromColumn.value` で決める。
+`GeneratedField` は入力方式をローカル ref の `fromColumn` と `writes` で保持する。`usesColumn` は `props.value?.column || fromColumn.value`、自由入力表示は `writes.value` などで決まる。
 
-一方、MoreOptions に登録する reset callback は `emit('update', props.control.defaultValue)` だけで、`fromColumn.value` を false に戻さない。親の `GeneratedForm` は値を既定値に戻すが、子コンポーネントの入力方式状態は残る。そのため、既定値が直接入力側の値（または未設定）でも、`fromColumn` が true のまま列選択 UI が表示され続ける。
+一方、MoreOptions に登録する reset callback は `emit('update', props.control.defaultValue)` だけで、`fromColumn.value` と `writes.value` を初期状態へ戻さない。親の `GeneratedForm` は値を既定値に戻すが、子コンポーネントの入力方式状態は残る。
 
 ## 影響
 
-利用者が MoreOptions からフィールドをリセットしても、入力方式が列選択のまま残り、直接入力欄に戻らない。リセット後に値が未設定になっても列選択 UI が残るため、既定状態に戻ったのか分かりにくく、再度「直接入力」を選ぶ必要がある。
+- 列から取得するモードでリセットすると、既定値が直接入力側の値または未設定でも、列選択 UI が表示され続ける。
+- 自由入力モードでリセットすると、既定値が標準選択肢でも、自由入力表示が残る場合がある。
+
+利用者が MoreOptions からリセットしても、フィールドが既定の入力方式に戻らず、再度手動で方式を切り替える必要がある。
 
 ## 修正の方向
 
-reset callback で `fromColumn.value = false` も実行する。より堅牢にするなら、入力方式を親のフォーム state に含めるか、`props.value` の変更を監視して、列指定がなくなったときは typed mode に戻す。
+reset callback で `fromColumn.value = false` と `writes.value = false` も実行する。より堅牢にするなら、入力方式を親のフォーム state に含めるか、`props.value` の変更を監視して、列指定や自由入力値が解除されたときにローカル状態も同期する。
 
 ## 根拠の区分
 
 - **ソースを読んで確認:** `takesColumn()` 対象の control には `ways` が渡され、GeneratedField に入力方式切替 UI が表示される。
-- **ソースを読んで確認:** MoreOptions の reset は値だけを更新し、ローカル `fromColumn` をリセットしない。
-- **未確認:** 列選択後に MoreOptions の reset を押す実ブラウザー操作。
+- **ソースを読んで確認:** MoreOptions の reset は値だけを更新し、ローカル `fromColumn`／`writes` をリセットしない。
+- **未確認:** 列選択／自由入力後に MoreOptions の reset を押す実ブラウザー操作。
