@@ -1,6 +1,6 @@
 # 3. ほかの統計ソフトから乗り換えようか迷っている人
 
-- 見たもの: 1 回目の画面画像 9 枚 (`../chatgpt-2026-12/screens/`)、今回の `materials/01`〜`11` の画像、`docs/REACTIVESTAT_COMPARISON.ja.md`、`docs/UI_SPECIFICATION.ja.md` §4・§38・§69・§77。比較のため、SPSS・EZR・jamovi・JASP の利用者向け公式資料も確認した。
+- 見たもの: 1 回目の画面画像 9 枚 (`../../chatgpt-2026-12/screens/`)、今回の `materials/01`〜`05`、`07`〜`11` の画像、`docs/REACTIVESTAT_COMPARISON.ja.md`、`docs/UI_SPECIFICATION.ja.md` §4・§38・§69・§77。比較のため、SPSS・EZR・jamovi・JASP の利用者向け公式資料も確認した。
 - 見られなかったもの: 本番アプリを実際に操作したときのファイル読み込み・保存・書き出しの挙動。手元の SPSS データを使った移行テスト、Word への貼り付け後の体裁も未確認。以下は画像と文書に基づく評価であり、実操作で確かめた結果ではない。
 
 ## ひとことで
