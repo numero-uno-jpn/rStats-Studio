@@ -1,4 +1,4 @@
-# 51. Notebook ドロワーから開いた確認 dialog が Escape で閉じられない
+# 51. ナビゲーションドロワーから開いた確認 dialog が Escape で閉じられない
 
 - **対象ブランチ:** `review/chatgpt-2026-12`
 - **対象ファイル:** `src/App.vue`、`src/components/AppDialogHost.vue`
@@ -7,17 +7,17 @@
 
 ## 発生条件
 
-狭い画面で Notebook ドロワーを開き、カードの削除など確認ダイアログを表示する操作を行ってから、確認ダイアログ内で Escape を押す。
+狭い画面で Notebook ドロワーまたはモバイルナビゲーションを開き、その中の Work メニューやカード操作から確認ダイアログを表示してから、確認ダイアログ内で Escape を押す。
 
 ## 原因
 
-`handleGlobalKeydown()` は、設定ダイアログの特別処理の後、Notebook ドロワーが開いている場合の Escape を先に処理する。この分岐は、モーダルダイアログが開いているかどうかを確認せず、`event.preventDefault()` を呼んで Notebook ドロワーを閉じる。
+`handleGlobalKeydown()` は、設定ダイアログの特別処理の後、Notebook ドロワーやモバイルナビゲーションが開いている場合の Escape を先に処理する。この分岐は、モーダルダイアログが開いているかどうかを確認せず、`event.preventDefault()` を呼んで背後のドロワー／ナビゲーションを閉じる。
 
-Notebook のカード削除などは `confirmDialog()` を使い、`AppDialogHost.vue` のネイティブ `<dialog>` を開く。その dialog は Escape による `cancel` イベントで false を返す設計だが、App の window keydown 処理がブラウザーの Escape 動作を先に prevent するため、dialog の cancel 処理に到達しない。
+Notebook のカード削除や Work の操作などは `confirmDialog()` を使い、`AppDialogHost.vue` のネイティブ `<dialog>` を開く。その dialog は Escape による `cancel` イベントで false を返す設計だが、App の window keydown 処理がブラウザーの Escape 動作を先に prevent するため、dialog の cancel 処理に到達しない。
 
 ## 影響
 
-利用者が確認ダイアログをキャンセルしようとして Escape を押すと、確認ダイアログは残ったまま背後の Notebook ドロワーが閉じる。モーダルが前面に残るため、利用者は Escape で閉じられない状態に見える。
+利用者が確認ダイアログをキャンセルしようとして Escape を押すと、確認ダイアログは残ったまま背後のドロワー／ナビゲーションが閉じる。モーダルが前面に残るため、利用者は Escape で閉じられない状態に見える。
 
 ## 修正の方向
 
@@ -25,7 +25,7 @@ Notebook のカード削除などは `confirmDialog()` を使い、`AppDialogHos
 
 ## 根拠の区分
 
-- **ソースを読んで確認:** Notebook ドロワーの Escape 分岐はモーダルの有無を確認せず `preventDefault()` して return する。
+- **ソースを読んで確認:** Notebook ドロワーとモバイルナビゲーションの Escape 分岐は、モーダルの有無を確認せず `preventDefault()` して return する。
 - **ソースを読んで確認:** AppDialogHost はネイティブ dialog の `cancel` イベントで確認を false にする設計である。
-- **ソースを読んで確認:** Notebook の削除操作は確認ダイアログを呼び出す。
-- **未確認:** 狭い画面で Notebook ドロワーと確認 dialog を同時に表示した実ブラウザー操作。
+- **ソースを読んで確認:** Notebook の削除操作や Work メニューの操作は確認ダイアログを呼び出す。
+- **未確認:** 狭い画面でドロワー／ナビゲーションと確認 dialog を同時に表示した実ブラウザー操作。
