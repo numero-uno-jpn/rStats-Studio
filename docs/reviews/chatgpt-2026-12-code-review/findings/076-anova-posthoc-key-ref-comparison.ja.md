@@ -1,13 +1,13 @@
 # 76. AnovaOptions の key が ref を比較しており、none から切り替えた後に選択値が更新されなくなる
 
 - **対象ブランチ:** `review/chatgpt-2026-12`
-- **対象ファイル:** `src/analyses/group-comparison/AnovaOptions.vue`、`src/components/fields/use-option.js`
-- **該当箇所:** `AnovaOptions.vue` 9–10行・17行、`use-option.js` 20–23行
-- **重要度:** 中（復元状態などに none が残ると、事後比較法の選択が一度しか反映されない）
+- **対象ファイル:** `src/analyses/group-comparison/AnovaOptions.vue`、`src/analyses/summary-means/Form.vue`、`src/components/fields/use-option.js`
+- **該当箇所:** `AnovaOptions.vue` 9–10行・17行、`summary-means/Form.vue` 19行、`use-option.js` 20–23行
+- **重要度:** 中（typed means で none を選んだ後、群比較フォームの事後比較法を変更できなくなる）
 
 ## 発生条件
 
-ペア比較を行う ANOVA フォームを開いたとき、保存済み設定などから `anovaPostHoc` が `'none'` になっている。
+3 群以上の typed-means フォーム（`summary-means/Form.vue`）で `anovaPostHoc` を `none` に設定し、その後、ペア比較を行う ANOVA フォームを開く。
 
 ## 原因
 
@@ -17,9 +17,11 @@
 
 `useOption()` は setup 時に `props.modelValue` の有無から `own` を一度だけ決める。最初に `modelValue` が渡された ChoiceField は `own=false` のまま残るため、`left` が消えた後も analysisContext の `anovaPostHoc` を直接読み書きするモードへ切り替わらない。更新イベントのリスナーも同時に外れるため、次の選択変更が設定へ反映されない。
 
+`summary-means/Form.vue` は実際に `anovaPostHoc` の選択肢として `none` を提供しており、この状態は通常の画面操作で作れる。
+
 ## 影響
 
-`anovaPostHoc` が `none` の状態から Games–Howell または Tukey を選んだ後、同じフォーム内で別の方法へ変更しても設定が更新されない。画面上の選択表示と実行時に使われる設定が一致しなくなる可能性がある。
+typed-means で `none` を選んだ後、群比較のペア比較フォームで Games–Howell または Tukey を選ぶと、最初の変更後に ChoiceField の binding mode が切り替わらない。画面上の選択表示と実行時に使われる設定が一致しなくなり、以後の変更も設定へ反映されない可能性がある。
 
 ## 修正の方向
 
@@ -27,8 +29,8 @@ key を `String(anovaPostHoc.value === 'none')` とし、`none` から通常値�
 
 ## 根拠の区分
 
+- **ソースを読んで確認:** `summary-means/Form.vue` は 3 群以上で `anovaPostHoc` の選択肢に `none` を含める。
 - **ソースを読んで確認:** `left` は `anovaPostHoc.value === 'none'` のときだけ `modelValue` と独自更新ハンドラーを返す。
 - **ソースを読んで確認:** key は ref 自体を文字列と比較しており、状態変化に追従しない。
 - **ソースを読んで確認:** `useOption()` の `own` は setup 時に一度だけ決まり、後から `modelValue` が外れても再評価されない。
-- **ソース内コメントで確認:** `none` が typed-means form から残る状態を、このコンポーネント自身が想定している。
-- **未確認:** `anovaPostHoc='none'` の状態から選択を変更する実ブラウザー操作。
+- **未確認:** typed-means で none を選択した後、群比較フォームで選択を変更する実ブラウザー操作。
