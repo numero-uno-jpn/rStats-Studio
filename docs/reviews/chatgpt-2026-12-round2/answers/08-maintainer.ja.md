@@ -3,7 +3,7 @@
 - 見たもの:
   - `docs/ARCHITECTURE.md`、`docs/ADDING_AN_ANALYSIS.md`、`HANDOFF.md`
   - `src/App.vue`、`src/composables/useAnalysisOptions.js`、`src/composables/useAnalysisNotebook.js`
-  - `tests/analysis-presets.test.js`、`tests/option-texts.test.js`、`tests/handed-on.test.js`、`tests/result-figures.test.js)、`e2e/two-tabs.spec.js`
+  - `tests/analysis-presets.test.js`、`tests/option-texts.test.js`、`tests/handed-on.test.js`、`tests/result-figures.test.js`、`e2e/two-tabs.spec.js`
   - 対象ブランチの先頭は `b802314ea8006c8a956ffd4a04ba8656d3da5ddf`。依頼書にある対象版 `b802314e` と一致することを確認した。
 - 見られなかったもの:
   - `tests/` と `e2e/` の全ファイル名の一覧。上記は依頼書・手順書から辿った主要なテストであり、ディレクトリ全体を網羅した一覧ではない。
