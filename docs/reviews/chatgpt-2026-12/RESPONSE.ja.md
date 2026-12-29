@@ -850,3 +850,13 @@ Rochon et al. (2012) は正規性の予備検定で後続検定を選ぶ手順�
 - **困る人と場面**: スクリーンリーダーで JSON 入力欄（例: 回帰の詳細設定）を編集し、JSON 構文エラーが発生した場合。`FormField` は `id-error` の要素にエラー文を表示するが、TextField の textarea は `aria-invalid` だけを設定し、`aria-describedby` でそのエラー要素を参照していない。1行 input の分岐では `aria-invalid` も `aria-describedby` も設定されない。そのため、視覚的にはエラーが表示されても、入力要素とエラー文の関連が支援技術へ伝わらない。
 - **提案**: エラー時は textarea/input の両方に `aria-invalid="true"` と `aria-describedby="{id}-error"` を設定し、エラーがない場合は note の ID を関連付ける。JSON エラー発生時にスクリーンリーダーが入力欄とエラー文を関連付けて読めるテストを追加する。
 - **確かさ**: 高い（FormField のエラー ID と TextField 側の aria 属性を照合）
+
+
+### 90. プロジェクトファイルのダウンロード直後に Blob URL を解放しており、保存が失敗する場合がある
+
+- **分野**: E データ保護 / ファイル出力
+- **重要度**: 中
+- **根拠**: 読んだ。 `src/composables/useProjectFiles.js` の `downloadProject()` と `exportTextFile()`。
+- **困る人と場面**: 「プロジェクトを保存」で YAML ファイルをダウンロードする場合。プロジェクト保存は Blob URL を作成してリンクをクリックした直後、同じ同期処理内で `URL.revokeObjectURL(url)` を呼んでいる。一方、データの CSV/TSV/JSON/YAML 出力では 1 秒後に解放している。ブラウザーがクリック後にダウンロードを開始・処理する前に URL が無効化されると、保存が失敗したり空のファイルになったりする可能性がある。
+- **提案**: プロジェクト保存もデータ出力と同様に、ダウンロード開始後に十分な猶予を置いて Blob URL を解放する。少なくとも Chromium 系・Firefox・Safari でプロジェクト保存が安定して完了することを確認するテストを追加する。
+- **確かさ**: 高い（同一ファイル内のデータ出力との実装差を確認。即時 revoke はブラウザー間で安全な完了待ちを保証しない）
