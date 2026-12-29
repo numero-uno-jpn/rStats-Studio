@@ -2,7 +2,7 @@
 
 - **対象ブランチ:** `review/chatgpt-2026-12`
 - **対象ファイル:** `src/components/CountTable.vue`、`src/services/count-table.js`、`src/components/PasteSummaryDialog.vue`、`src/services/summary-table.js`、`src/components/fields/NumberListField.vue`、`src/services/number-list.js`
-- **該当箇所:** `CountTable.vue` の `onInput()`／`putCells()`、`count-table.js` の `readValue()`／`readNumber()`、`summary-table.js` の `numbersIn()`／`eventsIn()`、`NumberListField.vue` の `readNumbers()`／`setPart()`
+- **該当箇所:** `CountTable.vue` の `onInput()`／`putCells()`、`count-table.js` の `isWhole()`／`readValue()`／`readNumber()`、`summary-table.js` の `numbersIn()`／`eventsIn()`、`NumberListField.vue` の `readNumbers()`／`setPart()`
 - **重要度:** 低（小数点がカンマのロケールで、平均・標準偏差を自然な表記で入力できない）
 
 ## 発生条件
@@ -13,7 +13,7 @@
 
 `CountTable.vue` は画面ロケールを受け取り、平均・標準偏差セルには `inputmode="decimal"` を指定する。しかし、セル入力を保存する `putCells()` は `readValue()` を呼び、`readValue()` はロケールを受け取らず `readNumber()` で解析する。
 
-`readNumber()` は小数点をピリオドとして扱い、カンマは 3 桁区切りの thousands 表記の場合にしか認めない。そのため `5,2` は NaN と判定され、セルに反映されない。ロケールに応じた小数点カンマを処理する `readDecimal(value, locale)` は同じファイルに存在するが、CountTable の入力経路では使われていない。論文表を読む `summary-table.js` の `numbersIn()` も小数点カンマを許容しない正規表現を使い、`PasteSummaryDialog.vue` からロケールを渡していない。
+`readNumber()` は小数点をピリオドとして扱い、カンマは 3 桁区切りの thousands 表記の場合にしか認めない。`isWhole()` も平均・標準偏差についてピリオドを前提とする正規表現を使うため、入力中の更新段階でも小数点カンマは受け付けない。そのため `5,2` は NaN と判定され、セルに反映されない。ロケールに応じた小数点カンマを処理する `readDecimal(value, locale)` は同じファイルに存在するが、CountTable の入力経路では使われていない。論文表を読む `summary-table.js` の `numbersIn()` も小数点カンマを許容しない正規表現を使い、`PasteSummaryDialog.vue` からロケールを渡していない。
 
 さらに `number-list.js` の `readNumbers()` はカンマを常にリスト区切りとして扱い、ロケール小数点としてのカンマを解釈しない。NumberListField の項目別入力でも値をこの関数で読み直すため、`1,5` は 1 と 5 の二つの数値に分割される。
 
@@ -30,6 +30,7 @@
 ## 根拠の区分
 
 - **ソースを読んで確認:** `CountTable.vue` は `locale` を受け取り、平均・標準偏差セルに `inputmode="decimal"` を指定する。
+- **ソースを読んで確認:** `count-table.js` の `isWhole()` も平均・標準偏差の小数点をピリオドに固定している。
 - **ソースを読んで確認:** `putCells()` は `readValue()` を呼び、`readValue()` は `readNumber()` を使う。
 - **ソースを読んで確認:** `readNumber()` は小数点カンマを受け付けず、`readDecimal()` はロケールを使って小数点カンマを変換するが CountTable の入力経路では使われていない。
 - **ソースを読んで確認:** `summary-table.js` の `numbersIn()` は小数点ピリオドを前提とする正規表現を使い、`PasteSummaryDialog.vue` の読み取り経路はロケールを渡さない。
