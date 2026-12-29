@@ -260,7 +260,7 @@ function writePreview() {
   const sameReport = previewPlace.report === draft.value?.id;
   const page = previewPage();
   // The section that is read, and where it stands: what is above it (the contents, other chapters) can get longer or shorter.
-  const read = sameReport ? [...page?.querySelectorAll('.report-section') ?? []].findLast((item) => item.getBoundingClientRect().top <= 1) : null;
+  const read = sameReport ? [...page?.querySelectorAll('.report-section') ?? []].filter((item) => item.getBoundingClientRect().top <= 1).at(-1) : null;
   previewPlace = {
     report: draft.value?.id, top: sameReport ? page?.scrollingElement?.scrollTop ?? 0 : 0, id: read?.id ?? '', offset: read?.getBoundingClientRect().top ?? 0,
   };

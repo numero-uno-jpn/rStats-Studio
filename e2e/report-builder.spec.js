@@ -118,6 +118,8 @@ test('a result from before the data changed says so in the report, until it is c
   await page.locator('#research-notebook .notebook-block-open').first().click();
   await page.locator('.card-status-rerun').click();
   await expect(page.locator('#research-notebook .notebook-stale')).toHaveCount(0);
+  // While it is calculated the card is not stale either, and the report says that it is still being calculated.
+  await expect(page.locator('#research-notebook .notebook-latest')).toHaveCount(1);
   await page.locator('.notebook-report-button').click();
   await expect(page.frameLocator('.report-preview-frame').locator('.report-section')).toHaveCount(1);
   await expect(note).toHaveCount(0);

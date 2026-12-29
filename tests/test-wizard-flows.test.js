@@ -86,3 +86,11 @@ test('numbers with few different values: the wizard asks what they stand for, an
   // Another answer takes back what rested on it, and only that.
   assert.deepEqual(changeAnswer(flowOf('regression'), { ...regression, 'scale.v-falls': 'continuous', measure: 'count' }, 'scale.v-falls', 'ordinal'), { outcome: 'v-falls', unit: 'one', 'scale.v-falls': 'ordinal' });
 });
+
+test('another column of the people: the person taken from the one before is asked again, one chosen apart stays', () => {
+  const flow = { keys: ['outcome', 'unit', 'person', 'factors'], after: { person: [] } };
+  const answers = { people: 'a', unit: 'many', person: 'a', factors: ['x'], test: 't' };
+  assert.deepEqual(changeAnswer(flow, answers, 'people', 'b'), { people: 'b', unit: 'many', factors: ['x'] });
+  assert.deepEqual(changeAnswer(flow, answers, 'people', 'a'), { people: 'a', unit: 'many', person: 'a', factors: ['x'] });
+  assert.deepEqual(changeAnswer(flow, { ...answers, person: 'c' }, 'people', 'b'), { people: 'b', unit: 'many', person: 'c', factors: ['x'] });
+});

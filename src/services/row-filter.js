@@ -358,6 +358,7 @@ function evaluate(node, row) {
   const left = evaluate(node.left, row);
   const right = evaluate(node.right, row);
   if (op === '%in%') {
+    if (Array.isArray(left)) throw new RowFilterError('vectorNotAllowed', node.start);
     const set = Array.isArray(right) ? right : [right];
     return set.some((candidate) => valuesEqual(left, candidate));
   }

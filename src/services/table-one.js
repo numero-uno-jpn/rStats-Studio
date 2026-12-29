@@ -53,7 +53,7 @@ export function defaultTableOneSettings() {
 }
 
 const isMissing = (value) => value === null || value === undefined || value === '' || (typeof value === 'number' && Number.isNaN(value));
-const isNumericVariable = (variable) => ['number', 'integer'].includes(variable?.type);
+export const isNumericVariable = (variable) => ['number', 'integer'].includes(variable?.type);
 
 /** Levels as the settings keep them: [{ value, enabled }], in the variable's order, all enabled. */
 export function levelItems(variable, values) {

@@ -70,7 +70,7 @@ export function modelSubgroups({ formula, data, levels, exposure, columns, words
     // The same category is the reference in every subgroup.
     orders[exposure.alias] = [contrast.reference, contrast.level];
   } else if (exposure.variable.role !== 'continuous' && observed.length === 2 && Math.abs(observed[0] - observed[1]) === 1) {
-    const [reference, level] = observed.toSorted((a, b) => a - b);
+    const [reference, level] = [...observed].sort((a, b) => a - b);
     contrast = { level, reference };
   }
   const coefficient = contrast && orders[exposure.alias] ? exposureTerm + contrast.level : exposureTerm;

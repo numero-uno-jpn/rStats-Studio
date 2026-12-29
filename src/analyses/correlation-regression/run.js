@@ -111,7 +111,7 @@ export async function run({ api, executionDataset, executionLocale, executionSec
     if ((plotFrom !== undefined && !Number.isFinite(plotFrom)) || (plotTo !== undefined && !Number.isFinite(plotTo)) || (plotFrom !== undefined && plotTo !== undefined && plotFrom >= plotTo)) throw new Error(t('ordinalPlotRangeInvalid'));
     const probabilityPlot = plotApi.ordinalProbData(fit, keyFor(plotVariable.id), { n:plotN, type:getOption('ordinalPlotType'), at:plotAt, ...(plotFrom === undefined ? {} : { from:plotFrom }), ...(plotTo === undefined ? {} : { to:plotTo }) });
     const plotOrder = shownOrders[keyFor(plotVariable.id)];
-    if (plotOrder) probabilityPlot.layers.curves = probabilityPlot.layers.curves.toSorted((a, b) => plotOrder.indexOf(String(a.x)) - plotOrder.indexOf(String(b.x)));
+    if (plotOrder) probabilityPlot.layers.curves = [...probabilityPlot.layers.curves].sort((a, b) => plotOrder.indexOf(String(a.x)) - plotOrder.indexOf(String(b.x)));
     const logistic = polrOptions.method === 'logistic';
     const effects = hasAdditions(formula) ? modelEffects({
       emm: await loadRStatsArea('emmeans'), quantile: (numbers, p) => api.core.quantile(numbers, p), fit, formula, data, level: 0.95, shownOrders,

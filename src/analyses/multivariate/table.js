@@ -105,7 +105,7 @@ function discriminantTables({ classified, classifiedLeftOut, terms, fit }, { T, 
     ...(classifiedLeftOut?.n ? [matrix(classifiedLeftOut, 'classifiedLeftOut')] : []),
     ...(items.length ? [
       { id: 'categoryScores', title: T('categoryScores'), columns: [{ key: 'name', label: t('category'), type: 'text' }, ...scoreColumns], rows: items.flatMap(({ variable, scores }) => scores.map(({ name, values }) => ({ name: `${variable}: ${name}`, ...shown(values) }))), notes: [T('categoryScoresNote')] },
-      { id: 'categoryRanges', title: T('categoryRanges'), columns: [{ key: 'name', label: '', type: 'text' }, ...scoreColumns], rows: items.toSorted((a, b) => b.ranges[0] - a.ranges[0]).map(({ variable, ranges }) => ({ name: variable, ...shown(ranges) })), notes: [T('categoryRangesNote')] },
+      { id: 'categoryRanges', title: T('categoryRanges'), columns: [{ key: 'name', label: '', type: 'text' }, ...scoreColumns], rows: [...items].sort((a, b) => b.ranges[0] - a.ranges[0]).map(({ variable, ranges }) => ({ name: variable, ...shown(ranges) })), notes: [T('categoryRangesNote')] },
     ] : []),
   ];
 }

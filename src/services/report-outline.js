@@ -100,7 +100,7 @@ const newestFirst = (sections) => reportChapters(sections)
 /** How far back the report goes: { count: chapters down to the oldest one in it, total, since: its time }. */
 export function newestIncluded(sections) {
   const chapters = newestFirst(sections);
-  const count = chapters.findLastIndex(({ chapter }) => hasIncluded(chapter)) + 1;
+  const count = chapters.map(({ chapter }) => Boolean(hasIncluded(chapter))).lastIndexOf(true) + 1;
   return { count, total: chapters.length, since: count ? chapters[count - 1].time : null };
 }
 /** Go back to the `count` newest chapters. Only the chapters passed on the way change: what was left out by hand among the rest stays out. */

@@ -168,3 +168,8 @@ test('identifiers of 17 digits and more are ordered by their digits', () => {
   assert.equal(kept('id >= 9007199254740993', '9007199254740993'), true);
   assert.equal(kept('id > 5', '12'), true);
 });
+
+test('several values before %in% are an error, as before ==, not a condition that no row meets', () => {
+  for (const expression of ['c(1, 2) %in% c(1, 2)', 'c(1, 2) == 1']) assert.throws(() => keep(expression), (error) => error instanceof RowFilterError && error.code === 'vectorNotAllowed', expression);
+  assert.deepEqual(keep('age %in% c(45, 70)'), [0, 3]);
+});

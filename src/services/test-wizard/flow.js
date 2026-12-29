@@ -84,6 +84,8 @@ export function changeAnswer(flow, answers, key, value) {
   const next = { ...answers, [key]: value };
   if (value === undefined) delete next[key];
   if (key === 'test') return next;
+  // Who a row belongs to was taken from the column of the people: it is asked again. Another column chosen there stays.
+  if (key === PEOPLE && answers.person !== undefined && answers.person === answers[PEOPLE] && value !== answers[PEOPLE]) delete next.person;
   if (key.startsWith(LEVELS) || key === PEOPLE) { delete next.test; return next; }
   // The meaning of a column's numbers changes what rests on the choice of that column.
   const asked = isScaleKey(key) ? flow.keys.find((name) => [answers[name]].flat().includes(key.slice(SCALE.length))) : key;

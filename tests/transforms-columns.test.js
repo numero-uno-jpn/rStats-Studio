@@ -80,3 +80,8 @@ test('a column made from two others follows both', () => {
   const changed = { ...data, rows: [{ q1: 1, q2: 10, s: 4 }, data.rows[1]] };
   assert.deepEqual(refreshDerived(changed, core).dataset.rows.map(({ s }) => s), [11, 6]);
 });
+
+test('a time with a mark of the half day on both sides is not read', () => {
+  for (const text of ['2024-03-01 PM 12:30 AM', '2024-03-01 AM 9:00 AM']) assert.equal(readDate(text), null, text);
+  for (const text of ['2024-03-01 12:30 PM', '2024-03-01 PM 12:30', '2024-03-01 午後0:30']) assert.equal(new Date(readDate(text).ms).toISOString(), '2024-03-01T12:30:00.000Z', text);
+});

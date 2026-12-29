@@ -465,3 +465,13 @@ test('the whole keeps the people with no group when their column is hidden; a gr
   const levels = [{ value: 'A', enabled: true }, { value: 'B', enabled: true }, { value: 'C', enabled: false }];
   assert.deepEqual([people({ levels, showMissing: true }).all, people({ levels, showMissing: false }).all, people({ levels, showMissing: false, showOther: true }).all], [21, 21, 31]);
 });
+
+test('the form of the table has the continuous columns of the table, and what stands in them', async () => {
+  const { tableOneSkeleton } = await import('../src/services/table-one-format.js');
+  const about = { ...defaultTableOneSettings(), continuousColumns: ['v2'], targets: [target('v2'), target('v2', { summary: 'median', dispersion: 'iqr' }), target('v3')] };
+  const skeleton = tableOneSkeleton(dataset, about, (key) => key);
+  assert.deepEqual(skeleton.columns.map(({ key }) => key), buildTableOne(dataset, about, rs).columns.map(({ key }) => key));
+  assert.equal(skeleton.columns.at(-1).label, 'age');
+  assert.deepEqual(skeleton.rows.slice(0, 5).map(({ across }) => across), [undefined, 'r (Pearson)', 'ρ (Spearman)', undefined, 'tableOneSummaryMeanSd']);
+  assert.ok(tableOneSkeleton(dataset, settings({ continuousColumns: ['v2'], targets: [target('v3')] }), (key) => key).columns.every(({ continuousColumn }) => !continuousColumn));
+});

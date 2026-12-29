@@ -342,7 +342,7 @@ export function resolveCall({ definition, overloadMetadata, overload, state, dat
       notUsed(control.path, [stored.column]);
       columnIds.add(stored.column);
       const column = columnValues(stored.column, dataset.rows);
-      values[control.path] = column.slice(0, column.findLastIndex((value) => !Number.isNaN(value)) + 1);
+      values[control.path] = column.slice(0, column.map((value) => !Number.isNaN(value)).lastIndexOf(true) + 1);
     } else if (kind === 'form') {
       if (stored !== undefined) values[control.path] = withFormulaNames(control.path, stored, dataset.allVariables ?? dataset.variables);
     } else if (['values', 'matrix', 'name', 'names', 'position', 'frame'].includes(kind)) {

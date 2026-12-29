@@ -329,7 +329,7 @@ function apply() {
           <tbody>
             <tr v-for="(row, at) in skeleton.rows" :key="at" :class="['table-one-skeleton-row--' + row.kind, { 'is-current': highlightRow(row) }]">
               <th scope="row">{{ row.label }}</th>
-              <td v-for="column in skeleton.columns" :key="column.key" :class="{ 'is-current': highlightColumn(column) }">{{ row.pattern ?? '' }}</td>
+              <td v-for="column in skeleton.columns" :key="column.key" :class="{ 'is-current': highlightColumn(column) }">{{ (column.continuousColumn ? row.across : row.pattern) ?? '' }}</td>
               <td v-if="skeleton.showP">{{ skeleton.testName(row.test) }}</td>
             </tr>
           </tbody>

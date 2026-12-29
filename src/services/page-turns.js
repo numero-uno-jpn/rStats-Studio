@@ -7,12 +7,16 @@ let timer = 0;
 function run() {
   timer = 0;
   const end = performance.now() + TURN;
-  for (const work of waiting) {
-    waiting.delete(work);
-    work();
-    if (performance.now() >= end) break;
+  // One that fails is told of as any error is; those after it have their turn all the same.
+  try {
+    for (const work of waiting) {
+      waiting.delete(work);
+      work();
+      if (performance.now() >= end) break;
+    }
+  } finally {
+    if (waiting.size) timer ||= setTimeout(run, 0);
   }
-  if (waiting.size) timer = setTimeout(run, 0);
 }
 export function inPageTurn(work) {
   waiting.add(work);

@@ -1,6 +1,6 @@
 // The text of Table 1 (services/table-one.js): cells, headers and notes for the screen, and the same matrix for
 // copying (TSV, Markdown, HTML) and CSV. `label(key, params)` gives the translated words (i18n keys tableOne*).
-import { MISSING, OTHER, OVERALL, defaultTableOneOptions, mergeLevelItems, resolveTest } from './table-one.js';
+import { MISSING, OTHER, OVERALL, defaultTableOneOptions, isNumericVariable, mergeLevelItems, resolveTest } from './table-one.js';
 
 export const NAME_COLUMN = '__name__';
 export const P_COLUMN = '__p__';
@@ -212,7 +212,10 @@ export function tableOneSkeleton(dataset, settings, label, testOf = (column, tes
   const grouped = Boolean(groupVariable);
   const overall = { key: OVERALL, label: label('tableOneOverall') };
   const groupColumns = groupLevels.map((level) => ({ key: level, label: level, group: true }));
-  const columns = !grouped ? [overall]
+  // As in the table: without a grouping, the continuous columns after the whole sample.
+  const across = grouped ? [] : (settings.continuousColumns || []).map(variableOf).filter((item) => item && isNumericVariable(item))
+    .map((variable) => ({ key: 'cor:' + variable.id, label: variable.label || variable.name, continuousColumn: true }));
+  const columns = !grouped ? [overall, ...across]
     : [...(options.showOverall && options.overallPosition !== 'right' ? [overall] : []), ...groupColumns, ...(options.showOverall && options.overallPosition === 'right' ? [overall] : [])];
   const showP = grouped && options.showPValue;
   const rows = [];
@@ -223,7 +226,7 @@ export function tableOneSkeleton(dataset, settings, label, testOf = (column, tes
     const name = variable.label || variable.name;
     if (target.type === 'continuous') {
       const test = showP ? resolveTest(target, { groupCount: groupLevels.length, groupOrdered: settings.grouping.ordered, levelCount: 0, options }) : null;
-      rows.push({ kind: 'continuous', column: target.column, label: `${name}, ${format.summaryName(target)}`, pattern: format.summaryName(target), test });
+      rows.push({ kind: 'continuous', column: target.column, label: `${name}, ${format.summaryName(target)}`, pattern: format.summaryName(target), across: target.summary === 'median' ? 'ρ (Spearman)' : 'r (Pearson)', test });
       continue;
     }
     const levels = mergeLevelItems(target.levels, variable, valuesOf(variable)).filter((item) => item.enabled).map((item) => item.value);
@@ -231,7 +234,7 @@ export function tableOneSkeleton(dataset, settings, label, testOf = (column, tes
     const test = showP ? resolveTest(target, { groupCount: groupLevels.length, groupOrdered: settings.grouping.ordered, levelCount, options }) : null;
     const pattern = format.summaryName(target);
     rows.push({ kind: 'categorical', column: target.column, label: `${name}, ${pattern}`, test: testOf(target.column, test) });
-    for (const level of levels) rows.push({ kind: 'level', column: target.column, label: '  ' + level, pattern });
+    for (const level of levels) rows.push({ kind: 'level', column: target.column, label: '  ' + level, pattern, across: format.summaryName({ type: 'continuous', summary: 'mean', dispersion: 'sd' }) });
     // As in the table, the "Missing" row only when the variable has missing values.
     const blank = (value) => value === null || value === undefined || value === '' || (typeof value === 'number' && Number.isNaN(value));
     if (target.showMissing && valuesOf(variable).some(blank)) rows.push({ kind: 'level', column: target.column, label: '  ' + label('tableOneMissing'), pattern });

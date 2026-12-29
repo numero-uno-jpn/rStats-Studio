@@ -113,8 +113,8 @@ export function putCells(table, block, row = 0, column = 0, locale = undefined) 
 
 /** Without the empty cells beyond the part in use, so that equal tables are stored equally. */
 function trimmed(table) {
-  const used = table.cells.map((row) => row.slice(0, row.findLastIndex(filled) + 1));
-  return { ...table, cells: used.slice(0, used.findLastIndex((row) => row.length) + 1) };
+  const used = table.cells.map((row) => row.slice(0, row.map(filled).lastIndexOf(true) + 1));
+  return { ...table, cells: used.slice(0, used.map((row) => row.length > 0).lastIndexOf(true) + 1) };
 }
 
 /** The table of this kind and these groups with what was read from a copied one (pasted-table.js readTable()). */

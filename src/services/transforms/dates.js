@@ -33,7 +33,7 @@ function dateParts(text, format) {
 
 function timeOfDay(text) {
   const match = TIME.exec(text);
-  if (!match) return null;
+  if (!match || (match[1] && match[5])) return null; // "PM 12:30 AM": which one is meant cannot be known
   const half = (match[1] ?? match[5] ?? '').toUpperCase();
   let hour = Number(match[2]);
   const [minute, second] = [Number(match[3]), Number(match[4] ?? 0)];
