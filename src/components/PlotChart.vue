@@ -56,8 +56,8 @@ const copy = computed(() => chartMenuMessages[props.locale] || chartMenuMessages
 const fill = (text, values) => text.replace(/\{(\w+)\}/g, (_, key) => values[key] ?? '');
 const host = ref(null);
 // Its points are drawn as an image (charts/dense-dots.js): said below the figure and in its caption.
-const crowded = ref(false);
-const crowdedNote = computed(() => (crowded.value ? pointDrawingText(props.locale).note : ''));
+const crowded = ref(''); // 'note' (points) or 'rows' (one bar or line per row)
+const crowdedNote = computed(() => (crowded.value ? pointDrawingText(props.locale)[crowded.value] : ''));
 const setPointNote = pointNoteOf();
 watch(crowdedNote, (text) => setPointNote(id, text));
 const tableOpen = ref(false);
@@ -194,7 +194,7 @@ async function render() {
     lastWidth = target.clientWidth;
     target.replaceChildren(chart);
     attachBrush(chart);
-    crowded.value = Boolean(chart.querySelector('image[data-points]'));
+    crowded.value = chart.querySelector('image[data-rows]') ? 'rows' : chart.querySelector('image[data-points]') ? 'note' : '';
     target.dataset.rendered = 'true';
     delete target.dataset.renderError;
   } catch (error) {

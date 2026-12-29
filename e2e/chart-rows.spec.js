@@ -174,3 +174,23 @@ test('many points are one image, and can still be read, right-clicked and chosen
   await page.mouse.up();
   await expect(page.locator('.chart-brush-status')).toBeVisible();
 });
+
+test('more than 1,000 rows with a bar, line or bubble each are an image, every row counted, and can still be read', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  const rows = Array.from({ length: 1500 }, (_, i) => `${20 + ((i * 13) % 60)},${50 + ((i * 7) % 20)},${40 + ((i * 11) % 35)}`);
+  await load(page, 'x,y,z\n' + rows.join('\n'));
+  const svg = page.locator('.chart-plot svg[role="img"]');
+  for (const [kind, name] of [['waterfall', 'data-rows'], ['dumbbell', 'data-rows'], ['swimmer', 'data-rows'], ['parallel', 'data-rows'], ['bubble', 'data-points']]) {
+    await charts(page, kind);
+    await expect(svg.locator(`image[${name}]`), kind).toHaveAttribute(name, '1500');
+    expect(await svg.locator('rect, path, line, circle').count(), kind).toBeLessThan(400);
+    await expect(page.locator('.chart-hint').filter({ hasText: 'Every row is drawn' }), kind).toHaveCount(kind === 'bubble' ? 0 : 1);
+  }
+  await charts(page, 'waterfall');
+  await expect(svg.locator('image[data-rows]')).toHaveCount(1);
+  const box = await svg.boundingBox();
+  await page.mouse.move(box.x + box.width / 4, box.y + box.height / 3);
+  await expect(svg.locator('g[aria-label="tip"]')).not.toBeEmpty();
+  expect(errors).toEqual([]);
+});

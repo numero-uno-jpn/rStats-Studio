@@ -3,6 +3,7 @@ import { chartKindText } from '../../i18n/chart-kinds.js';
 import { groupLevels } from '../chart-values.js';
 import { namesOf } from '../chart-names.js';
 import { limitsOf } from '../../services/limits.js';
+import { rowsNote } from '../rows-note.js';
 
 const present = (value) => value !== null && value !== undefined && value !== '';
 export const DIRECTIONS = ['increase', 'decrease', 'same'];
@@ -31,7 +32,7 @@ export async function data({ data, xVariable, yVariable, groupVariable, labelVar
   return {
     layers: { lines, groups: byGroup ? groupLevels(groupVariable, usable.map(({ row }) => row)) : DIRECTIONS.map((key) => T(`text.${key}`)), headings: { before, after, name: T('text.name'), difference: T('text.difference') } },
     groupField: '__colour', needsNumericX: true, xScaleValues: lines.flatMap(({ from, to }) => [from, to]), height: 110 + lines.length * 20,
-    xLabel: T('text.beforeAfter', { before, after }), yLabel: '',
+    xLabel: T('text.beforeAfter', { before, after }), yLabel: '', summary: rowsNote(lines.length, resultLocale),
   };
 }
 
@@ -49,9 +50,9 @@ export function draw({ Plot, context, layers, o, r, strokeWidth, opacity, ink, c
   const rightOf = (d) => Math.max(d.from, d.to);
   return {
     marks: [
-      Plot.ruleY(lines, { y, x1: 'from', x2: 'to', ...colour('stroke'), strokeWidth: strokeWidth + 1, strokeOpacity: 0.6 * opacity }),
-      Plot.dot(lines, { y, x: 'from', r: size, fill: context.colors?.background || 'white', ...colour('stroke'), strokeWidth: 1.5, strokeOpacity: opacity }),
-      Plot.dot(lines, { y, x: 'to', r: size, ...colour('fill'), fillOpacity: opacity, title: (d) => `${d.name}\n${layers.headings.before}: ${number(d.from)}\n${layers.headings.after}: ${number(d.to)}\n${layers.headings.difference}: ${number(d.difference)}`, tip: true }),
+      Plot.ruleY(lines, { rows: 'y', y, x1: 'from', x2: 'to', ...colour('stroke'), strokeWidth: strokeWidth + 1, strokeOpacity: 0.6 * opacity }),
+      Plot.dot(lines, { rows: 'y', y, x: 'from', r: size, fill: context.colors?.background || 'white', ...colour('stroke'), strokeWidth: 1.5, strokeOpacity: opacity }),
+      Plot.dot(lines, { rows: 'y', y, x: 'to', r: size, ...colour('fill'), fillOpacity: opacity, title: (d) => `${d.name}\n${layers.headings.before}: ${number(d.from)}\n${layers.headings.after}: ${number(d.to)}\n${layers.headings.difference}: ${number(d.difference)}`, tip: true }),
       ...(o.dumbbellValues ? [
         Plot.text(lines, { y, x: leftOf, text: (d) => number(leftOf(d)), className: 'figure-value', textAnchor: 'end', dx: -size - 5, ...text }),
         Plot.text(lines, { y, x: rightOf, text: (d) => number(rightOf(d)), className: 'figure-value', textAnchor: 'start', dx: size + 5, ...text }),

@@ -1,4 +1,5 @@
 // What the result tables of the analyses (<id>/table.js) share.
+import { limitsOf } from '../services/limits.js';
 
 /** The columns of the data the result was made from: not of the present data, which may have changed since. */
 export const columnsOf = (record) => record.inputSnapshot?.dataset?.variables ?? record.tableVariables ?? [];
@@ -20,5 +21,5 @@ export function ratioUnit(ratio, stdError) {
 /** The unit whose decimals suit all of these values (services/result-table.js): the smallest that is not zero. */
 export function smallestUnit(values) {
   const sizes = values.map(Math.abs).filter((size) => Number.isFinite(size) && size > 0);
-  return sizes.length ? Math.min(...sizes) : undefined;
+  return sizes.length ? limitsOf(sizes)[0] : undefined;
 }

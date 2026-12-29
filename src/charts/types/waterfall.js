@@ -4,6 +4,7 @@ import { chartKindText } from '../../i18n/chart-kinds.js';
 import { groupLevels } from '../chart-values.js';
 import { namesOf } from '../chart-names.js';
 import { limitsOf } from '../../services/limits.js';
+import { rowsNote } from '../rows-note.js';
 
 const present = (value) => value !== null && value !== undefined && value !== '';
 export const CLASSES = ['progress', 'stable', 'response', 'complete'];
@@ -42,7 +43,7 @@ export async function data({ data, xVariable, yVariable, groupVariable, labelVar
   return {
     layers: { bars, rate, limited: rate || !yVariable, groups: groupVariable ? groupLevels(groupVariable, usable.map(({ row }) => row)) : CLASSES.map((key) => T(`text.${key}`)), headings: { name: T('text.name'), change: title, verdict: T('text.class') } },
     groupField: '__colour', yScaleValues: bars.map(({ shown }) => shown), xLabel: '', yLabel: title,
-    summary: left ? T('text.zeroBefore', { n: left }) : '',
+    summary: [left ? T('text.zeroBefore', { n: left }) : '', rowsNote(bars.length, resultLocale)].filter(Boolean).join(' '),
   };
 }
 
@@ -60,7 +61,7 @@ export function draw({ Plot, context, layers, o, opacity, ink, colourField }) {
   const named = o.waterfallNames === 'axis';
   return {
     marks: [
-      Plot.rect(bars, { x1: (_, index) => index - 0.5 + inset, x2: (_, index) => index + 0.5 - inset, y1: 0, y2: 'shown', fill: colourField ? 'group' : ink, fillOpacity: opacity, tip: true, title: (d) => `${d.name}\n${number(d.shown)}\n${d.verdict}` }),
+      Plot.rect(bars, { rows: 'x', x1: (_, index) => index - 0.5 + inset, x2: (_, index) => index + 0.5 - inset, y1: 0, y2: 'shown', fill: colourField ? 'group' : ink, fillOpacity: opacity, tip: true, title: (d) => `${d.name}\n${number(d.shown)}\n${d.verdict}` }),
       Plot.ruleY(near, { stroke: 'currentColor', strokeDasharray: '5,4', strokeOpacity: 0.7 }),
       Plot.ruleY([0]),
       ...(o.waterfallNames === 'value' ? [1, -1].map((side) => Plot.text(bars, { filter: (d, index) => (d.shown < 0 ? -1 : 1) === side && index % every === 0, x: (_, index) => index, y: 'shown', dy: -9 * side, text: (d) => number(d.shown), className: 'figure-value', fill: 'currentColor' })) : []),

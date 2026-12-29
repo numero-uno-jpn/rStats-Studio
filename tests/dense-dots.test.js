@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as Plot from '@observablehq/plot';
-import { blended, crowded, darkness, DENSE_FROM, densePlot, overlaps } from '../src/charts/dense-dots.js';
+import { blended, circles, coverage, crossings, crowded, darkness, DENSE_FROM, densePlot, overlaps } from '../src/charts/dense-dots.js';
 import { POINT_DRAWINGS } from '../src/composables/usePointDrawing.js';
 import { pointDrawingMessages } from '../src/i18n/point-drawing.js';
 
@@ -37,7 +37,7 @@ test('where groups overlap, their colours are mixed by their numbers of points',
   assert.deepEqual([...pixels], [200, 0, 0, 26, 150, 0, 50, 102, 0, 0, 0, 0]);
 });
 
-test('more than 1,000 like points are an image; points with a size, shape or colour of their own are drawn by Plot', () => {
+test('more than 1,000 like points are an image; also points with a size, shape or colour of their own', () => {
   // Plot, with the given `render` kept apart from its own.
   const Plain = { dot: (data, { render, ...options } = {}) => Object.assign(Plot.dot(data, options), { given: render }) };
   const drawn = (options, { n = DENSE_FROM + 1, drawing } = {}) => {
@@ -53,11 +53,41 @@ test('more than 1,000 like points are an image; points with a size, shape or col
   };
   assert.deepEqual([drawn({ fill: 'red' }), drawn({ stroke: 'red' }), drawn({ fill: 'red' }, { drawing: 'clear' })], ['image', 'image', 'image']);
   assert.equal(drawn({ fill: 'red' }, { n: DENSE_FROM }), 'plot');
-  assert.deepEqual([drawn({ r: 'x' }), drawn({ symbol: 'g' }), drawn({ fill: 'x' })], ['plot', 'plot', 'plot']);
+  assert.deepEqual([drawn({ r: 'x' }), drawn({ symbol: 'g' }), drawn({ fill: 'x' })], ['image', 'image', 'image']);
+  assert.deepEqual([drawn({ r: 'x' }, { n: DENSE_FROM }), drawn({ symbol: 'g' }, { n: DENSE_FROM })], ['plot', 'plot']);
   assert.equal(drawn({ fill: 'red' }, { drawing: 'each' }), 'setting');
 });
 
 test('the setting has its words in every language', () => {
   assert.deepEqual(Object.keys(pointDrawingMessages), ['en', 'ja', 'zh', 'ko', 'es', 'de', 'fr', 'pt-BR']);
-  for (const words of Object.values(pointDrawingMessages)) for (const key of ['label', 'hint', 'note', ...POINT_DRAWINGS]) assert.ok(words[key], key);
+  for (const words of Object.values(pointDrawingMessages)) for (const key of ['label', 'hint', 'note', 'rows', ...POINT_DRAWINGS]) assert.ok(words[key], key);
+});
+
+test('every bar is counted on the pixels it covers, with the number of rows that have their place there', () => {
+  // Three rows side by side on two pixel columns, 3, 1 and 2 high.
+  const { count, beside } = coverage([[0, 0, 1, 3], [0, 0, 1, 1], [1, 0, 2, 2]], 2, 3, 'x');
+  assert.deepEqual([...count], [2, 1, 1, 1, 1, 0]);
+  assert.deepEqual([...beside], [2, 1, 0]);
+  const many = Array.from({ length: 100000 }, (_, i) => [i % 50, 0, (i % 50) + 1, i % 40]);
+  assert.equal(coverage(many, 50, 40, 'x').count.reduce((a, b) => a + b, 0), many.reduce((sum, [, , , d]) => sum + d, 0));
+  // Beyond the figure they are cut.
+  assert.deepEqual([...coverage([[-5, 1, 9, 2]], 3, 2, 'y').count], [0, 0, 0, 1, 1, 1]);
+});
+
+test('circles of different sizes are counted on all pixels within them', () => {
+  assert.deepEqual([...circles([[2, 2, 1], [2, 2, 2]], 4, 4)], [0, 1, 1, 0, 1, 2, 2, 1, 1, 2, 2, 1, 0, 1, 1, 0]);
+  const big = circles(Array.from({ length: 2000 }, () => [50, 50, 30]), 100, 100);
+  assert.equal(big[50 * 100 + 50], 2000);
+  assert.ok(Math.abs(big.reduce((a, b) => a + b, 0) / 2000 - Math.PI * 900) < 30);
+});
+
+test('every line is counted once in each column it crosses', () => {
+  assert.deepEqual([...crossings([[0, 1, 3, 1], [0, 1, 3, 1]], 3, 3, 1)].reduce((a, b) => a + b), 6);
+  const lines = Array.from({ length: 5000 }, (_, i) => [0, 5 + (i % 20), 40, 5 + ((i * 7) % 20)]);
+  const count = crossings(lines, 40, 32, 1);
+  for (let x = 0; x < 40; x += 1) {
+    let sum = 0;
+    for (let y = 0; y < 32; y += 1) sum += count[y * 40 + x];
+    assert.ok(sum >= 5000, `${x}: ${sum}`);
+  }
 });

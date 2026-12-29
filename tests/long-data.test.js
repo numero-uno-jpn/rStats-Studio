@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import * as Plot from '@observablehq/plot';
 import * as core from '@numero-uno-jpn/rstats';
 import * as dumbbell from '../src/charts/types/dumbbell.js';
+import { smallestUnit } from '../src/analyses/table-shared.js';
 import * as waterfall from '../src/charts/types/waterfall.js';
 import { applyRowFilter, compileRowExpression, MAX_DEPTH, parseRowFilter } from '../src/services/row-filter.js';
 import { OPERATIONS } from '../src/services/transforms/operations.js';
@@ -63,4 +64,23 @@ test('an expression too long or too deep is told of as such, up to the limit it 
   }
   // Side by side is not inside each other.
   assert.equal(applyRowFilter(rows, [x, y], `x %in% c(${Array(5000).fill('1').join(', ')})`).excluded, 0);
+});
+
+test('no row is left out of the parallel coordinates, and the ends of the axes are those of all rows', async () => {
+  const n = 5000;
+  const data = Array.from({ length: n }, (_, i) => ({ a: i === 1 ? -50 : i % 100, b: i === n - 2 ? 999 : i % 7 }));
+  const { CHART_TYPES: types } = await import('../src/charts/types/index.js');
+  const context = { data, columnVariables: [{ name: 'a' }, { name: 'b' }], options: { parallelRange: 'each' }, t: (key) => key, resultLocale: 'en' };
+  const { layers, summary } = await types.parallel.data(context);
+  assert.equal(layers.lines.length, n);
+  assert.equal(new Set(layers.points.map(({ line }) => line)).size, n);
+  assert.deepEqual(layers.axes.map(({ min, max }) => [min, max]), [[-50, 99], [0, 999]]);
+  assert.equal(summary, '');
+  const long = await types.parallel.data({ ...context, data: Array.from({ length: 50001 }, (_, i) => ({ a: i, b: i })) });
+  assert.match(long.summary, /cannot be told apart/);
+});
+
+test('the unit of a table with as many groups', () => {
+  assert.equal(smallestUnit(Array.from({ length: N }, (_, i) => (i === 7 ? 0 : i === 9 ? -0.25 : i + 1))), 0.25);
+  assert.deepEqual([smallestUnit([0, NaN]), smallestUnit([])], [undefined, undefined]);
 });

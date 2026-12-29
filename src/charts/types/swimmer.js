@@ -2,6 +2,8 @@
 import { chartKindText } from '../../i18n/chart-kinds.js';
 import { columnNames, namesOf, namesWidth, present, shownNumber } from '../chart-names.js';
 import { groupLevels } from '../chart-values.js';
+import { DENSE_FROM } from '../dense-dots.js';
+import { rowsNote } from '../rows-note.js';
 
 export const EVENT_SHAPES = ['circle', 'triangle', 'diamond', 'square', 'star', 'cross'];
 
@@ -21,17 +23,18 @@ export async function data({ data, xVariable, groupVariable, labelVariable, colu
   return {
     layers: { people: people.map(({ row, ...person }) => ({ ...person, ...Object.fromEntries(columnVariables.map((column, e) => [`e${e}`, numeric(row[column.name]) ? Number(row[column.name]) : null])) })), marks, events, groups, headings: { name: T('text.name') } },
     groupField: groupVariable?.name, needsNumericX: true, xScaleValues: [0, ...people.map(({ time }) => time), ...marks.map(({ time }) => time)],
-    height: 90 + people.length * Math.max(8, Math.min(22, 900 / people.length)), xLabel: xVariable.label || xVariable.name, yLabel: '', summary: late ? T('text.afterEnd', { n: late }) : '',
+    height: 90 + people.length * Math.max(8, Math.min(22, 900 / people.length)), xLabel: xVariable.label || xVariable.name, yLabel: '', summary: [late ? T('text.afterEnd', { n: late }) : '', rowsNote(people.length, resultLocale)].filter(Boolean).join(' '),
   };
 }
 
 export function draw({ Plot, context, layers, o, r, opacity, ink, colourField }) {
   const { people, marks, events, groups } = layers;
+  const width = people.length > DENSE_FROM ? 1 : o.swimmerWidth; // a gap between so many would only be stripes
   const every = Math.ceil((people.length * (o.fontSize + 2)) / Math.max(120, (context.height ?? 330) - 90));
   const shapes = events.length ? { symbol: { domain: events, range: EVENT_SHAPES.slice(0, events.length), legend: o.legend } } : {};
   return {
     marks: [
-      Plot.rect(people, { x1: 0, x2: 'time', y1: (_, i) => i - o.swimmerWidth / 2, y2: (_, i) => i + o.swimmerWidth / 2, ...(colourField ? { fill: 'group' } : { fill: ink }), fillOpacity: 0.55 * opacity, tip: true, title: (d) => [d.name, d.group, shownNumber(d.time), ...events.flatMap((event, e) => (d[`e${e}`] === null ? [] : [`${event}: ${shownNumber(d[`e${e}`])}`]))].filter(Boolean).join('\n') }),
+      Plot.rect(people, { rows: 'y', x1: 0, x2: 'time', y1: (_, i) => i - width / 2, y2: (_, i) => i + width / 2, ...(colourField ? { fill: 'group' } : { fill: ink }), fillOpacity: 0.55 * opacity, tip: true, title: (d) => [d.name, d.group, shownNumber(d.time), ...events.flatMap((event, e) => (d[`e${e}`] === null ? [] : [`${event}: ${shownNumber(d[`e${e}`])}`]))].filter(Boolean).join('\n') }),
       ...(marks.length ? [Plot.dot(marks, { x: 'time', y: 'i', symbol: 'event', r: r + 1.5, fill: 'currentColor', stroke: context.colors?.background || 'white', strokeWidth: 1 })] : []),
       Plot.ruleX([0]),
     ],
