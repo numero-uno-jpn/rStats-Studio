@@ -43,7 +43,7 @@ watch(() => props.account?.photo, () => { photoBroken.value = false; });
 </template>
 
 <style scoped>
-.account-panel { flex: none; display: flex; flex-direction: column; gap: 6px; margin-top: auto; padding-top: 10px; border-top: 1px solid var(--theme-border); font-size: 14px; line-height: 1.5; }
+.account-panel { flex: none; display: flex; flex-direction: column; gap: 6px; margin-top: auto; padding: 8px 10px; border-radius: 6px; background: var(--theme-account-bg); font-size: 14px; line-height: 1.5; }
 .account-panel:focus:not(:focus-visible) { outline: none; }
 .account-panel p { margin: 0; }
 .account-person { display: flex; align-items: center; gap: 7px; min-width: 0; font-weight: 700; }

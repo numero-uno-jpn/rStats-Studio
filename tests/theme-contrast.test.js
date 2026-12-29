@@ -31,6 +31,7 @@ const TEXT_PAIRS = [
   ['theme-brand-primary', 'theme-bg-primary'], ['theme-btn-primary-text', 'theme-btn-primary-bg'], ['dads-on-brand', 'theme-brand-primary'],
   ['theme-success', 'theme-bg-primary'], ['theme-error', 'theme-bg-primary'], ['theme-warning', 'theme-bg-primary'],
   ['theme-warning-text', 'theme-warning-bg'],
+  ...['theme-text-primary', 'theme-text-secondary', 'theme-brand-primary'].map((text) => [text, 'theme-account-bg']),
   // The cards of the Table 1 wizard (components/WizardCard.vue).
   ...['theme-card-open', 'theme-card-done'].flatMap((card) => [['theme-text-primary', card], ['theme-text-secondary', card]]),
   ['theme-toast-fg', 'theme-toast-info-bg'], ['theme-toast-fg', 'theme-toast-success-bg'], ['theme-toast-fg', 'theme-toast-warning-bg'], ['theme-toast-fg', 'theme-toast-error-bg'],

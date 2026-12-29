@@ -9,6 +9,7 @@
 [data-theme="standard"] {
   color-scheme: light;
   --theme-bg-primary: #ffffff;
+  --theme-account-bg: #fff8e1; /* components/AccountPanel.vue */
   --theme-bg-secondary: #f6f6f6;
   --theme-bg-tertiary: #f0f1f3;
   --theme-text-primary: #111827;
@@ -61,6 +62,7 @@
 [data-theme="chic"] {
   color-scheme: light;
   --theme-bg-primary: #faf9f6;
+  --theme-account-bg: #fff8e1; /* components/AccountPanel.vue */
   --theme-bg-secondary: #f2ede8;
   --theme-bg-tertiary: #e7e1db;
   --theme-text-primary: #2d241d;
@@ -112,6 +114,7 @@
 [data-theme="high-contrast"] {
   color-scheme: dark;
   --theme-bg-primary: #000000;
+  --theme-account-bg: #262200; /* components/AccountPanel.vue */
   --theme-bg-secondary: #1a1a1a;
   --theme-bg-tertiary: #2d2d2d;
   --theme-text-primary: #ffffff;
@@ -163,6 +166,7 @@
 [data-theme="dark"] {
   color-scheme: dark;
   --theme-bg-primary: #0f172a;
+  --theme-account-bg: #2e2a1c; /* components/AccountPanel.vue */
   --theme-bg-secondary: #1e293b;
   --theme-bg-tertiary: #334155;
   --theme-text-primary: #f1f5f9;
