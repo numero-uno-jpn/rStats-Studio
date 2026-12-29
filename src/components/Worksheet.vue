@@ -7,6 +7,7 @@ import ColumnMiniDistribution from './ColumnMiniDistribution.vue';
 import WorksheetSearchDialog from './WorksheetSearchDialog.vue';
 import { distributionKind } from '../services/mini-distribution.js';
 import { columnDistribution } from '../services/column-distribution.js';
+import { canInsertBeside, readLongData } from '../services/worksheet-long.js';
 import { FIRST_ROWS, WINDOW_FROM, windowWorksheet } from '../services/worksheet-window.js';
 import { jspreadsheetDictionaries } from '../i18n/jspreadsheet.js';
 import { mergeWorksheetRows } from '../services/worksheet-sync.js';
@@ -378,8 +379,8 @@ function contextMenu(instance, colIndex, rowIndex, event, items, role) {
   if (y !== null && Number.isInteger(y) && y >= 0) {
     if (menu.length) menu.push({ type: 'line' });
     menu.push(
-      { title: copy.insertRowAbove, onclick: () => { instance.insertRow(1, y, true); syncFromInstance(instance); } },
-      { title: copy.insertRowBelow, onclick: () => { instance.insertRow(1, y, false); syncFromInstance(instance); } },
+      { title: copy.insertRowAbove, onclick: () => insertBeside(instance, y, true) },
+      { title: copy.insertRowBelow, onclick: () => insertBeside(instance, y, false) },
       { title: copy.deleteRows, disabled: props.dataset.rows.length <= 1, onclick: () => deleteSelectedRows(instance, y) },
     );
   }
@@ -461,6 +462,20 @@ watch(() => props.dataset.revision, async () => {
   highlightMatches();
 });
 
+function insertBeside(instance, y, above) {
+  if (canInsertBeside(instance, y)) {
+    instance.insertRow(1, y, above);
+    syncFromInstance(instance);
+    return;
+  }
+  // Long data: the row goes into the dataset, and the grid is drawn again from it (as after Undo).
+  if (writingRowIds || !isCurrent()) return;
+  rowWindow?.fill();
+  const cells = instance.getData();
+  cells.splice(above ? y : y + 1, 0, [crypto.randomUUID(), ...plainVariables().map(() => '')]);
+  emit('change', mergeWorksheetRows(cells, plainVariables(), plainRows()));
+}
+
 function deleteSelectedRows(instance, fallbackRow) {
   const [, y1, , y2] = instance.getSelection?.() || [];
   const from = Number.isInteger(y1) ? Math.min(y1, y2) : fallbackRow;
@@ -538,7 +553,10 @@ async function mountGrid({ keepPlace = false } = {}) {
       worksheetInstance = spreadsheet.worksheets?.[0] || null;
       mountedVersion = request;
       // Undo is the app's (useUndoHistory): the grid's own would take back another step.
-      if (worksheetInstance) Object.assign(worksheetInstance, { ignoreHistory: true, history: [], historyIndex: -1 });
+      if (worksheetInstance) {
+        Object.assign(worksheetInstance, { ignoreHistory: true, history: [], historyIndex: -1 });
+        readLongData(worksheetInstance);
+      }
       if (worksheetInstance?.hideColumn) {
         worksheetInstance.hideColumn(0);
         props.dataset.variables.forEach((variable, index) => { if (variable.excluded) worksheetInstance.hideColumn(index + 1); });

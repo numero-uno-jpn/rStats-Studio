@@ -162,6 +162,10 @@ const BINARY = {
   '^': 9, // above the unary minus (8), as in R: -2^2 is -4
 };
 
+// Reading and calculating go into an expression part by part: one with more parts inside each other than this (parentheses,
+// or conditions joined in a row) would run out of the stack in the middle of it.
+export const MAX_DEPTH = 1000;
+
 /** Parse an expression; `variables` are the columns of the data. Returns { ast, columns, positions }: the referenced column names and where each first appears. */
 export function parseRowFilter(expression, { columnFunctions = false, variables = [] } = {}) {
   const source = String(expression ?? '');
@@ -171,6 +175,15 @@ export function parseRowFilter(expression, { columnFunctions = false, variables 
   const peek = () => tokens[index];
   const next = () => tokens[index++];
   const columns = new Map(); // name -> position of its first use
+  const depths = new WeakMap(); // node -> how many are inside each other in it
+  const within = (depth, token) => { if (depth > MAX_DEPTH) throw new RowFilterError('tooLong', token.start); return depth; };
+  function holding(node, parts, token) {
+    let depth = 0;
+    for (const part of parts) depth = Math.max(depth, depths.get(part) ?? 0);
+    depths.set(node, within(depth + 1, token));
+    return node;
+  }
+  let open = 0;
 
   function expect(value) {
     const token = peek();
@@ -196,7 +209,7 @@ export function parseRowFilter(expression, { columnFunctions = false, variables 
         expect(')');
         const arity = ofColumn ? [1] : FUNCTIONS.get(token.value);
         if ((arity && !arity.includes(args.length)) || (['pmin', 'pmax'].includes(token.value) && !args.length)) throw new RowFilterError('wrongArgumentCount', token.start, token.value);
-        return { type: ofColumn ? 'column-call' : 'call', name: token.value, args, start: token.start };
+        return holding({ type: ofColumn ? 'column-call' : 'call', name: token.value, args, start: token.start }, args, token);
       }
       if (Object.prototype.hasOwnProperty.call(CONSTANTS, token.value)) return { type: 'literal', value: CONSTANTS[token.value], start: token.start };
       if (!columns.has(token.value)) columns.set(token.value, token.start);
@@ -211,12 +224,13 @@ export function parseRowFilter(expression, { columnFunctions = false, variables 
       // Unary operators bind tighter than comparison but looser than arithmetic in R for '!';
       // here '!' takes a whole comparison (as R) and '-' a single operand.
       const operand = token.value === '!' ? parseExpression(3) : parseExpression(8);
-      return { type: 'unary', op: token.value, operand, start: token.start };
+      return holding({ type: 'unary', op: token.value, operand, start: token.start }, [operand], token);
     }
     throw new RowFilterError(token.type === 'end' ? 'unexpectedEnd' : 'unexpectedToken', token.start, token.value);
   }
   // Precedence climbing; all binary operators but ^ are left-associative.
   function parseExpression(minPrecedence) {
+    open = within(open + 1, peek());
     let left = parsePrimary();
     for (;;) {
       const token = peek();
@@ -224,12 +238,13 @@ export function parseRowFilter(expression, { columnFunctions = false, variables 
       if (precedence === undefined || precedence < minPrecedence) break;
       next();
       const right = parseExpression(token.value === '^' ? precedence : precedence + 1);
-      left = { type: 'binary', op: token.value, left, right, start: token.start };
+      left = holding({ type: 'binary', op: token.value, left, right, start: token.start }, [left, right], token);
       // Comparisons do not chain in R (a < b < c is an error).
       if (precedence === 4 && peek().type === 'op' && BINARY[peek().value] === 4) {
         throw new RowFilterError('chainedComparison', peek().start, peek().value);
       }
     }
+    open -= 1;
     return left;
   }
   const ast = parseExpression(1);

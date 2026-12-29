@@ -3,6 +3,7 @@
 import { chartKindText } from '../../i18n/chart-kinds.js';
 import { groupLevels } from '../chart-values.js';
 import { namesOf } from '../chart-names.js';
+import { limitsOf } from '../../services/limits.js';
 
 const present = (value) => value !== null && value !== undefined && value !== '';
 export const CLASSES = ['progress', 'stable', 'response', 'complete'];
@@ -50,13 +51,12 @@ export function draw({ Plot, context, layers, o, opacity, ink, colourField }) {
   const factor = rate ? 100 : 1;
   const number = (value) => `${value > 0 ? '+' : ''}${Number(value.toPrecision(3))}`.replace('-', '−') + (rate ? '%' : '');
   const limits = o.waterfallLines && limited ? [o.waterfallUpper, o.waterfallLower, o.waterfallComplete].filter(Number.isFinite).map((limit) => limit * factor) : [];
-  const values = [0, ...bars.map(({ shown }) => shown)];
-  const [low, high] = [Math.min(...values), Math.max(...values)];
+  const [low, high] = limitsOf([0], bars.map(({ shown }) => shown));
   // A limit far outside the data would press the bars together.
   const near = limits.filter((limit) => limit >= low - (high - low) * 0.5 && limit <= high + (high - low) * 0.5);
   const every = Math.ceil((bars.length * (o.fontSize + 2)) / Math.max(200, (context.width ?? 640) - 90));
   const inset = bars.length > 150 ? 0 : 0.08;
-  const longest = Math.max(...bars.map(({ name }) => [...name].reduce((sum, letter) => sum + (letter.charCodeAt(0) > 0x2e80 ? 1 : 0.58), 0)));
+  const [, longest] = limitsOf(bars.map(({ name }) => [...name].reduce((sum, letter) => sum + (letter.charCodeAt(0) > 0x2e80 ? 1 : 0.58), 0)));
   const named = o.waterfallNames === 'axis';
   return {
     marks: [

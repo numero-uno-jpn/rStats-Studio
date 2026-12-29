@@ -2,6 +2,7 @@
 import { chartKindText } from '../../i18n/chart-kinds.js';
 import { groupLevels } from '../chart-values.js';
 import { namesOf } from '../chart-names.js';
+import { limitsOf } from '../../services/limits.js';
 
 const present = (value) => value !== null && value !== undefined && value !== '';
 export const DIRECTIONS = ['increase', 'decrease', 'same'];
@@ -40,7 +41,7 @@ export function draw({ Plot, context, layers, o, r, strokeWidth, opacity, ink, c
   const y = (_, index) => index;
   const number = (value) => String(Number(value.toPrecision(4))).replace('-', '−');
   const text = { fill: 'currentColor', fontSize: Math.max(9, o.fontSize - 1) };
-  const longest = Math.max(...lines.map(({ name }) => [...name].reduce((sum, letter) => sum + (letter.charCodeAt(0) > 0x2e80 ? 1 : 0.58), 0)));
+  const [, longest] = limitsOf(lines.map(({ name }) => [...name].reduce((sum, letter) => sum + (letter.charCodeAt(0) > 0x2e80 ? 1 : 0.58), 0)));
   // With many lines, names are written at every second, fifth … one.
   const every = Math.ceil((lines.length * (o.fontSize + 3)) / Math.max(120, (context.height ?? 330) - 90));
   const size = Math.max(3, r + 1);

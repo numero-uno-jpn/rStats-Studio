@@ -2,6 +2,7 @@
 // values: { values, type, levels?, role? }. What is statistics (scale, rank, quantile, findInterval, mean, sd) is rStats.js.
 import { compileRowExpression } from '../row-filter.js';
 import { orderedLevels } from '../data-definitions.js';
+import { limitsOf } from '../limits.js';
 import { DATE_METHODS, readDate, timeBetween } from './dates.js';
 import { readNumber } from './number-text.js';
 
@@ -96,7 +97,7 @@ function smoothed(x, core) {
 function mostFrequent(values, order) {
   const counts = new Map();
   for (const value of values) counts.set(value, (counts.get(value) ?? 0) + 1);
-  const most = Math.max(...counts.values());
+  const [, most] = limitsOf(counts.values());
   const found = order.filter((value) => counts.get(value) === most);
   return { value: found[0], tied: found.length > 1 };
 }
