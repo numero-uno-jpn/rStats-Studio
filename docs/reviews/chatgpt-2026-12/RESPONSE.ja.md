@@ -812,3 +812,13 @@ Rochon et al. (2012) は正規性の予備検定で後続検定を選ぶ手順�
 - **困る人と場面**: メタ解析で「指数化」を有効にし、オッズ比・リスク比などの比尺度で結果を確認する場合。フォレスト図は `exponentiate` を受け取って指数化する一方、統合推定値表は `displayed(value)` が常に元の値を返すため、推定値・信頼区間を対数尺度のまま表示する。さらにフォレスト図のダウンロード用データ表 `forestChartTable` も指数化前の `studies` / `pooled` をそのまま渡しており、図の目盛りとダウンロード表の数値が一致しない。画面内で同じ解析のフォレスト図と表が異なる尺度になり、利用者が表の数値を比尺度として読み違える可能性がある。他のメタ解析結果コンポーネントでは表示関数が `exponentiate` に応じて指数化している。
 - **提案**: `displayed()` と `forestChartTable` の行データを他のメタ解析結果コンポーネントと同様に `exponentiate` に連動させ、統合推定値表・フォレスト図・ダウンロード用データ表で尺度を統一する。指数化のオン・オフを切り替えたとき、表と図の推定値・区間が同じ尺度で表示されるテストを追加する。
 - **確かさ**: 高い（図のデータ作成は exponentiate を適用し、表の displayed() は常に identity であることを確認）
+
+
+### 98. Welch ANOVA に切り替えても、保存済みの Tukey 多重比較が実行設定に残る
+
+- **分野**: B 使いやすさ / E 分析設定の不整合
+- **重要度**: 高
+- **根拠**: 読んだ。 `src/analyses/summary-means/Form.vue` の `anovaVarEqual` に応じた `anovaPostHoc` 候補、`src/components/fields/ChoiceField.vue` の候補外保存値の保持、`src/analyses/group-tests/run.js` / `src/analyses/group-comparison/run.js` の実行設定。
+- **困る人と場面**: 等分散 ANOVA を選び、事後比較を Tukey に設定した後、分散不等の Welch ANOVA へ切り替える場合。フォームは Welch では Tukey を候補から外すが、`ChoiceField` は現在値が候補外になっても保存値を選択肢として追加して保持する。実行側の `pairMethod()` もこの値をそのまま返し、`varEqual: false` と `postHoc: 'tukey'` の組み合わせを ANOVA 実行 API へ渡す。画面上で利用不可になったはずの事後比較法が残り、実行時に不適切な組み合わせが使われる可能性がある。
+- **提案**: `anovaVarEqual` を Welch に変更した時点で Tukey を `games-howell` または「なし」へ明示的に切り替える。実行側でも `varEqual === false` の場合に Tukey を拒否するか、有効な方法へ正規化する。Tukey 選択後に Welch へ変更するテストを追加する。
+- **確かさ**: 高い（候補外値を保持する ChoiceField と、互換性を検査せずその値を渡す実行経路を確認）
