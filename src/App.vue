@@ -867,7 +867,7 @@ const { operationLog } = useOperationLog({
   analysisError, analysisErrorDetail, analysisOptionRefs: analysisOptionState.analysisOptionRefs, analysisResult, analysisSpecRevision: analysisOptionState.analysisSpecRevision, analysisStatus,
   cardStatus: activeCardStatus, dataset, locale, resultLocale, section, settingsChanged,
 });
-const { exportBusy, exportResult } = useResultExport({ analysisResult, captureFigures: captureReportFigures, copyResults, dataset, downloadResults, locale, operationLog, printResults, resultLocale, section });
+const { exportBusy, exportResult } = useResultExport({ analysisHistory, analysisResult, captureFigures: captureReportFigures, copyResults, dataset, downloadResults, locale, operationLog, printResults, resultLocale, section });
 const { sampleDialogOpen, presetBusy, currentPresets, openSampleDataset, loadPreset, loadChartExample } = useAnalysisPresets({
   analysisError, analysisOptionDefaults: analysisOptionState.analysisOptionDefaults, analysisOptionRefs: analysisOptionState.analysisOptionRefs, analysisResult, analysisStatus, applyDatasetDefaults,
   builders: { buildCoxFormula, buildGlmFormula }, commitDatasetChange, dataset, goQuietly: viewHistory.goQuietly, locale, runAnalysis, section, t,

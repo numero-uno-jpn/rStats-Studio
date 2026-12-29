@@ -53,7 +53,7 @@ function clone(value) {
 // The sections of these cards, put under the analyses they go on from; `sections`: all those of the report.
 const linkCards = (sections, records) => linkSections(sections, chainRoots(props.blocks, props.dataset.variables), records.map(({ id }) => id));
 const arrange = () => { draft.value.sections = orderSections(draft.value.sections, draft.value.order, props.blocks.map(({ id }) => id)); };
-const makeSection = (record) => reportSection(record, { dataset: props.dataset, locale: props.locale });
+const makeSection = (record) => reportSection(record, { dataset: props.dataset, locale: props.locale, records: props.blocks });
 // A new report from the current Notebook blocks, with their figures.
 function startDraft() {
   draft.value = createDraft();

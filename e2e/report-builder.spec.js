@@ -103,3 +103,22 @@ test('the order, how far back to go, and hiding what is left out; kept with the 
   await dialog.locator('[data-include="all"]').click();
   await expect(slider).toHaveValue('2');
 });
+
+test('a result from before the data changed says so in the report, until it is calculated again', async ({ page }) => {
+  await page.goto('/');
+  await open(page, 'descriptives', 'Descriptive');
+  await run(page);
+  await page.getByRole('button', { name: 'Data menu' }).click();
+  await page.getByRole('menu', { name: 'Data menu' }).getByRole('menuitem', { name: 'Add row', exact: true }).click();
+  await expect(page.locator('#research-notebook .notebook-stale')).toHaveCount(1);
+  await page.locator('.notebook-report-button').click();
+  const note = page.frameLocator('.report-preview-frame').locator('.state-note');
+  await expect(note).toContainText('data were changed after');
+  await dialogOf(page).getByRole('button', { name: 'Close' }).first().click();
+  await page.locator('#research-notebook .notebook-block-open').first().click();
+  await page.locator('.card-status-rerun').click();
+  await expect(page.locator('#research-notebook .notebook-stale')).toHaveCount(0);
+  await page.locator('.notebook-report-button').click();
+  await expect(page.frameLocator('.report-preview-frame').locator('.report-section')).toHaveCount(1);
+  await expect(note).toHaveCount(0);
+});

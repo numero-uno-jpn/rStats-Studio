@@ -28,13 +28,13 @@ async function asPicture({ title, svg }) {
   } finally { unmount(); }
 }
 
-export function useResultExport({ analysisResult, captureFigures, copyResults, dataset, downloadResults, locale, operationLog, printResults, resultLocale, section }) {
+export function useResultExport({ analysisHistory, analysisResult, captureFigures, copyResults, dataset, downloadResults, locale, operationLog, printResults, resultLocale, section }) {
   const exportBusy = ref(false);
   const say = (key, tone) => notify(resultExportText(locale.value)(key), { tone });
 
   async function makeReport(record) {
     const captured = await captureFigures([record]);
-    return singleReport(record, { dataset: dataset.value, locale: locale.value, captured: captured.get(record.id) });
+    return singleReport(record, { dataset: dataset.value, locale: locale.value, captured: captured.get(record.id), records: analysisHistory.value });
   }
   async function saveReport(record, language) {
     downloadReportHtml(await makeReport(record), language, `rstats-studio-${record.section}-report`);

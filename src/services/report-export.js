@@ -2,6 +2,7 @@ import { reportCodeText } from '../i18n/report-code.js';
 import { hasNumbers } from './analysis-code.js';
 import { reportOutline } from './report-outline.js';
 import { resultTableText } from '../i18n/result-tables.js';
+import { reportStateText } from '../i18n/report-state.js';
 import { safeSvg } from './safe-svg.js';
 
 const reportLabels = {
@@ -141,7 +142,9 @@ function renderSection({ section, number, level }, locale, labels) {
   const headingAt = (step) => (text) => `<h${level + step}>${text}</h${level + step}>`;
   const [head, sub, small] = [headingAt(1), headingAt(2), headingAt(3)];
   const snapshot = section.snapshot || {};
-  const heading = number === null ? '' : head(number + '. ' + escapeHtml(titleOf(section, labels)));
+  const state = reportStateText(snapshot.state, locale);
+  const heading = (number === null ? '' : head(number + '. ' + escapeHtml(titleOf(section, labels))))
+    + (state ? '<p class="state-note">' + escapeHtml(state) + '</p>' : '');
   const tables = renderTables(snapshot, locale);
   const result = section.includeResult
     ? sub(escapeHtml(labels.result)) + tables + (tables ? small(escapeHtml(resultTableText(locale)('output'))) : '') + '<pre class="result">' + escapeHtml(getResultText(snapshot, locale)) + '</pre>'
@@ -206,7 +209,7 @@ export function serializeReportHtml(report, locale = 'en') {
     + `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">` + '<title>'
     + escapeHtml(report.title || labels.report) + '</title><style>'
     + '.report-plot{margin:22px 0;break-inside:avoid-page}.report-plot figcaption{font-weight:650;margin-bottom:8px}.report-plot svg{display:block;width:100%;height:auto;max-height:520px;background:#fff;border:1px solid #dce3ea;border-radius:6px}.report-plot circle{stroke:#fff;stroke-width:.7}'
-    + 'body{font:15px/1.6 system-ui,sans-serif;color:#182635;max-width:900px;margin:40px auto;padding:0 28px}h1{font-size:30px;line-height:1.2;margin:0 0 8px}h2{font-size:21px;margin:28px 0 10px;border-bottom:1px solid #d8e0e8;padding-bottom:6px}h3{font-size:14px;margin:18px 0 6px}p{white-space:pre-wrap}.subtitle{font-size:18px;color:#526477}.author,.source,.plot-note{font-size:12px;color:#64748b}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f5f7fa;border:1px solid #dce3ea;border-radius:6px;padding:12px;font:12px/1.55 ui-monospace,monospace}dl{display:grid;grid-template-columns:160px 1fr;gap:4px 12px;font-size:12px}dt{font-weight:700;color:#526477}dd{margin:0;overflow-wrap:anywhere}.report-section{break-inside:avoid-page;margin:30px 0}.report-section+.report-section:not(.report-part){break-before:page}.toc{break-after:page}.toc ol{list-style:none;padding-left:0}.toc .part{padding-left:1.6em}.result{max-height:none}.comment{border-left:3px solid #8ba8c3;padding-left:12px}.print-hint{font-size:11px;color:#64748b;margin-top:40px}@media print{body{max-width:none;margin:0;padding:0 12mm}a{color:inherit;text-decoration:none}.report-section{break-inside:avoid-page}.report-section+.report-section:not(.report-part){break-before:page}}'
+    + 'body{font:15px/1.6 system-ui,sans-serif;color:#182635;max-width:900px;margin:40px auto;padding:0 28px}h1{font-size:30px;line-height:1.2;margin:0 0 8px}h2{font-size:21px;margin:28px 0 10px;border-bottom:1px solid #d8e0e8;padding-bottom:6px}h3{font-size:14px;margin:18px 0 6px}p{white-space:pre-wrap}.subtitle{font-size:18px;color:#526477}.author,.source,.plot-note{font-size:12px;color:#64748b}.state-note{margin:0 0 14px;padding:8px 12px;border-left:4px solid #b45309;background:#fff7e6;color:#6b3d05}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f5f7fa;border:1px solid #dce3ea;border-radius:6px;padding:12px;font:12px/1.55 ui-monospace,monospace}dl{display:grid;grid-template-columns:160px 1fr;gap:4px 12px;font-size:12px}dt{font-weight:700;color:#526477}dd{margin:0;overflow-wrap:anywhere}.report-section{break-inside:avoid-page;margin:30px 0}.report-section+.report-section:not(.report-part){break-before:page}.toc{break-after:page}.toc ol{list-style:none;padding-left:0}.toc .part{padding-left:1.6em}.result{max-height:none}.comment{border-left:3px solid #8ba8c3;padding-left:12px}.print-hint{font-size:11px;color:#64748b;margin-top:40px}@media print{body{max-width:none;margin:0;padding:0 12mm}a{color:inherit;text-decoration:none}.report-section{break-inside:avoid-page}.report-section+.report-section:not(.report-part){break-before:page}}'
     + '.paper{margin:14px 0 22px;overflow-x:auto;break-inside:avoid-page}.paper table{border-collapse:collapse;border-block:2px solid;font-variant-numeric:tabular-nums}.paper caption{padding:0 0 6px;text-align:left;font-weight:650;white-space:nowrap}.paper th,.paper td{padding:6px 12px;text-align:right;vertical-align:bottom}.paper td,.paper tbody th{white-space:nowrap}.paper .text{text-align:left}.paper thead th{border-bottom:1px solid}.paper tbody th{font-weight:400}.paper .pad{visibility:hidden}.paper-note{margin:6px 0 0;font-size:13px}h4,h5{margin:18px 0 6px;font-size:14px}.report-part>h3:first-child{font-size:18px;border-bottom:1px solid #d8e0e8;padding-bottom:4px}'
     + '</style></head><body><header><h1>' + escapeHtml(report.title || labels.report) + '</h1>' + subtitle + author
     + '<p class="source">' + escapeHtml(labels.created) + ': ' + escapeHtml(report.createdAt || '—') + ' · ' + escapeHtml(labels.locale) + ': ' + escapeHtml(locale) + '</p></header>'
@@ -220,6 +223,8 @@ export function reportPlainText(report, locale = 'en') {
   const parts = [report.title || labels.report];
   if (report.includeDatasetSummary) parts.push(`${labels.dataset}: ${report.dataset?.name || '—'} (${labels.rows}: ${report.dataset?.rows ?? '—'})`);
   for (const { snapshot, comment } of report.sections) {
+    const state = reportStateText(snapshot.state, locale);
+    if (state) parts.push(state);
     parts.push(getResultText(snapshot, locale));
     if (comment) parts.push(`${labels.comment}\n${comment}`);
     parts.push(`${labels.engine}: ${snapshot.engineName || 'rStats.js'} ${snapshot.engineVersion || '—'}\n${labels.runAt}: ${snapshot.runAt || snapshot.updatedAt || snapshot.createdAt || '—'}`);

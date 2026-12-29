@@ -1,7 +1,7 @@
 // A Notebook card as a section of a report, for the report builder (components/ReportBuilder.vue) and for the report
 // of one analysis (composables/useResultExport.js): both say the same of a card.
 import { analysisTableTexts } from '../analyses/registry.js';
-import { contentKey } from './analysis-signature.js';
+import { classifyCard, contentKey } from './analysis-signature.js';
 import { reportColumns, reportOptions } from './report-options.js';
 
 const clone = (value) => JSON.parse(JSON.stringify(value));
@@ -17,7 +17,10 @@ export const reportDataset = (dataset) => ({
 /** Which figure of the result is shown and how, as a short text: a report has it as it was then. */
 export const figureKey = ({ figure }) => (figure && Object.keys(figure).length ? contentKey(figure) : '');
 
-export function reportSection(record, { dataset, locale }) {
+/** The state of the card with the data of now, as the line above its result says it. `records`: the Notebook. */
+const stateOf = (record, dataset, records) => (record.signature ? classifyCard(record, dataset, records).state : record.status) ?? null;
+
+export function reportSection(record, { dataset, locale, records = null }) {
   const result = record.result || {};
   const plotSnapshots = [];
   const addPlot = (name, value) => {
@@ -35,6 +38,7 @@ export function reportSection(record, { dataset, locale }) {
     id: record.id,
     title,
     section: record.section || null,
+    state: stateOf(record, dataset, records),
     createdAt: record.createdAt || null,
     updatedAt: record.updatedAt || null,
     runAt: record.runAt || null,
@@ -80,8 +84,8 @@ export function reportSection(record, { dataset, locale }) {
 }
 
 /** The report of one card alone: its title is the title of the report. `captured`: its figures (ReportFigureCapture). */
-export function singleReport(record, { dataset, locale, captured }) {
-  const section = reportSection(record, { dataset, locale });
+export function singleReport(record, { dataset, locale, captured, records }) {
+  const section = reportSection(record, { dataset, locale, records });
   if (captured) Object.assign(section.snapshot, { figures: captured.figures, figuresSkipped: captured.skipped, figuresFailed: captured.failed });
   return {
     title: section.title,

@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { REPORT_STATE_TEXTS } from '../src/i18n/report-state.js';
 import { RESULT_EXPORT_TEXTS } from '../src/i18n/result-export.js';
+import { analysisSignature } from '../src/services/analysis-signature.js';
 import { reportPlainText, serializeReportHtml } from '../src/services/report-export.js';
 import { singleReport } from '../src/services/report-section.js';
 
@@ -32,6 +34,29 @@ test('as plain text the report follows the result language', () => {
   assert.match(text, /平均 = 10/);
   assert.match(text, /Looks fine\./);
   assert.doesNotMatch(text, /<svg/);
+});
+
+test('a result that is not from the present data says so in the report, also as text', () => {
+  const made = (state) => singleReport({ ...record, status: state }, { dataset, locale: 'en', captured });
+  for (const [state, words] of [['stale', /data were changed after/], ['blocked', /data were changed after/], ['error', /last calculation of this analysis failed/], ['running', /still being calculated/]]) {
+    assert.match(serializeReportHtml(made(state), 'en'), new RegExp('<p class="state-note">[^<]*' + words.source), state);
+    assert.match(reportPlainText(made(state), 'en'), words, state);
+  }
+  for (const state of ['latest', undefined]) assert.doesNotMatch(serializeReportHtml(made(state), 'en'), /<p class="state-note">/);
+  assert.match(reportPlainText(made('stale'), 'ja'), /計算し直していません/);
+});
+
+test('a fixed card, whose stored status stays, is compared with the data of now', () => {
+  const data = (value) => ({ id: 'd1', revision: 3, name: 'Clinic', rows: [{ Score: value }], variables: [{ id: 'a', name: 'Score', type: 'number', role: 'continuous' }] });
+  const dependencies = { columnIds: ['a'] };
+  const card = { ...record, status: 'latest', fixed: true, dependencies, signature: analysisSignature(data(1), dependencies) };
+  const stateWith = (dataset) => singleReport(card, { dataset, locale: 'en', captured, records: [card] }).sections[0].snapshot.state;
+  assert.equal(stateWith(data(1)), 'latest');
+  assert.equal(stateWith(data(2)), 'stale');
+});
+
+test('the notes on the state are in the eight languages', () => {
+  for (const [state, texts] of Object.entries(REPORT_STATE_TEXTS)) assert.equal(new Set(texts).size, 8, state);
 });
 
 test('the words of the menu are in the eight languages', () => {
