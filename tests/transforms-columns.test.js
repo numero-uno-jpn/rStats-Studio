@@ -58,8 +58,9 @@ test('dates: what is read, and what is left', () => {
   assert.equal(day('平成元年1月8日'), '1989-01-08T00:00');
   assert.equal(day('2023-05-01 9:30 PM'), '2023-05-01T21:30');
   assert.equal(day('2023-05-01T09:30:00+09:00'), '2023-05-01T00:30');
+  assert.deepEqual([day('2023-05-01 12:00+14:00'), day('2023-05-01 12:00-0930'), day('2023-05-01 12:00+05:45')], ['2023-04-30T22:00', '2023-05-01T21:30', '2023-05-01T06:15']);
   assert.deepEqual([day('12/07/04', 'ymd2'), day('04/07/12', 'dmy2'), day('07/04/69', 'mdy2'), day('2012-07-04', 'ymd2')], ['2012-07-04T00:00', '2012-07-04T00:00', '1969-07-04T00:00', '2012-07-04T00:00']);
-  for (const text of ['23/05/01', '2023-13-01', '2023-02-29', '2023-05', '2023-05-01 25:00', 'n/a', '', 35, null]) assert.equal(readDate(text), null, String(text));
+  for (const text of ['23/05/01', '2023-13-01', '2023-02-29', '2023-05', '2023-05-01 25:00', '2023-05-01 12:00+00:99', '2023-05-01 12:00+25:00', 'n/a', '', 35, null]) assert.equal(readDate(text), null, String(text));
   assert.deepEqual([dayMonthOrder(['1/2/2023', '13/2/2023']), dayMonthOrder(['1/13/2023']), dayMonthOrder(['1/2/2023']), dayMonthOrder(['2023-01-02'])], [{ order: 'dmy' }, { order: 'mdy' }, { order: null }, null]);
   assert.deepEqual([looksLikeDates(['2023-05-01', null, '2023-05-02']), looksLikeDates([35, 41]), looksLikeDates(['Control']), looksLikeDates([null])], [true, false, false, false]);
 });

@@ -449,3 +449,17 @@ test('a line break or a tab in a name does not move the values of a copied table
   assert.equal(tableOneClipboard(matrix, 'markdown').trimEnd().split('\n').length, 3);
   assert.match(tableOneClipboard(matrix, 'csv'), /"Treatment\n\(n = 3\)"/);
 });
+
+test('the whole keeps the people with no group when their column is hidden; a group that was not chosen is out of it', () => {
+  const people = (grouping) => {
+    const model = buildTableOne(dataset, settings({ grouping, targets: [target('v2')] }), rs);
+    return { all: model.rows[0].cells[OVERALL].n, mean: model.rows[1].cells[OVERALL].mean, p: model.rows[1].result.pValue, keys: model.columns.map((column) => column.key) };
+  };
+  const [shown, hidden] = [people({ showMissing: true }), people({ showMissing: false })];
+  assert.deepEqual([shown.all, hidden.all], [31, 31]);
+  assert.deepEqual(hidden.keys, [OVERALL, 'A', 'B', 'C']);
+  close(hidden.mean, shown.mean);
+  close(hidden.p, shown.p);
+  const levels = [{ value: 'A', enabled: true }, { value: 'B', enabled: true }, { value: 'C', enabled: false }];
+  assert.deepEqual([people({ levels, showMissing: true }).all, people({ levels, showMissing: false }).all, people({ levels, showMissing: false, showOther: true }).all], [21, 21, 31]);
+});

@@ -345,3 +345,20 @@ test('three dimensions: the line along the points and the region; points on a li
   assert.ok(Math.abs(widest(silhouette(region, across)) - region.centre[0] - Math.hypot(...region.axes.map((axis) => axis[0]))) < 1e-9);
   assert.ok(widest(regionRings(region).flat().map(across)) <= widest(silhouette(region, across)) + 1e-9);
 });
+
+test('dates with the year last: the column tells whether the day or the month comes first, else the day does and the chart says so', async () => {
+  const [us, unclear] = [['03/04/2024', '03/25/2024'], ['03/04/2024', '05/06/2024']].map((days) => days.map((day, i) => ({ day, a: i + 1 })));
+  const columns = { xVariable: column('day', 'text'), columnVariables: [column('a')] };
+  const days = async (rows, options) => {
+    const [line, bars] = [await run('timeline', rows, columns, options), await run('datecount', rows, columns, { dateUnit: 'day', ...options })];
+    const iso = (ms) => new Date(ms).toISOString().slice(0, 10);
+    assert.deepEqual(line.layers.points.map(({ x }) => iso(x)), bars.layers.bars.map(({ from }) => iso(from)));
+    assert.equal(line.summary, bars.summary);
+    return [line.layers.points.map(({ x }) => iso(x)), line.summary];
+  };
+  assert.deepEqual(await days(us), [['2024-03-04', '2024-03-25'], '']);
+  const [read, said] = await days(unclear);
+  assert.deepEqual(read, ['2024-04-03', '2024-06-05']);
+  assert.match(said, /day\/month\/year/);
+  assert.deepEqual(await days(unclear, { timeFormat: 'mdy' }), [['2024-03-04', '2024-05-06'], '']);
+});

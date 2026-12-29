@@ -90,7 +90,7 @@ const textOf = (value) => (isMissing(value) ? null : String(value));
 
 function groupColumns(dataset, grouping) {
   const variable = dataset.variables.find((item) => item.id === grouping?.column);
-  if (!variable) return { variable: null, columns: [{ key: OVERALL, rows: dataset.rows }] };
+  if (!variable) return { variable: null, columns: [{ key: OVERALL, rows: dataset.rows }], unshown: [] };
   const values = dataset.rows.map((row) => row[variable.name]);
   const items = mergeLevelItems(grouping.levels, variable, values);
   const enabled = items.filter((item) => item.enabled).map((item) => item.value);
@@ -107,7 +107,8 @@ function groupColumns(dataset, grouping) {
   const columns = enabled.map((level) => ({ key: level, label: level, rows: byLevel.get(level), group: true }));
   if (grouping.showOther && other.length) columns.push({ key: OTHER, rows: other, group: true, other: true });
   if (grouping.showMissing && missing.length) columns.push({ key: MISSING, rows: missing, missingGroup: true });
-  return { variable, items, columns };
+  // Hiding the column of the rows with no group does not take these people out of the whole; a group that was not chosen is out.
+  return { variable, items, columns, unshown: grouping.showMissing ? [] : missing };
 }
 
 /** The test of a row, `auto` resolved (null when there is nothing to test). */
@@ -313,14 +314,14 @@ function smdOf(rs, groups, valueOf, factor) {
 export function buildTableOne(dataset, settings, rs) {
   const options = { ...defaultTableOneOptions(), ...(settings.options || {}) };
   const grouping = { ...defaultTableOneSettings().grouping, ...(settings.grouping || {}) };
-  const { variable: groupVariable, items: groupItems, columns: baseColumns } = groupColumns(dataset, grouping);
+  const { variable: groupVariable, items: groupItems, columns: baseColumns, unshown } = groupColumns(dataset, grouping);
   const grouped = Boolean(groupVariable);
   const groupLevelCount = groupItems?.length ?? 0;
   if (grouped && groupLevelCount > TABLE_ONE_LIMITS.groups) return { error: 'tooManyGroups', count: groupLevelCount };
 
   const continuousColumns = grouped ? [] : (settings.continuousColumns || [])
     .map((id) => dataset.variables.find((item) => item.id === id)).filter((item) => item && isNumericVariable(item));
-  const overall = { key: OVERALL, rows: grouped ? baseColumns.flatMap((column) => column.rows) : dataset.rows, overall: true };
+  const overall = { key: OVERALL, rows: grouped ? [...baseColumns.flatMap((column) => column.rows), ...unshown] : dataset.rows, overall: true };
   const groupCols = grouped ? baseColumns : [];
   // Without grouping the whole sample is the only column (then the continuous columns); with it, where asked.
   const overallLeft = !grouped || (options.showOverall && options.overallPosition !== 'right');

@@ -60,6 +60,13 @@ test('survival: the values are those of rStats.js, with the event chosen', async
   const free = await runOpened(last(rs, answers, everyone).open(), everyone);
   assert.equal(free.values.curves.length, 3);
   near(free.values.curves.find((item) => item.cause === 'relapse').est.at(-1), column('event').filter(Boolean).length / N);
+  // The same with an event that is called "censored": it stays an event.
+  const named = { ...dataset, rows: rows.map((row) => ({ ...row, how: ['censored', 'relapse', 'died'][row.cause] })) };
+  const kept = await runOpened(last(rs, answers, named).open(), named);
+  assert.deepEqual(kept.values.curves.map((item) => item.cause).sort(), ['censored', 'died', 'relapse']);
+  near(kept.values.curves.find((item) => item.cause === 'relapse').est.at(-1), column('event').filter(Boolean).length / N);
+  const predict = last(rs, { ...answers, goal: 'factors', covariates: ['v-age', 'v-treated'], aim: 'predict' }, named);
+  assert.equal(rows.length > 0 && predict.open('fine-gray').example.values['options.cencode'], 'censored_');
 });
 
 test('survival: curves that cross are pointed out, and nothing is chosen by them', async () => {

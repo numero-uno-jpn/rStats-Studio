@@ -1,7 +1,7 @@
 // Lines over dates or times: several numeric columns (or the groups of a column), with an optional trend. The trend lines
 // are from rStats.js (lm, lowess, mean); dates are read as in the data operations (services/transforms/dates.js).
 import { loadRStats, loadRStatsArea } from '../../services/rstats.js';
-import { readDate } from '../../services/transforms/dates.js';
+import { columnFormat, readDate } from '../../services/transforms/dates.js';
 import { chartKindText } from '../../i18n/chart-kinds.js';
 import { columnNames, present, textWidth } from '../chart-names.js';
 import { groupLevels, shaped } from '../chart-values.js';
@@ -35,7 +35,8 @@ export async function trendOf(points, { timeTrend: kind, timeTrendLog: log, time
 export async function data({ data, xVariable, groupVariable, columnVariables = [], options, t, locale, resultLocale }) {
   const say = chartKindText(locale ?? resultLocale);
   if (!xVariable || !columnVariables.length) throw new Error(say('text.chooseValues'));
-  const read = data.map((row) => ({ row, at: present(row[xVariable.name]) ? readDate(row[xVariable.name], options.timeFormat) : null }));
+  const written = columnFormat(data.map((row) => row[xVariable.name]), options.timeFormat);
+  const read = data.map((row) => ({ row, at: present(row[xVariable.name]) ? readDate(row[xVariable.name], written.format) : null }));
   // Times without a date cannot stand on the axis of the dates.
   const timesOnly = !read.some(({ at }) => at && !at.time);
   const dated = read.filter(({ at }) => at && at.time === timesOnly);
@@ -79,7 +80,7 @@ export async function data({ data, xVariable, groupVariable, columnVariables = [
     layers: { points, trends, groups: names, timesOnly, locale: resultLocale, only, most: Math.max(...names.map((name) => points.filter(({ group }) => group === name).length)) },
     groupField: 'group', yScaleValues: points.map(({ y }) => y).filter((y) => y !== null),
     xLabel: xVariable.label || xVariable.name, yLabel: columnVariables.length === 1 ? columnVariables[0].label || columnVariables[0].name : '',
-    summary: [unread && say('text.unreadDates', { n: unread }), repeated && say(`text.repeated.${options.timeRepeat}`, { n: repeated })].filter(Boolean).join(' '),
+    summary: [unread && say('text.unreadDates', { n: unread }), written.assumed && say('text.dayFirst'), repeated && say(`text.repeated.${options.timeRepeat}`, { n: repeated })].filter(Boolean).join(' '),
   };
 }
 
