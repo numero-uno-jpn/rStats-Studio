@@ -746,7 +746,7 @@ Rochon et al. (2012) は正規性の予備検定で後続検定を選ぶ手順�
 
 - **分野**: B 使いやすさ / E 結果ラベルの不整合
 - **重要度**: 中
-- **根拠**: 読んだ。 `src/analyses/meta/Form.vue` / `src/analyses/meta-influence/Form.vue` の `metaStudyVariable` と効果量・標準誤差欄、各 `run.js` の `studyLabeller()` 呼び出し。
+- **根拠**: 読んだ。 `src/analyses/meta/Form.vue` / `src/analyses/meta-influence/Form.vue` / `src/analyses/network-meta/Form.vue` の `metaStudyVariable` と効果量・標準誤差欄、各 `run.js` の `studyLabeller()` 呼び出し。
 - **困る人と場面**: 研究ID列を先に選択した後、効果量列または標準誤差列をその研究ID列と同じ列へ変更する場合。研究ID欄は効果量・標準誤差列を除外するが、効果量・標準誤差欄は研究ID列を除外していないため、変更方向によって重複選択が可能。実行側も研究ID列と数値列の重複を検査せず、`studyLabeller()` が効果量や標準誤差の数値を研究名として使うため、フォレストプロット等の研究ラベルが誤った値になる。
 - **提案**: 研究ID列も効果量・標準誤差列と相互に除外し、実行側で列 ID の重複を拒否する。研究ID列を選択した後に効果量・標準誤差列を同じ列へ変更するテストを追加する。
 - **確かさ**: 高い（フォームの除外条件が非対称で、studyLabeller に重複列が渡ることを確認）
