@@ -285,7 +285,7 @@ Rochon et al. (2012) は正規性の予備検定で後続検定を選ぶ手順�
 - **分野**: B 使いやすさ / E データ損失
 - **重要度**: 中
 - **根拠**: 読んだ。 `src/composables/useProjectFiles.js` の `downloadProject()` と `exportTextFile()`。
-- **困る人と場面**: プロジェクトをファイルとして保存しようとする利用者。ダウンロード用リンクをクリックした直後、同じ同期処理の中で `URL.revokeObjectURL(url)` を実行している。ブラウザがダウンロード対象を読み取る前に URL が無効化される可能性があり、特にダウンロード処理のタイミングが異なるブラウザでは保存に失敗し得る。同じファイル内の `exportTextFile()` は 1 秒後に破棄しており、処理が不統一である。
+- **困る人と場面**: プロジェクトをファイルとして保存しようとする利用者。ダウンロード用リンクをクリックした直後、同じ同期処理の中で `URL.revokeObjectURL(url)` を実行している。ブラウザがダウンロード対象を読み取る前に URL が無効化される可能性があり、特にダウンロード処理のタイミングが異なるブラウザでは保存に失敗し得る。Chromium 系だけでなく Firefox・Safari でも同様のタイミング差があり得るため、ブラウザ間で安全な完了待ちが保証されない。同じファイル内の `exportTextFile()` は 1 秒後に破棄しており、処理が不統一である。
 - **提案**: ダウンロード開始後、十分な猶予を置いて Blob URL を破棄する。既存の `exportTextFile()` と同じ管理方法に統一し、Chromium 系だけでなく Safari 等でもプロジェクトファイルが正常に保存できることを確認する。
 - **確かさ**: 高い（同一ファイル内で URL の寿命管理が異なることを確認。ブラウザ別の再現は未実施）
 
@@ -334,8 +334,8 @@ Rochon et al. (2012) は正規性の予備検定で後続検定を選ぶ手順�
 
 - **分野**: B 使いやすさ / アクセシビリティ
 - **重要度**: 中
-- **根拠**: 読んだ。 `src/components/fields/use-option.js` の `fieldProps.disabled` と、`ColumnField.vue`、`FactorOrderField.vue`、`GoalField.vue`、`IndexListField.vue`、`NumberListField.vue`、`TermsField.vue`、`TextField.vue` のテンプレート。
-- **困る人と場面**: 呼び出し元が入力項目を無効化するために `disabled` を渡した場合。共通の `fieldProps` は disabled を受け取れるが、上記の部品では実際の select/input/checkbox、SortableList、AnalysisVariablePicker などへ渡していない箇所がある。特に NumberListField の複数項目表示では、単一入力の分岐だけ disabled を付け、項目別入力には付けていない。TextField も input 分岐には付ける一方、textarea 分岐には付けていない。そのため、無効化したつもりの設定を利用者が変更できる。
+- **根拠**: 読んだ。 `src/components/fields/use-option.js` の `fieldProps.disabled` と、`ColumnField.vue`、`FactorOrderField.vue`、`GoalField.vue`、`IndexListField.vue`、`NumberListField.vue`、`TermsField.vue`、`TextField.vue`、`NumberField.vue` のテンプレート。
+- **困る人と場面**: 呼び出し元が入力項目を無効化するために `disabled` を渡した場合。共通の `fieldProps` は disabled を受け取れるが、上記の部品では実際の select/input/checkbox、SortableList、AnalysisVariablePicker などへ渡していない箇所がある。特に NumberListField の複数項目表示では、単一入力の分岐だけ disabled を付け、項目別入力には付けていない。TextField も input 分岐には付ける一方、textarea 分岐には付けていない。NumberField は数値 input を無効化するが、信頼水準を選ぶ level ボタンには disabled を付けていない。そのため、無効化したつもりの設定を利用者が変更できる。
 - **提案**: disabled の扱いを各フィールドで統一し、全ての操作可能な子要素へ伝播させる。複合部品では子コンポーネントにも disabled を渡す。各フィールドについて disabled=true のとき操作できず、キーボード操作やドラッグ操作も発生しないことを共通テストで確認する。
 - **確かさ**: 高い（共通 prop の定義と、各部品の入力要素への未伝播を確認。disabled を渡す実際の画面経路は別途 E2E 確認が必要）
 
@@ -384,8 +384,8 @@ Rochon et al. (2012) は正規性の予備検定で後続検定を選ぶ手順�
 
 - **分野**: B 使いやすさ / E データの誤取り込み
 - **重要度**: 高
-- **根拠**: 読んだ。 `src/composables/useDataImport.js` の `importDataFile()` / `openImport()` と、`src/services/read-data.js` の Worker を使う非同期読み込み。
-- **困る人と場面**: 大きなファイル A の読み込み中に、データメニューからファイル B も選んだ場合。初回読み込み中は `pendingDataset` がまだ null なのでインポートプレビューが開かず、別のファイル選択を防ぐ busy 状態もない。両方の `readData()` が並行して走り、完了時に要求の新旧を確認せず `pendingDataset` を更新する。一方、`pendingImportFile` は最後に選んだ B のままなので、A の読み込みが後から完了すると、B のファイル名・設定と A のプレビュー内容が組み合わさる可能性がある。
+- **根拠**: 読んだ。 `src/composables/useDataImport.js` の `importDataFile()` / `openImport()` / `importPastedText()` / `confirmImport()` と、`src/services/read-data.js` の Worker を使う非同期読み込み。
+- **困る人と場面**: 大きなファイル A の読み込み中に、データメニューからファイル B も選んだ場合。初回読み込み中は `pendingDataset` がまだ null なのでインポートプレビューが開かず、別のファイル選択を防ぐ busy 状態もない。両方の `readData()` が並行して走り、完了時に要求の新旧を確認せず `pendingDataset` を更新する。ファイル読み込み中に貼り付けデータを取り込んだ場合も、貼り付け側の完了後に先行ファイルの読み込みが完了すると、同じプレビュー領域を古い結果で上書きし得る。一方、`pendingImportFile` は最後に選んだ B のままなので、A の読み込みが後から完了すると、B のファイル名・設定と A のプレビュー内容が組み合わさる可能性がある。
 - **提案**: 初回読み込み中もインポート操作を無効化するか、読み込み要求ごとの ID を設けて最新の要求だけが `pendingDataset` と `pendingImportFile` を更新できるようにする。大きなファイルを連続選択し、読み込み完了順を逆転させるテストを追加する。
 - **確かさ**: 高い（非同期読み込み完了後の状態更新に要求識別がなく、初回読込中の busy 制御もないことを確認）
 
