@@ -1190,3 +1190,13 @@ Rochon et al. (2012) は正規性の予備検定で後続検定を選ぶ手順�
 - **対象**: 136「作成時データ版の識別キーが、行名とセルのインポート元情報を区別しない」
 - **理由**: ブランチ内の既存レビュー記録 `docs/reviews/chatgpt-2026-12-code-review/findings/137-dataset-version-reduction-drops-row-metadata.ja.md` が、データ版キーで `__importMeta` と `__sourceRowName` を区別しない問題を既に扱っている。したがって、直前の追加は既存指摘と重複しており、この RESPONSE からは新規指摘として扱わない。また、現行の `reduceToColumns()` は両メタデータを保持しており、同フォルダーの `tests/dataset-versions.test.js` にもそのテストがあるため、縮小処理でメタデータが失われるという説明は現行コードには当てはまらない。
 - **対応**: 直前の136は撤回し、修正依頼には使用しない。
+
+
+### 137. 負のゼロを正のゼロと同一視し、変更後の分析を「最新」と判定する
+
+- **分野**: E データ保全 / 分析結果の更新判定・データ版の同一性
+- **重要度**: 高
+- **根拠**: 読んだ。 `src/services/analysis-signature.js` の `createHasher().add()` は、文字列以外の値を `JSON.stringify(value ?? null)` で署名用文字列にする。JavaScript では `JSON.stringify(-0)` と `JSON.stringify(+0)` はどちらも `"0"` になる。一方、`src/services/analysis-dependencies.js` の `diffWorksheetRows()` はセル値の差を `Object.is()` で調べるため、`-0` から `+0` への変更自体は検出できる。しかし、その後の状態判定 `src/services/analysis-signature.js` の `classifyByData()` は現在の署名と保存時の署名が一致すれば `latest` を返すため、この変更を区別できない。また、`src/services/dataset-versions.js` の `datasetVersionKey()` も同じ署名を使い、保存時の `clone()` も JSON 往復で複製するため、負のゼロを正のゼロへ変えてしまう。`tests/analysis-signature.test.js` と `tests/dataset-versions.test.js` には、この値の区別を検証するテストがない。
+- **困る人と場面**: 負のゼロを含む数値列を使った分析カードを作成し、そのセルを正のゼロへ編集する場合。ワークシートの差分検出では変更が分かっても、署名が変わらないためカードの状態判定では「最新」に戻り、利用者に再実行を促さない。負のゼロと正のゼロは、例えば逆数を取ると符号の異なる無限大になるため、データの違いを無視してよいとは限らない。さらに、そのカードから作成時のデータを読み戻すと、保存時点から正のゼロへ変わったデータが復元される。
+- **提案**: ハッシュ用の値の符号化を `JSON.stringify()` 任せにせず、数値を型付きで表現し、`Object.is(value, -0)` で負のゼロを正のゼロと区別する。データ版の複製も `JSON.stringify()` 往復を避け、少なくとも `-0` を可逆に保持する方法にする。負のゼロを含むセルを正のゼロへ変更したときカードが stale になり、作成時データの復元で負のゼロが戻るテストを追加する。
+- **確かさ**: 高い（署名の値変換、ワークシート差分の比較規則、カード状態判定、データ版の保存・復元処理を確認）
