@@ -408,3 +408,13 @@ Rochon et al. (2012) は正規性の予備検定で後続検定を選ぶ手順�
 - **困る人と場面**: `navigator.locks` を提供しないブラウザで、タブを複製して両方を使う場合。`hold()` は Web Locks がないとき無条件に true を返すため、複製元からコピーされた sessionStorage の同じタブ ID と暗号鍵を両タブがそのまま使う。結果として両タブが同じ IndexedDB レコードへ書き込み、片方のリロード用状態で他方の状態を上書きする。Web Locks がある場合だけ重複タブを検出する設計になっており、非対応環境の代替策がない。
 - **提案**: Web Locks 非対応時にもタブの重複を検出できる仕組み（IndexedDB の一意な所有権・期限付きリースなど）を用意する。代替策を設けない場合は、複製タブ間で状態保存が競合する可能性を利用者に明示し、同一 ID を共有しないようにする。
 - **確かさ**: 高い（Web Locks 非対応時に同じ ID を保持する分岐を確認。非対応ブラウザでの実機検証は未実施）
+
+
+### 45. 旧形式プロジェクトを読み込むと revision が未定義のまま残り、その後の変更で NaN になる
+
+- **分野**: E データ整合性 / 互換性
+- **重要度**: 高
+- **根拠**: 読んだ。 `src/services/project-file.js` の `migrateLegacyProject()`、`src/composables/useProjectFiles.js` の `applyProject()`、`src/composables/useDatasetEditing.js` の `commitDatasetChange()`。
+- **困る人と場面**: revision を持たない旧形式のプロジェクトファイルを開き、その後にデータを編集した場合。`migrateLegacyProject()` は変数 ID と行 ID を補う一方、dataset の revision を補わない。`applyProject()` も revision を初期化せずに dataset を採用するため、最初の編集で `previous.revision + 1` が NaN になる。以後も NaN のままで、revision の変化を監視するプレビューやキャッシュ更新が正しく働かなくなるおそれがある。
+- **提案**: 旧形式の移行時、または `applyProject()` の境界で、revision が有効な非負整数でない場合は 0 に正規化する。旧形式プロジェクトを読み込み、編集を複数回行った後も revision が単調に増加し、列プレビューや分析キャッシュが更新されるテストを追加する。
+- **確かさ**: 高い（旧形式移行・適用の両方で revision の補完がなく、編集時に加算することを確認）
