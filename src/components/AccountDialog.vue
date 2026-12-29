@@ -6,7 +6,7 @@ import { accountText } from '../i18n/account.js';
 import { accountPageLinks } from '../i18n/account-pages.js';
 
 const props = defineProps({
-  page: { type: String, default: '' }, // '' (closed), 'signIn', 'register', 'reset', 'verify', 'buy', 'link'
+  page: { type: String, default: '' }, // '' (closed), 'signIn', 'register', 'reset', 'verify', 'buy', 'link', 'leave'
   link: { type: String, default: '' }, // of the page 'link'
   linkPressed: { type: Function, default: () => false }, // true: the link is not to be followed
   early: { type: Boolean, default: false }, // a licence that does not renew still runs
@@ -16,10 +16,11 @@ const props = defineProps({
   note: { type: String, default: '' },
   locale: { type: String, default: 'en' },
 });
-const emit = defineEmits(['google', 'submit', 'turn', 'confirmed', 'resend', 'other', 'pay', 'close']);
+const emit = defineEmits(['google', 'submit', 'turn', 'confirmed', 'resend', 'other', 'pay', 'leave', 'close']);
 const text = computed(() => accountText(props.locale));
+const PAGES = { buy: undefined, leave: ['pricing', 'terms'] }; // undefined: all; the others: terms and privacy
 const copy = computed(() => text.value.dialog);
-const pages = computed(() => accountPageLinks(props.locale, props.page === 'buy' ? undefined : ['terms', 'privacy']));
+const pages = computed(() => accountPageLinks(props.locale, props.page in PAGES ? PAGES[props.page] : ['terms', 'privacy']));
 const element = ref(null);
 const address = ref('');
 const password = ref('');
@@ -66,6 +67,13 @@ const press = (...event) => { if (!props.busy) emit(...event); };
           <p class="m-0">{{ copy.blocked }}</p>
           <a class="ui-button ui-button--primary" data-first :href="link" target="_blank" rel="noopener" @click="(busy || linkPressed()) && $event.preventDefault()">{{ copy.openLink }}</a>
         </template>
+        <template v-else-if="page === 'leave'">
+          <ul class="account-dialog-terms"><li v-for="point in copy.leave.points" :key="point">{{ point }}</li></ul>
+          <p class="m-0">{{ copy.leave.instead }}</p>
+          <p class="m-0">{{ copy.leave.kept }}</p>
+          <p class="account-dialog-pages"><a v-for="item in pages" :key="item.page" :href="item.href" target="_blank" rel="noopener">{{ item.name }} <AppIcon name="external" /></a></p>
+          <div><button type="button" class="ui-button ui-button--danger" data-action="leaveNow" :data-busy="busy === 'leaveNow' || null" :aria-busy="busy === 'leaveNow' || null" :aria-disabled="busy ? 'true' : null" @click="press('leave')">{{ copy.leave.yes }}</button></div>
+        </template>
         <template v-else>
           <template v-if="page === 'signIn'">
             <p class="m-0 ui-help">{{ copy.lead }}</p>
@@ -89,7 +97,7 @@ const press = (...event) => { if (!props.busy) emit(...event); };
         </template>
       </div>
       <div class="flex justify-end">
-        <button type="button" class="ui-button ui-button--secondary" data-action="close" @click="emit('close')">{{ copy.close }}</button>
+        <button type="button" class="ui-button ui-button--secondary" data-action="close" :data-first="page === 'leave' ? '' : null" @click="emit('close')">{{ copy.close }}</button>
       </div>
     </div>
   </dialog>

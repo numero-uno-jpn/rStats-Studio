@@ -31,9 +31,10 @@ const pause = (time) => new Promise((resolve) => { setTimeout(resolve, time); })
 
 /**
  * @param language () => the language of the app @param opening () => what the new tab says until the page of Stripe is there
+ * @param left () => what follows when the account was closed
  * @param loadAuth, server, fetch, openTab, wait, now replaced by the tests
  */
-export function useAccount({ language, opening = () => '', loadAuth = () => import('../services/account/auth.js'), server = SERVER, fetch, openTab = newTab, wait = pause, now = () => Date.now() }) {
+export function useAccount({ language, opening = () => '', left = () => {}, loadAuth = () => import('../services/account/auth.js'), server = SERVER, fetch, openTab = newTab, wait = pause, now = () => Date.now() }) {
   const user = shallowRef(null); // { email, verified }
   const account = shallowRef(null); // the server's answer
   const failed = ref(false);
@@ -41,7 +42,7 @@ export function useAccount({ language, opening = () => '', loadAuth = () => impo
   const busy = ref(''); // the action under way
   const problem = ref('');
   const note = ref('');
-  const page = ref(''); // of the dialog: '' (closed), 'signIn', 'register', 'reset', 'verify', 'buy', 'link'
+  const page = ref(''); // of the dialog: '' (closed), 'signIn', 'register', 'reset', 'verify', 'buy', 'link', 'leave'
   const link = ref(''); // the page of Stripe, when the browser did not let us open a tab for it
   let linkFrom = null; // how to get the link again, and when it was given
   let away = false; // a page of Stripe was opened: the licence may be another one on coming back
@@ -84,6 +85,7 @@ export function useAccount({ language, opening = () => '', loadAuth = () => impo
       const buying = ['buy', 'link'].includes(page.value);
       if (buying || page.value === 'verify') turnTo('signIn');
       if (buying) problem.value = 'sign-in';
+      if (page.value === 'leave') close();
       return;
     }
     away = false;
@@ -159,6 +161,17 @@ export function useAccount({ language, opening = () => '', loadAuth = () => impo
     manage: () => visit('manage', 'portal'),
     retry: () => attempt('retry', async () => { if (user.value) await readAccount(); else await start(true); }),
     signOut: () => attempt('signOut', () => auth.signOut()),
+    leave: () => { turnTo('leave'); },
+    /** Closes the account, for the Excel add-in, too. It cannot be undone. */
+    leaveNow: () => attempt('leaveNow', async () => {
+      try { await call('leave'); } catch (error) {
+        if (error.message !== 'sign-in') throw error;
+        await readAccount(true); // signs out when the account is gone: an answer was lost, or it was closed elsewhere
+        if (user.value) throw error;
+      }
+      if (user.value) await auth.signOut();
+      left();
+    }),
     google: () => attempt('google', async () => { await ready(); await auth.google(); }),
     submit: ({ email, password }) => attempt('submit', async () => {
       const address = email.trim();

@@ -14,8 +14,8 @@ const view = (account) => accountView({ user, account: { state: 'none', until: 1
 
 test('each state has its message and its buttons', () => {
   const expected = {
-    signedOut: ['signIn'], unverified: ['verify', 'signOut'], loading: [], none: ['buy', 'signOut'], renews: ['manage', 'signOut'],
-    ends: ['buy', 'manage', 'signOut'], problem: ['manage', 'signOut'], expired: ['buy', 'manage', 'signOut'], failed: ['retry', 'signOut'],
+    signedOut: ['signIn'], unverified: ['verify', 'signOut'], loading: [], none: ['buy', 'signOut', 'leave'], renews: ['manage', 'signOut', 'leave'],
+    ends: ['buy', 'manage', 'signOut', 'leave'], problem: ['manage', 'signOut', 'leave'], expired: ['buy', 'manage', 'signOut', 'leave'], failed: ['retry', 'signOut'],
   };
   assert.deepEqual(Object.keys(ACCOUNT_SAMPLES).sort(), Object.keys(expected).sort());
   for (const [name, sample] of Object.entries(ACCOUNT_SAMPLES)) {
@@ -31,7 +31,7 @@ test('each state has its message and its buttons', () => {
 });
 
 test('a failed payment offers no second purchase, whatever the state', () => {
-  for (const state of ['paid', 'expired']) assert.deepEqual(view({ state, problem: true }), { kind: 'problem', until: 1, actions: ['manage', 'signOut'] });
+  for (const state of ['paid', 'expired']) assert.deepEqual(view({ state, problem: true }), { kind: 'problem', until: 1, actions: ['manage', 'signOut', 'leave'] });
 });
 
 test('"manage" is only offered to someone who has bought before', () => {
@@ -66,6 +66,10 @@ test('the texts are complete in the eight languages, with the same places to fil
     assert.match(texts.dialog.price, /10/, locale);
     assert.match(texts.dialog.terms[2], /14/, locale);
     assert.match(texts.dialog.early, /2/, locale);
+    // Closing the account: the refund has the same days, the add-in is named, and the other way is called by its name.
+    assert.match(texts.dialog.leave.points[1], /14/, locale);
+    assert.ok(texts.dialog.leave.points[2].includes('rStats Add-in for Excel'), locale);
+    assert.ok(texts.dialog.leave.instead.includes(texts.actions.manage), locale);
   }
 });
 
@@ -88,7 +92,7 @@ test('the server always learns the product, and only what is meant for it', asyn
 });
 
 /** Firebase and the server, made up. */
-function setUp({ people = {}, answers = {}, language = 'ja', now = null, blocked = false, clock = Date.now, gone = () => false } = {}) {
+function setUp({ people = {}, answers = {}, language = 'ja', now = null, blocked = false, clock = Date.now, gone = () => false, left = () => {} } = {}) {
   const tabs = [];
   const openTab = () => { if (blocked) return null; const tab = { closed: false, at: '', location: { replace: (url) => { tab.at = url; } }, close: () => { tab.closed = true; } }; tabs.push(tab); return tab; };
   const asked = [];
@@ -119,7 +123,7 @@ function setUp({ people = {}, answers = {}, language = 'ja', now = null, blocked
     const found = typeof answer === 'function' ? await answer(asked.length) : answer;
     return { ok: !found.error, json: async () => found };
   };
-  return { it: useAccount({ language: () => language, loadAuth, server: '', fetch, openTab, wait: async () => {}, now: clock }), tabs, asked, later, loads: () => loads, people };
+  return { it: useAccount({ language: () => language, left, loadAuth, server: '', fetch, openTab, wait: async () => {}, now: clock }), tabs, asked, later, loads: () => loads, people };
 }
 const settle = async (later) => { for (let i = 0; i < 5; i += 1) await later(); };
 
@@ -282,4 +286,31 @@ test('an account closed elsewhere: signed out here, too', async () => {
     await settle(later);
     assert.deepEqual([it.user.value, it.account.value, it.page.value, it.problem.value, tabs[0].closed], [null, null, 'signIn', 'sign-in', true]);
   }
+});
+
+test('closing the account: explained first, then signed out, and said once', async () => {
+  let times = 0;
+  const { it, asked, later } = await signedIn({ left: () => { times += 1; }, answers: { account: bought, leave: {} } });
+  it.leave();
+  assert.equal(it.page.value, 'leave');
+  assert.deepEqual(asked.map(([action]) => action), ['account']); // nothing yet
+  await it.leaveNow();
+  await settle(later);
+  const [action, { product, idToken }] = asked.at(-1);
+  assert.deepEqual([action, product, Boolean(idToken)], ['leave', 'studio', true]);
+  assert.deepEqual([it.user.value, it.account.value, it.page.value, it.problem.value, times], [null, null, '', '', 1]);
+});
+
+test('closing the account fails: nothing changes, and the reason shows; an answer that was lost is not a failure the next time', async () => {
+  let times = 0;
+  let gone = false;
+  const answer = (found) => () => (gone ? { error: 'sign-in' } : found);
+  const { it, later } = await signedIn({ left: () => { times += 1; }, answers: { account: answer(bought), leave: answer({ error: 'server' }) } });
+  it.leave();
+  await it.leaveNow();
+  assert.deepEqual([Boolean(it.user.value), it.page.value, it.problem.value, times], [true, 'leave', 'server', 0]);
+  gone = true;
+  await it.leaveNow();
+  await settle(later);
+  assert.deepEqual([it.user.value, it.page.value, it.problem.value, times], [null, '', '', 1]);
 });

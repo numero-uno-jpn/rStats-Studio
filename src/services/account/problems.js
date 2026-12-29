@@ -1,6 +1,6 @@
 // The names of the texts (i18n/account.js, `problems`) for the errors of Firebase and of the server.
 const NAMES = {
-  'too-many': 'many', email: 'email', network: 'network', 'sign-in': 'sign-in', unverified: 'unverified', 'already-paid': 'already-paid', 'no-billing': 'no-billing',
+  'too-many': 'many', email: 'email', network: 'network', 'sign-in': 'sign-in', unverified: 'unverified', 'already-paid': 'already-paid', 'no-billing': 'no-billing', 'not-on-sale': 'not-on-sale',
   'auth/popup-blocked': 'popup', 'auth/invalid-email': 'email', 'auth/missing-email': 'email',
   'auth/invalid-credential': 'wrong', 'auth/wrong-password': 'wrong', 'auth/user-not-found': 'wrong', 'auth/user-disabled': 'wrong',
   'auth/email-already-in-use': 'used', 'auth/weak-password': 'weak', 'auth/password-does-not-meet-requirements': 'weak',

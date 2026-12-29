@@ -8,7 +8,6 @@ export const ACCOUNT_PAGES = ['pricing', 'terms', 'commerce', 'privacy'];
 const LANGUAGES = { ja: { other: 'en', name: '日本語', app: 'アプリを開く' }, en: { other: 'ja', name: 'English', app: 'Open the app' } };
 const ADDRESSES = {
   '{contact}': 'https://www.emuyn.net/%E3%81%8A%E5%95%8F%E3%81%84%E5%90%88%E3%82%8F%E3%81%9B%E3%83%95%E3%82%A9%E3%83%BC%E3%83%A0',
-  '{account}': 'https://rstats-sheets.emuyn.net/account.html',
 };
 const STYLE = `:root{color-scheme:light dark;--fg:#1a1a1a;--bg:#fff;--link:#0017c1;--line:#ccc;--head:#f2f2f2}
 @media (prefers-color-scheme:dark){:root{--fg:#e8e8e8;--bg:#16181c;--link:#9db7ff;--line:#444;--head:#24272d}}

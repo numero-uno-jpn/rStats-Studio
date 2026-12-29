@@ -13,6 +13,7 @@ import { accountView } from '../services/account/status.js';
 const props = defineProps({ locale: { type: String, default: 'en' } });
 const { user, account, failed, starting, busy, problem, note, page, link, start, awaitLicence, linkPressed, returned, turnTo, close, ...does } = useAccount({
   language: () => props.locale, opening: () => accountText(props.locale).opening,
+  left: () => notify(accountText(props.locale).left, { tone: 'success', timeout: 10_000 }),
 });
 const early = computed(() => accountView({ user: user.value, account: account.value }).kind === 'ends');
 // Development server only: the panel with made-up answers, to look at each state.
@@ -64,7 +65,7 @@ onBeforeUnmount(() => {
   <AccountPanel v-else ref="panel" :locale="locale" :user="user" :account="account" :failed="failed" :starting="starting" :busy="page ? '' : busy" @action="act" />
   <!-- Outside the Notebook: on a narrow screen that is a drawer, which goes away when the window gets wider. -->
   <Teleport to="body"><AccountDialog :page="page" :link="link" :link-pressed="linkPressed" :early="early" :email="user?.email" :busy="busy" :problem="problem" :note="note" :locale="locale"
-    @google="does.google()" @submit="does.submit($event)" @turn="turnTo" @confirmed="does.confirmed()" @resend="does.resend()" @other="does.signOut()" @pay="does.pay()" @close="close" /></Teleport>
+    @google="does.google()" @submit="does.submit($event)" @turn="turnTo" @confirmed="does.confirmed()" @resend="does.resend()" @other="does.signOut()" @pay="does.pay()" @leave="does.leaveNow()" @close="close" /></Teleport>
 </template>
 
 <style>

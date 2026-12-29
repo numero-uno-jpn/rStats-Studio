@@ -1,7 +1,7 @@
 # The four texts needed for selling (English)
 
 - The Japanese version, `ja.md`, was checked by the user on 2026-12-30. `scripts/account-pages.js` makes `/en/*.html` from this file
-- 【 】: to be settled before publishing. {contact} and {account} become addresses when the pages are made
+- 【 】: to be settled before publishing. {contact} becomes an address when the pages are made
 
 ---
 
@@ -97,7 +97,7 @@ Payments are made through Link, a service by Stripe. Link’s own terms also app
 - You can cancel at any time from “Manage licence” in the Product. After canceling, you can keep using the Product commercially until the end of the period.
 - We refund the full amount for any reason within 14 days of the day of purchase or renewal. The subscription ends when it is refunded.
 - After 14 days, we do not give refunds, except where required by law or when a fault on our side prevents you from using the Product.
-- You can close your account on the [account page]({account}). Your subscriptions to both the Product and rStats Add-in for Excel then end immediately, and the remaining period is not refunded. If you want a refund, tell us before you close your account.
+- You can close your account in the Product, with “Close account” at the bottom of “Analysis log”. Your subscriptions to both the Product and rStats Add-in for Excel then end immediately, and the remaining period is not refunded. If you want a refund, tell us before you close your account.
 
 ## 5. After your subscription ends
 
@@ -302,7 +302,7 @@ You can ask us to do the following with your information.
 - Delete it or stop using it
 - Give it to you in a form you can move to another service
 
-You can close your account yourself on the [account page]({account}). This also ends your account and subscription for rStats Add-in for Excel. For other requests, contact us using the details below. We will confirm your identity and reply within 1 month.
+You can close your account yourself in the Product, with “Close account” at the bottom of “Analysis log”. This also ends your account and subscription for rStats Add-in for Excel. For other requests, contact us using the details below. We will confirm your identity and reply within 1 month.
 
 If you are not satisfied with how we handle your information, you can complain to the data protection authority in the country or region where you live.
 

@@ -36,7 +36,7 @@ watch(() => props.account?.photo, () => { photoBroken.value = false; });
     <p class="account-message" role="status"><AppIcon v-if="urgent" name="stale" /> {{ message }}</p>
     <div v-if="view.actions.length" class="account-actions">
       <button v-for="action in view.actions" :key="action" type="button" class="ui-button ui-button--dense" :data-action="action" :data-busy="busy === action || null" :aria-busy="busy === action || null" :aria-disabled="busy ? 'true' : null"
-        :class="action === 'signOut' ? 'ui-button--text' : ['buy', 'signIn'].includes(action) ? 'ui-button--primary' : 'ui-button--secondary'"
+        :class="['signOut', 'leave'].includes(action) ? 'ui-button--text' : ['buy', 'signIn'].includes(action) ? 'ui-button--primary' : 'ui-button--secondary'"
         @click="busy || emit('action', action)">{{ text.actions[action] }}</button>
     </div>
   </section>

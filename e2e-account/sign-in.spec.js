@@ -224,3 +224,26 @@ test('the pages about the licence are linked where they are needed, and open in 
   await page.getByRole('button', { name: 'Settings' }).click();
   await expect(page.locator('.settings-about a[href^="/en/"]')).toHaveCount(4);
 });
+
+test('closing the account: what it means first, the focus on "Close", then signed out', async ({ page }) => {
+  const world = await fake(page, { account: { email: 'a@example.com', state: 'paid', until: Date.UTC(2027, 11, 30, 12), renews: true, problem: false, hasBilling: true } });
+  await page.goto('/');
+  await signIn(page);
+  await expect(panel(page)).toHaveAttribute('data-account', 'renews');
+  await panel(page).getByRole('button', { name: 'Close account' }).click();
+  for (const words of ['ends immediately', 'not refunded automatically', 'rStats Add-in for Excel', 'cannot be undone', 'cancel under “Manage licence”']) await expect(dialog(page)).toContainText(words);
+  await expect(dialog(page).getByRole('button', { name: 'Close', exact: true })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(dialog(page)).toBeHidden();
+  expect(world.asked.some(({ action }) => action === 'leave')).toBe(false);
+
+  await panel(page).getByRole('button', { name: 'Close account' }).click();
+  await dialog(page).getByRole('button', { name: 'Close account and delete records' }).click();
+  await expect(page.getByText('Your account was closed.')).toBeVisible();
+  await expect(dialog(page)).toBeHidden();
+  await expect(panel(page)).toHaveAttribute('data-account', 'signedOut');
+  expect(world.asked.filter(({ action }) => action === 'leave').map(({ product, idToken }) => [product, Boolean(idToken)])).toEqual([['studio', true]]);
+  await page.reload();
+  await expect(panel(page)).toHaveAttribute('data-account', 'signedOut');
+  expect(world.others).toEqual([]);
+});
