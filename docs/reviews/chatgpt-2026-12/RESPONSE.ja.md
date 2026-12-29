@@ -822,3 +822,13 @@ Rochon et al. (2012) は正規性の予備検定で後続検定を選ぶ手順�
 - **困る人と場面**: 等分散 ANOVA を選び、事後比較を Tukey に設定した後、分散不等の Welch ANOVA へ切り替える場合。フォームは Welch では Tukey を候補から外すが、`ChoiceField` は現在値が候補外になっても保存値を選択肢として追加して保持する。実行側の `pairMethod()` もこの値をそのまま返し、`varEqual: false` と `postHoc: 'tukey'` の組み合わせを ANOVA 実行 API へ渡す。画面上で利用不可になったはずの事後比較法が残り、実行時に不適切な組み合わせが使われる可能性がある。
 - **提案**: `anovaVarEqual` を Welch に変更した時点で Tukey を `games-howell` または「なし」へ明示的に切り替える。実行側でも `varEqual === false` の場合に Tukey を拒否するか、有効な方法へ正規化する。Tukey 選択後に Welch へ変更するテストを追加する。
 - **確かさ**: 高い（候補外値を保持する ChoiceField と、互換性を検査せずその値を渡す実行経路を確認）
+
+
+### 99. 回帰の推定周辺平均図が、解析時ではなく現在の列名で変数名を復元する
+
+- **分野**: B 使いやすさ / 結果の再現性
+- **重要度**: 低
+- **根拠**: 読んだ。 `src/components/EmmResults.vue` の `named()` / `interactionChartSpec` / `interactionChartTable`、`src/components/AnalysisResultsPanels.vue` の `EmmResults` 呼び出し、`src/services/result-names.js` の `columnsIn()` / `columnsByName()`。
+- **困る人と場面**: 回帰分析の後に元データの説明変数名を変更または削除し、古い解析結果の推定周辺平均・交互作用図を確認する場合。`AnalysisResultsPanels` は現在の `dataset.variables` を EmmResults に渡し、`EmmResults.named()` はその列名から式用の名前を復元する。結果レコードには解析時点の列定義が `inputSnapshot.dataset.variables` として保存されているのに使われないため、列名変更後は図の軸ラベルやダウンロード表で元の変数名を復元できず、内部用の式名が表示される可能性がある。
+- **提案**: EmmResults には現在のデータ列ではなく、結果レコードの `inputSnapshot.dataset.variables` を渡すか、`columnsIn(record)` を使って解析時点の列名から復元する。解析後に列名を変更・削除しても、推定周辺平均図の軸ラベルが解析当時の名前を保つテストを追加する。
+- **確かさ**: 高い（同じ結果表示内の他の名前復元処理は inputSnapshot を参照する一方、EmmResults だけ現在の dataset.variables を使うことを確認）
