@@ -1,5 +1,6 @@
 // A table copied from a web page, a spreadsheet or a paper, read as counts (docs/UI_SPECIFICATION.ja.md §37).
 import { isThousands, plainText, readNumber } from './count-table.js';
+import { limitsOf } from './limits.js';
 
 export const TOTAL = /^(合計|総計|総数|小計|計|全体|total|totals|sum|all|overall|grand total|gesamt|summe|insgesamt|total(es)?|suma|ensemble|somme|soma|总计|總計|合计|합계|총계|전체)$/i;
 
@@ -24,7 +25,7 @@ export function expandSpans(rows) {
 }
 
 export const rectangle = (grid) => {
-  const width = Math.max(0, ...grid.map((row) => row.length));
+  const width = Math.max(0, limitsOf(grid.map((row) => row.length))[1]);
   return grid.map((row) => Array.from({ length: width }, (_, j) => plainText(row[j]).replace(/\s+/g, ' ')))
     .filter((row) => row.some(Boolean));
 };
@@ -70,7 +71,7 @@ export function readPastedText(input) {
   const lines = text.split('\n').map(plainText).filter(Boolean);
   const number = (line) => !Number.isNaN(readNumber(line));
   if (lines.length && lines.every(number)) return { grid: rectangle(lines.map((line) => [line])), thousands: lines.some(isThousands) };
-  const separator = [',', ';'].map((char) => [char, Math.min(...lines.map((line) => line.split(char).length))]).sort((a, b) => b[1] - a[1])[0];
+  const separator = [',', ';'].map((char) => [char, limitsOf(lines.map((line) => line.split(char).length))[0]]).sort((a, b) => b[1] - a[1])[0];
   if (separator?.[1] > 1) return { grid: rectangle(splitLines(lines.join('\n'), separator[0])), thousands: false };
   // "A  12  10": two spaces separate; one does too when the line is numbers after at most one word.
   const wide = lines.every((line) => /\S {2,}\S/.test(line));

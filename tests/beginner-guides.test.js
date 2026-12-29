@@ -25,6 +25,7 @@ const CHOICES = {
   multivariateMethod: ['multivariate', ['pca', 'cluster', 'kmeans', 'mds', 'ca', 'mca', 'cancor', 'lda', 'manova']],
   anovaPostHoc: ['groups', ['games-howell', 'tukey', 'none']],
   nonparametricPostHoc: ['groups', ['dunn', 'conover', 'nemenyi', 'none']],
+  psMethod: ['propensity', ['match', 'weight']],
   qualityChartType: ['quality-control', ['shewhart', 'cusum', 'ewma']],
   regressionModelType: ['regression', ['linear', 'ordinal']],
 };

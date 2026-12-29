@@ -167,6 +167,8 @@ test('text: summaries with significant digits, p below the floor, marks per test
   assert.equal(matrix.header.at(-1), 'tableOnePValue');
   assert.equal(matrix.notes.length, model.tests.length);
   assert.match(tableOneClipboard(matrix, 'markdown'), /^\| {2}\| tableOneOverall \|/);
+  const cell = (text) => tableOneClipboard({ header: ['', 'n'], body: [[text, '1']], notes: [] }, 'markdown').split('\n')[2];
+  assert.deepEqual(['a|b', String.raw`a\|b`, String.raw`a\b`].map(cell), [String.raw`| a\|b | 1 |`, String.raw`| a\\\|b | 1 |`, String.raw`| a\b | 1 |`]);
   assert.match(tableOneClipboard(matrix, 'html'), /^<table><thead><tr><th><\/th>/);
   assert.equal(tableOneClipboard(matrix, 'tsv').split('\n')[0].split('\t').length, matrix.header.length);
   assert.equal(createTableOneFormatter({ locale: 'de', label: (key) => key, options: model.options }).pValue(0.25), '0,250');

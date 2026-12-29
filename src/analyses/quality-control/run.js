@@ -70,7 +70,10 @@ export async function run({ api, executionDataset, executionLocale, getOption, l
   };
   if (getOption('qualityChartType') === 'shewhart') {
     // A chosen column that is gone is an error: without it the chart would silently be another one.
-    const optional = (option, label) => variableChecks({ executionDataset, getOption, t, executionLocale }).variable(option, label, { optional: true });
+    // The same column as the values, the groups or the sizes would draw a chart of something else.
+    const check = variableChecks({ executionDataset, getOption, t, executionLocale });
+    check.variable('qualityValueVariable', 'qualityControlValue');
+    const optional = (option, label) => check.variable(option, label, { optional: true });
     const usesSizes = ['p', 'np', 'u'].includes(qccType);
     const groupVariable = optional('qualitySubgroupVariable', 'qualityControlSubgroup');
     const sizeVariable = usesSizes ? optional('qualitySizeVariable', 'qualityControlSizeVariable') : null;

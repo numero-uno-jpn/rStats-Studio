@@ -48,4 +48,6 @@ test('the contrasts chosen for a category are used, also when the formula has fa
   // The form writes an ordinal regression without factor() (its probability plot cannot read it).
   const ordinal = await execute(run, 'regression', { regressionModelType: 'ordinal', ordinalResponseVariable: 'o', ordinalPredictorVariables: ['g'], ordinalFormula: '', ordinalPlotVariable: 'g', ordinalContrasts: '{"g":"contr.sum"}' });
   assert.deepEqual(Object.keys(ordinal.fit.coefficients), ['g1', 'g2']);
+  // A formula written by hand for another outcome than the one whose order was chosen.
+  await assert.rejects(execute(run, 'regression', { regressionModelType: 'ordinal', ordinalResponseVariable: 'o', ordinalPredictorVariables: ['g'], ordinalFormula: 'b ~ g', ordinalPlotVariable: 'g' }), /another outcome than the one chosen/);
 });

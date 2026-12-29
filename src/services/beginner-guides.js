@@ -63,7 +63,7 @@ const QUALITY = {
 /** The analysis options the choices below read (`groupTest` and `groupControl` come with them, computed). */
 export const GUIDE_SETTINGS = [
   'contingencyTest', 'frequencyTestLevel', 'glmFamily', 'metaInputMode', 'multivariateMethod', 'nonparametricPostHoc',
-  'anovaPostHoc', 'qualityChartType', 'regressionModelType',
+  'anovaPostHoc', 'psMethod', 'qualityChartType', 'regressionModelType',
 ];
 
 /** The dedicated analyses: the concepts, or a function of the current settings that returns them. */

@@ -9,7 +9,7 @@ Working branch: `work/vue3-dashboard-foundation` (and `work/rstats-ui` for the r
 - 本番 (https://rstats-studio.emuyn.net/)、`main`、GitHub の `work/vue3-dashboard-foundation` は、どれも `52914ac4` (2026-12-29 に公開)。rStats.js 1.51.1。最後に入ったのは、レポートのコードにデータの値が入る問題 (仕様書 §82) と、細工された図への対策 (`services/safe-svg.js`)。CI は全件成功し、本番の画面も確かめた
 - 裏で動かしている作業はない。開発サーバー (8770) も、パソコンのメモリ不足で止まったまま。`claude-code-work` の新着の見張りも動いていない
 
-**コミット済みで、まだ push も公開もしていない (7 つ)** (2026-12-29。コミットはユーザーの了解済み。push と公開は、別に聞く)
+**コミット済みで、まだ 公開していない (7 つと、67〜104 番・151〜153 番の修正、テストの直し)** (2026-12-29。コミットはユーザーの了解済み。push と公開は、別に聞く)
 1. 点の多い図を濃淡で描く形をほかの図にも広げ、設定で描き方を選べるようにした変更 (仕様書 §63)
 2. レポート作成の左側を章の一覧にし、連鎖した分析をセットにした変更 (仕様書 §22.3)
 3. プロジェクトファイルを開く前の確認 (仕様書 §74)
@@ -21,8 +21,8 @@ Working branch: `work/vue3-dashboard-foundation` (and `work/rstats-ui` for the r
 
 **次にすること**
 1. rStats.js 1.52.0 の前後の比較は `PROGRESS.md` にある。開発サーバーを次に起動するときは `--force` を付ける
-2. 上の 7 つのコミットを push してよいか、続いて公開してよいかを聞く
-3. ChatGPT のコードレビューは続いている。150 番まで (もう 1 つの一覧 `RESPONSE.ja.md` は 66 番まで) 確かめて直した (`PROGRESS.md` の末尾。`claude-code-work` の Issue #49 には、push した後に返信する。#50 で rStats-Sheets に質問を送ってある)。新しい指摘は `origin/review/chatgpt-2026-12` の `docs/reviews/chatgpt-2026-12-code-review/findings/` に届く。ユーザーの指示 (2026-12-29) で、セッションの中で 20 分ごとに読み、1 件ずつコードで確かめて直す。セッションを切り替えたら設定し直す
+2. CI が全件通ったら、公開してよいかを聞く (コミットは push 済み)
+3. ChatGPT のコードレビューは続いている。153 番まで (もう 1 つの一覧 `RESPONSE.ja.md` は 104 番まで) 確かめて直した (`PROGRESS.md` の末尾。`claude-code-work` の Issue #49 には、push した後に返信する。#50 で rStats-Sheets に質問を送ってある)。新しい指摘は `origin/review/chatgpt-2026-12` の `docs/reviews/chatgpt-2026-12-code-review/findings/` に届く。ユーザーの指示 (2026-12-29) で、セッションの中で 20 分ごとに読み、1 件ずつコードで確かめて直す。セッションを切り替えたら設定し直す
 4. ChatGPT の 2 回目のレビュー (9 つの立場) は全部届いた。まとめ (10 番) は Claude が書いた。まだレビュー用のブランチに入れていない。問題は公開済みなので、push してよいかを聞く
 5. 10 番の「最初に直すもの」の残り。始める前に聞く
    - リスク比とハザード比の訳語: `src/i18n/result-tables.js` の `riskRatio` (zh・ko・es・pt-BR)、`src/i18n/options/meta.js` の `choice.metaBinaryMeasure.RR` (zh・es・pt-BR、ko の揺れ)、`docs/GLOSSARY.md`

@@ -86,7 +86,8 @@ function onKeydown(event) {
 function soon(action, wait) { clearTimeout(timer); timer = setTimeout(action, wait); }
 const onEnter = (event) => { if (event.pointerType !== 'touch') soon(show, open.value ? 0 : 250); };
 // Time to move the pointer onto the tooltip, which stays open under it.
-const onLeave = () => soon(hide, 120);
+// Reached with the keyboard, it stays until the focus leaves.
+const onLeave = () => { if (!row.value?.querySelector(':focus-visible')) soon(hide, 120); };
 const onFocus = (event) => { if (event.target.matches(':focus-visible')) soon(show, 0); };
 function inspect() { hide(); emit('inspect'); openVariableInspector(props.variable.id); }
 watch(() => props.active, (now) => soon(now ? show : hide, now ? 250 : 0));

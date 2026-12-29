@@ -100,6 +100,10 @@ test('cells typed into the sheet fit their column, and the data can be saved', (
   type(2, 'abc');
   assert.deepEqual(values('n'), [2.5, 'none', null]);
   assert.deepEqual(validateDataset(dataset.value), []);
+  // Written as a number, but larger than any there is.
+  type(0, '1e309');
+  assert.deepEqual(values('n'), [null, 'none', null]);
+  assert.deepEqual(validateDataset(dataset.value), []);
 });
 
 test('TRUE and FALSE in a column are read as in R', () => {

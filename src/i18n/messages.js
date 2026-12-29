@@ -1697,6 +1697,16 @@ for (const [code, coxStatusMismatch] of Object.entries({
   fr: 'La formule utilise une autre colonne de statut que celle pour laquelle la valeur de l’événement a été choisie. Choisissez dans le formulaire la colonne de statut de la formule, puis sa valeur d’événement.',
   'pt-BR': 'A fórmula usa uma coluna de status diferente daquela para a qual o valor do evento foi escolhido. Escolha no formulário a coluna de status da fórmula e depois o valor do evento.',
 })) Object.assign(translations[code], { coxStatusMismatch });
+for (const [code, ordinalResponseMismatch] of Object.entries({
+  en: 'The formula has another outcome than the one chosen in the form. Choose the outcome of the formula in the form, then check the order of its categories.',
+  ja: '式の目的変数が、フォームで選んだ目的変数と違います。式で使う目的変数をフォームで選び、そのカテゴリの順序を確かめてください。',
+  zh: '公式中的因变量与表单中选择的不同。请在表单中选择公式所用的因变量，然后确认其类别顺序。',
+  ko: '식의 종속변수가 양식에서 선택한 것과 다릅니다. 식에서 쓰는 종속변수를 양식에서 선택한 다음, 그 범주의 순서를 확인하세요.',
+  es: 'La fórmula usa una variable de respuesta distinta de la elegida en el formulario. Elija en el formulario la variable de respuesta de la fórmula y luego compruebe el orden de sus categorías.',
+  de: 'Die Formel verwendet eine andere Zielvariable als die im Formular gewählte. Wählen Sie im Formular die Zielvariable der Formel und prüfen Sie dann die Reihenfolge ihrer Kategorien.',
+  fr: 'La formule utilise une autre variable réponse que celle choisie dans le formulaire. Choisissez dans le formulaire la variable réponse de la formule, puis vérifiez l’ordre de ses catégories.',
+  'pt-BR': 'A fórmula usa uma variável de resposta diferente da escolhida no formulário. Escolha no formulário a variável de resposta da fórmula e depois confira a ordem das categorias.',
+})) Object.assign(translations[code], { ordinalResponseMismatch });
 
 // Data definitions: row filter and user-missing values (services/data-definitions.js).
 const catalogueTranslations = {

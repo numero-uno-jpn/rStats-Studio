@@ -19,7 +19,7 @@ const times = computed(() => {
   const variable = dataset.value.variables.find(({ id }) => id === didTimeVariable.value);
   return variable ? orderedLevels(variable, usedRows(dataset.value).map((row) => row[variable.name])).map(String) : [];
 });
-const starts = computed(() => [...(times.value.includes(didFirstTreated.value) ? [] : [{ value: '', name: O.value('did.choose') }]), ...times.value.slice(1, 101).map((value) => ({ value, name: value }))]);
+const starts = computed(() => [...(times.value.includes(didFirstTreated.value) ? [] : [{ value: '', name: O.value('did.choose') }]), ...times.value.slice(1, 1001).map((value) => ({ value, name: value }))]);
 watch(times, (values) => {
   if (values.length && !values.slice(1).includes(didFirstTreated.value)) didFirstTreated.value = values.length === 2 ? values[1] : '';
 }, { immediate: true });

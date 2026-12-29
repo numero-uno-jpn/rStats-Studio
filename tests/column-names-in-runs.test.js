@@ -11,6 +11,7 @@ import { formulaColumns, rewriteSettings } from '../src/services/formula-columns
 import { partialCorrelation } from '../src/services/partial-correlation.js';
 import { reportOptions } from '../src/services/report-options.js';
 import { columnsIn, withPlainNames } from '../src/services/result-names.js';
+import { coxFormulaOf } from '../src/services/model-formulas.js';
 import { loadRStats } from '../src/services/rstats.js';
 import { notebookApp } from './helpers/notebook-app.js';
 
@@ -147,4 +148,19 @@ test('partial correlation: the names of the columns change nothing', async () =>
   };
   assert.deepEqual(of(difficult), of(plain));
   assert.deepEqual(of({ ...plain, month: 'y', dose: 'x', other: 'z0' }), of(plain));
+});
+
+test('a chart of the values with themselves as sizes or groups is refused, as they were chosen for two parts', async () => {
+  const dataset = dataWith(plain);
+  const id = (name) => dataset.variables.find((variable) => variable.name === name).id;
+  const run = (options) => execute({ section: 'quality-control', dataset, sourceRows: dataset.rows, locale: 'en', executionLocale: 'en', numericColumns: [], methods: [], records: [], options: { ...defaults, qualityChartType: 'shewhart', qualityQccType: 'u', qualityValueVariable: id('level'), ...options } });
+  await assert.rejects(run({ qualitySubgroupVariable: id('arm'), qualitySizeVariable: id('level') }), /use the same column, “level”/);
+  await assert.rejects(run({ qualitySubgroupVariable: id('level') }), /use the same column, “level”/);
+});
+
+test('the time and the status of a survival model are never among its predictors', () => {
+  const dataset = dataWith(plain);
+  const id = (name) => dataset.variables.find((variable) => variable.name === name).id;
+  const formula = coxFormulaOf({ coxTimeVariable: id('month'), coxStatusVariable: id('event'), coxPredictorVariables: [id('month'), id('event'), id('dose')] }, dataset);
+  assert.equal(formula, 'Surv(month, event) ~ dose');
 });

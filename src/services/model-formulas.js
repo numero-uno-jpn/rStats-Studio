@@ -24,7 +24,7 @@ export function coxFormulaOf(options, data) {
   const [time, status] = [columnOf(data, options.coxTimeVariable), columnOf(data, options.coxStatusVariable)];
   if (!time || !status) return '';
   const keyFor = aliasesOf(data);
-  const terms = (options.coxPredictorVariables ?? []).map((id) => columnOf(data, id)).filter((variable) => variable && variable.id !== options.coxStrataVariable)
+  const terms = (options.coxPredictorVariables ?? []).map((id) => columnOf(data, id)).filter((variable) => variable && ![options.coxTimeVariable, options.coxStatusVariable, options.coxStrataVariable].includes(variable.id))
     .map((variable) => (isNumber(variable) && isCategory(variable) ? `factor(${keyFor(variable.id)})` : keyFor(variable.id)));
   const strata = columnOf(data, options.coxStrataVariable);
   if (strata) terms.push(`strata(${keyFor(strata.id)})`);

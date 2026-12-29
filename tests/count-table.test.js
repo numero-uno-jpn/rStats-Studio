@@ -101,6 +101,11 @@ test('merged cells: a heading names each column it covers, a number is counted o
   ]), [['Group', 'Outcome', 'Outcome'], ['Group', 'Yes', 'No'], ['A', '5', '']]);
 });
 
+test('a pasted table far too long is read, so that its size can be refused', () => {
+  const lines = (text) => Array(200000).fill(text).join(String.fromCharCode(10));
+  for (const text of ['1' + String.fromCharCode(9) + '2', 'a,2']) assert.deepEqual([readPastedText(lines(text)).grid.length, readPastedText(lines(text)).grid[0].length], [200000, 2]);
+});
+
 test('a pasted square table: the rows come into the order of the columns, and one list of names is enough', () => {
   const read = (...lines) => { const grid = lines.map((line) => line.split(',')); return countsOf(fromPasted({ kind: 'paired', groups: 'rows' }, readTable(grid, guessReading(grid))), fallback); };
   assert.deepEqual(read(',No,Yes', 'Yes,5,40', 'No,30,12'), { rows: ['No', 'Yes'], columns: ['No', 'Yes'], counts: [[30, 12], [5, 40]], n: 87 });

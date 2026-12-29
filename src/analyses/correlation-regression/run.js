@@ -43,6 +43,8 @@ export async function run({ api, executionDataset, executionLocale, executionSec
     });
     const customFormula = String(getOption('ordinalFormula') || '').trim();
     const formula = customFormula || responseAlias + ' ~ ' + terms.join(' + ');
+    // The order of the categories is that of the outcome chosen in the form: another one would be put in an order nobody chose.
+    if (!mentions(formula.split('~')[0], responseAlias)) throw new Error(t('ordinalResponseMismatch'));
     const maxit = Number(getOption('ordinalMaxit'));
     const reltol = Number(getOption('ordinalReltol'));
     const plotN = Number(getOption('ordinalPlotN'));

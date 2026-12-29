@@ -28,7 +28,8 @@ const copy = computed(() => variableDefinitionMessages[props.locale] || variable
 const help = (key) => getInterfaceHelp(props.locale, key) || getInterfaceHelp('en', key);
 const fill = (text, values) => text.replace(/\{(\w+)\}/g, (match, key) => values[key] ?? match);
 const idBase = computed(() => 'variable-definitions-' + props.variable.id);
-const isBlank = (value) => value === null || value === undefined || value === '';
+// Spaces alone are a missing value in the analyses, too (services/data-definitions.js).
+const isBlank = (value) => value === null || value === undefined || (typeof value === 'string' && value.trim() === '');
 const values = computed(() => props.rows.map((row) => row[props.variable.name]));
 const numeric = computed(() => ['number', 'integer'].includes(props.variable.type));
 const categorical = computed(() => hasCategoryOrder(props.variable));
@@ -92,7 +93,7 @@ function clearRange() {
 // Values counted after the missing definitions, so missing codes are not listed as categories.
 const categoryValues = computed(() => values.value.filter((value) => !isUserMissing(props.variable, value)));
 const distinctCount = computed(() => new Set(categoryValues.value.filter((value) => !isBlank(value)).map(String)).size);
-const levels = computed(() => orderedLevels(props.variable, categoryValues.value, { includeUnobserved: true }));
+const levels = computed(() => orderedLevels(props.variable, categoryValues.value.filter((value) => !isBlank(value)), { includeUnobserved: true }));
 const observed = computed(() => new Set(categoryValues.value.filter((value) => !isBlank(value)).map(String)));
 
 function setLevels(next) {

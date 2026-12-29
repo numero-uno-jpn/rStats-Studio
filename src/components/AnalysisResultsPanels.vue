@@ -113,7 +113,7 @@ provide('figureLanguage', computed(() => props.uiLocale || props.locale));
     <MdsResults v-if="analysisResult.result.kind==='multivariate-mds'" :result="analysisResult.result" :locale="locale" />
     <MultivariateResults v-if="['multivariate-pca','multivariate-cluster','multivariate-kmeans'].includes(analysisResult.result.kind)" :result="analysisResult.result" :locale="locale" />
     <LinearRegressionResults v-if="analysisResult.result.kind==='regression'" :result="analysisResult.result" :row-numbers="fittedRowNumbers(analysisResult, analysisResult.result.values, dataset)" :locale="locale" />
-     <EmmResults v-if="analysisResult.result.kind==='regression' && analysisResult.result.emm" :result="analysisResult.result.emm" :variables="dataset.variables" :locale="locale" />
+     <EmmResults v-if="analysisResult.result.kind==='regression' && analysisResult.result.emm" :result="analysisResult.result.emm" :variables="analysisResult.inputSnapshot?.dataset?.variables ?? dataset.variables" :locale="locale" />
     <OrdinalRegressionResults v-if="analysisResult.result.kind==='ordinal-regression'" :result="shown" :locale="locale" />
     <ContingencyResults v-if="!tables.length && analysisResult.result.kind==='contingency'" :result="analysisResult.result" :locale="locale" :t="t" />
     <section v-if="analysisResult.result.kind==='frequencies'" class="distribution-fit-panel frequency-results-panel">

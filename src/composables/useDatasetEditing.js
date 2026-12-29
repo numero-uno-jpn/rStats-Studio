@@ -291,7 +291,7 @@ export function useDatasetEditing(ctx) {
       rows.forEach((row, index) => {
         const value = row[variable.name];
         if (value === null || value === undefined) return;
-        if (typeof value === 'string' && !isUserMissing(variable, value) && !isPlainNumber(value)) {
+        if (typeof value === 'string' && !isUserMissing(variable, value) && !(isPlainNumber(value) && Number.isFinite(Number(value)))) {
           rows[index] = { ...rows[index], [variable.name]: null };
           lost.set(variable, (lost.get(variable) ?? 0) + 1);
         } else if (variable.type === 'integer' && Number.isFinite(Number(value)) && !Number.isInteger(Number(value))) decimals = true;

@@ -168,7 +168,8 @@ export function tableOneClipboard({ header, body, notes, marked }, kind) {
     return [header, ...body, ...notes.map((note) => [note])].map((cells) => cells.map((cell) => quote(String(cell))).join(',')).join('\r\n');
   }
   if (kind === 'markdown') {
-    const line = (cells) => '| ' + cells.map((cell) => oneLine(cell).replace(/\|/g, '\\|')).join(' | ') + ' |';
+    // Backslashes before a bar would take the one that keeps it from ending the cell.
+    const line = (cells) => '| ' + cells.map((cell) => oneLine(cell).replace(/\\*\|/g, (bar) => bar.slice(0, -1).repeat(2) + '\\|')).join(' | ') + ' |';
     return [line(header), line(header.map(() => '---')), ...body.map(line), '', ...notes].join('\n');
   }
   if (kind === 'html') {
