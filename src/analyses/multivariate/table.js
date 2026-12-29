@@ -90,8 +90,11 @@ function discriminantTables({ classified, classifiedLeftOut, terms, fit }, { T, 
   });
   const axes = fit.scaling.cols ?? [];
   const value = (key, k) => fit.scaling.values[fit.scaling.rows.indexOf(key)]?.[k];
-  const items = [...new Set((terms ?? []).filter(({ category }) => category).map(({ variable }) => variable))].map((variable) => {
-    const own = terms.filter((term) => term.variable === variable);
+  // Two columns can have the same label. Results saved before 2026-12-29 have no ID here.
+  const columnOf = ({ id, variable }) => id ?? variable;
+  const items = [...new Set((terms ?? []).filter(({ category }) => category).map(columnOf))].map((column) => {
+    const own = terms.filter((term) => columnOf(term) === column);
+    const { variable } = own[0];
     const scores = [{ name: own[0].first, values: axes.map(() => 0) }, ...own.map(({ key, category }) => ({ name: category, values: axes.map((_, k) => value(key, k)) }))];
     return { variable, scores, ranges: axes.map((_, k) => Math.max(...scores.map(({ values }) => values[k])) - Math.min(...scores.map(({ values }) => values[k]))) };
   });

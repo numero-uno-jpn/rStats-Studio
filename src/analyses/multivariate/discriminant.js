@@ -6,7 +6,7 @@ const isBlank = (value) => value === null || value === undefined || value === ''
 const isAmount = (variable) => ['number', 'integer'].includes(variable.type);
 const nameOf = (variable) => variable.label || variable.name;
 
-/** { data, terms: [{ key, name, variable, category?, first? }] }: `data` has one column for each term. */
+/** { data, terms: [{ key, name, variable, id, category?, first? }] }: `data` has one column for each term. */
 export function discriminantTerms(rows, predictors) {
   const data = {};
   const terms = [];
@@ -15,17 +15,17 @@ export function discriminantTerms(rows, predictors) {
     const cells = rows.map((row) => row[variable.name]);
     if (isAmount(variable)) {
       data[own] = cells.map((cell) => cell ?? null);
-      terms.push({ key: own, name: nameOf(variable), variable: nameOf(variable) });
+      terms.push({ key: own, name: nameOf(variable), variable: nameOf(variable), id: variable.id });
       return;
     }
     const levels = [...new Set(cells.filter((cell) => !isBlank(cell)).map(String))].sort();
     levels.slice(1).forEach((category) => {
       const key = categoryName(variable.name, category);
       data[key] = cells.map((cell) => (isBlank(cell) ? null : Number(String(cell) === category)));
-      terms.push({ key, name: `${nameOf(variable)}: ${category}`, variable: nameOf(variable), category, first: levels[0] });
+      terms.push({ key, name: `${nameOf(variable)}: ${category}`, variable: nameOf(variable), id: variable.id, category, first: levels[0] });
     });
     // One category only: it separates nothing, which the fit says by itself.
-    if (levels.length < 2) { data[own] = cells.map((cell) => (isBlank(cell) ? null : 0)); terms.push({ key: own, name: nameOf(variable), variable: nameOf(variable) }); }
+    if (levels.length < 2) { data[own] = cells.map((cell) => (isBlank(cell) ? null : 0)); terms.push({ key: own, name: nameOf(variable), variable: nameOf(variable), id: variable.id }); }
   });
   return { data, terms };
 }
@@ -35,7 +35,7 @@ export function termsOfCases(cases, terms, predictors) {
   return cases.map((cells) => {
     const row = [];
     for (const [i, variable] of predictors.entries()) {
-      const own = terms.filter((term) => term.variable === nameOf(variable));
+      const own = terms.filter((term) => term.id === variable.id);
       if (isAmount(variable) || !own[0].category) { row.push(isAmount(variable) ? Number(cells[i]) : 0); continue; }
       if (![own[0].first, ...own.map(({ category }) => category)].includes(cells[i])) return null;
       row.push(...own.map(({ category }) => Number(cells[i] === category)));

@@ -54,7 +54,7 @@ test('a larger table has the test alone; tests of the same people, no strata and
   close(tested(strata.test), expected.big);
   assert.equal(strata.common, undefined);
   assert.equal(ofStrata(await table({})), undefined);
-  assert.equal(ofStrata(await table({ contingencyStrataVariable: 'ok' })), undefined);
+  await assert.rejects(table({ contingencyStrataVariable: 'ok' }), /use the same column/);
   assert.equal(ofStrata(await table({ contingencyRowVariable: 'site', contingencyColumnVariable: 'site2', contingencyTest: 'kappa', contingencyStrataVariable: 'grade' })), undefined);
   await assert.rejects(table({ contingencyStrataVariable: 'site' }, rows.map((row) => ({ ...row, site: 'A' }))), /at least two levels/);
   const lost = (contingencyTest) => unusableColumns('contingency', { contingencyRowVariable: 'ok', contingencyColumnVariable: 'drug', contingencyTest, contingencyStrataVariable: 'gone' }, { variables, rows }).length;

@@ -1,9 +1,10 @@
 import { loadRStatsPlot } from '../../services/rstats.js';
 import { orderedLevels } from '../../services/data-definitions.js';
 import { eventLevels, storedEventValue } from '../../services/event-coding.js';
+import { variableChecks } from '../require-variables.js';
 import { survivalTrend } from './trend.js';
 
-export async function run({ api, executionDataset, executionOptions, getOption, locale, rs, t }) {
+export async function run({ api, executionDataset, executionLocale, executionOptions, getOption, locale, rs, t }) {
   let result;
   const time = executionDataset.variables.find((v) => v.id === getOption('survivalTimeVariable'));
   const status = executionDataset.variables.find((v) => v.id === getOption('survivalStatusVariable'));
@@ -13,6 +14,9 @@ export async function run({ api, executionDataset, executionOptions, getOption, 
   const subjectId = start ? executionDataset.variables.find((v) => v.id === getOption('survivalIdVariable')) : undefined;
   const weight = executionDataset.variables.find((v) => v.id === getOption('survivalWeightsVariable'));
   if (!time || !status || !['number', 'integer'].includes(time.type)) throw new Error(t('survivalNeedsTimeStatus'));
+  const check = variableChecks({ executionDataset, getOption, t, executionLocale });
+  check.variable('survivalTimeVariable', 'survivalTime');
+  check.variable('survivalStatusVariable', 'survivalStatus');
   if (start && !['number', 'integer'].includes(start.type)) throw new Error(t('survivalStartInvalid'));
   if (weight && !['number', 'integer'].includes(weight.type)) throw new Error(t('survivalWeightsInvalid'));
   const confInt = Number(getOption('survivalConfInt'));

@@ -48,7 +48,7 @@ function parseLdaNewdata(value, predictors) {
   if (!source) return null;
   const rows = source.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
   return rows.map((line, index) => {
-    const cells = line.split(/[,;\t]/).map((cell) => cell.trim());
+    const cells = line.split(line.includes('\t') ? '\t' : /[,;]/).map((cell) => cell.trim());
     if (cells.length !== predictors.length || cells.some((cell) => cell === '')) {
       throw new RangeError('LDA newdata row ' + (index + 1) + ' must contain exactly ' + predictors.length + ' comma-separated values in predictor order.');
     }

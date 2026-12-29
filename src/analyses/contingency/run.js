@@ -32,12 +32,14 @@ function tableTyped({ executionLocale, getOption }) {
 }
 
 /** The same association within the levels of a third column; null without one. */
-function withinStrata({ api, executionDataset, executionLocale, getOption }, table, test) {
-  const columnOf = (key) => executionDataset.variables.find((variable) => variable.id === getOption(key));
-  const by = columnOf('contingencyStrataVariable');
-  if (!by || !takesStrata(test)) return null;
-  const [row, column] = [columnOf('contingencyRowVariable'), columnOf('contingencyColumnVariable')];
-  if (by === row || by === column) return null;
+function withinStrata({ api, executionDataset, executionLocale, getOption, t }, table, test) {
+  if (!getOption('contingencyStrataVariable') || !takesStrata(test)) return null;
+  // The same column as one of the two is said: without the strata the question is another one.
+  const O = optionText(executionLocale);
+  const check = variableChecks({ executionDataset, getOption, t: (key) => O(`label.${key}`) ?? t(key), executionLocale });
+  const row = check.variable('contingencyRowVariable', 'contingencyRow');
+  const column = check.variable('contingencyColumnVariable', 'contingencyColumn');
+  const by = check.variable('contingencyStrataVariable', 'contingencyStrataVariable');
   const confLevel = Number(getOption('contingencyConfidence') ?? 0.95);
   try {
     return stratified({ row, column, by, rows: executionDataset.rows, table, confLevel: confLevel > 0 && confLevel < 1 ? confLevel : 0.95 }, api);

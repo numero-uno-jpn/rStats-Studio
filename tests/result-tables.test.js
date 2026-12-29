@@ -214,3 +214,9 @@ test('a report keeps the tables as text in 8 languages, escaped, before the deta
   assert.ok(!serializeReportHtml({ sections: [section] }, 'de').includes('<caption>'));
   assert.equal(analysisTableTexts({ section: 'descriptives', result: { values: {} } }), null);
 });
+
+test('a table with as many rows as large data is written', () => {
+  const rows = Array.from({ length: 200000 }, (_, i) => ({ name: 'a', value: i / 10 }));
+  const { body } = resultMatrix({ columns: [{ key: 'name', label: '', type: 'text' }, { key: 'value', label: 'v', type: 'estimate' }], rows, notes: [] }, 'en');
+  assert.equal(body.length, 200000);
+});

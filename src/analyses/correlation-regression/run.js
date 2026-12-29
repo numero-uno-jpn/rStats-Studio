@@ -208,7 +208,9 @@ export async function run({ api, executionDataset, executionLocale, executionSec
     if (Object.keys(levels).length) lmOptions.levels = formulaLevels(formula, levels);
     const errors = getOption('regressionErrors') ?? 'model';
     const O = optionText(executionLocale);
-    const clusterVariable = errors === 'cluster' ? variableChecks({ executionDataset, getOption, t: (key) => O(`label.${key}`) ?? t(key), executionLocale }).variable('regressionClusterVariable', 'clusterVariable') : null;
+    const pair = variableChecks({ executionDataset, getOption, t: (key) => O(`label.${key}`) ?? t(key), executionLocale });
+    pair.variable('outcomeVariable', 'dependent');
+    const clusterVariable = errors === 'cluster' ? pair.variable('regressionClusterVariable', 'clusterVariable') : null;
     const clusters = clusterVariable && data[keyFor(clusterVariable.id)];
     const known = withKnownClusters(data, clusters);
     const values = rs.lm(formula, known, lmOptions);

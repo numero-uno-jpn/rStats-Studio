@@ -21,8 +21,16 @@ export async function run({ api, executionDataset, executionLocale, executionOpt
   const binary = ['binomial', 'quasibinomial'].includes(getOption('glmFamily'));
   const response = check.variable('glmResponseVariable', 'glmResponse');
   const inNumbers = ['number', 'integer'].includes(response.type);
+  // A column that goes with the response, and is not the response itself.
+  const besides = (option, label, needs = { numeric: true, optional: true }) => {
+    const pair = variableChecks({ executionDataset, getOption, t: (key) => O(`label.${key}`) ?? t(key), executionLocale });
+    pair.variable('glmResponseVariable', 'glmResponse');
+    return pair.variable(option, label, needs);
+  };
   // Each row a group: the response has the events, another column the total. The model is that of the shares, weighted by the totals.
-  const totals = binary && inNumbers && getOption('glmTrialsVariable') ? variableChecks({ executionDataset, getOption, t: (key) => O(`label.${key}`) ?? t(key), executionLocale }).variable('glmTrialsVariable', 'glmTrialsVariable', { numeric: true }) : null;
+  const totals = binary && inNumbers && getOption('glmTrialsVariable') ? besides('glmTrialsVariable', 'glmTrialsVariable') : null;
+  if (!totals) besides('glmWeights', 'regressionWeights');
+  besides('glmOffset', 'glmOffset');
   // Only a yes/no model can take words: which of the two is modelled was chosen in the form.
   // A Poisson model of a yes or no gives risk ratios (with robust errors: the modified Poisson regression).
   const kinds = distinctValues(executionDataset.rows, response.name);
@@ -49,7 +57,7 @@ export async function run({ api, executionDataset, executionLocale, executionOpt
     given.__trials = sizes.map((size, i) => (events[i] === null ? null : size || null));
   }
   const errors = getOption('glmErrors') ?? 'model';
-  const clusterVariable = errors === 'cluster' ? variableChecks({ executionDataset, getOption, t: (key) => O(`label.${key}`) ?? t(key), executionLocale }).variable('glmClusterVariable', 'clusterVariable') : null;
+  const clusterVariable = errors === 'cluster' ? besides('glmClusterVariable', 'clusterVariable', {}) : null;
   const clusters = clusterVariable && given[analysisKeyFor(clusterVariable.id)];
   const data = withKnownClusters(given, clusters);
   const startText = String(getOption('glmStart') || '').trim();

@@ -8,6 +8,7 @@ import { notify } from '../composables/useNotifications.js';
 import { printing } from '../composables/usePrinting.js';
 import { resultTableText } from '../i18n/result-tables.js';
 import { tableOneLabel } from '../i18n/table-one.js';
+import { limitsOf } from '../services/limits.js';
 import { imageMatrix, resultMatrix } from '../services/result-table.js';
 import { copyTable, saveTable } from '../services/table-export.js';
 import { MIN_COLUMN_WIDTH, buildTableOneSvg, columnWidths, measureText } from '../services/table-one-image.js';
@@ -35,7 +36,7 @@ const element = ref(null);
 const kept = ref({});
 const contentWidth = (index) => {
   const font = element.value ? getComputedStyle(element.value).fontFamily : undefined;
-  return Math.ceil(Math.max(...[matrix.value.header[index], ...matrix.value.body.map((row, at) => row[index] + matrix.value.pads[at][index])].map((text) => measureText(text, { bold: true, font })))) + 26;
+  return Math.ceil(limitsOf([matrix.value.header[index], ...matrix.value.body.map((row, at) => row[index] + matrix.value.pads[at][index])].map((text) => measureText(text, { bold: true, font })))[1]) + 26;
 };
 const widths = computed(() => columnWidths(matrix.value.columnKeys, kept.value, contentWidth));
 function resize(key, width) {

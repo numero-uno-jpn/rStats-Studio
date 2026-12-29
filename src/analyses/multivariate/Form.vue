@@ -24,7 +24,7 @@ const methods = computed(() => [['pca', 'multivariatePca'], ['cluster', 'multiva
   .map(([value, key]) => ({ value, name: key ? t(key) : O.value(`choice.multivariateMethod.${value}`), note: O.value(`choice.multivariateMethod.${value}.note`) })));
 const isCategory = (variable) => variable.role !== 'id' && (['nominal', 'ordinal'].includes(variable.role) || ['factor', 'text', 'boolean'].includes(variable.type));
 const categories = computed(() => dataset.value.variables.filter(isCategory));
-const groupings = computed(() => dataset.value.variables.filter((variable) => variable.role !== 'id' && (variable.role === 'nominal' || !['number', 'integer'].includes(variable.type))));
+const groupings = computed(() => dataset.value.variables.filter((variable) => variable.role !== 'id' && (['nominal', 'ordinal'].includes(variable.role) || !['number', 'integer'].includes(variable.type))));
 const unused = (ids) => dataset.value.variables.filter((variable) => !ids.includes(variable.id)).map((variable) => variable.id);
 
 // The categories of one column in the order run.js numbers them, in the rows where both columns have a value.

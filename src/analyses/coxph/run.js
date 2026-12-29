@@ -8,7 +8,7 @@ import { optionText } from '../../i18n/options/index.js';
 import { toAnalysisData } from '../../services/analysisData.js';
 import { isFactor, mentions, NAME } from '../../services/formula-words.js';
 import { formulaLevels, orderedLevels } from '../../services/data-definitions.js';
-import { inputErrorCopy, variableChecks } from '../require-variables.js';
+import { AnalysisInputError, fillMessage, inputErrorCopy, variableChecks } from '../require-variables.js';
 import { eventLevels, storedEventValue } from '../../services/event-coding.js';
 import { coxSubgroups } from './subgroups.js';
 import { ChangeProblem, withChanges } from './changes.js';
@@ -25,6 +25,10 @@ export async function run({ api, executionDataset, executionLocale, executionOpt
   // chosen event value] (services/event-coding.js); the data are not rewritten.
   const survArguments = formula.match(/\bSurv\s*\(([^)]*)\)/i)?.[1].split(',').map((part) => part.trim());
   const statusAlias = survArguments?.[survArguments.length - 1];
+  if (statusAlias && survArguments.slice(0, -1).includes(statusAlias)) {
+    const both = executionDataset.variables.find((variable) => analysisFrame.keyFor(variable.id) === statusAlias);
+    throw new AnalysisInputError(fillMessage(inputErrorCopy(executionLocale).sameColumn, { field: t('survivalTime'), other: t('survivalStatus'), column: both ? both.label || both.name : statusAlias }));
+  }
   const levels = {};
   const shownOrders = {};
   for (const variable of coxCategories(executionDataset.variables, formula, analysisFrame.keyFor)) {

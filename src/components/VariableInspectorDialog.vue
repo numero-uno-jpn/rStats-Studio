@@ -123,7 +123,8 @@ function step(delta) {
   if (next) emit('select', next.id);
 }
 
-watch(() => [props.open, props.variableId, props.dataset.revision], () => {
+watch(() => [props.open, props.variableId, props.dataset.revision], ([, id], [, before]) => {
+  if (id !== before) notable.value = null; // those of the column shown before
   if (!props.open) return;
   if (!variable.value) { emit('close'); return; }
   void refreshSelectedSummary();

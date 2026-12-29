@@ -6,6 +6,8 @@
 // Tables made of any result (analyses/auto-tables/) have three more: measure (a statistic of any size), number (a value as the
 // engine rounds it, which comes as text or as a number) and mixed (such numbers and words in one column).
 
+import { limitsOf } from './limits.js';
+
 const DASH = '—';
 const SIGNIFICANT = 3;
 const MAX_DECIMALS = 6;
@@ -46,7 +48,7 @@ export function createResultFormatter(locale = 'en', { minus = '−' } = {}) {
   };
   // An estimate next to its unit. A unit that is only a rounding error (a perfect fit) says nothing about the decimals.
   function estimate(values, unit) {
-    const largest = Math.max(...values.filter(Number.isFinite).map(Math.abs), 0);
+    const largest = Math.max(0, limitsOf(values.filter(Number.isFinite).map(Math.abs))[1]);
     const step = unit > largest * 1e-9 ? unit : largest;
     const decimals = decimalsFor(step);
     return values.map((value) => number(value, decimals, decimals === null && value ? Math.min(8, Math.max(SIGNIFICANT - 1, Math.floor(Math.log10(Math.abs(value))) - Math.floor(Math.log10(step)) + SIGNIFICANT - 1)) : undefined));
@@ -111,7 +113,7 @@ export function resultMatrix(table, locale, { minus = '−' } = {}) {
   columns.forEach(({ type }, column) => {
     if (['text', 'interval', 'share', 'p', 'integer', 'mixed'].includes(type)) return;
     const plain = body.map((cells) => (/^[−-]?\d+(\D\d+)?$/.test(cells[column]) ? tail(cells[column]) : null));
-    const longest = Math.max(0, ...plain.map((text) => text?.length ?? 0));
+    const longest = Math.max(0, limitsOf(plain.map((text) => text?.length ?? 0))[1]);
     plain.forEach((text, row) => { if (text !== null && text.length < longest) pads[row][column] = (text ? '' : format.point) + '0'.repeat(longest - (text.length || 1)); });
   });
   const notes = table.notes.filter(Boolean);

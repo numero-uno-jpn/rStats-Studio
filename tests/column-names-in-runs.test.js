@@ -164,3 +164,43 @@ test('the time and the status of a survival model are never among its predictors
   const formula = coxFormulaOf({ coxTimeVariable: id('month'), coxStatusVariable: id('event'), coxPredictorVariables: [id('month'), id('event'), id('dose')] }, dataset);
   assert.equal(formula, 'Surv(month, event) ~ dose');
 });
+
+/** One analysis of the plain data, with changes of the settings (and of the data). */
+function runWith(section, settings, change = (dataset) => dataset) {
+  const dataset = change(dataWith(plain));
+  const id = (name) => dataset.variables.find((variable) => variable.name === name).id;
+  return execute({ section, dataset, options: { ...defaults, ...settings(id) }, sourceRows: dataset.rows, locale: 'en', executionLocale: 'en', numericColumns: dataset.variables.filter(({ type }) => type !== 'factor'), methods: [], records: [] });
+}
+
+test('a column chosen for two parts of an analysis is said, and not calculated', async () => {
+  const table = (id) => ({ contingencyRowVariable: id('event'), contingencyColumnVariable: id('arm'), contingencyTest: 'chisq' });
+  assert.ok((await runWith('contingency', (id) => ({ ...table(id), contingencyStrataVariable: id('level') }))).result.contingency.strata);
+  await assert.rejects(runWith('contingency', (id) => ({ ...table(id), contingencyStrataVariable: id('arm') })), /use the same column, “arm”/);
+  const survival = (id) => ({ survivalTimeVariable: id('month'), survivalStatusVariable: id('event'), survivalEventValue: '1' });
+  await runWith('survival', survival);
+  await assert.rejects(runWith('survival', (id) => ({ ...survival(id), survivalTimeVariable: id('event') })), /use the same column, “event”/);
+  await assert.rejects(runWith('coxph', (id) => ({ coxStatusVariable: id('event'), coxEventValue: '1', coxFormula: 'Surv(event, event) ~ dose' })), /use the same column, “event”/);
+  const glm = (id) => ({ glmResponseVariable: id('level'), glmFamily: 'poisson', glmLink: 'log', glmFormula: 'level ~ dose' });
+  await runWith('glm', (id) => ({ ...glm(id), glmWeights: id('month') }));
+  await assert.rejects(runWith('glm', (id) => ({ ...glm(id), glmWeights: id('level') })), /use the same column, “level”/);
+  await assert.rejects(runWith('glm', (id) => ({ ...glm(id), glmOffset: id('level') })), /use the same column, “level”/);
+  await assert.rejects(runWith('glm', (id) => ({ ...glm(id), glmErrors: 'cluster', glmClusterVariable: id('level') })), /use the same column, “level”/);
+  const line = (id) => ({ outcomeVariable: id('month'), predictorVariable: id('dose'), regressionErrors: 'cluster' });
+  await runWith('regression', (id) => ({ ...line(id), regressionClusterVariable: id('level') }));
+  await assert.rejects(runWith('regression', (id) => ({ ...line(id), regressionClusterVariable: id('month') })), /use the same column, “month”/);
+  await assert.rejects(runWith('glm', (id) => ({ glmResponseVariable: id('level'), glmFamily: 'binomial', glmLink: 'logit', glmFormula: 'level ~ dose', glmTrialsVariable: id('level') })), /use the same column, “level”/);
+});
+
+test('discriminant analysis: new cases with two columns of the same label, and categories with a comma', async () => {
+  const change = (labels) => (dataset) => ({
+    ...dataset,
+    variables: dataset.variables.map((variable) => (['arm', 'extra0'].includes(variable.name) ? { id: variable.id, name: variable.name, label: labels ? 'Same' : variable.name, type: 'factor', role: 'nominal' } : variable)),
+    rows: dataset.rows.map((row, i) => ({ ...row, extra0: ['x, 1', 'y; 2', 'z'][(i * 7) % 3] })),
+  });
+  const cases = [['new', 'y; 2', '3.5'], ['old', 'x, 1', '6']].map((cells) => cells.join('\t')).join('\n');
+  const settings = (id) => ({ multivariateMethod: 'lda', multivariateLdaGrouping: id('level'), multivariateLdaPredictors: ['arm', 'extra0', 'dose'].map(id), multivariateLdaNewdata: cases });
+  const [same, apart] = await Promise.all([true, false].map(async (labels) => JSON.parse(JSON.stringify((await runWith('multivariate', settings, change(labels))).result))));
+  const predicted = (result) => { let found = null; JSON.stringify(result, (key, value) => { if (key === 'externalPredictionRows') found = value; return value; }); return found; };
+  assert.equal(predicted(same).length, 2);
+  assert.deepEqual(predicted(same), predicted(apart));
+});
