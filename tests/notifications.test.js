@@ -43,3 +43,11 @@ test('a toast stays while the pointer is on it or the focus is in it, also when 
   context.mock.timers.tick(200);
   assert.ok(!shown());
 });
+
+test('a message that offers something is shown again right after it closed', () => {
+  const again = () => notify('Cleared', { timeout: 0, action: { label: 'Undo', handler: () => {} } });
+  dismissToast(again());
+  const id = again();
+  assert.notEqual(id, null);
+  dismissToast(id);
+});

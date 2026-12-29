@@ -73,7 +73,7 @@ export async function run({ api, executionDataset, executionLocale, getOption, l
     // The same column as the values, the groups or the sizes would draw a chart of something else.
     const check = variableChecks({ executionDataset, getOption, t, executionLocale });
     check.variable('qualityValueVariable', 'qualityControlValue');
-    const optional = (option, label) => check.variable(option, label, { optional: true });
+    const optional = (option, label, more = {}) => check.variable(option, label, { optional: true, ...more });
     const usesSizes = ['p', 'np', 'u'].includes(qccType);
     const groupVariable = optional('qualitySubgroupVariable', 'qualityControlSubgroup');
     const sizeVariable = usesSizes ? optional('qualitySizeVariable', 'qualityControlSizeVariable') : null;
@@ -123,7 +123,7 @@ export async function run({ api, executionDataset, executionLocale, getOption, l
     };
     if (['p', 'np', 'u'].includes(qccType)) validateSampleSizes(baselineInput.sizes);
     const newDataVariable = optional('qualityNewDataVariable', 'qualityControlNewData');
-    const newSizeVariable = usesSizes && newDataVariable ? optional('qualityNewSizeVariable', 'qualityControlNewSize') : null;
+    const newSizeVariable = usesSizes && newDataVariable ? optional('qualityNewSizeVariable', 'qualityControlNewSize', { orSame: sizeVariable }) : null;
     if (newDataVariable && (!['number', 'integer'].includes(newDataVariable.type) || newDataVariable.id === variable.id)) {
       throw new Error(t('qualityControlNewDataInvalid'));
     }

@@ -69,8 +69,8 @@ export function createFormState(definition, overload) {
   };
   visit(definition.initialValues, '');
   // A formula without a template is written by the user (nls, getInitial): it starts empty, in the text field.
-  // chosenOnly: no value is held that only looks like the default (withParts in definition.js).
-  return { overloadId: overloadKey(overload), values, slots: {}, formula: overload.formula && !overload.formula.template ? '' : null, levels: {}, ...(definition.wrongDefaults ? { chosenOnly: true } : {}) };
+  // chosenOnly: no value is held that only looks like the default (saved-forms.js).
+  return { overloadId: overloadKey(overload), values, slots: {}, formula: overload.formula && !overload.formula.template ? '' : null, levels: {}, ...(definition.chosenOnly ? { chosenOnly: true } : {}) };
 }
 
 const isBlank = (value) => value === undefined || value === null || value === '';

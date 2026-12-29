@@ -38,7 +38,7 @@ test('as plain text the report follows the result language', () => {
 
 test('a result that is not from the present data says so in the report, also as text', () => {
   const made = (state) => singleReport({ ...record, status: state }, { dataset, locale: 'en', captured });
-  for (const [state, words] of [['stale', /data were changed after/], ['blocked', /data were changed after/], ['error', /last calculation of this analysis failed/], ['running', /still being calculated/]]) {
+  for (const [state, words] of [['stale', /were changed after this result/], ['blocked', /were changed after this result/], ['error', /last calculation of this analysis failed/], ['running', /still being calculated/]]) {
     assert.match(serializeReportHtml(made(state), 'en'), new RegExp('<p class="state-note">[^<]*' + words.source), state);
     assert.match(reportPlainText(made(state), 'en'), words, state);
   }
@@ -64,4 +64,15 @@ test('the words of the menu are in the eight languages', () => {
     assert.equal(texts.length, 8, key);
     assert.ok(texts.every((value) => value.trim()), key);
   }
+});
+
+test('a chapter is out of date when the note about its card is, also of a fixed card', async () => {
+  const { isNoteOld } = await import('../src/services/report-section.js');
+  const card = { id: 'c', status: 'stale' };
+  const chapter = (state) => ({ snapshot: { state } });
+  const now = { dataset: { id: 'd', variables: [], rows: [] }, records: [card] };
+  assert.equal(isNoteOld(chapter('stale'), card, now), false);
+  assert.equal(isNoteOld(chapter('stale'), { ...card, status: 'latest' }, now), true);
+  assert.equal(isNoteOld(chapter('latest'), card, now), true);
+  assert.equal(isNoteOld(chapter(undefined), card, now), false);
 });

@@ -21,7 +21,8 @@ function schedule(toast) {
 
 /**
  * Show a toast. The same message (and tone) is not stacked: while it is visible its timer is
- * restarted and a repeat count shown; just after it closed it is not shown again.
+ * restarted and a repeat count shown; just after it closed it is not shown again,
+ * unless it offers something to do ("Undo").
  */
 export function notify(message, { tone = 'info', action = null, timeout = DEFAULT_TIMEOUT[tone] ?? 5000 } = {}) {
   if (!message) return null;
@@ -34,7 +35,7 @@ export function notify(message, { tone = 'info', action = null, timeout = DEFAUL
     return existing.id;
   }
   const closedAt = recentlyClosed.get(key);
-  if (closedAt && Date.now() - closedAt < REPEAT_COOLDOWN_MS) return null;
+  if (closedAt && !action && Date.now() - closedAt < REPEAT_COOLDOWN_MS) return null;
   const toast = { id: nextId++, key, message, tone, action, timeout, count: 1 };
   state.toasts.push(toast);
   schedule(state.toasts[state.toasts.length - 1]);

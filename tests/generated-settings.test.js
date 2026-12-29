@@ -86,3 +86,29 @@ test('"partial" is a residual among residuals, and a correlation among correlati
   assert.deepEqual(names('coxphResiduals'), ['Partial residuals', '偏残差']);
   assert.deepEqual(names('acf'), ['Partial correlation', '偏相関']);
 });
+
+test('the settings of a card saved before are those the form shows of them', async () => {
+  const { bindings } = await import('../src/generated/bindings/index.js');
+  const { NO_SINGLE_DEFAULT } = await import('../src/generated/saved-forms.js');
+  const { withAddedSettings } = await import('../src/services/added-settings.js');
+  const { settingsKey } = await import('../src/services/section-options.js');
+  const { resolveUiDefinition } = await import('@numero-uno-jpn/rstats-ui');
+  for (const [fn, defaults] of [...Object.entries(NO_SINGLE_DEFAULT), ['quantile', {}], ['IQR', {}]]) {
+    const binding = bindings.flat().find((item) => item.fn === fn);
+    for (const overload of binding.overloads) {
+      const theirs = resolveUiDefinition(manifest(binding.area), fn, overload.id).controls;
+      for (const [path, value] of Object.entries(defaults)) assert.equal(theirs.find((control) => control.path === path).defaultValue, value, `${fn} ${path}`);
+      const definition = formDefinition(manifest(binding.area), fn, overload.id);
+      const { chosenOnly, ...fresh } = createFormState(definition, overload);
+      const saved = { ...fresh, values: { ...fresh.values, ...defaults, ...(Object.keys(defaults).length ? {} : { 'options.type': '6' }) } };
+      const section = `rs:${fn}`;
+      const card = withAddedSettings({ generatedForms: { [section]: saved } }, section);
+      const shown = withParts(card.generatedForms[section], definition, overload);
+      assert.equal(settingsKey(section, { ...card, generatedForms: { [section]: shown } }), settingsKey(section, card), fn);
+      for (const path of Object.keys(defaults)) assert.ok(!(path in shown.values), `${fn} ${path}`);
+      // Chosen in the form that shows the card, it stays.
+      const chosen = { ...shown, values: { ...shown.values, ...defaults } };
+      for (const [path, value] of Object.entries(defaults)) assert.equal(withParts(chosen, definition, overload).values[path], value);
+    }
+  }
+});

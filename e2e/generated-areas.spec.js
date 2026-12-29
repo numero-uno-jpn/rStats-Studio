@@ -146,6 +146,7 @@ test('an analysis of earlier work keeps its own order, says so, and can follow t
     return JSON.stringify(old);
   });
   await page.reload();
+  await expect(page.getByRole('status').filter({ hasText: 'Unsaved changes' })).toBeVisible(); // the work is back: only then the file asks
   await page.locator('input.work-menu-file').setInputFiles({ name: 'old.json', mimeType: 'application/json', buffer: Buffer.from(project) });
   await page.locator('.app-dialog').getByRole('button', { name: 'Open', exact: true }).click(); // replaces unsaved work
   await expect(page.locator('#research-notebook .notebook-block')).toHaveCount(1);

@@ -217,6 +217,7 @@ test('a card calculated by an earlier version says so and offers a rerun', async
     return { ...rest, notebook: rest.notebook.map((block) => ({ ...block, engineVersion: '1.47.0' })) };
   });
   await page.reload();
+  await expect(page.getByRole('status').filter({ hasText: 'Unsaved changes' })).toBeVisible(); // the work is back: only then the file asks
   await page.locator('input.work-menu-file').setInputFiles({ name: 'earlier.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(project)) });
   await page.locator('.app-dialog').getByRole('button', { name: 'Open', exact: true }).click(); // replaces unsaved work
   await selectAnalysis(page, 'descriptives');

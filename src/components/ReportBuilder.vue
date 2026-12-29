@@ -9,7 +9,7 @@ import { reportOutlineText } from '../i18n/report-outline.js';
 import { chainRoots } from '../services/record-chains.js';
 import { downloadReportHtml, reportSectionId, serializeReportHtml } from '../services/report-export.js';
 import { commonParts, includeNewest, linkSections, moveChapter, movePart, newestIncluded, orderSections, REPORT_ORDERS, reportOutline, setIncluded, setPart, shownChapters } from '../services/report-outline.js';
-import { figureKey, reportDataset, reportSection } from '../services/report-section.js';
+import { figureKey, isNoteOld, reportDataset, reportSection } from '../services/report-section.js';
 import { confirmDialog } from '../composables/useNotifications.js';
 
 const props = defineProps({
@@ -134,6 +134,7 @@ function isSourceChanged(section) {
     || section.sourceTitle !== (source.title || source.label || source.section || 'Analysis')
     || section.sourceComment !== (source.comment || '')
     || (section.sourceFigure !== undefined && section.sourceFigure !== figureKey(source))
+    || isNoteOld(section, source, { dataset: props.dataset, records: props.blocks })
     || ['stale', 'running', 'blocked', 'error'].includes(source.status));
 }
 // 'same', 'changed', or 'gone' when the card is no longer there.

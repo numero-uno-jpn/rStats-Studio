@@ -7,7 +7,7 @@ Working branch: `work/vue3-dashboard-foundation` (and `work/rstats-ui` for the r
 ## ここから始める (2026-12-29、セッションの切り替え)
 **状態**
 - 本番 (https://rstats-studio.emuyn.net/)、`main` は `3e441d2f` (2026-12-29 に公開)。rStats.js 1.52.0。CI は全件成功し、本番の画面も確かめた
-- GitHub の `work/vue3-dashboard-foundation` は `842cc5ee` (レビュー 148 番の修正)。まだ公開していない
+- GitHub の `work/vue3-dashboard-foundation` には、レビュー 148 番、#50 の「100% 信頼区間」、エンバグの確認で見つかった 4 件の修正がある。まだ公開していない (CI が通ってから聞く)
 - `claude-code-work` の新着は、セッションの中で 1 分ごとに見張る (ユーザーの指示)。`INBOX_INTERVAL_MS=60000 node C:/Users/numer/dev/claude-code-work/tools/inbox.mjs wait` をバックグラウンドで動かし、新着で終わったら動かし直す
 
 **ChatGPT のコードレビューは終了 (2026-12-29、ユーザーの決定)**

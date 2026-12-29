@@ -1,5 +1,6 @@
 // A Notebook card as a section of a report, for the report builder (components/ReportBuilder.vue) and for the report
 // of one analysis (composables/useResultExport.js): both say the same of a card.
+import { reportStateText } from '../i18n/report-state.js';
 import { analysisTableTexts } from '../analyses/registry.js';
 import { classifyCard, contentKey } from './analysis-signature.js';
 import { reportColumns, reportOptions } from './report-options.js';
@@ -19,6 +20,10 @@ export const figureKey = ({ figure }) => (figure && Object.keys(figure).length ?
 
 /** The state of the card with the data of now, as the line above its result says it. `records`: the Notebook. */
 const stateOf = (record, dataset, records) => (record.signature ? classifyCard(record, dataset, records).state : record.status) ?? null;
+
+/** Whether the note about the card's state in this chapter is no longer that of now. Chapters of earlier versions say nothing of it. */
+export const isNoteOld = (section, record, { dataset, records }) => section.snapshot?.state !== undefined
+  && reportStateText(section.snapshot.state, 'en') !== reportStateText(stateOf(record, dataset, records), 'en');
 
 export function reportSection(record, { dataset, locale, records = null }) {
   const result = record.result || {};

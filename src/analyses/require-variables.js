@@ -30,14 +30,15 @@ export function variableChecks({ executionDataset, getOption, t, executionLocale
   return {
     // option: the analysis option holding the column id; label: the i18n key of the form's field label.
     // numeric: the column must be numeric. optional: an empty choice returns null.
-    // Two required columns must differ: each call is compared with the columns checked before it.
-    variable(option, label, { numeric = false, optional = false } = {}) {
+    // Two required columns must differ: each call is compared with the columns checked before it. orSame: one that it may be again.
+    variable(option, label, { numeric = false, optional = false, orSame = null } = {}) {
       const field = t(label);
       const id = getOption(option);
       if (optional && !id) return null;
       const variable = executionDataset.variables.find((item) => item.id === id);
       if (!variable) fail(numeric ? 'missingNumeric' : 'missing', { field });
       if (numeric && !NUMERIC_TYPES.includes(variable.type)) fail('notNumeric', { field, column: columnLabel(variable) });
+      if (orSame && variable.id === orSame.id) return variable;
       const earlier = chosen.get(variable.id);
       if (earlier) fail('sameColumn', { field: earlier, other: field, column: columnLabel(variable) });
       chosen.set(variable.id, field);

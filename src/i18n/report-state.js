@@ -4,14 +4,14 @@ const LOCALES = ['en', 'ja', 'zh', 'ko', 'es', 'de', 'fr', 'pt-BR'];
 
 export const REPORT_STATE_TEXTS = {
   stale: [
-    'Note: the data were changed after this result was calculated. It has not been calculated again with the changed data.',
-    '注意: この結果を計算した後に、データが変わりました。変わった後のデータでは計算し直していません。',
-    '注意: 计算此结果后，数据已更改，尚未用更改后的数据重新计算。',
-    '주의: 이 결과를 계산한 뒤 데이터가 바뀌었습니다. 바뀐 데이터로는 다시 계산하지 않았습니다.',
-    'Nota: los datos cambiaron después de calcular este resultado. No se ha vuelto a calcular con los datos modificados.',
-    'Hinweis: Die Daten wurden nach der Berechnung dieses Ergebnisses geändert. Es wurde mit den geänderten Daten nicht neu berechnet.',
-    'Remarque : les données ont été modifiées après le calcul de ce résultat. Il n’a pas été recalculé avec les données modifiées.',
-    'Nota: os dados mudaram depois do cálculo deste resultado. Ele não foi calculado novamente com os dados alterados.',
+    'Note: the data, or the model of another analysis used here, were changed after this result was calculated. It has not been calculated again since.',
+    '注意: この結果を計算した後に、データか、計算に使ったほかの分析のモデルが変わりました。変わった後は計算し直していません。',
+    '注意: 计算此结果后，数据或所用的其他分析的模型已更改，此后尚未重新计算。',
+    '주의: 이 결과를 계산한 뒤 데이터 또는 계산에 쓴 다른 분석의 모형이 바뀌었습니다. 그 뒤로 다시 계산하지 않았습니다.',
+    'Nota: después de calcular este resultado cambiaron los datos o el modelo de otro análisis usado aquí. Desde entonces no se ha vuelto a calcular.',
+    'Hinweis: Nach der Berechnung dieses Ergebnisses wurden die Daten oder das hier verwendete Modell einer anderen Analyse geändert. Seitdem wurde es nicht neu berechnet.',
+    'Remarque : les données, ou le modèle d’une autre analyse utilisé ici, ont été modifiés après le calcul de ce résultat. Il n’a pas été recalculé depuis.',
+    'Nota: os dados ou o modelo de outra análise usado aqui mudaram depois do cálculo deste resultado. Ele não foi calculado novamente desde então.',
   ],
   error: [
     'Note: the last calculation of this analysis failed. A result shown here is from an earlier calculation.',

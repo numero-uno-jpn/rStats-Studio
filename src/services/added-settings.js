@@ -1,3 +1,5 @@
+import { savedForms } from '../generated/saved-forms.js';
+
 // Settings that an analysis was given after cards with it had been saved. A card without them was calculated with what is
 // written here, so it is opened and calculated again with that, whatever the form happens to show.
 const ADDED = {
@@ -26,5 +28,6 @@ const ARIMA_THEN = { arimaAutoD: '', arimaAutoSeasonalD: '', arimaStartP: 2, ari
 export function withAddedSettings(options, section) {
   if (!options || typeof options !== 'object') return options;
   const then = section === 'arima' && !Object.hasOwn(options, 'arimaSearchApproximation') ? ARIMA_THEN : {};
-  return { ...structuredClone(ADDED), ...options, ...then };
+  const forms = options.generatedForms ? { generatedForms: savedForms(options.generatedForms) } : {};
+  return { ...structuredClone(ADDED), ...options, ...forms, ...then };
 }

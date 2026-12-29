@@ -145,3 +145,16 @@ test('panels: the same sets, groups and colours in each', async () => {
   assert.deepEqual(domain({}), ['B']);
   assert.deepEqual(domain({ panelGroups: ['A', 'B'] }), ['A', 'B']);
 });
+
+test('a control chart takes the same sizes for the earlier and the new period, but no other column twice', async () => {
+  const variable = (id, type, role) => ({ id, name: id, type, role, excluded: false });
+  const data = {
+    id: 'lots', variables: [variable('lot', 'text', 'nominal'), variable('before', 'integer', 'continuous'), variable('after', 'integer', 'continuous'), variable('n', 'integer', 'continuous')],
+    rows: Array.from({ length: 10 }, (_, i) => ({ __rowId: `r${i}`, lot: `L${i}`, before: 3 + (i % 4), after: 2 + (i % 5), n: 100 + i })),
+  };
+  const options = { qualityChartType: 'shewhart', qualityValueVariable: 'before', qualitySubgroupVariable: 'lot', qualitySizeVariable: 'n', qualityNewDataVariable: 'after', qualityNewSizeVariable: 'n' };
+  for (const qualityQccType of ['p', 'np', 'u']) {
+    assert.ok(await runAnalysis('quality-control', data, { ...options, qualityQccType }));
+    await assert.rejects(runAnalysis('quality-control', data, { ...options, qualityQccType, qualityNewSizeVariable: 'before' }));
+  }
+});
