@@ -8,5 +8,7 @@ test('the published app has no account area and contacts no other site', async (
   await expect(page.locator('#research-notebook .work-menu')).toBeVisible();
   await page.waitForLoadState('networkidle');
   await expect(page.locator('.account-panel')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await expect(page.locator('.settings-about')).toContainText('Commercial use (companies): EMUYN LLC (');
   expect(elsewhere).toEqual([]);
 });

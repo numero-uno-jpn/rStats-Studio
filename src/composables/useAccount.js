@@ -26,13 +26,14 @@ function newTab(text) {
   } catch (error) { console.warn(error); }
   return tab;
 }
+const LINK_LIFE = 4 * 60 * 1000; // the pages of Stripe do not wait long for being opened
 const pause = (time) => new Promise((resolve) => { setTimeout(resolve, time); });
 
 /**
  * @param language () => the language of the app @param opening () => what the new tab says until the page of Stripe is there
- * @param loadAuth, server, fetch, openTab, wait replaced by the tests
+ * @param loadAuth, server, fetch, openTab, wait, now replaced by the tests
  */
-export function useAccount({ language, opening = () => '', loadAuth = () => import('../services/account/auth.js'), server = SERVER, fetch, openTab = newTab, wait = pause }) {
+export function useAccount({ language, opening = () => '', loadAuth = () => import('../services/account/auth.js'), server = SERVER, fetch, openTab = newTab, wait = pause, now = () => Date.now() }) {
   const user = shallowRef(null); // { email, verified }
   const account = shallowRef(null); // the server's answer
   const failed = ref(false);
@@ -42,6 +43,7 @@ export function useAccount({ language, opening = () => '', loadAuth = () => impo
   const note = ref('');
   const page = ref(''); // of the dialog: '' (closed), 'signIn', 'register', 'reset', 'verify', 'buy', 'link'
   const link = ref(''); // the page of Stripe, when the browser did not let us open a tab for it
+  let linkFrom = null; // how to get the link again, and when it was given
   let away = false; // a page of Stripe was opened: the licence may be another one on coming back
   let auth = null;
   let loading = null;
@@ -66,6 +68,8 @@ export function useAccount({ language, opening = () => '', loadAuth = () => impo
       if (mine === turn) account.value = answer;
     } catch (error) {
       if (mine !== turn) return;
+      // Not even a new proof is good: the account was closed elsewhere.
+      if (error.message === 'sign-in') { await auth.signOut(); return; }
       failed.value = !account.value;
       console.warn('The licence could not be checked.', error);
     }
@@ -76,7 +80,12 @@ export function useAccount({ language, opening = () => '', loadAuth = () => impo
     account.value = null;
     failed.value = false;
     hint.set(Boolean(found));
-    if (!found) { if (page.value === 'verify') turnTo('signIn'); return; }
+    if (!found) {
+      const buying = ['buy', 'link'].includes(page.value);
+      if (buying || page.value === 'verify') turnTo('signIn');
+      if (buying) problem.value = 'sign-in';
+      return;
+    }
     away = false;
     if (!found.verified) { if (page.value) turnTo('verify'); return; }
     close();
@@ -116,14 +125,22 @@ export function useAccount({ language, opening = () => '', loadAuth = () => impo
         const { url } = await call(action);
         if (!/^https:/.test(url ?? '')) throw new Error('server');
         away = true;
-        if (tab && !tab.closed) { close(); tab.location.replace(url); } else { turnTo('link'); link.value = url; }
+        if (tab && !tab.closed) { close(); tab.location.replace(url); } else { turnTo('link'); link.value = url; linkFrom = { name, action, at: now() }; }
       } catch (error) {
         tab?.close();
         // The licence is not what this window shows: bought or ended elsewhere.
         if (['already-paid', 'no-billing'].includes(error.message)) void readAccount(true);
+        if (error.message === 'sign-in') await readAccount(true); // signs out when the account is gone
         throw error;
       }
     });
+  }
+  /** The link was pressed. True: it may be too old, and another one is being got instead of following it. */
+  function linkPressed() {
+    if (now() - linkFrom.at < LINK_LIFE) { close(); return false; }
+    const { name, action } = linkFrom;
+    void visit(name, action)?.then(() => { if (page.value === 'link' && !problem.value) note.value = 'newLink'; });
+    return true;
   }
   /** Back in this window. */
   function returned() { if (away && user.value?.verified && !busy.value) void readAccount(true); }
@@ -186,5 +203,5 @@ export function useAccount({ language, opening = () => '', loadAuth = () => impo
     } catch { failed.value = true; } finally { starting.value = false; }
   }
 
-  return { user, account, failed, starting, busy, problem, note, page, link, start, awaitLicence, returned, turnTo, close, ...actions };
+  return { user, account, failed, starting, busy, problem, note, page, link, start, awaitLicence, linkPressed, returned, turnTo, close, ...actions };
 }

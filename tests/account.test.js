@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { ACCOUNT_ABOUT } from '../src/i18n/account-about.js';
 import { ACCOUNT_TEXTS, accountText } from '../src/i18n/account.js';
 import { ACCOUNT_SAMPLES } from '../src/services/account/samples.js';
 import { useAccount } from '../src/composables/useAccount.js';
@@ -87,7 +88,7 @@ test('the server always learns the product, and only what is meant for it', asyn
 });
 
 /** Firebase and the server, made up. */
-function setUp({ people = {}, answers = {}, language = 'ja', now = null, blocked = false } = {}) {
+function setUp({ people = {}, answers = {}, language = 'ja', now = null, blocked = false, clock = Date.now, gone = () => false } = {}) {
   const tabs = [];
   const openTab = () => { if (blocked) return null; const tab = { closed: false, at: '', location: { replace: (url) => { tab.at = url; } }, close: () => { tab.closed = true; } }; tabs.push(tab); return tab; };
   const asked = [];
@@ -105,7 +106,7 @@ function setUp({ people = {}, answers = {}, language = 'ja', now = null, blocked
           signIn: async (email, password) => { if (people[email]?.password !== password) throw Object.assign(new Error('no'), { code: 'auth/invalid-credential' }); become({ email, verified: people[email].verified }); },
           register: async (email) => become({ email, verified: false }),
           check: async () => { current = { ...current, verified: Boolean(people[current.email]?.verified) }; return { ...current }; },
-          token: async (fresh) => `${current?.email ?? ''}${fresh ? '!' : ''}`,
+          token: async (fresh) => { if (fresh && gone()) { become(null); throw Object.assign(new Error('gone'), { code: 'auth/user-token-expired' }); } return `${current?.email ?? ''}${fresh ? '!' : ''}`; },
           signOut: async () => become(null),
         };
       },
@@ -118,7 +119,7 @@ function setUp({ people = {}, answers = {}, language = 'ja', now = null, blocked
     const found = typeof answer === 'function' ? await answer(asked.length) : answer;
     return { ok: !found.error, json: async () => found };
   };
-  return { it: useAccount({ language: () => language, loadAuth, server: '', fetch, openTab, wait: async () => {} }), tabs, asked, later, loads: () => loads, people };
+  return { it: useAccount({ language: () => language, loadAuth, server: '', fetch, openTab, wait: async () => {}, now: clock }), tabs, asked, later, loads: () => loads, people };
 }
 const settle = async (later) => { for (let i = 0; i < 5; i += 1) await later(); };
 
@@ -246,4 +247,38 @@ test('after paying, the licence is asked for until it is there, not for ever', a
   const never = await signedIn({ answers: { account: { state: 'none' } } });
   await never.it.awaitLicence();
   assert.equal(never.asked.length, 6);
+});
+
+test('Settings > About tells companies the price and the place, in the eight languages', () => {
+  assert.deepEqual(Object.keys(ACCOUNT_ABOUT).sort(), Object.keys(ACCOUNT_TEXTS).sort());
+  for (const [locale, text] of Object.entries(ACCOUNT_ABOUT)) assert.match(text, /10.*[{]notebook[}].*EMUYN LLC$/, locale);
+});
+
+test('a link that is too old is not followed: a new one is got', async () => {
+  let time = 0;
+  let count = 0;
+  const { it, later } = await signedIn({ blocked: true, clock: () => time, answers: { account: { state: 'none' }, checkout: () => { count += 1; return { url: `https://checkout.stripe.com/${count}` }; } } });
+  it.buy();
+  await it.pay();
+  time = 5 * 60 * 1000;
+  assert.equal(it.linkPressed(), true);
+  await settle(later);
+  assert.deepEqual([it.page.value, it.link.value, it.note.value], ['link', 'https://checkout.stripe.com/2', 'newLink']);
+  time += 1000;
+  assert.equal(it.linkPressed(), false);
+  assert.equal(it.page.value, '');
+});
+
+test('an account closed elsewhere: signed out here, too', async () => {
+  // Firebase notices it with the new proof, or only our server knows.
+  for (const firebaseKnows of [true, false]) {
+    let gone = false;
+    const answer = (found) => () => (gone ? { error: 'sign-in' } : found);
+    const { it, tabs, later } = await signedIn({ gone: () => gone && firebaseKnows, answers: { account: answer(bought), checkout: answer({}), portal: answer({}) } });
+    gone = true;
+    it.buy();
+    await it.pay();
+    await settle(later);
+    assert.deepEqual([it.user.value, it.account.value, it.page.value, it.problem.value, tabs[0].closed], [null, null, 'signIn', 'sign-in', true]);
+  }
 });

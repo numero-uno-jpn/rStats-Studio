@@ -152,14 +152,29 @@ test('buying: the work stays in this window, and the tab that comes back from St
   expect(world.others).toEqual([]);
 });
 
-test('a browser that blocks the tab: a link', async ({ page }) => {
-  await fake(page);
+test('a browser that blocks the tab: a link', async ({ page, context }) => {
+  const world = await fake(page);
   await page.addInitScript(() => { window.open = () => null; });
   await page.goto('/');
   await signIn(page);
   await panel(page).getByRole('button', { name: 'Buy' }).click();
   await dialog(page).getByRole('button', { name: 'Go to payment' }).click();
   await expect(dialog(page).getByRole('link', { name: 'Open the page of Stripe' })).toHaveAttribute('href', 'https://checkout.stripe.com/x');
+  const [stripe] = await Promise.all([context.waitForEvent('page'), dialog(page).getByRole('link', { name: 'Open the page of Stripe' }).click()]);
+  await stripe.waitForURL('https://checkout.stripe.com/x');
+  await expect(dialog(page)).toBeHidden();
+
+  // Later the link is too old: another one is got first.
+  await panel(page).getByRole('button', { name: 'Buy' }).click();
+  await dialog(page).getByRole('button', { name: 'Go to payment' }).click();
+  const link = dialog(page).getByRole('link', { name: 'Open the page of Stripe' });
+  await expect(link).toBeVisible();
+  await page.evaluate(() => { const past = Date.now; Date.now = () => past() + 300_000; });
+  const before = world.asked.length;
+  await link.click();
+  await expect(dialog(page)).toContainText('The link was too old');
+  expect(world.asked.length).toBe(before + 1);
+  expect(context.pages().length).toBe(2);
 });
 
 test('a narrow screen, with the keyboard: Escape closes the dialog and not the drawer', async ({ page }) => {
@@ -183,4 +198,12 @@ test('a narrow screen, with the keyboard: Escape closes the dialog and not the d
   await expect(panel(page).getByRole('button', { name: 'Sign in' })).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(panel(page)).toBeHidden();
+});
+
+test('Settings > About says where a company gets its licence', async ({ page }) => {
+  await fake(page);
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await expect(page.locator('.settings-about')).toContainText('US$10 a year + tax for each person. You can buy it at the bottom of “Analysis log” on the right.');
+  await expect(page.locator('.settings-about').getByRole('link', { name: 'emuyn.llc@emuyn.net' })).toBeVisible();
 });

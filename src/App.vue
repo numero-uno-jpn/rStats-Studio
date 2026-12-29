@@ -82,6 +82,7 @@ import AnalysisPresetButton from './components/AnalysisPresetButton.vue';
 import SampleDataDialog from './components/SampleDataDialog.vue';
 import ReportFigureCapture from './components/ReportFigureCapture.vue';
 import WorkMenu from './components/WorkMenu.vue';
+import { ACCOUNT_ABOUT } from './i18n/account-about.js';
 import BeginnerGuide from './components/BeginnerGuide.vue';
 import MethodReferences from './components/MethodReferences.vue';
 import CardStatusBand from './components/CardStatusBand.vue';
@@ -408,6 +409,8 @@ const themeCopy = computed(() => themeSettingMessages[locale.value] || themeSett
 const uiCopy = computed(() => uiMessages[locale.value] || uiMessages.en);
 const THIRD_PARTY_LICENSES_URL = import.meta.env.BASE_URL + 'third-party-licenses.txt';
 const aboutCopy = computed(() => aboutMessages[locale.value] || aboutMessages.en);
+const aboutCompanies = computed(() => (import.meta.env.VITE_ACCOUNT === '1'
+  ? (ACCOUNT_ABOUT[locale.value] || ACCOUNT_ABOUT.en).replace('{notebook}', notebookCopy.value.heading) : aboutCopy.value.commercial));
 // The demo of the statistics engine (every function, for developers): linked from "About this app" only.
 const RSTATS_DEMO_URL = 'https://numero-uno-jpn.github.io/rStats.js/demo/';
 const selectedVariable = computed(() => dataset.value.variables.find((v) => v.id === selectedVariableId.value));
@@ -1287,7 +1290,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
         <ul class="settings-about-links">
           <li><a :href="RSTATS_DEMO_URL" target="_blank" rel="noopener">{{ aboutCopy.demo }} <AppIcon name="external" /><span class="sr-only"> ({{ uiCopy.newTab }})</span></a></li>
           <li><a href="https://github.com/numero-uno-jpn/rStats-Studio" target="_blank" rel="noopener">{{ aboutCopy.source }} <AppIcon name="external" /><span class="sr-only"> ({{ uiCopy.newTab }})</span></a> · {{ aboutCopy.license }}</li>
-          <li>{{ aboutCopy.commercial }} (<a href="mailto:emuyn.llc@emuyn.net">emuyn.llc@emuyn.net</a>)</li>
+          <li>{{ aboutCompanies }} (<a href="mailto:emuyn.llc@emuyn.net">emuyn.llc@emuyn.net</a>)</li>
           <li><a :href="THIRD_PARTY_LICENSES_URL" target="_blank" rel="noopener">{{ aboutCopy.thirdParty }} <AppIcon name="external" /><span class="sr-only"> ({{ uiCopy.newTab }})</span></a></li>
           <li><a href="https://fontawesome.com/license/free" target="_blank" rel="noopener">{{ aboutCopy.icons }} <AppIcon name="external" /><span class="sr-only"> ({{ uiCopy.newTab }})</span></a></li>
         </ul>

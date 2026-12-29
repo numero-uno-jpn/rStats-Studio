@@ -4,7 +4,7 @@ const NAMES = {
   'auth/popup-blocked': 'popup', 'auth/invalid-email': 'email', 'auth/missing-email': 'email',
   'auth/invalid-credential': 'wrong', 'auth/wrong-password': 'wrong', 'auth/user-not-found': 'wrong', 'auth/user-disabled': 'wrong',
   'auth/email-already-in-use': 'used', 'auth/weak-password': 'weak', 'auth/password-does-not-meet-requirements': 'weak',
-  'auth/too-many-requests': 'many', 'auth/network-request-failed': 'network',
+  'auth/user-token-expired': 'sign-in', 'auth/too-many-requests': 'many', 'auth/network-request-failed': 'network',
 };
 const CHANGED_THEIR_MIND = ['auth/popup-closed-by-user', 'auth/cancelled-popup-request'];
 

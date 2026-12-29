@@ -50,6 +50,7 @@ export const ACCOUNT_TEXTS = {
     notes: {
       resetSent: 'If this address is registered, you will receive an email to reset your password. After that, sign in here.',
       verifySent: 'We sent the email again.',
+      newLink: 'The link was too old. This is a new one: please press it again.',
     },
     problems: {
       network: 'Could not connect. Check your internet connection and try again.',
@@ -116,6 +117,7 @@ export const ACCOUNT_TEXTS = {
     notes: {
       resetSent: 'このアドレスの登録があれば、パスワードを決め直すためのメールが届きます。決め直したら、ここからログインしてください。',
       verifySent: '確認のメールを、もう一度送りました。',
+      newLink: 'リンクが古くなっていたので、新しくしました。もう一度押してください。',
     },
     problems: {
       network: 'つながりませんでした。インターネット接続を確かめて、もう一度試してください。',
@@ -182,6 +184,7 @@ export const ACCOUNT_TEXTS = {
     notes: {
       resetSent: '如果此地址已注册，您将收到一封重置密码的邮件。重置后，请在这里登录。',
       verifySent: '我们已重新发送邮件。',
+      newLink: '链接已过期，现已更新。请再次点击。',
     },
     problems: {
       network: '无法连接。请检查网络连接后重试。',
@@ -248,6 +251,7 @@ export const ACCOUNT_TEXTS = {
     notes: {
       resetSent: '이 주소가 등록되어 있으면 비밀번호 재설정 이메일이 발송됩니다. 재설정한 후 여기에서 로그인해 주세요.',
       verifySent: '이메일을 다시 보냈습니다.',
+      newLink: '링크가 오래되어 새로 만들었습니다. 다시 눌러 주세요.',
     },
     problems: {
       network: '연결하지 못했습니다. 인터넷 연결을 확인하고 다시 시도해 주세요.',
@@ -314,6 +318,7 @@ export const ACCOUNT_TEXTS = {
     notes: {
       resetSent: 'Si esta dirección está registrada, recibirá un correo para restablecer la contraseña. Después, inicie sesión aquí.',
       verifySent: 'Hemos vuelto a enviar el correo.',
+      newLink: 'El enlace había caducado. Este es nuevo: vuelva a pulsarlo.',
     },
     problems: {
       network: 'No se ha podido conectar. Compruebe la conexión a Internet y vuelva a intentarlo.',
@@ -380,6 +385,7 @@ export const ACCOUNT_TEXTS = {
     notes: {
       resetSent: 'Wenn diese Adresse registriert ist, erhalten Sie eine E-Mail zum Zurücksetzen Ihres Passworts. Melden Sie sich danach hier an.',
       verifySent: 'Wir haben die E-Mail erneut gesendet.',
+      newLink: 'Der Link war abgelaufen. Dies ist ein neuer: Bitte klicken Sie noch einmal darauf.',
     },
     problems: {
       network: 'Keine Verbindung möglich. Prüfen Sie Ihre Internetverbindung und versuchen Sie es erneut.',
@@ -446,6 +452,7 @@ export const ACCOUNT_TEXTS = {
     notes: {
       resetSent: 'Si cette adresse est enregistrée, vous recevrez un e-mail pour réinitialiser votre mot de passe. Ensuite, connectez-vous ici.',
       verifySent: 'Nous avons renvoyé l’e-mail.',
+      newLink: 'Le lien avait expiré. En voici un nouveau : cliquez à nouveau dessus.',
     },
     problems: {
       network: 'Connexion impossible. Vérifiez votre connexion Internet et réessayez.',
@@ -512,6 +519,7 @@ export const ACCOUNT_TEXTS = {
     notes: {
       resetSent: 'Se este endereço estiver cadastrado, você receberá um e-mail para redefinir sua senha. Depois disso, entre por aqui.',
       verifySent: 'Enviamos o e-mail novamente.',
+      newLink: 'O link havia expirado. Este é novo: clique nele novamente.',
     },
     problems: {
       network: 'Não foi possível conectar. Verifique sua conexão com a internet e tente novamente.',

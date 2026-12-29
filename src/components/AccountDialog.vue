@@ -6,6 +6,7 @@ import { accountText } from '../i18n/account.js';
 const props = defineProps({
   page: { type: String, default: '' }, // '' (closed), 'signIn', 'register', 'reset', 'verify', 'buy', 'link'
   link: { type: String, default: '' }, // of the page 'link'
+  linkPressed: { type: Function, default: () => false }, // true: the link is not to be followed
   early: { type: Boolean, default: false }, // a licence that does not renew still runs
   email: { type: String, default: '' }, // of the person signed in
   busy: { type: String, default: '' },
@@ -59,7 +60,7 @@ const press = (...event) => { if (!props.busy) emit(...event); };
         </template>
         <template v-else-if="page === 'link'">
           <p class="m-0">{{ copy.blocked }}</p>
-          <a class="ui-button ui-button--primary" data-first :href="link" target="_blank" rel="noopener" @click="emit('close')">{{ copy.openLink }}</a>
+          <a class="ui-button ui-button--primary" data-first :href="link" target="_blank" rel="noopener" @click="(busy || linkPressed()) && $event.preventDefault()">{{ copy.openLink }}</a>
         </template>
         <template v-else>
           <template v-if="page === 'signIn'">
