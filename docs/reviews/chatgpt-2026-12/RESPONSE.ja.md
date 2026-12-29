@@ -468,3 +468,13 @@ Rochon et al. (2012) は正規性の予備検定で後続検定を選ぶ手順�
 - **困る人と場面**: SPSS 等から読み込んだデータを、由来情報も後で確認できると思って JSON/YAML/CSV/TSV で書き出す場合。インポート時には変数の `source.originalMissingTags` や行単位の `__importMeta` に元ファイルの情報を保持するが、テキスト書き出しでは列の `source` 全体やセル単位の `__importMeta` を出力しない。`notSaved()` も `source` / `__importMeta` を検査しないため、こうした由来情報が失われることを警告しない。
 - **提案**: テキスト形式で保持しない由来情報を明確に定義し、該当する情報がある場合は `notSaved()` の損失一覧に含める。JSON/YAML では必要な由来情報を保持する選択肢を設けてもよい。由来情報を持つインポートデータで各形式の警告と出力内容をテストする。
 - **確かさ**: ふつう（インポート時の保存先と書き出し時の除外を確認。利用者向け仕様として由来情報を保持するかは要確認）
+
+
+### 51. ワークシートの動的 import が一度失敗すると、同じ reject 済み Promise を再利用して復旧できない
+
+- **分野**: B 使いやすさ / E エラー処理
+- **重要度**: 中
+- **根拠**: 読んだ。 `src/components/Worksheet.vue` の `mountGrid()` にある `jspreadsheetPromise`。
+- **困る人と場面**: 初回表示時に Jspreadsheet の動的 import がネットワークや配信上の理由で失敗した場合。`jspreadsheetPromise` には import の Promise が保存され、失敗時に null へ戻す処理がない。さらに `await jspreadsheetPromise` に catch がないため、描画処理は未処理 rejection となり、後から `mountGrid()` が再度呼ばれても、同じ reject 済み Promise を使うのでワークシートが復旧しない。
+- **提案**: import の失敗時に `jspreadsheetPromise` を破棄して再試行可能にし、利用者には読み込み失敗を表示する。列変更や再表示で mount が再実行された際に再試行できること、失敗時に未処理 rejection が残らないことをテストする。
+- **確かさ**: 高い（失敗した Promise を保持し続ける構造と、呼び出し側に失敗処理がないことを確認）
