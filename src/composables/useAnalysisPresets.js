@@ -131,12 +131,14 @@ export function useAnalysisPresets(ctx) {
 
   /**
    * Bring in an example's data (unless they are the data already open) and give its settings with the columns' IDs;
-   * null when the download was cancelled. Without data (typed values only) the current data stay.
+   * null when the download was cancelled or the example left. Without data (typed values only) the current data stay.
    */
   async function bringPresetData(preset) {
     if (!preset.data) return { same: true, settings: resolvePresetSettings(preset, []) };
+    const [at, data] = [section.value, dataset.value.id];
     const loaded = await presetDataset(preset);
-    if (!loaded) return null;
+    // Gone to another analysis or to other data while it was downloaded: they stay as they are.
+    if (!loaded || section.value !== at || dataset.value.id !== data) return null;
     // Resolve everything before touching the app state, so a missing column changes nothing.
     const next = applyPresetColumns(preset, loaded);
     // The same data as now (rows, columns and values): only the settings are applied, the data stay as they are.

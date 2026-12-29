@@ -245,3 +245,27 @@ test('a long table of a result is printed whole', async ({ page }) => {
   await page.locator('[data-export="print"]').click();
   await expect.poll(() => page.evaluate(() => window.__rows)).toBe(printed);
 });
+
+test('an example whose data come after the user went to another analysis changes nothing there', async ({ page }) => {
+  await serveSamples(page);
+  let send;
+  const held = new Promise((resolve) => { send = resolve; });
+  await page.route(SAMPLE_BASE + '**/data.csv', async (route) => { await held; await route.fallback(); });
+  await page.goto('/');
+  await selectAnalysis(page, 'descriptives');
+  const data = () => page.evaluate(() => window.__rStatsStudioTest.project().dataset.name);
+  const before = await data();
+  await page.locator('.options-card').getByRole('button', { name: 'Load example' }).click();
+  await page.locator('.analysis-preset-item[data-preset="descriptives-penguins"]').click();
+  const asked = page.waitForRequest(SAMPLE_BASE + '**/data.csv');
+  await page.getByRole('button', { name: 'Open', exact: true }).last().click();
+  await asked;
+  await selectAnalysis(page, 'groups');
+  const answered = page.waitForResponse(SAMPLE_BASE + '**/data.csv');
+  send();
+  await (await answered).finished();
+  // The examples can be chosen again: the one before is over.
+  await expect(page.locator('.options-card').getByRole('button', { name: 'Load example' })).toBeEnabled();
+  expect(await data()).toBe(before);
+  await expect(page.locator('.app-toast')).toHaveCount(0);
+});

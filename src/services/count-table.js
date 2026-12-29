@@ -58,14 +58,15 @@ export function readCount(value) {
   return { value: number, problem: null };
 }
 
-/** As readCount, for a mean or an SD: any number. What it may not be is told beside the table (summary-table.js). */
-export function readValue(value) {
-  const number = readNumber(value);
+/** As readCount, for a mean or an SD: any number. What it may not be is told beside the table (summary-table.js). `locale`: of what is typed. */
+export function readValue(value, locale) {
+  const number = locale ? readDecimal(value, locale) : readNumber(value);
   return number === '' || Number.isFinite(number) ? { value: number, problem: null } : { value: '', problem: 'notNumber' };
 }
 const readerOf = (kind, column) => (['mean', 'sd'].includes(SUMMARY_COLUMNS[kind]?.[column]) ? readValue : readCount);
 /** Whether what is being typed is already a value, so that it counts before the cell is left. */
-export const isWhole = (kind, column, text) => (readerOf(kind, column) === readCount ? /^\d{0,9}$/ : /^(-?\d{1,15}(\.\d+)?)?$/).test(text);
+export const isWhole = (kind, column, text, locale) => (readerOf(kind, column) === readCount ? /^\d{0,9}$/.test(text)
+  : /^(-?\d{1,15}(\.\d+)?)?$/.test(text) || (Boolean(locale) && /^-?\d{1,15},\d+$/.test(text) && Number.isFinite(readDecimal(text, locale))));
 
 const filled = (value) => value !== '' && value !== null && value !== undefined;
 
@@ -91,8 +92,8 @@ export function shownSize(table) {
   return { rows: shown(rows), columns: isSummaryKind(table.kind) ? columns : shown(columns) };
 }
 
-/** The table with the values of `block` (texts) put in from a cell on; { table, problems: [{ text, problem }], cut }. */
-export function putCells(table, block, row = 0, column = 0) {
+/** The table with the values of `block` (texts) put in from a cell on; { table, problems: [{ text, problem }], cut }. `locale`: of what is typed ("5,2"). */
+export function putCells(table, block, row = 0, column = 0, locale = undefined) {
   const size = isFixedKind(table.kind) ? 2 : MAX_SIZE;
   const width = SUMMARY_COLUMNS[table.kind]?.length ?? size;
   const cells = table.cells.map((values) => [...values]);
@@ -101,7 +102,7 @@ export function putCells(table, block, row = 0, column = 0) {
   block.forEach((values, i) => values.forEach((text, j) => {
     const [at, to] = [row + i, column + j];
     if (at >= size || to >= width) { cut ||= plainText(text) !== ''; return; }
-    const { value, problem } = readerOf(table.kind, to)(text);
+    const { value, problem } = readerOf(table.kind, to)(text, locale);
     if (problem) problems.push({ text: plainText(text).slice(0, 20), problem });
     while (cells.length <= at) cells.push([]);
     while (cells[at].length <= to) cells[at].push('');

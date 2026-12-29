@@ -34,8 +34,8 @@ const isEdited = (i, j) => editing.value?.row === i && editing.value?.column ===
 const cellText = (i, j) => (isEdited(i, j) ? editing.value.text : String(props.table.cells[i]?.[j] ?? ''));
 
 /** Puts texts in from a cell on; everything that was corrected is told in one message. */
-function put(block, row, column, remarks = []) {
-  const { table, problems, cut } = putCells(toRaw(props.table), block, row, column);
+function put(block, row, column, remarks = [], locale = undefined) {
+  const { table, problems, cut } = putCells(toRaw(props.table), block, row, column, locale);
   emit('update', table);
   const told = ['notNumber', 'notWhole', 'range'].flatMap((problem) => {
     const items = [...new Set(problems.filter((item) => item.problem === problem).map((item) => item.text))];
@@ -48,13 +48,13 @@ function onInput(event, row, column) {
   editing.value = { row, column, text: event.target.value };
   const text = plainText(event.target.value);
   // A complete number counts at once; anything else waits until the cell is left.
-  if (!event.isComposing && isWhole(props.table.kind, column, text)) emit('update', putCells(toRaw(props.table), [[text]], row, column).table);
+  if (!event.isComposing && isWhole(props.table.kind, column, text, props.locale)) emit('update', putCells(toRaw(props.table), [[text]], row, column, props.locale).table);
 }
 function leave(row, column) {
   if (!isEdited(row, column)) return;
   const { text } = editing.value;
   editing.value = null;
-  put([[text]], row, column);
+  put([[text]], row, column, [], props.locale);
 }
 
 const cellAt = (row, column) => element.value?.querySelector(`[data-cell="${row}:${column}"]`);

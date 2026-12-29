@@ -1,5 +1,6 @@
 // One row for each group, typed by hand (docs/UI_SPECIFICATION.ja.md §37). The table is one of count-table.js of the kind
 // `means`: cells[row] = [mean, SD, size], or `events`: [events, total]; '' where nothing was typed.
+import { limitsOf } from './limits.js';
 import { SUMMARY_COLUMNS, activeSize, emptyTable, plainText, putCells, putName, readNumber, tableNames } from './count-table.js';
 import { TOTAL, rectangle } from './pasted-table.js';
 
@@ -135,7 +136,7 @@ export function summaryParts(input, { kind = 'means', headerRows, nameColumns, t
     if (numbers === null) problems.push(plainText(cell).slice(0, 20));
     return numbers ?? [];
   }));
-  const widths = (found[0] ?? []).map((_, j) => Math.max(...found.map((row) => row[j].length)));
+  const widths = (found[0] ?? []).map((_, j) => limitsOf(found.map((row) => row[j].length))[1]);
   const rows = found.map((row) => row.flatMap((numbers, j) => Array.from({ length: widths[j] }, (_, k) => numbers[k]?.[0] ?? '')));
   const heads = widths.flatMap((width, j) => {
     const roles = rolesIn(kind, last(grid.slice(0, headerRows).map((row) => row[nameColumns + j])));

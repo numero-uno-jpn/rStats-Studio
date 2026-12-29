@@ -22,7 +22,7 @@ Working branch: `work/vue3-dashboard-foundation` (and `work/rstats-ui` for the r
 **次にすること**
 1. rStats.js 1.52.0 の前後の比較は `PROGRESS.md` にある。開発サーバーを次に起動するときは `--force` を付ける
 2. CI が全件通ったら、公開してよいかを聞く (コミットは push 済み)
-3. ChatGPT のコードレビューは続いている。185 番まで (もう 1 つの一覧 `RESPONSE.ja.md` は 113 番まで) 確かめて直した (`PROGRESS.md` の末尾。`claude-code-work` の Issue #49 には、push した後に返信する。#50 で rStats-Sheets に質問を送ってある)。新しい指摘は `origin/review/chatgpt-2026-12` の `docs/reviews/chatgpt-2026-12-code-review/findings/` に届く。ユーザーの指示 (2026-12-29) で、セッションの中で 20 分ごとに読み、1 件ずつコードで確かめて直す。セッションを切り替えたら設定し直す
+3. ChatGPT のコードレビューは続いている。188 番まで (もう 1 つの一覧 `RESPONSE.ja.md` は 113 番まで) 確かめて直した (`PROGRESS.md` の末尾。`claude-code-work` の Issue #49 には、push した後に返信する。#50 で rStats-Sheets に質問を送ってある)。新しい指摘は `origin/review/chatgpt-2026-12` の `docs/reviews/chatgpt-2026-12-code-review/findings/` に届く。ユーザーの指示 (2026-12-29) で、セッションの中で 20 分ごとに読み、1 件ずつコードで確かめて直す。セッションを切り替えたら設定し直す
 4. ChatGPT の 2 回目のレビュー (9 つの立場) は全部届いた。まとめ (10 番) は Claude が書いた。まだレビュー用のブランチに入れていない。問題は公開済みなので、push してよいかを聞く
 5. 10 番の「最初に直すもの」の残り。始める前に聞く
    - リスク比とハザード比の訳語: `src/i18n/result-tables.js` の `riskRatio` (zh・ko・es・pt-BR)、`src/i18n/options/meta.js` の `choice.metaBinaryMeasure.RR` (zh・es・pt-BR、ko の揺れ)、`docs/GLOSSARY.md`

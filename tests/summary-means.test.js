@@ -11,7 +11,7 @@ import { createAnalysisDependencies } from '../src/services/analysis-dependencie
 import { readsRows } from '../src/services/analysis-rows.js';
 import { emptyTable, isWhole, putCells, putName, shownSize } from '../src/services/count-table.js';
 import { loadRStats } from '../src/services/rstats.js';
-import { fromSummary, guessSummary, numbersIn, readSummary, summaryHint, summaryProblem, valuesLike } from '../src/services/summary-table.js';
+import { fromSummary, guessSummary, numbersIn, readSummary, summaryHint, summaryParts, summaryProblem, valuesLike } from '../src/services/summary-table.js';
 
 const R = JSON.parse(readFileSync(new URL('./fixtures/summary-means.json', import.meta.url)));
 const api = await loadRStats();
@@ -136,4 +136,20 @@ test('a card of typed means does not depend on the data', () => {
   const options = { contingencySource: 'direct', directTable: tableOf([[5, 1, 9]]) };
   assert.equal(createAnalysisDependencies({ section: 'summary-means', options, dataset: { id: 'd', variables: [], rows: [] } }).independent, true);
   assert.equal(readsRows('summary-means', options), false);
+});
+
+test('a mean is typed with the decimal sign of the language of the screen; a count is not', () => {
+  const typed = (text, locale, column = 0) => putCells(emptyTable('means'), [[text]], 0, column, locale);
+  assert.equal(typed('5,2', 'de').table.cells[0][0], 5.2);
+  assert.equal(typed('-1,234', 'fr').table.cells[0][0], -1.234);
+  assert.equal(typed('5.2', 'de').table.cells[0][0], 5.2);
+  assert.equal(typed('1,234', 'en').table.cells[0][0], 1234);
+  assert.deepEqual(typed('5,2', 'ja').problems.map(({ problem }) => problem), ['notNumber']);
+  assert.deepEqual(typed('5,2', 'de', 2).problems.map(({ problem }) => problem), ['notNumber']);
+  assert.deepEqual([isWhole('means', 0, '5,2', 'de'), isWhole('means', 0, '5,', 'de'), isWhole('means', 0, '5,2', 'en'), isWhole('means', 2, '5,2', 'de')], [true, false, false, false]);
+});
+
+test('a copied table far too long is read without an error, to be refused', () => {
+  const grid = [['Group', 'Mean', 'SD', 'n'], ...Array.from({ length: 130000 }, () => ['A', '1', '2', '3'])];
+  assert.equal(summaryParts(grid, { kind: 'means', headerRows: 1, nameColumns: 1 }).rows.length, 130000);
 });
