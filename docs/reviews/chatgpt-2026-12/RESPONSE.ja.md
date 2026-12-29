@@ -842,3 +842,13 @@ Rochon et al. (2012) は正規性の予備検定で後続検定を選ぶ手順�
 - **困る人と場面**: 3 群以上の直接入力 ANOVA で事後比較欄から「比べない」を選んで実行する場合。フォームは `anovaPostHoc` に `none` を明示的な選択肢として提示するが、`pairMethod()` は値が空である場合だけでなく `none` の場合も既定値の `games-howell` を返す。実行側はその戻り値をそのまま ANOVA に渡すため、「比べない」を選択しても Games–Howell の全ペア比較が実行される。
 - **提案**: 未設定・旧設定の `none` を既定値として扱う必要があるなら、明示的な「比べない」と区別できる別の sentinel を使う。明示的な `none` は実行側でも `none` として保持し、ペア比較を行わないテストを追加する。
 - **確かさ**: 高い（UI の翻訳が「No comparisons of pairs」であり、実行側の `pairMethod()` が `none` を Games–Howell に置換することを確認）
+
+
+### 101. Conover から Dunn へ切り替えても、Conover 専用の single-step 補正が残る
+
+- **分野**: B 使いやすさ / E 分析設定の不整合
+- **重要度**: 中
+- **根拠**: 読んだ。 `src/analyses/group-comparison/RankOptions.vue` の `adjustments` / `nonparametricPostHoc`、`src/components/fields/ChoiceField.vue` の候補外保存値の保持、`src/analyses/group-comparison/run.js` と `src/services/nonparametric-analysis.js` の補正方法の受け渡し。
+- **困る人と場面**: Conover の事後比較を選び、補正方法を `single-step` にした後、事後比較を Dunn へ変更する場合。`RankOptions.vue` は `single-step` を Conover のときだけ候補にするが、`ChoiceField` は候補外になった保存値を保持する。実行側は補正方法を再検証せず、`single-step` を Dunn の `kwAllPairsDunnTest()` に渡すため、Dunn では候補外の補正方法が実行され、エラーまたは不適切な補正につながる。
+- **提案**: 事後比較法を Conover 以外へ変更したとき、補正方法が `single-step` なら既定の有効な方法へ切り替える。実行側でも事後比較法ごとの補正方法を検証し、互換性のない組み合わせを拒否する。Conover + single-step の後に Dunn へ変更するテストを追加する。
+- **確かさ**: 高い（フォームで Conover 専用の候補として扱いながら、実行側は値をそのまま Dunn API へ渡すことを確認）
