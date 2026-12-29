@@ -1002,3 +1002,13 @@ Rochon et al. (2012) は正規性の予備検定で後続検定を選ぶ手順�
 - **困る人と場面**: 大きな CSV の読み込み設定を適用し、再解析が終わる前に区切り文字・文字コード・行名列、または JSON 設定を編集する場合。編集値は `importOptionsJson` に反映されるが、実行中の `applyImportSettings()` が先に取得した古い設定で完了すると、完了処理がその古い JSON を入力欄へ戻す。利用者が変更した設定は警告なく失われ、プレビューも変更前の設定のままになる。適用ボタンは busy 中 disabled なので、編集した設定を再適用する操作もその間はできない。
 - **提案**: 再解析中は CSV 設定欄と JSON textarea も disabled にする。または、解析開始後に設定が変更されたことを世代番号で検知し、古い解析結果で `importOptionsJson` を上書きしない。後者なら最新の設定で次の解析を予約する。大きなファイルの解析中に設定欄を編集した場合、入力値とプレビューが一致し、変更が失われないテストを追加する。
 - **確かさ**: 高い（CSV 設定欄が busy 中も編集可能で、非同期完了時に開始時の設定を無条件に入力欄へ書き戻すことを確認）
+
+
+### 117. Ctrl+Shift+R の初期化処理が、アプリと無関係な sessionStorage まで全消去する
+
+- **分野**: E データ保全 / ブラウザー状態管理
+- **重要度**: 低
+- **根拠**: 読んだ。 `src/composables/useTabState.js` の `onHide()` は `startOver` が true の場合に `sessionStorage.clear()` を実行する。Studio が保存するキーは同ファイルの `rStatsStudioTabView`・`rStatsStudioTabRestoring` と、`useWorkSession.js` の `rStatsStudioWorkId` など、アプリ固有のキーである。
+- **困る人と場面**: 同じオリジン上の別アプリや別ページも sessionStorage を利用しているブラウザーで、Studio の「最初からやり直す」操作として Ctrl+Shift+R を行う場合。sessionStorage はパスごとではなくオリジン単位なので、Studio が使っていない別アプリのセッション状態まで削除される。Studio の再読み込みだけを意図した操作が、無関係なページの作業状態を消す。
+- **提案**: `sessionStorage.clear()` をやめ、Studio が所有する `rStatsStudio` 接頭辞のキーだけを列挙して削除する。少なくとも `VIEW_KEY`・`RESTORING_KEY` と、作業セッション ID のキーだけを削除し、ほかのキーは保持する。同じオリジンに別のキーを置いた状態で Ctrl+Shift+R を行い、Studio の状態だけが初期化されるテストを追加する。
+- **確かさ**: 高い（初期化時にオリジン全体の sessionStorage.clear() を呼ぶことを確認）
