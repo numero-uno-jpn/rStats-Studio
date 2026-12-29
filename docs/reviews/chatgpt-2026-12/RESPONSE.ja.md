@@ -1207,3 +1207,13 @@ Rochon et al. (2012) は正規性の予備検定で後続検定を選ぶ手順�
 - **対象**: 137「負のゼロを正のゼロと同一視し、変更後の分析を『最新』と判定する」
 - **理由**: ブランチ内の既存レビュー記録 `docs/reviews/chatgpt-2026-12-code-review/findings/136-analysis-signature-collapses-negative-zero.ja.md` が、同じ署名・データ版保存の問題を既に詳しく記録している。RESPONSE に新規指摘として重ねるのは重複となる。
 - **対応**: 137 は撤回し、修正依頼には使用しない。既存の指摘136を参照する。
+
+
+### 139. Undo/Redo 履歴内の非有限値がプロジェクト保存・タブ復元で null に変わる
+
+- **分野**: E データ保全 / 保存・復元
+- **重要度**: 高
+- **根拠**: 読んだ。 `src/services/project-file.js` は非有限数を可逆に表す `writeNumbers()` / `readNumbers()` を用意しているが、`createProjectSnapshot()` は `datasetHistory` を `cloneJson(datasetHistory)` で保存し、`parseProjectSnapshot()` は履歴を `readNumbers()` に通さない。`cloneJson()` は JSON 往復なので、履歴内の `NaN` と正負の `Infinity` は `null` になる。`assertDataset()` は履歴のデータセットについて行・列の構造しか検証せず、非有限セル値を拒否しない。`src/composables/useTabState.js` も同じ履歴を `projectText()` で通常の `JSON.stringify()` に渡し、`restore()` で `readNumbers()` を適用していない。`src/services/dataset-history.js` の Undo/Redo は保存された `before` / `after` データセットをそのまま返す。
+- **困る人と場面**: 派生列の式が `Infinity` や `NaN` を生み、その列を削除・修正して現在のデータを有効な状態に戻した後、プロジェクトを保存して開き直す場合。例えば、非有限値を含む派生列を作成した後に削除すると、現在のデータは有限値だけになりプロジェクトを書き出せるが、Undo 履歴の削除前スナップショットには非有限値が残る。保存・復元後に Undo すると、元の `Infinity` / `NaN` ではなく `null` が戻る。ブラウザーのタブ復元でも同じ履歴の変質が起きる。利用者は保存前と同じ状態へ戻せず、Undo/Redo の結果が変わる。
+- **提案**: `datasetHistory` をプロジェクトファイルとタブ保存の両方で `writeNumbers()` に通し、読み込み時に `readNumbers()` で復元する。履歴内の `before` / `after` に `NaN`、`Infinity`、`-Infinity` を含めたプロジェクト往復テストと、タブ復元テストを追加する。現在のデータが有限値でも、履歴に残る非有限値が保たれることを確認する。
+- **確かさ**: 高い（履歴の保存経路、非有限数の符号化関数、Undo/Redo が履歴スナップショットを直接返す実装を確認）
