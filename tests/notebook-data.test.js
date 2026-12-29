@@ -181,6 +181,29 @@ test('a model whose settings were changed puts the cards that use it out of date
   assert.deepEqual([app.state(model), app.state(means), app.card(means).status], ['latest', 'stale', 'stale']);
 });
 
+test('a saved card without the key of its model is not compared with the help of a model calculated later', async () => {
+  const comparedAfter = async (later) => {
+    const app = notebookApp();
+    const { model, means } = await modelAndMeans(app);
+    app.notebook.toggleNotebookFixed(app.card(means));
+    // As saved before the keys of the models were kept, with the model calculated before or after the card.
+    app.notebook.analysisHistory.value = app.notebook.analysisHistory.value.map((record) => {
+      const at = { createdAt: '2026-12-20T10:00:00.000Z', updatedAt: '2026-12-20T10:00:00.000Z' };
+      if (record.id === model.id) return { ...record, ...at, ...(later ? { updatedAt: '2026-12-20T11:00:00.000Z' } : {}) };
+      return record.id === means.id ? { ...record, ...at, updatedAt: '2026-12-20T10:30:00.000Z', dependencies: { ...record.dependencies, models: undefined } } : record;
+    });
+    app.notebook.compareNotebookBlock(app.card(means));
+    await app.settled();
+    return { error: app.error(), comparison: app.notebook.analysisHistory.value[0].comparison };
+  };
+  const same = await comparedAfter(false);
+  assert.equal(same.error, '');
+  assert.equal(same.comparison.differenceCount, 0);
+  const replaced = await comparedAfter(true);
+  assert.notEqual(replaced.error, '');
+  assert.equal(replaced.comparison ?? null, null);
+});
+
 test('a fixed model that does not match the data is not used', async () => {
   const app = notebookApp();
   const { model, means } = await modelAndMeans(app);

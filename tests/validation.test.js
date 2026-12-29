@@ -43,8 +43,16 @@ test('rejects continuous text variables and reserved internal names', () => {
   dataset.variables[0].name = '__rowId';
   dataset.variables[1].role = 'continuous';
   const errors = validateDataset(dataset);
-  assert.ok(errors.some((error) => error.includes('reserved row ID')));
+  assert.ok(errors.some((error) => error.includes('reserved name')));
   assert.ok(errors.some((error) => error.includes('Continuous variables must use')));
+});
+
+test('no column can have a name under which a row keeps something else', () => {
+  for (const name of ['__rowId', '__sourceRowName', '__importMeta', '__proto__']) {
+    const dataset = valid();
+    dataset.variables[1].name = name;
+    assert.ok(validateDataset(dataset).some((error) => error.includes('reserved name')), name);
+  }
 });
 
 test('built-in demonstration dataset satisfies the canonical schema', () => {

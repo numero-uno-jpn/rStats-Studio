@@ -1,12 +1,12 @@
 // The data each Notebook card was computed from, kept once per version (docs/NOTEBOOK_DATA_CHANGES.ja.md
 // 8-2), so that "Load the data it was made from" can bring the whole dataset back.
 //
-//   versions: { [key]: { dataset, savedAt, reduced } }   key: content signature of the whole dataset
+//   versions: { [key]: { dataset, savedAt, reduced } }   key: signature of the whole dataset with its names
 //   card.datasetVersion: the key of the data it read
 //
 // Versions no card refers to are dropped. Above the size limit, the oldest versions are reduced to the
 // columns their cards used (reduced: true).
-import { analysisSignature } from './analysis-signature.js';
+import { analysisSignature, contentKey } from './analysis-signature.js';
 
 export const DATASET_VERSIONS_LIMIT = 50 * 1024 * 1024; // characters of JSON, about bytes
 
@@ -14,7 +14,8 @@ const WHOLE_DATASET = { datasetWide: true, columnIds: [], rowOrderSensitive: tru
 
 /** The key of a dataset's content (same data → same key, whatever object holds it). */
 export function datasetVersionKey(dataset) {
-  return analysisSignature(dataset, WHOLE_DATASET);
+  // The names and labels are not in the signature, as no result changes with them; to bring the data back they matter.
+  return `${analysisSignature(dataset, WHOLE_DATASET)}-${contentKey([dataset.name ?? '', dataset.variables])}`;
 }
 
 const clone = (value) => JSON.parse(JSON.stringify(value));

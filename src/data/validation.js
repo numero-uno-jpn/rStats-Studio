@@ -1,4 +1,5 @@
 import { isUserMissing } from '../services/data-definitions.js';
+import { isReservedName } from './reserved-names.js';
 
 const validTypes = new Set(['number', 'integer', 'factor', 'text']);
 const validRoles = new Set(['id', 'nominal', 'ordinal', 'continuous']);
@@ -17,7 +18,7 @@ export function validateDataset(dataset, { allowEmpty = false } = {}) {
   const variableNames = new Set();
   for (const variable of dataset.variables) {
     if (!variable.id || variableIds.has(variable.id)) errors.push('Variable IDs must be present and unique.');
-    if (!variable.name || !variable.name.trim() || variable.name === '__rowId') errors.push('Variable names must be non-empty and cannot use the reserved row ID name.');
+    if (!variable.name || !variable.name.trim() || isReservedName(variable.name)) errors.push('Variable names must be non-empty and cannot use a reserved name (such as the row ID).');
     if (variableNames.has(variable.name)) errors.push('Variable names must be unique: ' + variable.name);
     if (!validTypes.has(variable.type)) errors.push('Unsupported data type for variable ' + variable.name + '.');
     if (!validRoles.has(variable.role)) errors.push('Unsupported measurement level for variable ' + variable.name + '.');

@@ -19,7 +19,7 @@ import { analysisExportText, createAnalysisExport } from '../services/analysis-e
 import { createAnalysisInputSnapshot } from '../services/analysis-input-snapshot.js';
 import { analysisSignature, classifyCard } from '../services/analysis-signature.js';
 import { handedOn, mayHandOn } from '../analyses/handed-on.js';
-import { modelCardIds, modelsUsed, resultKey } from '../services/card-models.js';
+import { modelCardIds, modelReplaced, modelsUsed, resultKey } from '../services/card-models.js';
 import { columnMappingByName, remapOptionColumns } from '../services/column-mapping.js';
 import { addVersion } from '../services/dataset-versions.js';
 import { formulaColumns, missingInFormula, rewriteSettings, savedFormulaColumns, usedFormulaColumns, withoutMissingColumns } from '../services/formula-columns.js';
@@ -317,8 +317,7 @@ export function useAnalysisNotebook(ctx) {
       if (path.includes(id)) throw modelError('modelFailed', card);
       const next = [...path, id];
       if (comparedTo) {
-        const used = comparedTo.dependencies?.models?.find((item) => item.id === id);
-        if (used && used.key !== resultKey(card)) throw modelError('modelFailed', card);
+        if (modelReplaced(comparedTo, card)) throw modelError('modelFailed', card);
       } else {
         // A model made from other data can be chosen for its predictions on these.
         const { state } = classifyCard(card, dataset.value, analysisHistory.value);

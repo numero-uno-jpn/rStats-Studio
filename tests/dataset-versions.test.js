@@ -22,6 +22,19 @@ test('the same data is kept once; another content is a new version', () => {
   assert.equal(Object.keys(edited.versions).length, 2);
 });
 
+test('data with other names are another version: a card gets back the names of its time', () => {
+  const uses = { dependencies: { columnIds: ['score'] } };
+  const first = addVersion({}, dataset(), [], { ...uses, recordId: 'a' });
+  const renamed = dataset();
+  renamed.name = 'Study 2';
+  renamed.variables[0].name = 'Points';
+  renamed.rows = renamed.rows.map(({ Score, ...row }) => ({ ...row, Points: Score }));
+  const second = addVersion(first.versions, renamed, [card('a', first.key)], { ...uses, recordId: 'b' });
+  const back = (key) => creationDataset(card('x', key), second.versions).dataset;
+  assert.deepEqual([back(first.key).name, back(first.key).variables[0].name, back(first.key).rows[0].Score], ['Study', 'Score', 1]);
+  assert.deepEqual([back(second.key).name, back(second.key).variables[0].name, back(second.key).rows[0].Points], ['Study 2', 'Points', 1]);
+});
+
 test('a version no card refers to is dropped; a recalculated card lets go of its old version', () => {
   const first = addVersion({}, dataset(), [], { dependencies: { columnIds: ['score'] }, recordId: 'a' });
   const second = addVersion(first.versions, dataset([9, 9, 9]), [card('a', first.key)], { dependencies: { columnIds: ['score'] }, recordId: 'a' });

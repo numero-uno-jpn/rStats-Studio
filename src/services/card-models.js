@@ -23,6 +23,14 @@ export const modelsUsed = (ids, records) => ids.flatMap((id) => {
   return card ? [{ id, key: resultKey(card) }] : [];
 });
 
+/** Is the result of the model's card another one than the one this card was calculated with? */
+export function modelReplaced(record, card) {
+  const used = record.dependencies?.models?.find((item) => item.id === card.id);
+  return used ? used.key !== resultKey(card)
+    // Saved before the key was kept: a model calculated later is not the one used.
+    : (card.updatedAt ?? card.createdAt ?? '') > (record.updatedAt ?? record.createdAt ?? '');
+}
+
 const visiting = new Set();
 /** Is a model that the card used out of date now, or not the one it used? (A deleted card leaves the result as it is.) */
 export function modelsChanged(record, dataset, records) {
@@ -35,11 +43,7 @@ export function modelsChanged(record, dataset, records) {
     return ids.some((id) => {
       const card = records.find((item) => item.id === id);
       if (!card) return false;
-      const used = record.dependencies?.models?.find((item) => item.id === id);
-      const changed = used ? used.key !== resultKey(card)
-        // Saved before the key was kept: a model calculated later is not the one used.
-        : (card.updatedAt ?? card.createdAt ?? '') > (record.updatedAt ?? record.createdAt ?? '');
-      if (changed) return true;
+      if (modelReplaced(record, card)) return true;
       const { state } = classifyCard(card.status === 'running' ? { ...card, status: card.statusBeforeRun ?? 'stale' } : card, dataset, records);
       // A model made from other data can be used for predictions on these.
       return !['latest', 'otherData'].includes(state);
