@@ -506,7 +506,8 @@ export function useAnalysisNotebook(ctx) {
       const timestamp = new Date().toISOString();
       const savedOptions = structuredClone(executionOptions);
       const usedColumns = usedFormulaColumns(savedOptions, executionColumns);
-      const version = independent ? { versions: datasetVersions.value, key: null } : addVersion(datasetVersions.value, toRaw(storedDataset), analysisHistory.value, { dependencies: rowFilterDependencies, recordId: targetRecordId });
+      // A comparison reads the columns kept with the card: its data are those of that card, not another version.
+      const version = independent || comparisonSource ? { versions: datasetVersions.value, key: independent ? null : comparisonSource.datasetVersion ?? null } : addVersion(datasetVersions.value, toRaw(storedDataset), analysisHistory.value, { dependencies: rowFilterDependencies, recordId: targetRecordId });
       datasetVersions.value = version.versions;
       const record = existing
         ? {

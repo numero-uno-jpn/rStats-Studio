@@ -846,7 +846,8 @@ async function loadCreationData(record) {
     confirmLabel: cardCopy.value.loadConfirm, cancelLabel: cardCopy.value.cancel,
   });
   if (!confirmed) return;
-  commitDatasetChange(found.dataset, { auditAction: 'replace' });
+  // Without all its columns, a column made from others can have lost those: it is then given a fixed value.
+  commitDatasetChange(found.dataset, { auditAction: 'replace', asKept: !found.reduced });
   openHistory(analysisHistory.value.find((item) => item.id === record.id) || record);
   notify(found.reduced ? cardCopy.value.loadedReduced : cardCopy.value.loaded, { tone: found.reduced ? 'warning' : 'success' });
 }

@@ -154,3 +154,23 @@ test('a filled column follows its source', () => {
   setValue(2, 50);
   assert.deepEqual(column('whole'), [10, 30, 50]);
 });
+
+test('a result too large to be written is missing, and counted among the values lost', () => {
+  const data = { variables: [{ id: 'a', name: 'a', label: 'a', type: 'number', role: 'continuous' }], rows: [1, 1e308, -1e308].map((a, i) => ({ __rowId: 'r' + i, a })) };
+  for (const text of ['a * 10', 'a / 0.1', 'a + a + a']) {
+    const made = computeDerived(expression(text), data, loadedCore());
+    assert.deepEqual([made.values.slice(1), made.lost.count], [[null, null], 2], text);
+    assert.ok(Number.isFinite(made.values[0]), text);
+  }
+});
+
+test('data brought back as they were kept have the values of then; the next change calculates them again', () => {
+  const { dataset, editing, column, setValue } = setup();
+  editing.createDerivedColumns([{ name: 'double', recipe: expression('a * 2') }]);
+  // As another version of the engine had calculated them.
+  const kept = { ...dataset.value, rows: dataset.value.rows.map((row) => ({ ...row, double: row.double + 0.001 })) };
+  editing.commitDatasetChange(kept, { asKept: true });
+  assert.deepEqual(column('double'), [20.001, 40.001, 60.001]);
+  setValue(0, 11);
+  assert.deepEqual(column('double'), [22, 40, 60]);
+});

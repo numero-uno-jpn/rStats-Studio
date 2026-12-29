@@ -70,9 +70,10 @@ export function useDatasetEditing(ctx) {
   }
   watch(() => hasLiveColumns(dataset.value), (live) => { if (live) loadCore().catch(() => {}); }, { immediate: true });
 
-  function commitDatasetChange(nextDataset, { recordHistory = true, historyGroup = null, auditAction = null } = {}) {
+  /** asKept: the data as they were kept, with the values the columns made from others had then (another version of the engine can give others). */
+  function commitDatasetChange(nextDataset, { recordHistory = true, historyGroup = null, auditAction = null, asKept = false } = {}) {
     const previous = dataset.value;
-    nextDataset = followSources(nextDataset, previous);
+    if (!asKept) nextDataset = followSources(nextDataset, previous);
     const nextRevision = previous.revision + 1;
     const timestamp = Date.now();
     const rowDiff = diffWorksheetRows(previous.rows, nextDataset.rows, previous.variables);

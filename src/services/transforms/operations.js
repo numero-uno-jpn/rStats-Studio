@@ -65,7 +65,9 @@ function powerOf(x, fn, core) {
   } catch { throw problem('failed'); }
 }
 
-function numbersResult(values) {
+// A number too large to be written (1e308 * 10) is no value, as the result of a division by zero.
+function numbersResult(all) {
+  const values = all.map(finite);
   const present = values.filter((value) => value !== null);
   return { values, type: present.length && present.every(Number.isInteger) ? 'integer' : 'number' };
 }

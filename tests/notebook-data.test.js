@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { watch } from 'vue';
 import { notebookApp, withColumn, withoutColumn } from './helpers/notebook-app.js';
 import { createSampleDataset } from '../src/data/sample.js';
+import { creationDataset } from '../src/services/dataset-versions.js';
 import { createProjectSnapshot, parseProjectSnapshot } from '../src/services/project-file.js';
 import { normalizeNotebookBlocksOnLoad } from '../src/services/notebook.js';
 
@@ -145,6 +146,23 @@ test('compared with a new calculation from the data kept with them, regressions 
     const { comparison } = app.notebook.analysisHistory.value[0];
     assert.equal(comparison.differenceCount, 0, JSON.stringify(comparison.differences?.slice(0, 3)));
   }
+});
+
+test('a comparison brings back the data of the card it is of, and says so where only its columns are left', async () => {
+  const app = notebookApp();
+  const card = await app.run('regression', { regressionModelType: 'linear', outcomeVariable: 'followup', predictorVariable: 'score' });
+  assert.ok(card, app.error());
+  app.notebook.toggleNotebookFixed(app.card(card));
+  app.notebook.compareNotebookBlock(app.card(card));
+  await app.settled();
+  const [made] = app.notebook.analysisHistory.value;
+  assert.equal(made.comparisonOf, card.id);
+  const versions = app.notebook.datasetVersions.value;
+  const back = creationDataset(made, versions);
+  assert.deepEqual([back.dataset.variables.length, back.reduced], [app.dataset.value.variables.length, false]);
+  const without = creationDataset(made, {});
+  assert.ok(without.dataset.variables.length < app.dataset.value.variables.length);
+  assert.equal(without.reduced, true);
 });
 
 test('the marginal means of a model are out of date with the model, and calculated from the model made again', async () => {

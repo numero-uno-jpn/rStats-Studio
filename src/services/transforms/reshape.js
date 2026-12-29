@@ -31,7 +31,8 @@ export function freeName(wanted, used) {
   return name;
 }
 
-function newColumn(name, values, extra = {}) {
+function newColumn(name, all, extra = {}) {
+  const values = all.map((value) => (value === Infinity || value === -Infinity ? null : value)); // a sum too large to be written
   const present = values.filter((value) => !isBlank(value));
   const numeric = present.length > 0 && present.every((value) => typeof value === 'number');
   const type = numeric ? (present.every(Number.isInteger) ? 'integer' : 'number') : 'text';

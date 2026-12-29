@@ -81,6 +81,14 @@ test('a summary for each group', () => {
   assert.deepEqual(columnsOf(toSummary(data, { groups: ['g'] }, core).dataset), { g: ['a', 'b'], n: [2, 3] });
 });
 
+test('a sum too large to be written is missing in a summary', () => {
+  const data = { id: 'd', name: 'd', revision: 1,
+    variables: [{ id: 'g', name: 'g', label: 'g', type: 'text', role: 'nominal' }, { id: 'x', name: 'x', label: 'x', type: 'number', role: 'continuous' }],
+    rows: [['a', 1e308], ['a', 1.5e308], ['b', 1], ['b', 2]].map(([g, x], i) => ({ __rowId: 'r' + i, g, x })) };
+  const { dataset } = toSummary(data, { groups: ['g'], values: ['x'], stats: ['n', 'sum'], countName: 'n', statNames: {}, name: 's' }, core);
+  assert.deepEqual(dataset.rows.map(({ x_sum: sum }) => sum), [null, 3]);
+});
+
 test('joining another file: partners, rows without one, missing and repeated keys', () => {
   const data = table({ id: [3, 1, 2, null], v: [10, 20, 30, 40] });
   const other = table({ no: ['1', '2', '2', '4', null], v: [0.5, 1.5, 2.5, 3.5, 9] });
