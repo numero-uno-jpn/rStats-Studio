@@ -32,26 +32,39 @@ function tidyAddress() {
   return paid;
 }
 const onVisible = () => { if (document.visibilityState === 'visible') returned(); };
+// The pressed button may be gone when it is done ("Sign in"): the focus then goes to the panel, not to the top of the page.
+const panel = ref(null);
+let here = false; // the focus was last in the panel or its dialog
+const onFocus = ({ target }) => { here = Boolean(target.closest?.('.account-panel, .account-dialog')); };
+watch([page, user, account, failed], () => {
+  requestAnimationFrame(() => { if (here && !page.value && document.activeElement === document.body) panel.value?.focus(); });
+}, { flush: 'post' });
 const waiting = (on) => document.documentElement.classList.toggle('is-account-busy', on);
 watch(busy, (name) => waiting(Boolean(name)));
 // Signing out may fail with the dialog closed.
 watch(problem, (name) => { if (name && !page.value) notify(accountText(props.locale).problems[name], { tone: 'error' }); });
 onMounted(async () => {
   document.addEventListener('visibilitychange', onVisible);
+  document.addEventListener('focusin', onFocus);
   const paid = tidyAddress();
   if (paid) notify(accountText(props.locale).thanks, { tone: 'success', timeout: 10_000 });
   await start();
   if (paid) await awaitLicence();
 });
-onBeforeUnmount(() => { document.removeEventListener('visibilitychange', onVisible); waiting(false); });
+onBeforeUnmount(() => {
+  document.removeEventListener('visibilitychange', onVisible);
+  document.removeEventListener('focusin', onFocus);
+  waiting(false);
+});
 </script>
 
 <template>
   <label v-if="PREVIEW" class="account-preview">試し表示 <select v-model="sample"><option value="">本物</option><option v-for="(_, name) in ACCOUNT_SAMPLES" :key="name">{{ name }}</option></select></label>
   <AccountPanel v-if="sample" :locale="locale" v-bind="ACCOUNT_SAMPLES[sample]" />
-  <AccountPanel v-else :locale="locale" :user="user" :account="account" :failed="failed" :starting="starting" :busy="page ? '' : busy" @action="act" />
-  <AccountDialog :page="page" :link="link" :early="early" :email="user?.email" :busy="busy" :problem="problem" :note="note" :locale="locale"
-    @google="does.google()" @submit="does.submit($event)" @turn="turnTo" @confirmed="does.confirmed()" @resend="does.resend()" @other="does.signOut()" @pay="does.pay()" @close="close" />
+  <AccountPanel v-else ref="panel" :locale="locale" :user="user" :account="account" :failed="failed" :starting="starting" :busy="page ? '' : busy" @action="act" />
+  <!-- Outside the Notebook: on a narrow screen that is a drawer, which goes away when the window gets wider. -->
+  <Teleport to="body"><AccountDialog :page="page" :link="link" :early="early" :email="user?.email" :busy="busy" :problem="problem" :note="note" :locale="locale"
+    @google="does.google()" @submit="does.submit($event)" @turn="turnTo" @confirmed="does.confirmed()" @resend="does.resend()" @other="does.signOut()" @pay="does.pay()" @close="close" /></Teleport>
 </template>
 
 <style>

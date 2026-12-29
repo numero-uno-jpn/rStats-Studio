@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { accountText } from '../src/i18n/account.js';
+import { ACCOUNT_TEXTS, accountText } from '../src/i18n/account.js';
 import { ACCOUNT_SAMPLES } from '../src/services/account/samples.js';
 import { useAccount } from '../src/composables/useAccount.js';
 import { createCalls } from '../src/services/account/calls.js';
@@ -21,7 +21,7 @@ test('each state has its message and its buttons', () => {
     const { kind, actions } = accountView(sample);
     assert.equal(kind, name);
     assert.deepEqual(actions, expected[name], name);
-    for (const locale of ['en', 'ja']) {
+    for (const locale of Object.keys(ACCOUNT_TEXTS)) {
       const { kinds, actions: labels } = accountText(locale);
       assert.ok(kinds[kind], `${locale} ${kind}`);
       for (const action of actions) assert.ok(labels[action], `${locale} ${action}`);
@@ -50,7 +50,23 @@ const same = (a, b, path) => {
   assert.deepEqual(Object.keys(a).sort(), Object.keys(b).sort(), path);
   for (const key of Object.keys(a)) if (typeof a[key] === 'object') same(a[key], b[key], `${path}.${key}`); else assert.ok(a[key] && b[key], `${path}.${key}`);
 };
-test('the Japanese texts are complete', () => same(accountText('en'), accountText('ja'), 'texts'));
+const flat = (value) => (typeof value === 'object' ? Object.values(value).flatMap(flat) : [value]);
+test('the texts are complete in the eight languages, with the same places to fill in', () => {
+  assert.deepEqual(Object.keys(ACCOUNT_TEXTS).sort(), ['de', 'en', 'es', 'fr', 'ja', 'ko', 'pt-BR', 'zh']);
+  const places = (texts) => flat(texts).map((text) => (text.match(/[{][a-z]+[}]/g) ?? []).join());
+  for (const [locale, texts] of Object.entries(ACCOUNT_TEXTS)) {
+    same(ACCOUNT_TEXTS.en, texts, locale);
+    assert.deepEqual(places(texts), places(ACCOUNT_TEXTS.en), locale);
+    // The buttons are called by their names.
+    assert.ok(texts.problems['already-paid'].includes(texts.actions.manage), locale);
+    assert.ok(texts.problems.wrong.includes(texts.dialog.google), locale);
+    assert.ok(texts.dialog.verify.includes(texts.dialog.confirmed), locale);
+    // The conditions of the purchase: the same numbers everywhere.
+    assert.match(texts.dialog.price, /10/, locale);
+    assert.match(texts.dialog.terms[2], /14/, locale);
+    assert.match(texts.dialog.early, /2/, locale);
+  }
+});
 
 test('every error has a text', () => {
   for (const [error, name] of [

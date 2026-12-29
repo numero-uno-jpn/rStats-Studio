@@ -57,6 +57,7 @@ test('nothing is contacted before signing in; then the licence shows, and stays 
   await expect(dialog(page)).toBeHidden();
   await expect(panel(page)).toHaveAttribute('data-account', 'none');
   await expect(panel(page)).toContainText('a@example.com');
+  await expect(panel(page)).toBeFocused(); // the button that opened the dialog is gone
   expect(world.asked.map(({ action, product, idToken, ...rest }) => [action, product, Boolean(idToken), rest])).toEqual([['account', 'studio', true, {}]]);
 
   await page.reload();
@@ -159,4 +160,27 @@ test('a browser that blocks the tab: a link', async ({ page }) => {
   await panel(page).getByRole('button', { name: 'Buy' }).click();
   await dialog(page).getByRole('button', { name: 'Go to payment' }).click();
   await expect(dialog(page).getByRole('link', { name: 'Open the page of Stripe' })).toHaveAttribute('href', 'https://checkout.stripe.com/x');
+});
+
+test('a narrow screen, with the keyboard: Escape closes the dialog and not the drawer', async ({ page }) => {
+  await fake(page);
+  await page.setViewportSize({ width: 390, height: 560 });
+  await page.goto('/');
+  await page.locator('.notebook-mobile-toggle').click();
+  await panel(page).getByRole('button', { name: 'Sign in' }).press('Enter');
+  await expect(dialog(page).getByRole('button', { name: 'Sign in with Google' })).toBeFocused();
+  expect(await dialog(page).evaluate((element) => element.scrollWidth - element.clientWidth)).toBe(0);
+  // The focus stays in the dialog, and everything in it can be reached.
+  const reached = new Set();
+  for (let i = 0; i < 12; i += 1) {
+    reached.add(await page.evaluate(() => { const now = document.activeElement; return now === document.body || now.closest('.account-dialog') ? now.dataset.action ?? now.dataset.turn ?? now.name ?? '' : 'outside'; }));
+    await page.keyboard.press('Tab');
+  }
+  for (const name of ['google', 'email', 'password', 'submit', 'register', 'reset', 'close']) expect([...reached]).toContain(name);
+  expect([...reached]).not.toContain('outside');
+  await page.keyboard.press('Escape');
+  await expect(dialog(page)).toBeHidden();
+  await expect(panel(page).getByRole('button', { name: 'Sign in' })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(panel(page)).toBeHidden();
 });

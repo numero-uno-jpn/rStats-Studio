@@ -44,9 +44,9 @@ const press = (...event) => { if (!props.busy) emit(...event); };
           <p class="m-0">{{ copy.verify.replace('{email}', () => email) }}</p>
           <p class="m-0 ui-help">{{ copy.sentNote }}</p>
           <div class="flex flex-wrap gap-2">
-            <button type="button" class="ui-button ui-button--primary" data-first data-action="confirmed" :data-busy="busy === 'confirmed' || null" :aria-disabled="busy ? 'true' : null" @click="press('confirmed')">{{ copy.confirmed }}</button>
-            <button type="button" class="ui-button ui-button--secondary" data-action="resend" :data-busy="busy === 'resend' || null" :aria-disabled="busy ? 'true' : null" @click="press('resend')">{{ copy.resend }}</button>
-            <button type="button" class="ui-button ui-button--text" data-action="other" :data-busy="busy === 'signOut' || null" :aria-disabled="busy ? 'true' : null" @click="press('other')">{{ copy.other }}</button>
+            <button type="button" class="ui-button ui-button--primary" data-first data-action="confirmed" :data-busy="busy === 'confirmed' || null" :aria-busy="busy === 'confirmed' || null" :aria-disabled="busy ? 'true' : null" @click="press('confirmed')">{{ copy.confirmed }}</button>
+            <button type="button" class="ui-button ui-button--secondary" data-action="resend" :data-busy="busy === 'resend' || null" :aria-busy="busy === 'resend' || null" :aria-disabled="busy ? 'true' : null" @click="press('resend')">{{ copy.resend }}</button>
+            <button type="button" class="ui-button ui-button--text" data-action="other" :data-busy="busy === 'signOut' || null" :aria-busy="busy === 'signOut' || null" :aria-disabled="busy ? 'true' : null" @click="press('other')">{{ copy.other }}</button>
           </div>
         </template>
         <template v-else-if="page === 'buy'">
@@ -54,7 +54,7 @@ const press = (...event) => { if (!props.busy) emit(...event); };
           <p class="m-0">{{ copy.free }}</p>
           <ul class="account-dialog-terms"><li v-for="term in copy.terms" :key="term">{{ term }}</li></ul>
           <p v-if="early" class="m-0">{{ copy.early }}</p>
-          <button type="button" class="ui-button ui-button--primary" data-first data-action="pay" :data-busy="busy === 'pay' || null" :aria-disabled="busy ? 'true' : null" @click="press('pay')">{{ copy.pay }}</button>
+          <button type="button" class="ui-button ui-button--primary" data-first data-action="pay" :data-busy="busy === 'pay' || null" :aria-busy="busy === 'pay' || null" :aria-disabled="busy ? 'true' : null" @click="press('pay')">{{ copy.pay }}</button>
           <p class="m-0 ui-help">{{ copy.payNote }}</p>
         </template>
         <template v-else-if="page === 'link'">
@@ -64,7 +64,7 @@ const press = (...event) => { if (!props.busy) emit(...event); };
         <template v-else>
           <template v-if="page === 'signIn'">
             <p class="m-0 ui-help">{{ copy.lead }}</p>
-            <button type="button" class="ui-button ui-button--secondary" data-first data-action="google" :data-busy="busy === 'google' || null" :aria-disabled="busy ? 'true' : null" @click="press('google')">{{ copy.google }}</button>
+            <button type="button" class="ui-button ui-button--secondary" data-first data-action="google" :data-busy="busy === 'google' || null" :aria-busy="busy === 'google' || null" :aria-disabled="busy ? 'true' : null" @click="press('google')">{{ copy.google }}</button>
             <p class="account-dialog-or">{{ copy.or }}</p>
           </template>
           <form class="flex flex-col gap-3" @submit.prevent="press('submit', { email: address, password })">
@@ -74,7 +74,7 @@ const press = (...event) => { if (!props.busy) emit(...event); };
               <input v-model="password" class="ui-input" type="password" name="password" required :autocomplete="page === 'register' ? 'new-password' : 'current-password'"
                 :minlength="page === 'register' ? 8 : null" :aria-describedby="page === 'register' ? 'account-password-rule' : null">
               <small v-if="page === 'register'" id="account-password-rule" class="ui-help">{{ copy.passwordRule }}</small></label>
-            <button type="submit" class="ui-button ui-button--primary" data-action="submit" :data-busy="busy === 'submit' || null" :aria-disabled="busy ? 'true' : null">{{ copy.submits[page] }}</button>
+            <button type="submit" class="ui-button ui-button--primary" data-action="submit" :data-busy="busy === 'submit' || null" :aria-busy="busy === 'submit' || null" :aria-disabled="busy ? 'true' : null">{{ copy.submits[page] }}</button>
           </form>
           <div class="flex flex-wrap gap-x-2">
             <button v-for="name in others" :key="name" type="button" class="ui-button ui-button--text ui-button--dense" :data-turn="name" :aria-disabled="busy ? 'true' : null" @click="press('turn', name)">{{ copy.turns[name] }}</button>

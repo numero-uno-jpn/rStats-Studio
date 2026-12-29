@@ -21,11 +21,13 @@ const day = computed(() => (view.value.until ? new Intl.DateTimeFormat(props.loc
 const message = computed(() => text.value.kinds[view.value.kind].replace('{date}', day.value));
 const urgent = computed(() => ['problem', 'expired', 'failed'].includes(view.value.kind));
 const photoBroken = ref(false);
+const element = ref(null);
+defineExpose({ focus: () => element.value?.focus({ preventScroll: true }) });
 watch(() => props.account?.photo, () => { photoBroken.value = false; });
 </script>
 
 <template>
-  <section class="account-panel" :aria-label="text.label" :data-account="view.kind">
+  <section ref="element" class="account-panel" tabindex="-1" :aria-label="text.label" :data-account="view.kind">
     <p v-if="user" class="account-person">
       <img v-if="account?.photo && !photoBroken" :src="account.photo" alt="" width="24" height="24" referrerpolicy="no-referrer" @error="photoBroken = true">
       <AppIcon v-else name="person" />
@@ -33,7 +35,7 @@ watch(() => props.account?.photo, () => { photoBroken.value = false; });
     </p>
     <p class="account-message" role="status"><AppIcon v-if="urgent" name="stale" /> {{ message }}</p>
     <div v-if="view.actions.length" class="account-actions">
-      <button v-for="action in view.actions" :key="action" type="button" class="ui-button ui-button--dense" :data-action="action" :data-busy="busy === action || null" :aria-disabled="busy ? 'true' : null"
+      <button v-for="action in view.actions" :key="action" type="button" class="ui-button ui-button--dense" :data-action="action" :data-busy="busy === action || null" :aria-busy="busy === action || null" :aria-disabled="busy ? 'true' : null"
         :class="action === 'signOut' ? 'ui-button--text' : ['buy', 'signIn'].includes(action) ? 'ui-button--primary' : 'ui-button--secondary'"
         @click="busy || emit('action', action)">{{ text.actions[action] }}</button>
     </div>
@@ -42,6 +44,7 @@ watch(() => props.account?.photo, () => { photoBroken.value = false; });
 
 <style scoped>
 .account-panel { flex: none; display: flex; flex-direction: column; gap: 6px; margin-top: auto; padding-top: 10px; border-top: 1px solid var(--theme-border); font-size: 14px; line-height: 1.5; }
+.account-panel:focus:not(:focus-visible) { outline: none; }
 .account-panel p { margin: 0; }
 .account-person { display: flex; align-items: center; gap: 7px; min-width: 0; font-weight: 700; }
 .account-person img { flex: none; border-radius: 50%; }
