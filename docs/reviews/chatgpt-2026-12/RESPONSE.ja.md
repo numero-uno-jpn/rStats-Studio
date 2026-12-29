@@ -832,3 +832,13 @@ Rochon et al. (2012) は正規性の予備検定で後続検定を選ぶ手順�
 - **困る人と場面**: 回帰分析の後に元データの説明変数名を変更または削除し、古い解析結果の推定周辺平均・交互作用図を確認する場合。`AnalysisResultsPanels` は現在の `dataset.variables` を EmmResults に渡し、`EmmResults.named()` はその列名から式用の名前を復元する。結果レコードには解析時点の列定義が `inputSnapshot.dataset.variables` として保存されているのに使われないため、列名変更後は図の軸ラベルやダウンロード表で元の変数名を復元できず、内部用の式名が表示される可能性がある。
 - **提案**: EmmResults には現在のデータ列ではなく、結果レコードの `inputSnapshot.dataset.variables` を渡すか、`columnsIn(record)` を使って解析時点の列名から復元する。解析後に列名を変更・削除しても、推定周辺平均図の軸ラベルが解析当時の名前を保つテストを追加する。
 - **確かさ**: 高い（同じ結果表示内の他の名前復元処理は inputSnapshot を参照する一方、EmmResults だけ現在の dataset.variables を使うことを確認）
+
+
+### 100. 直接入力 ANOVA の「比べない」を選んでも Games–Howell が実行される
+
+- **分野**: B 使いやすさ / E 分析設定と実行の不一致
+- **重要度**: 高
+- **根拠**: 読んだ。 `src/analyses/summary-means/Form.vue` の `anovaPostHoc` 選択肢、`src/services/group-choices.js` の `pairMethod()`、`src/analyses/group-tests/run.js` の事後比較設定。
+- **困る人と場面**: 3 群以上の直接入力 ANOVA で事後比較欄から「比べない」を選んで実行する場合。フォームは `anovaPostHoc` に `none` を明示的な選択肢として提示するが、`pairMethod()` は値が空である場合だけでなく `none` の場合も既定値の `games-howell` を返す。実行側はその戻り値をそのまま ANOVA に渡すため、「比べない」を選択しても Games–Howell の全ペア比較が実行される。
+- **提案**: 未設定・旧設定の `none` を既定値として扱う必要があるなら、明示的な「比べない」と区別できる別の sentinel を使う。明示的な `none` は実行側でも `none` として保持し、ペア比較を行わないテストを追加する。
+- **確かさ**: 高い（UI の翻訳が「No comparisons of pairs」であり、実行側の `pairMethod()` が `none` を Games–Howell に置換することを確認）
