@@ -67,6 +67,7 @@ test('going to another analysis does not end a run: its result comes into the lo
 });
 
 test('settings changed during a run do not spoil its result, which keeps those it was asked with', async ({ page }) => {
+  await slowly(page);
   await page.goto('/');
   await open(page, 'rs:clmm', 'clmm');
   await example(page);
