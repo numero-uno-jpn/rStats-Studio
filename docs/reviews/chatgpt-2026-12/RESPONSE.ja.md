@@ -610,16 +610,6 @@ Rochon et al. (2012) は正規性の予備検定で後続検定を選ぶ手順�
 - **確かさ**: 高い（Home の開始 index、探索停止条件、実際に empty-disabled を使う画面を確認）
 
 
-### 65. Table One の変数選択で、利用者が除外した列も候補に残る
-
-- **分野**: B 使いやすさ / 分析設定
-- **重要度**: 中
-- **根拠**: 読んだ。 `src/components/TableOneBuilder.vue` の `variables` / `addable` / `groupingCandidates` と、`src/services/data-definitions.js` の `buildAnalysisDataset()`、`src/services/table-one.js` の `buildTableOne()`。
-- **困る人と場面**: データ概要などで列を「除外」にした後、Table One を作成する場合。`buildAnalysisDataset()` は除外列を `variables` から取り除かず、`TableOneBuilder.vue` も `role !== 'id'` だけで候補を絞り、`excluded` を確認しない。そのため、除外済みの列が対象変数・群分け変数の候補に表示され、選択すると Table One に含められる。ほかの分析画面で除外列が候補から外れる挙動と一貫しない。
-- **提案**: Table One の対象変数・群分け変数・連続列候補から `excluded` の列を除く。保存済み設定に除外列が残っている場合も表示・実行前に除外するか、利用者に再選択を促す。除外列を含むデータで候補と出力を確認するテストを追加する。
-- **確かさ**: 高い（候補生成と Table One への入力経路で excluded の確認がないことを確認）
-
-
 ### 66. Table One の対象列の型を変更しても、保存済みの連続変数設定が残る
 
 - **分野**: B 使いやすさ / E 分析設定の不整合
