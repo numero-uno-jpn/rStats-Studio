@@ -71,7 +71,9 @@ test('the server always learns the product, and only what is meant for it', asyn
 });
 
 /** Firebase and the server, made up. */
-function setUp({ people = {}, answers = {}, language = 'ja', now = null } = {}) {
+function setUp({ people = {}, answers = {}, language = 'ja', now = null, blocked = false } = {}) {
+  const tabs = [];
+  const openTab = () => { if (blocked) return null; const tab = { closed: false, at: '', location: { replace: (url) => { tab.at = url; } }, close: () => { tab.closed = true; } }; tabs.push(tab); return tab; };
   const asked = [];
   let loads = 0;
   let current = now;
@@ -100,7 +102,7 @@ function setUp({ people = {}, answers = {}, language = 'ja', now = null } = {}) 
     const found = typeof answer === 'function' ? await answer(asked.length) : answer;
     return { ok: !found.error, json: async () => found };
   };
-  return { it: useAccount({ language: () => language, loadAuth, server: '', fetch }), asked, later, loads: () => loads, people };
+  return { it: useAccount({ language: () => language, loadAuth, server: '', fetch, openTab, wait: async () => {} }), tabs, asked, later, loads: () => loads, people };
 }
 const settle = async (later) => { for (let i = 0; i < 5; i += 1) await later(); };
 
@@ -171,4 +173,61 @@ test('an answer that comes after signing out is not shown', async () => {
   give({ state: 'paid' });
   await settle(later);
   assert.deepEqual([it.user.value, it.account.value, it.failed.value], [null, null, false]);
+});
+
+const bought = { state: 'paid', renews: true, hasBilling: true };
+async function signedIn(options) {
+  const all = setUp(options);
+  await all.it.signIn();
+  await all.it.google();
+  await settle(all.later);
+  return all;
+}
+
+test('buying: a tab opened in the press goes to Stripe, and the licence is read again on coming back', async () => {
+  let account = { state: 'none' };
+  const { it, tabs, asked, later } = await signedIn({ answers: { account: () => account, checkout: { url: 'https://checkout.stripe.com/x' } } });
+  it.returned();
+  await settle(later);
+  assert.equal(asked.length, 1); // nothing was bought: not asked again
+  it.buy();
+  assert.equal(it.page.value, 'buy');
+  const paying = it.pay();
+  assert.equal(tabs.length, 1); // before any answer
+  await paying;
+  assert.deepEqual([tabs[0].at, tabs[0].closed, it.page.value], ['https://checkout.stripe.com/x', false, '']);
+  account = bought;
+  it.returned();
+  assert.deepEqual(it.account.value, { state: 'none' }); // nothing flickers meanwhile
+  await settle(later);
+  assert.deepEqual(it.account.value, bought);
+});
+
+test('a blocked tab: a link instead', async () => {
+  const { it } = await signedIn({ blocked: true, answers: { account: bought, portal: { url: 'https://billing.stripe.com/x' } } });
+  await it.manage();
+  assert.deepEqual([it.page.value, it.link.value, it.problem.value], ['link', 'https://billing.stripe.com/x', '']);
+  it.close();
+  assert.deepEqual([it.page.value, it.link.value], ['', '']);
+});
+
+test('no page of Stripe: the empty tab closes, and the reason shows', async () => {
+  for (const [answer, name] of [[{ error: 'already-paid' }, 'already-paid'], [{ error: 'server' }, 'server'], [{ url: 'javascript:alert(1)' }, 'server']]) {
+    const { it, tabs } = await signedIn({ answers: { account: { state: 'none' }, checkout: answer } });
+    it.buy();
+    await it.pay();
+    assert.deepEqual([tabs[0].closed, tabs[0].at, it.problem.value, it.page.value], [true, '', name, 'buy']);
+    assert.ok(accountText('en').problems[name]);
+  }
+});
+
+test('after paying, the licence is asked for until it is there, not for ever', async () => {
+  let count = 0;
+  const { it } = await signedIn({ answers: { account: () => { count += 1; return count < 4 ? { state: 'none' } : bought; } } });
+  await it.awaitLicence();
+  assert.deepEqual([count, it.account.value], [4, bought]);
+  count = -100;
+  const never = await signedIn({ answers: { account: { state: 'none' } } });
+  await never.it.awaitLicence();
+  assert.equal(never.asked.length, 6);
 });

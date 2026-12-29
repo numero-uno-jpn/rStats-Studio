@@ -11,8 +11,28 @@ const hint = {
   set: (on) => { try { if (on) localStorage.setItem(HINT, '1'); else localStorage.removeItem(HINT); } catch { /* not available */ } },
 };
 
-/** @param language () => the language of the app @param loadAuth, server, fetch replaced by the tests */
-export function useAccount({ language, loadAuth = () => import('../services/account/auth.js'), server = SERVER, fetch }) {
+/**
+ * An empty tab for a page of Stripe, or null when the browser blocks it. It starts with a copy of this tab's sessionStorage,
+ * from which Studio would open a second copy of the work when Stripe leads back to it (useTabState.js): emptied.
+ */
+function newTab(text) {
+  const tab = window.open('', '_blank');
+  if (!tab) return null;
+  try {
+    tab.sessionStorage.clear();
+    tab.opener = null;
+    tab.document.title = 'rStats Studio';
+    tab.document.body.textContent = text;
+  } catch (error) { console.warn(error); }
+  return tab;
+}
+const pause = (time) => new Promise((resolve) => { setTimeout(resolve, time); });
+
+/**
+ * @param language () => the language of the app @param opening () => what the new tab says until the page of Stripe is there
+ * @param loadAuth, server, fetch, openTab, wait replaced by the tests
+ */
+export function useAccount({ language, opening = () => '', loadAuth = () => import('../services/account/auth.js'), server = SERVER, fetch, openTab = newTab, wait = pause }) {
   const user = shallowRef(null); // { email, verified }
   const account = shallowRef(null); // the server's answer
   const failed = ref(false);
@@ -20,18 +40,22 @@ export function useAccount({ language, loadAuth = () => import('../services/acco
   const busy = ref(''); // the action under way
   const problem = ref('');
   const note = ref('');
-  const page = ref(''); // of the dialog: '' (closed), 'signIn', 'register', 'reset', 'verify'
+  const page = ref(''); // of the dialog: '' (closed), 'signIn', 'register', 'reset', 'verify', 'buy', 'link'
+  const link = ref(''); // the page of Stripe, when the browser did not let us open a tab for it
+  let away = false; // a page of Stripe was opened: the licence may be another one on coming back
   let auth = null;
   let loading = null;
   let turn = 0;
+  let reading = null;
 
   const call = createCalls(server, () => auth?.token() ?? '', fetch ? { fetch } : undefined);
   // The server writes its mails in these two languages.
   const lang = () => (language() === 'ja' ? 'ja' : 'en');
 
-  async function readAccount() {
+  /** `quiet`: what is shown stays until the answer is there, and if there is none. */
+  async function readAccount(quiet = false) {
     const mine = ++turn;
-    account.value = null;
+    if (!quiet) account.value = null;
     failed.value = false;
     try {
       const answer = await call('account').catch(async (error) => {
@@ -42,7 +66,7 @@ export function useAccount({ language, loadAuth = () => import('../services/acco
       if (mine === turn) account.value = answer;
     } catch (error) {
       if (mine !== turn) return;
-      failed.value = true;
+      failed.value = !account.value;
       console.warn('The licence could not be checked.', error);
     }
   }
@@ -53,9 +77,10 @@ export function useAccount({ language, loadAuth = () => import('../services/acco
     failed.value = false;
     hint.set(Boolean(found));
     if (!found) { if (page.value === 'verify') turnTo('signIn'); return; }
+    away = false;
     if (!found.verified) { if (page.value) turnTo('verify'); return; }
     close();
-    void readAccount();
+    reading = readAccount();
   }
   /** Loads Firebase, once; resolves when it knows who is signed in. A failure may be tried again. */
   function ready() {
@@ -80,7 +105,28 @@ export function useAccount({ language, loadAuth = () => import('../services/acco
     problem.value = '';
     note.value = '';
   }
-  function close() { turnTo(''); }
+  function close() { turnTo(''); link.value = ''; }
+
+  /** A page of Stripe, in a tab of its own: the work stays open here. Called right in the press, or the tab is blocked. */
+  function visit(name, action) {
+    if (busy.value) return undefined;
+    const tab = openTab(opening());
+    return attempt(name, async () => {
+      try {
+        const { url } = await call(action);
+        if (!/^https:/.test(url ?? '')) throw new Error('server');
+        away = true;
+        if (tab && !tab.closed) { close(); tab.location.replace(url); } else { turnTo('link'); link.value = url; }
+      } catch (error) {
+        tab?.close();
+        // The licence is not what this window shows: bought or ended elsewhere.
+        if (['already-paid', 'no-billing'].includes(error.message)) void readAccount(true);
+        throw error;
+      }
+    });
+  }
+  /** Back in this window. */
+  function returned() { if (away && user.value?.verified && !busy.value) void readAccount(true); }
 
   const checkMail = async () => { const found = await auth.check(); if (found.verified) changed(found); return found.verified; };
   const actions = {
@@ -91,6 +137,9 @@ export function useAccount({ language, loadAuth = () => import('../services/acco
       try { await ready(); } catch (error) { if (page.value && !busy.value) problem.value = problemName(error); }
     },
     verify: () => { turnTo('verify'); },
+    buy: () => { turnTo('buy'); },
+    pay: () => visit('pay', 'checkout'),
+    manage: () => visit('manage', 'portal'),
     retry: () => attempt('retry', async () => { if (user.value) await readAccount(); else await start(true); }),
     signOut: () => attempt('signOut', () => auth.signOut()),
     google: () => attempt('google', async () => { await ready(); await auth.google(); }),
@@ -115,6 +164,16 @@ export function useAccount({ language, loadAuth = () => import('../services/acco
     resend: () => attempt('resend', async () => { note.value = ''; await call('mail/verify', { lang: lang() }); note.value = 'verifySent'; }),
   };
 
+  /** After paying: Stripe may tell the server a little later. */
+  async function awaitLicence() {
+    await reading;
+    // `renews`, too: someone may have bought again while an ended licence still runs.
+    const known = () => account.value?.state === 'paid' && account.value.renews;
+    for (let i = 0; i < 5 && user.value && !failed.value && !known(); i += 1) {
+      await wait(3000);
+      await readAccount(true);
+    }
+  }
   /** At the start of the app: only for someone who has signed in here before. */
   async function start(again = false) {
     if (!again && !hint.get()) return;
@@ -127,5 +186,5 @@ export function useAccount({ language, loadAuth = () => import('../services/acco
     } catch { failed.value = true; } finally { starting.value = false; }
   }
 
-  return { user, account, failed, starting, busy, problem, note, page, start, turnTo, close, ...actions };
+  return { user, account, failed, starting, busy, problem, note, page, link, start, awaitLicence, returned, turnTo, close, ...actions };
 }

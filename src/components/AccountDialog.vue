@@ -4,14 +4,16 @@ import { computed, nextTick, ref, watch } from 'vue';
 import { accountText } from '../i18n/account.js';
 
 const props = defineProps({
-  page: { type: String, default: '' }, // '' (closed), 'signIn', 'register', 'reset', 'verify'
+  page: { type: String, default: '' }, // '' (closed), 'signIn', 'register', 'reset', 'verify', 'buy', 'link'
+  link: { type: String, default: '' }, // of the page 'link'
+  early: { type: Boolean, default: false }, // a licence that does not renew still runs
   email: { type: String, default: '' }, // of the person signed in
   busy: { type: String, default: '' },
   problem: { type: String, default: '' },
   note: { type: String, default: '' },
   locale: { type: String, default: 'en' },
 });
-const emit = defineEmits(['google', 'submit', 'turn', 'confirmed', 'resend', 'other', 'close']);
+const emit = defineEmits(['google', 'submit', 'turn', 'confirmed', 'resend', 'other', 'pay', 'close']);
 const text = computed(() => accountText(props.locale));
 const copy = computed(() => text.value.dialog);
 const element = ref(null);
@@ -47,6 +49,18 @@ const press = (...event) => { if (!props.busy) emit(...event); };
             <button type="button" class="ui-button ui-button--text" data-action="other" :data-busy="busy === 'signOut' || null" :aria-disabled="busy ? 'true' : null" @click="press('other')">{{ copy.other }}</button>
           </div>
         </template>
+        <template v-else-if="page === 'buy'">
+          <p class="account-dialog-price">{{ copy.price }}</p>
+          <p class="m-0">{{ copy.free }}</p>
+          <ul class="account-dialog-terms"><li v-for="term in copy.terms" :key="term">{{ term }}</li></ul>
+          <p v-if="early" class="m-0">{{ copy.early }}</p>
+          <button type="button" class="ui-button ui-button--primary" data-first data-action="pay" :data-busy="busy === 'pay' || null" :aria-disabled="busy ? 'true' : null" @click="press('pay')">{{ copy.pay }}</button>
+          <p class="m-0 ui-help">{{ copy.payNote }}</p>
+        </template>
+        <template v-else-if="page === 'link'">
+          <p class="m-0">{{ copy.blocked }}</p>
+          <a class="ui-button ui-button--primary" data-first :href="link" target="_blank" rel="noopener" @click="emit('close')">{{ copy.openLink }}</a>
+        </template>
         <template v-else>
           <template v-if="page === 'signIn'">
             <p class="m-0 ui-help">{{ copy.lead }}</p>
@@ -81,6 +95,9 @@ const press = (...event) => { if (!props.busy) emit(...event); };
 .account-dialog-body { padding: 4px; margin: -4px; } /* room for the focus outlines */
 .account-dialog-field { display: flex; flex-direction: column; gap: 4px; font-weight: 700; }
 .account-dialog-field small { font-weight: 400; }
+.account-dialog-price { margin: 0; font-size: 18px; font-weight: 700; }
+.account-dialog-terms { margin: 0; padding-left: 1.4em; list-style: disc; }
+.account-dialog-terms li + li { margin-top: 4px; }
 .account-dialog-or { margin: 0; color: var(--theme-text-secondary); text-align: center; }
 .account-dialog-problem, .account-dialog-note { margin: 0; padding: 8px 12px; border-left: 4px solid var(--theme-brand-primary); background: var(--theme-btn-secondary-bg); }
 .account-dialog-problem { border-color: var(--color-danger); font-weight: 700; }

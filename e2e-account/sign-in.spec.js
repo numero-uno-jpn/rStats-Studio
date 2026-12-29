@@ -7,7 +7,7 @@ async function fake(page, { verified = true, account = { email: 'a@example.com',
   const world = { verified, account, down, asked: [], others: [] };
   const proof = () => `${part({ alg: 'none' })}.${part({ sub: 'u1', user_id: 'u1', email: 'a@example.com', email_verified: world.verified, exp: Math.floor(Date.now() / 1000) + 3600, iat: Math.floor(Date.now() / 1000) })}.x`;
   const json = (route, body, status = 200) => route.fulfill({ status, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(body) });
-  await page.route((url) => /^https?:$/.test(url.protocol) && url.hostname !== '127.0.0.1', (route) => {
+  await page.context().route((url) => /^https?:$/.test(url.protocol) && url.hostname !== '127.0.0.1', (route) => {
     const request = route.request();
     const url = new URL(request.url());
     if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' } });
@@ -22,8 +22,11 @@ async function fake(page, { verified = true, account = { email: 'a@example.com',
       const action = url.searchParams.get('action');
       world.asked.push({ action, ...request.postDataJSON() });
       if (world.down) return route.abort();
+      if (action === 'checkout' || action === 'portal') return json(route, { url: `https://${action}.stripe.com/x` });
       return json(route, action === 'account' ? world.account : {});
     }
+    // The pages of Stripe lead back to Studio.
+    if (url.hostname.endsWith('.stripe.com')) return route.fulfill({ contentType: 'text/html', body: `<a href="http://127.0.0.1:4175/${url.hostname.startsWith('checkout') ? '?paid=1' : ''}">back</a>` });
     world.others.push(request.url());
     return route.abort();
   });
@@ -113,4 +116,47 @@ test('the dialog keeps its height, and Escape closes it', async ({ page }) => {
   await page.keyboard.press('Escape');
   await expect(dialog(page)).toBeHidden();
   await expect(panel(page).getByRole('button', { name: 'Sign in' })).toBeFocused();
+});
+
+test('buying: the work stays in this window, and the tab that comes back from Stripe has none of it', async ({ page, context }) => {
+  const world = await fake(page);
+  await page.goto('/');
+  await signIn(page);
+  await expect(panel(page)).toHaveAttribute('data-account', 'none');
+  await page.getByRole('tab', { name: 'Direct input' }).click();
+  for (const [cell, value] of [['0:0', '12'], ['0:1', '5'], ['1:0', '3'], ['1:1', '14']]) await page.locator(`[data-cell="${cell}"]`).fill(value);
+  await page.getByRole('button', { name: 'Keep in the analysis log' }).click();
+  await expect(page.locator('.notebook-block')).toHaveCount(1);
+  await expect.poll(() => page.evaluate(() => sessionStorage.length)).toBeGreaterThan(0);
+
+  await panel(page).getByRole('button', { name: 'Buy' }).click();
+  for (const words of ['US$10 a year + tax', 'Renews automatically', 'Refunds', 'mainland China']) await expect(dialog(page)).toContainText(words);
+  const [stripe] = await Promise.all([context.waitForEvent('page'), dialog(page).getByRole('button', { name: 'Go to payment' }).click()]);
+  await stripe.waitForURL('https://checkout.stripe.com/x');
+  await expect(dialog(page)).toBeHidden();
+
+  world.account = { ...world.account, state: 'paid', until: Date.UTC(2027, 11, 30, 12), renews: true, hasBilling: true };
+  await stripe.getByRole('link', { name: 'back' }).click();
+  await expect(stripe.getByText('Thank you for your purchase.')).toBeVisible();
+  await expect(stripe).toHaveURL('/');
+  await expect(panel(stripe)).toHaveAttribute('data-account', 'renews');
+  await expect(stripe.locator('.notebook-block')).toHaveCount(0);
+
+  await expect(page.locator('.notebook-block')).toHaveCount(1);
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  await expect(panel(page)).toContainText('Renews automatically on December 30, 2027');
+  const [portal] = await Promise.all([context.waitForEvent('page'), panel(page).getByRole('button', { name: 'Manage licence' }).click()]);
+  await portal.waitForURL('https://portal.stripe.com/x');
+  expect(world.asked.every(({ product }) => product === 'studio')).toBe(true);
+  expect(world.others).toEqual([]);
+});
+
+test('a browser that blocks the tab: a link', async ({ page }) => {
+  await fake(page);
+  await page.addInitScript(() => { window.open = () => null; });
+  await page.goto('/');
+  await signIn(page);
+  await panel(page).getByRole('button', { name: 'Buy' }).click();
+  await dialog(page).getByRole('button', { name: 'Go to payment' }).click();
+  await expect(dialog(page).getByRole('link', { name: 'Open the page of Stripe' })).toHaveAttribute('href', 'https://checkout.stripe.com/x');
 });
