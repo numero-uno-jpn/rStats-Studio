@@ -1278,11 +1278,12 @@ Rochon et al. (2012) は正規性の予備検定で後続検定を選ぶ手順�
 - **確かさ**: 高い（チェックサム検証の条件、チェックサムなしファイルを受け入れる既存テスト、データ版検証と復元時のキー参照を確認）
 
 
-### 146. 作成時データ版を読み込むと、保存済みの派生列を現在の計算エンジンで再計算してしまう
+### 146. 作成時データ版や Undo/Redo を読み込むと、保存済みの派生列を現在の計算エンジンで再計算してしまう
 
-- **分野**: E データ保全 / データ版の厳密な復元
+- **分野**: E データ保全 / データ版・履歴の厳密な復元
 - **重要度**: 高
-- **根拠**: 読んだ。 `src/App.vue` の `loadCreationData()` は `creationDataset()` が返した保存版を `commitDatasetChange(found.dataset)` に渡す。`src/composables/useDatasetEditing.js` の `commitDatasetChange()` は保存版をそのまま適用せず、最初に `followSources(nextDataset, previous)` を通す。`followSources()` は現在ロードされている計算エンジンで `refreshDerived()` を実行し、`src/services/transforms/derived-columns.js` の `refreshDerived()` はデータセット内のすべての `derivedFrom.live === true` の列を `computeDerived()` で再計算して値を書き換える。派生列の定義には計算に使ったエンジンの版が保存されておらず、復元時は常に現在の実装が使われる。`docs/NOTEBOOK_DATA_CHANGES.ja.md` §7.4 と §8-2 は、作成時のデータ全体とその版を読み込み、作成時の状態に戻す方針を定めている。
-- **困る人と場面**: rStats.js または Studio の派生列計算処理が更新された後、更新前に作成したデータ版を読み込む場合。保存版には当時の派生列のセル値が残っているのに、読み込み時に現在のエンジンで再計算されるため、旧版で計算した値が上書きされる。例えば Box-Cox / Yeo-Johnson 変換や欠損値補完など、rStats.js の処理に依存する派生列では、計算結果が変わる可能性がある。カードの署名も保存時の値と一致しなくなり、「作成時のデータを読み込めば、そのデータで作ったカードが最新に戻る」という操作の目的を満たせない。
-- **提案**: 保存データ版の読み込みでは、スナップショットに保存された派生列の値をそのまま復元し、通常のデータ編集時だけ `refreshDerived()` を実行する経路を分ける。将来、派生列を意図的に再計算する場合は別操作として明示する。旧エンジンで作った派生列の値を含むデータ版を新エンジンで読み込んでも、保存時のセル値・署名が保持され、カードが作成時の状態に戻るテストを追加する。
-- **確かさ**: 高い（データ版の読み込みから派生列の再計算までの呼び出し経路と、派生列の計算エンジン版を保存していないことを確認）
+- **根拠**: 読んだ。 `src/App.vue` の `loadCreationData()` は `creationDataset()` が返した保存版を `commitDatasetChange(found.dataset)` に渡す。`src/composables/useDatasetEditing.js` の `commitDatasetChange()` は保存版をそのまま適用せず、最初に `followSources(nextDataset, previous)` を通す。`followSources()` は現在ロードされている計算エンジンで `refreshDerived()` を実行し、`src/services/transforms/derived-columns.js` の `refreshDerived()` はデータセット内のすべての `derivedFrom.live === true` の列を `computeDerived()` で再計算して値を書き換える。Undo/Redo の `undoDatasetEdit()` / `redoDatasetEdit()` も保存済みの `before` / `after` を同じ `commitDatasetChange()` に渡すため、同じ再計算が起きる。派生列の定義には計算に使ったエンジンの版が保存されておらず、復元時は常に現在の実装が使われる。`docs/NOTEBOOK_DATA_CHANGES.ja.md` §7.4 と §8-2 は、作成時のデータ全体とその版を読み込み、作成時の状態に戻す方針を定めている。
+- **困る人と場面**: rStats.js または Studio の派生列計算処理が更新された後、更新前に作成したデータ版を読み込む場合、または更新前に記録した Undo/Redo 履歴を再生する場合。保存版には当時の派生列のセル値が残っているのに、読み込み時に現在のエンジンで再計算されるため、旧版で計算した値が上書きされる。例えば Box-Cox / Yeo-Johnson 変換や欠損値補完など、rStats.js の処理に依存する派生列では、計算結果が変わる可能性がある。カードの署名も保存時の値と一致しなくなり、「作成時のデータを読み込めば、そのデータで作ったカードが最新に戻る」という操作の目的を満たせない。Undo/Redo でも、保存したスナップショットと異なる値へ戻る。
+- **提案**: 保存データ版と Undo/Redo の復元では、スナップショットに保存された派生列の値をそのまま適用し、通常のデータ編集時だけ `refreshDerived()` を実行する経路を分ける。将来、派生列を意図的に再計算する場合は別操作として明示する。旧エンジンで作った派生列の値を含むデータ版・履歴を新エンジンで読み込んでも、保存時のセル値・署名が保持され、カードが作成時の状態に戻るテストを追加する。
+- **確かさ**: 高い（データ版読み込みと Undo/Redo の両方が同じ再計算経路を通ること、派生列の計算エンジン版を保存していないことを確認）
+
