@@ -696,7 +696,7 @@ Rochon et al. (2012) は正規性の予備検定で後続検定を選ぶ手順�
 
 - **分野**: E データ保護 / 非同期処理
 - **重要度**: 中
-- **根拠**: 読んだ。 `src/composables/useProjectFiles.js` の `importProjectFile()` / `readProjectText()` / `applyProject()` と、`src/App.vue` のプロジェクト読み込み操作。
-- **困る人と場面**: プロジェクト A を選択した直後、読み込み完了前にもう一度ファイル選択を開いてプロジェクト B を選択した場合。`importProjectFile()` は `file.text()` と形式判定・パーサー読み込みを await した後、完了した順に `applyProject()` を呼ぶ。読み込み要求の世代管理も busy ガードもないため、B が先に適用された後に A が完了すると、利用者が最後に選んだ B ではなく A が現在の作業を上書きする可能性がある。
+- **根拠**: 読んだ。 `src/composables/useProjectFiles.js` の `importProjectFile()` / `readProjectText()` / `applyProject()`、`src/App.vue` のプロジェクト読み込み操作、`src/composables/useWorkSession.js` の `whileOpening()` / `openAfterSave()`。
+- **困る人と場面**: プロジェクト A を選択した直後、読み込み完了前にもう一度ファイル選択を開いてプロジェクト B を選択した場合。`importProjectFile()` は `file.text()` と形式判定・パーサー読み込みを await した後、完了した順に `applyProject()` を呼ぶ。読み込み要求の世代管理も busy ガードもないため、B が先に適用された後に A が完了すると、利用者が最後に選んだ B ではなく A が現在の作業を上書きする可能性がある。呼び出し側の `whileOpening()` も `opened` を記録するだけで、次の `openAfterSave()` は先行する `opened` を await しないため、ファイル読み込み同士は直列化されない。
 - **提案**: 読み込み開始時に要求 ID を発行し、最新の要求だけが `applyProject()` できるようにする。または読み込み中は再選択を無効化する。2つのプロジェクトを連続選択し、完了順が逆転しても最後に選んだファイルが適用されるテストを追加する。
 - **確かさ**: 高い（読み込み完了後に無条件で applyProject し、要求世代・busy 管理がないことを確認）
