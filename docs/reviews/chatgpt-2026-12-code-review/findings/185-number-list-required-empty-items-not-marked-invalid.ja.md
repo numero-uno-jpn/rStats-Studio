@@ -30,4 +30,5 @@
 - **ソースを読んで確認:** `NumberListField.vue` の `error` computed は `props.required` を参照しない。
 - **ソースを読んで確認:** `missing` は `read.value.numbers.length` が 0 の場合に 0 とされる。
 - **ソースを読んで確認:** `FormField` へ渡す `error` が空文字列となるため、全項目空欄ではエラー表示が出ない。
+- **ソースを読んで確認:** `NumberListField.vue` の `FormField` 呼び出しは `required` prop を渡していない。
 - **未確認:** 実際のフォームで required な項目別リストを全て空欄にした際の手動再現。
