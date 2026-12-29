@@ -116,3 +116,12 @@ test('the words: 8 languages with the same params, translated', () => {
     assert.doesNotMatch(list[1], /[（）：]/, key);
   }
 });
+
+test('the rows left out for an empty cell are counted', async () => {
+  const rs = await flowAreas(relationshipFlow);
+  const leftOut = (steps, id) => steps.find((step) => step.id === id).items.flatMap((item) => item.lines ?? []).filter((line) => line.key === 'regressionSeeMissing').map((line) => line.params.count);
+  const answers = { first: 'v-x', second: 'v-y' };
+  const data = { ...dataset, rows: rows.map((row, i) => (i < 3 ? { ...row, y: null } : i === 3 ? { ...row, x: null, y: null } : row)) };
+  assert.deepEqual(leftOut(relationshipFlow.steps({ dataset: data, rs, answers }), 'unit'), [3]);
+  assert.deepEqual(leftOut(relationshipFlow.steps({ dataset, rs, answers }), 'unit'), []);
+});

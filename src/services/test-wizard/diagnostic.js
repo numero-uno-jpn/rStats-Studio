@@ -59,7 +59,7 @@ export const diagnosticFlow = {
     const sick = rows.filter(isSick);
     const well = rows.filter((row) => !isSick(row));
     if (sick.length < 2 || well.length < 2) return stop(T('diagnosticStopTooFew', { sick: sick.length, well: well.length }));
-    steps.push(unitStep(dataset, rows));
+    steps.push(unitStep(dataset, rows, complete(dataset.rows, [truth]).length - rows.length));
     if (!answers.unit) return steps;
     if (answers.unit === 'many') return stop(T('diagnosticStopMany'));
 

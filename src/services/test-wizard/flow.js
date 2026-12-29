@@ -97,15 +97,18 @@ export function changeAnswer(flow, answers, key, value) {
 /** The columns of some kinds: [{ variable, kind }]. Numbers taken for categories are offered wherever an order is enough. */
 export const columnsOf = (dataset, kinds) => outcomeChoices(dataset).filter((item) => kinds.includes(item.kind) || (kinds.includes('ordinal') && item.kind === 'nominal' && isNumeric(item.variable)));
 
+/** The line on the rows left out for an empty cell: [] for none. */
+export const missingLine = (count) => (count > 0 ? [T('regressionSeeMissing', { count })] : []);
+
 /** The card asking whether each row is another person. `rows`: the rows that are used. The answer: 'one' | 'many'. */
-export function unitStep(dataset, rows) {
+export function unitStep(dataset, rows, missing = 0) {
   const ids = repeatedIds(dataset, rows);
   // Without a column of identifiers: the columns that could be one, to be named here.
   const people = dataset.variables.filter((variable) => variable.asPeople || (!ids && variable.type !== 'number' && distinct(rows.map((row) => row[variable.name])) >= Math.max(5, rows.length / 20)));
   return {
     id: 'unit', title: T('testWizardUnitTitle'),
     items: [
-      { type: 'seen', warning: Boolean(ids?.people), lines: [T('testWizardRowsUsed', { count: rows.length }), !ids ? T('testWizardIdsNone') : ids.people ? T('testWizardIdsRepeated', { name: nameOf(ids.column), people: ids.people, rows: ids.rows }) : T('testWizardIdsUnique', { name: nameOf(ids.column) })] },
+      { type: 'seen', warning: Boolean(ids?.people), lines: [T('testWizardRowsUsed', { count: rows.length }), ...missingLine(missing), !ids ? T('testWizardIdsNone') : ids.people ? T('testWizardIdsRepeated', { name: nameOf(ids.column), people: ids.people, rows: ids.rows }) : T('testWizardIdsUnique', { name: nameOf(ids.column) })] },
       ...(people.length ? [{ type: 'select', key: PEOPLE, optional: true, label: T('testWizardPeopleColumn'), options: people.map((variable) => ({ value: variable.id, label: nameOf(variable) })) }] : []),
       choice('unit', T('testWizardUnitQuestion'), [{ value: 'one', label: T('testWizardUnitOne') }, { value: 'many', label: T('testWizardUnitMany') }]),
     ],

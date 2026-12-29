@@ -102,3 +102,17 @@ test('agreement: odd data do not break it', async () => {
     assert.ok(opened);
   }
 });
+
+test('agreement: only the rows that are compared need the column of people', async () => {
+  const rs = await flowAreas(agreementFlow);
+  const answers = { what: 'methods', columns: ids(['x', 'y']), unit: 'many', subject: 'v-pid', truth: 'varying' };
+  const spare = { ...rows[0], pid: null, x: null, y: null };
+  const step = last(rs, answers, { ...dataset, rows: [...rows, spare] });
+  assert.equal(step.test, 'bland-altman-repeated', JSON.stringify(step));
+  const result = await runOpened(step.open(step.test), { ...dataset, rows: [...rows, spare] });
+  const without = await runOpened(last(rs, answers).open(step.test), dataset);
+  assert.equal(result.text, without.text);
+  const nameless = last(rs, answers, { ...dataset, rows: [...rows, { ...spare, x: 1, y: 2 }] });
+  assert.equal(nameless.id, 'stop');
+  assert.equal(nameless.items[0].text.params.left, 1);
+});

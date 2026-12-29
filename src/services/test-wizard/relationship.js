@@ -121,7 +121,7 @@ export const relationshipFlow = {
     const rows = dataset.rows.filter((row) => pair.every((item) => !isBlank(row[item.variable.name])));
     if (rows.length < 4) return stop(T('relationshipTooFew'));
     if (pair.some((item) => distinct(rows.map((row) => row[item.variable.name])) < 2)) return stop(T('testWizardOneValue'));
-    steps.push(unitStep(dataset, rows));
+    steps.push(unitStep(dataset, rows, dataset.rows.filter((row) => pair.some((item) => !isBlank(row[item.variable.name]))).length - rows.length));
     if (!answers.unit) return steps;
     if (answers.unit === 'many') {
       // The more detailed of the two as the outcome.

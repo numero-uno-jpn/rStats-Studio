@@ -175,7 +175,9 @@ export const agreementFlow = {
       steps.push({ id: 'subject', title: T('agreementSubjectTitle'), items: [{ type: 'select', key: 'subject', label: T('agreementSubjectLabel'), options: candidates.map((variable) => ({ value: variable.id, label: nameOf(variable) })), empty: T('agreementNoSubject') }] });
       const subject = candidates.find((variable) => variable.id === answers.subject);
       if (!subject) return steps;
-      if (valuesOf(dataset, subject).some(isBlank)) return stop(T('agreementStopMissing', { left: valuesOf(dataset, subject).filter(isBlank).length, expression: `!is.na(${quoteColumnName(subject.name)})` }));
+      // Of the rows that are compared: the others are left out anyway.
+      const nameless = rows.filter((row) => isBlank(row[subject.name])).length;
+      if (nameless) return stop(T('agreementStopMissing', { left: nameless, expression: `!is.na(${quoteColumnName(subject.name)})` }));
       steps.push({ id: 'truth', title: T('agreementTruthTitle'), items: [choice('truth', T('agreementTruthQuestion'), [{ value: 'varying', label: T('agreementTruthVarying'), help: T('agreementTruthVaryingHelp') }, { value: 'constant', label: T('agreementTruthConstant'), help: T('agreementTruthConstantHelp') }, { value: 'unsure', label: T('testWizardDesignUnsure') }])] });
       if (!answers.truth) return steps;
       const constant = answers.truth === 'constant';

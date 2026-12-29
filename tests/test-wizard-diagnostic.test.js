@@ -101,3 +101,12 @@ test('diagnostic: odd data do not break it', async () => {
   const changed = (change) => ({ ...dataset, rows: rows.slice(0, 12).map((row, i) => Object.fromEntries(Object.entries(row).map(([name, value]) => [name, change(value, name, i)]))) });
   for (const data of [{ rows: [], variables: [] }, { rows: [], variables: dataset.variables }, { rows: rows.slice(0, 1), variables: dataset.variables }, changed(() => null), changed(() => 1), changed((value, name, i) => (name === 'truth' ? (i ? 'benign' : 'cancer') : value)), changed((value, name, i) => (name === 'truth' || i % 4 ? value : null)), changed((value, name) => (name === 'truth' || name === 'quick' ? value : null))]) explore(diagnosticFlow, data, rs, {});
 });
+
+test('diagnostic: the people left out for an empty test are counted', async () => {
+  const rs = await flowAreas(diagnosticFlow);
+  const leftOut = (steps, id) => steps.find((step) => step.id === id).items.flatMap((item) => item.lines ?? []).filter((line) => line.key === 'regressionSeeMissing').map((line) => line.params.count);
+  const answers = { truth: 'v-truth', disease: 'cancer', markers: ['v-high'] };
+  const data = { ...dataset, rows: rows.map((row, i) => (i < 4 ? { ...row, high: null } : row)) };
+  assert.deepEqual(leftOut(diagnosticFlow.steps({ dataset: data, rs, answers }), 'unit'), [4]);
+  assert.deepEqual(leftOut(diagnosticFlow.steps({ dataset, rs, answers }), 'unit'), []);
+});

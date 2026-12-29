@@ -262,6 +262,13 @@ function rounded(value, digits = 0) {
 // Files and calculated columns hold TRUE and FALSE as text.
 const LOGICAL_TEXT = new Map([['TRUE', true], ['true', true], ['T', true], ['FALSE', false], ['false', false], ['F', false]]);
 const logicalText = (value) => (typeof value === 'string' ? LOGICAL_TEXT.get(value.trim()) : undefined);
+// Whole numbers of more digits than a number holds (identifiers) are equal as numbers when they are not: told apart by their digits.
+const whole = (value) => (Number.isSafeInteger(value) || (typeof value === 'string' && /^[+-]?[0-9]+$/.test(value.trim())) ? BigInt(String(value).trim().replace('+', '')) : null);
+function orderOfEqual(a, b, number) {
+  if (Math.abs(number) <= Number.MAX_SAFE_INTEGER) return 0;
+  const [x, y] = [whole(a), whole(b)];
+  return x === null || y === null || x === y ? 0 : x < y ? -1 : 1;
+}
 function compare(op, a, b) {
   if (isNA(a) || isNA(b)) return null;
   if (typeof a === 'boolean') b = logicalText(b) ?? b;
@@ -270,7 +277,7 @@ function compare(op, a, b) {
   const x = asNumber(a);
   const y = asNumber(b);
   let order;
-  if (x !== undefined && y !== undefined) order = x === y ? 0 : x < y ? -1 : 1;
+  if (x !== undefined && y !== undefined) order = x === y ? orderOfEqual(a, b, x) : x < y ? -1 : 1;
   else {
     const s = String(a);
     const t = String(b);

@@ -5,7 +5,7 @@ import { eventLevels } from '../event-coding.js';
 import { quoteColumnName, quoteText as quoted } from '../row-filter.js';
 import { groupChoices } from '../test-wizard.js';
 import { toAnalysisData } from '../analysisData.js';
-import { T, choice, columnOf, columnsOf, distinct, isBlank, isNumeric, nameOf, unitStep, valuesOf } from './flow.js';
+import { T, choice, columnOf, columnsOf, distinct, isBlank, isNumeric, missingLine, nameOf, unitStep, valuesOf } from './flow.js';
 
 const MAX_STATUS = 8;
 const NONE = '\u0000none';
@@ -127,7 +127,7 @@ export const survivalFlow = {
     const stopMissing = () => stop(T('survivalStopMissing', { name: nameOf(status), expression: `!is.na(${quoteColumnName(status.name)})` }));
     if (competing.length && censor === null && wordsMissing) return stopMissing();
 
-    steps.push(unitStep(dataset, rows));
+    steps.push(unitStep(dataset, rows, dataset.rows.filter((row) => [time, status].some((column) => !isBlank(row[column.name]))).length - rows.length));
     if (!answers.unit) return steps;
     if (answers.unit === 'many') return stop(T('survivalStopMany'));
 
@@ -177,6 +177,7 @@ export const survivalFlow = {
       const group = columnOf(dataset, answers.group);
       if (!group) return steps;
       const used = complete(rows, [group]);
+      if (used.length < rows.length) steps.at(-1).items.push({ type: 'seen', lines: missingLine(rows.length - used.length) });
       const labels = orderedLevels(group, used.map((row) => row[group.name]));
       if (labels.length < 2) return stop(T('testWizardOneGroup'));
       const curves = labels.map((label) => ({ label, curve: curveOf(rs, used.filter((row) => String(row[group.name]) === label), facts) }));
@@ -224,7 +225,7 @@ export const survivalFlow = {
     const constant = columns.find((column) => distinct(used.map((row) => row[column.name])) < 2);
     if (constant) return stop(T('survivalStopConstant', { name: nameOf(constant) }));
     const terms = columns.reduce((sum, column) => sum + slopes(dataset, column), 0);
-    const lines = [T('testWizardRowsUsed', { count: used.length })];
+    const lines = [T('testWizardRowsUsed', { count: used.length }), ...missingLine(rows.length - used.length)];
     const limits = [T('survivalLimitHazards'), ...few(eventCount, terms), T('survivalLimitObserved'), T('survivalLimitCensor')];
     if (!competing.length) {
       return [...steps, { id: 'result', test: 'coxph', reasons: [T('survivalReasonCox')], lines, limits: [...limits, T('survivalLimitCompeting')], options: { sound: ['coxph'], discouraged: [] }, open: () => cox(columns) }];

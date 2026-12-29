@@ -136,3 +136,12 @@ test('the words: 8 languages with the same params, translated', () => {
     assert.doesNotMatch(list[1], /[（）：]/, key);
   }
 });
+
+test('a column without a repeated value is not offered for the people, also with empty cells', async () => {
+  const rs = await flowAreas(regressionFlow);
+  const about = { variables: [...variables, variable('visit', 'text', 'id')], rows: rows.map((row, i) => ({ ...row, visit: i % 10 ? 'w' + i : null })) };
+  const steps = regressionFlow.steps({ dataset: about, rs, answers: { outcome: 'v-score', factors: ['v-age', 'v-sex'], unit: 'many' } });
+  const offered = steps.flatMap((step) => step.items ?? []).find((item) => item.key === 'person').options.map((option) => option.value);
+  assert.ok(offered.includes('v-pid'), String(offered));
+  assert.ok(!offered.includes('v-visit'), String(offered));
+});

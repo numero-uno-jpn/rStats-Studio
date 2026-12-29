@@ -94,3 +94,16 @@ test('survival: missing values, one kind of value and empty data do not break it
   assert.equal(odd.test, 'logrank');
   for (const data of [{ rows: [], variables: dataset.variables }, { rows: [], variables: [] }, { rows: rows.slice(0, 1), variables: dataset.variables }]) explore(survivalFlow, data, rs, {});
 });
+
+test('survival: the people left out for an empty cell are counted', async () => {
+  const rs = await flowAreas(survivalFlow);
+  const leftOut = (steps, id) => steps.find((step) => step.id === id).items.flatMap((item) => item.lines ?? []).filter((line) => line.key === 'regressionSeeMissing').map((line) => line.params.count);
+  const base = { time: 'v-time', status: 'v-dead', event: 'dead', unit: 'one' };
+  const data = { ...dataset, rows: rows.map((row, i) => (i < 2 ? { ...row, time: null } : i < 5 ? { ...row, arm: null } : i < 9 ? { ...row, age: null } : row)) };
+  const steps = (answers, about = data) => survivalFlow.steps({ dataset: about, rs, answers: { ...base, ...answers } });
+  assert.deepEqual(leftOut(steps({}), 'unit'), [2]);
+  assert.deepEqual(leftOut(steps({ goal: 'groups', group: 'v-arm' }), 'group'), [3]);
+  const cox = steps({ goal: 'factors', covariates: ['v-age'] }).at(-1);
+  assert.deepEqual(cox.lines.map((line) => line.params.count), [84, 4]);
+  assert.deepEqual(leftOut(steps({ goal: 'groups', group: 'v-arm' }, dataset), 'group'), []);
+});

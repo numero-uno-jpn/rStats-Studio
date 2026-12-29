@@ -2,7 +2,7 @@
 // order, categories), or its form for several rows per person. The columns are never dropped or chosen by p-values.
 import { orderedLevels } from '../data-definitions.js';
 import { toAnalysisData } from '../analysisData.js';
-import { T, choice, columnsOf, distinct, isBlank, isNumeric, kindOf, nameOf, sampleOf, shapeLines, describeShape, unitStep, valuesOf } from './flow.js';
+import { T, choice, columnsOf, distinct, isBlank, isNumeric, kindOf, missingLine, nameOf, sampleOf, shapeLines, describeShape, unitStep, valuesOf } from './flow.js';
 
 const KINDS = ['continuous', 'ordinal', 'binary', 'nominal'];
 // Fewer people per coefficient than this: said, not forbidden.
@@ -25,7 +25,7 @@ export function typedLevels(variable, rows) {
 
 /** The columns that can say who a row belongs to: identifiers first, then others whose values repeat. */
 function personChoices(dataset, outcome) {
-  const repeats = (variable) => { const count = distinct(valuesOf(dataset, variable)); return count >= 2 && count < dataset.rows.length; };
+  const repeats = (variable) => { const present = valuesOf(dataset, variable).filter((value) => !isBlank(value)); const count = distinct(present); return count >= 2 && count < present.length; };
   const list = dataset.variables.filter((variable) => variable !== outcome && repeats(variable) && variable.type !== 'number');
   return [...list.filter((variable) => variable.role === 'id'), ...list.filter((variable) => variable.role !== 'id')];
 }
@@ -37,7 +37,7 @@ function modelFacts(dataset, outcome, kind, factors, extra) {
   const missing = dataset.rows.filter((row) => !isBlank(row[outcome.name])).length - rows.length;
   const count = (variable) => distinct(rows.map((row) => row[variable.name]));
   const terms = factors.reduce((sum, variable) => sum + (isFactor(variable) ? Math.max(0, count(variable) - 1) : 1), 0);
-  const lines = [T('regressionSeeRows', { count: rows.length }), ...(missing > 0 ? [T('regressionSeeMissing', { count: missing })] : []), T('regressionSeeTerms', { count: terms })];
+  const lines = [T('regressionSeeRows', { count: rows.length }), ...missingLine(missing), T('regressionSeeTerms', { count: terms })];
   const facts = { rows, missing, terms, lines };
   const constant = [outcome, ...factors].filter((variable) => count(variable) < 2);
   if (constant.length) return { ...facts, blocked: true, lines: [T('regressionSeeConstant', { names: { list: constant.map(nameOf) } })] };

@@ -159,3 +159,12 @@ test('T and F keep meaning TRUE and FALSE when a column of that name comes', () 
   assert.equal(followNames('smoker == T | smoker == "T"', before, after), 'smoker == TRUE | smoker == "T"');
   assert.equal(followNames('smoker == T', before, [...before, { id: 'b', name: 'x', type: 'number' }]), 'smoker == T');
 });
+
+test('identifiers of 17 digits and more are ordered by their digits', () => {
+  const kept = (expression, id) => compileRowFilter(expression, [{ id: 'v-id', name: 'id', type: 'text' }]).test({ id });
+  assert.equal(kept('id > 9007199254740992', '9007199254740993'), true);
+  assert.equal(kept('id <= 9007199254740992', '9007199254740993'), false);
+  assert.equal(kept('id < 9007199254740993', '9007199254740992'), true);
+  assert.equal(kept('id >= 9007199254740993', '9007199254740993'), true);
+  assert.equal(kept('id > 5', '12'), true);
+});
