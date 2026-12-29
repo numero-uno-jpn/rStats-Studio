@@ -186,7 +186,8 @@ onMounted(() => {
   }, { rootMargin: '120px 0px' });
   if (host.value) observer.observe(host.value);
 });
-watch(() => [props.modelValue, props.dataset.revision, selectedVariable.value?.name, selectedVariable.value?.type, selectedVariable.value?.role], () => {
+// The rows too: another version of the same data can have the same count of changes.
+watch(() => [props.modelValue, props.dataset.rows, props.dataset.revision, selectedVariable.value?.name, selectedVariable.value?.type, selectedVariable.value?.role], () => {
   if (loaded.value) refresh();
 });
 onBeforeUnmount(() => {

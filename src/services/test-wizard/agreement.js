@@ -2,14 +2,13 @@
 // two ways of measuring, Cronbach's alpha for the items of a questionnaire. The columns are what is compared; one row is
 // one person or thing that was rated.
 import { orderedLevels } from '../data-definitions.js';
-import { quoteColumnName } from '../row-filter.js';
+import { quoteColumnName, quoteText as quoted } from '../row-filter.js';
 import { MAX_GROUPS } from '../test-wizard.js';
 import { T, choice, columnOf, distinct, isBlank, isNumeric, levelsKey, nameOf, orderStep, unitStep, valuesOf } from './flow.js';
 
 // Whole numbers with up to this many different values may be codes, steps or amounts: that is asked.
 const FEW_VALUES = 10;
 const complete = (rows, columns) => rows.filter((row) => columns.every((column) => !isBlank(row[column.name])));
-const quoted = (value) => (value.includes('"') ? `'${value}'` : `"${value}"`);
 const generated = (fn, example) => ({ section: 'rs:' + fn, key: 'sig-01', example });
 const numericOrder = (levels) => [...levels].sort((a, b) => Number(a) - Number(b));
 

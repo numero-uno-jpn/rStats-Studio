@@ -13,7 +13,7 @@ import { columnTitle, isFileName } from '../services/column-title.js';
 import { computeDerived, dependentsOf, fixedVariable, hasLiveColumns, isComputed, isLive, isResultColumn, loadCore, loadedCore, refreshDerived } from '../services/transforms/derived-columns.js';
 import { transformText } from '../i18n/data-transform.js';
 import { notify } from './useNotifications.js';
-import { cardStatusMessages, uiMessages, worksheetEditMessages } from '../i18n/app-copy.js';
+import { cardStatusMessages, uiMessages, workMessages, worksheetEditMessages } from '../i18n/app-copy.js';
 import { latestUndoDomain, latestUndoId, recordUndo, redo, registerUndoDomain, undo, undoIfLatest, updateLatestUndo } from './useUndoHistory.js';
 
 const fill = (text, values) => text.replace(/\{(\w+)\}/g, (match, key) => values[key] ?? match);
@@ -56,7 +56,11 @@ export function useDatasetEditing(ctx) {
     if (!engine) {
       if (!waiting) {
         waiting = true;
-        loadCore().then(() => { waiting = false; commitDatasetChange(dataset.value, { recordHistory: false }); }, () => { waiting = false; });
+        loadCore().then(() => { waiting = false; commitDatasetChange(dataset.value, { recordHistory: false }); }, () => {
+          waiting = false;
+          // The columns made from others still have the values from before this change.
+          notify((workMessages[locale.value] ?? workMessages.en).partMissing, { tone: 'error', timeout: 0 });
+        });
       }
       return next;
     }

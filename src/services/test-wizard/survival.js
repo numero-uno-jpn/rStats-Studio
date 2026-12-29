@@ -2,7 +2,7 @@
 // that makes the one of interest impossible, cumulative incidence, Gray's test, and Fine–Gray or cause-specific Cox.
 import { orderedLevels } from '../data-definitions.js';
 import { eventLevels } from '../event-coding.js';
-import { quoteColumnName } from '../row-filter.js';
+import { quoteColumnName, quoteText as quoted } from '../row-filter.js';
 import { groupChoices } from '../test-wizard.js';
 import { toAnalysisData } from '../analysisData.js';
 import { T, choice, columnOf, columnsOf, distinct, isBlank, isNumeric, nameOf, unitStep, valuesOf } from './flow.js';
@@ -22,7 +22,6 @@ function drawnTimes(times) {
   const width = times.reduce((high, time) => Math.max(high, time), 0) / DRAWN;
   return times.map((time) => Math.ceil(time / width) * width);
 }
-const quoted = (value) => (value.includes('"') ? `'${value}'` : `"${value}"`);
 
 // The step function of one group: { points, people, events, median }, or null when it cannot be calculated.
 function curveOf(rs, rows, facts) {

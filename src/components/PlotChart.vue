@@ -160,6 +160,14 @@ function attachBrush(chart) {
     event.preventDefault();
   });
   svg.addEventListener('pointermove', (event) => { if (start) draw(at(event)); });
+  // Taken over by the browser, to scroll by touch for example: nothing is chosen.
+  svg.addEventListener('pointercancel', () => {
+    if (!start) return;
+    start = null;
+    rect?.remove();
+    rect = null;
+    emit('brush', null);
+  });
   svg.addEventListener('pointerup', (event) => {
     if (!start) return;
     const end = at(event);

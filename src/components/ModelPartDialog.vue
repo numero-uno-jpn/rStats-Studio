@@ -58,8 +58,8 @@ const sample = computed(() => {
 const column = ref(props.current?.name ?? (props.names.length === 1 ? props.names[0] : ''));
 const shapeOf = (name) => props.model.terms.find((term) => term.name === name)?.shape;
 const shape = ref('smooth');
+const MOST_CATEGORIES = 30; // read by the watcher at once
 watch(column, (name) => { shape.value = props.current?.name === name ? shapeOf(name) : 'smooth'; if (name && hindrance(shape.value)) shape.value = 'line'; }, { immediate: true });
-const MOST_CATEGORIES = 30;
 /** Why a shape cannot be used for the column, or ''. */
 function hindrance(value) {
   if (!column.value) return '';

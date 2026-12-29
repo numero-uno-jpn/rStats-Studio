@@ -20,14 +20,20 @@ export function datasetVersionKey(dataset) {
 const clone = (value) => JSON.parse(JSON.stringify(value));
 const sizeOf = (version) => JSON.stringify(version.dataset).length;
 
-/** The dataset with only these columns (and the row ids). */
+/** The dataset with only these columns (and the IDs and names of the rows, and what the file said of these cells). */
 export function reduceToColumns(dataset, columnIds) {
   const keep = dataset.variables.filter((variable) => columnIds.includes(variable.id));
   const names = keep.map((variable) => variable.name);
   return {
     ...dataset,
     variables: keep,
-    rows: dataset.rows.map((row) => Object.fromEntries([['__rowId', row.__rowId], ...names.map((name) => [name, row[name]])])),
+    rows: dataset.rows.map((row) => {
+      const meta = Object.entries(row.__importMeta ?? {}).filter(([id]) => columnIds.includes(id));
+      return {
+        ...Object.fromEntries([['__rowId', row.__rowId], ...names.map((name) => [name, row[name]])]),
+        ...(row.__sourceRowName !== undefined && { __sourceRowName: row.__sourceRowName }), ...(meta.length && { __importMeta: Object.fromEntries(meta) }),
+      };
+    }),
   };
 }
 

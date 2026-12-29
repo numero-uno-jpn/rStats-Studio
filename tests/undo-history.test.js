@@ -39,6 +39,11 @@ test('typing merges into the latest step; toast Undo only reverts its own entry'
   assert.equal(undoIfLatest(id), false);
   assert.equal(undoIfLatest(latestUndoId()), true);
   log.splice(0);
+  // One that cannot be reverted any more: the step before it stays.
+  const steps = state.undo.length;
+  recordUndo({ domain: 'b', label: 'stale', gone: true });
+  assert.equal(undoIfLatest(latestUndoId()), false);
+  assert.deepEqual([log.splice(0), state.undo.length], [[], steps]);
 });
 
 test('a domain can be reset and seeded (project load)', () => {

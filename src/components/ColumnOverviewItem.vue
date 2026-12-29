@@ -83,7 +83,7 @@ onMounted(() => {
   }, { rootMargin: '180px 0px' });
   if (host.value) observer.observe(host.value);
 });
-watch(() => [props.datasetRevision, props.variable.name, props.variable.type, props.variable.role], () => {
+watch(() => [props.rows, props.datasetRevision, props.variable.name, props.variable.type, props.variable.role], () => {
   if (loaded.value) refresh();
 });
 onBeforeUnmount(() => {

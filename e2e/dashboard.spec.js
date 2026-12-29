@@ -1246,6 +1246,15 @@ test('brush: points chosen by dragging over a scatter plot mark their rows in th
   await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
   await expect(status).toHaveCount(0);
   await expect(page.locator('.worksheet-host tr.worksheet-row-marked')).toHaveCount(0);
+  // A drag the browser takes over (to scroll by touch) leaves no rectangle and chooses nothing.
+  await page.mouse.move(box.x + 60, box.y + 10);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 4 });
+  await expect(plot.locator('.plot-chart-brush')).toHaveCount(1);
+  await plot.dispatchEvent('pointercancel');
+  await expect(plot.locator('.plot-chart-brush')).toHaveCount(0);
+  await page.mouse.up();
+  await expect(status).toHaveCount(0);
 });
 
 test('right-click on a chart: a histogram cell marks as many rows as its count, a bar sets the row filter, a point shows its row', async ({ page }) => {

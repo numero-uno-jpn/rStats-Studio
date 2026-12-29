@@ -15,7 +15,7 @@ import { buildAnalysisDataset } from '../services/data-definitions.js';
 import { parseRowFilter } from '../services/row-filter.js';
 import { followedRowFilters, ownRowFilter, rowFilterProblem, withOwnRows } from '../services/analysis-rows.js';
 import { analysisRowsText } from '../i18n/analysis-rows.js';
-import { createAnalysisExport } from '../services/analysis-export.js';
+import { analysisExportText, createAnalysisExport } from '../services/analysis-export.js';
 import { createAnalysisInputSnapshot } from '../services/analysis-input-snapshot.js';
 import { analysisSignature, classifyCard } from '../services/analysis-signature.js';
 import { handedOn, mayHandOn } from '../analyses/handed-on.js';
@@ -933,7 +933,7 @@ export function useAnalysisNotebook(ctx) {
   function downloadResults() {
     if (!analysisResult.value) return;
     const bundle = createAnalysisExport(analysisResult.value, dataset.value);
-    const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: 'application/json;charset=utf-8' });
+    const blob = new Blob([analysisExportText(bundle)], { type: 'application/json;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement('a');
     anchor.href = url;

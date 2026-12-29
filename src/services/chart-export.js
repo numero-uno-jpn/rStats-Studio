@@ -100,8 +100,8 @@ export async function svgToPngBlob(svg, { scale, maxPixels, widthMm } = {}) {
 export const canCopyImage = () => typeof window !== 'undefined' && typeof window.ClipboardItem === 'function' && Boolean(navigator.clipboard?.write);
 
 export async function copyPng(svg, options) {
-  const png = await svgToPngBlob(svg, options);
-  await navigator.clipboard.write([new window.ClipboardItem({ 'image/png': png })]);
+  // The picture is promised, not waited for: some browsers let a page copy only at once after the click.
+  await navigator.clipboard.write([new window.ClipboardItem({ 'image/png': svgToPngBlob(svg, options) })]);
 }
 
 const SVG_NS = 'http://www.w3.org/2000/svg';

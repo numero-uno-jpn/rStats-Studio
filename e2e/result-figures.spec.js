@@ -36,6 +36,26 @@ test('a t-test shows its means at once; another figure and the p-value are chose
   expect(errors).toEqual([]);
 });
 
+test('a saved report says when another figure of the result was chosen since, and takes it', async ({ page }) => {
+  await run(page, 'groups');
+  const dialog = page.locator('.report-builder-dialog');
+  const kept = page.frameLocator('.report-preview-frame').locator('figure.report-plot').first();
+  await page.locator('.notebook-report-button').click();
+  await expect(kept).toBeVisible({ timeout: 15000 });
+  await expect(page.locator('.report-section-changed')).toHaveCount(0);
+  await dialog.getByRole('button', { name: 'Save report' }).click();
+  await page.keyboard.press('Escape');
+  await page.locator('[data-figure-choice="box"]').click();
+  await ready(page);
+  await page.locator('.notebook-report-button').click();
+  await expect(kept).not.toContainText('Box plot');
+  await expect(page.locator('.report-section-changed')).toHaveCount(1);
+  await page.locator('.report-section-toggle').click();
+  await page.locator('.report-source-changed button').click();
+  await expect(kept).toContainText('Box plot', { timeout: 15000 });
+  await expect(page.locator('.report-source-changed')).toHaveCount(0);
+});
+
 test('a figure opens in the chart builder with its columns', async ({ page }) => {
   await run(page, 'groups');
   await page.locator('.result-figures-open').click();

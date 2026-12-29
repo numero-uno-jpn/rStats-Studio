@@ -9,7 +9,7 @@ import { reportOutlineText } from '../i18n/report-outline.js';
 import { chainRoots } from '../services/record-chains.js';
 import { downloadReportHtml, reportSectionId, serializeReportHtml } from '../services/report-export.js';
 import { commonParts, includeNewest, linkSections, moveChapter, movePart, newestIncluded, orderSections, REPORT_ORDERS, reportOutline, setIncluded, setPart, shownChapters } from '../services/report-outline.js';
-import { reportDataset, reportSection } from '../services/report-section.js';
+import { figureKey, reportDataset, reportSection } from '../services/report-section.js';
 import { confirmDialog } from '../composables/useNotifications.js';
 
 const props = defineProps({
@@ -133,6 +133,7 @@ function isSourceChanged(section) {
       && section.sourceDatasetRevision !== currentRevision)
     || section.sourceTitle !== (source.title || source.label || source.section || 'Analysis')
     || section.sourceComment !== (source.comment || '')
+    || (section.sourceFigure !== undefined && section.sourceFigure !== figureKey(source))
     || ['stale', 'running', 'blocked', 'error'].includes(source.status));
 }
 // 'same', 'changed', or 'gone' when the card is no longer there.
@@ -155,6 +156,7 @@ function readAgain(section, source) {
     sourceDatasetRevision: refreshed.sourceDatasetRevision,
     sourceTitle: refreshed.sourceTitle,
     sourceComment: refreshed.sourceComment,
+    sourceFigure: refreshed.sourceFigure,
     sourceColumns: refreshed.sourceColumns,
     snapshot: refreshed.snapshot,
   });

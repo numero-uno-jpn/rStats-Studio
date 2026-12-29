@@ -82,6 +82,8 @@ test('legacy local project data migrates to the current versioned envelope', () 
   assert.deepEqual(restored.dataset, dataset);
   assert.deepEqual(restored.notebook, [{ id: 'old-analysis' }]);
   assert.equal(restored.preferences.locale, 'en');
+  const { revision: _revision, ...uncounted } = dataset;
+  assert.equal(parseProjectSnapshot(uncounted).dataset.revision, 0, 'the changes are counted from here');
 });
 
 test('future schema versions fail explicitly instead of being partially loaded', () => {

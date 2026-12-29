@@ -19,11 +19,19 @@ const FILE_IN_R = `file <- "${FILE}"
 if (!file.exists(file)) file <- file.choose() # choose the saved file
 data <- data.frame(jsonlite::fromJSON(file)$columns, check.names = FALSE) # install.packages("jsonlite")`;
 
+const LONG = 500; // characters of a text on one line: a character is written with up to six bytes
+/** A long text in pieces, each on a line of its own. */
+function pieces(value) {
+  if (typeof value !== 'string' || value.length <= LONG) return rValue(value);
+  const letters = Array.from(value);
+  const parts = Array.from({ length: Math.ceil(letters.length / LONG) }, (_, i) => rValue(letters.slice(i * LONG, (i + 1) * LONG).join('')));
+  return `paste0(\n      ${parts.join(',\n      ')})`;
+}
 /** c(...) over several lines: R takes no line of more than 4095 bytes at its prompt. */
 function wrapped(values) {
   const lines = [''];
   values.forEach((value, i) => {
-    const text = `${rValue(value)}${i < values.length - 1 ? ',' : ''}`;
+    const text = `${pieces(value)}${i < values.length - 1 ? ',' : ''}`;
     if (lines.at(-1) && lines.at(-1).length + text.length > WIDTH) lines.push('');
     lines[lines.length - 1] += `${lines.at(-1) ? ' ' : ''}${text}`;
   });

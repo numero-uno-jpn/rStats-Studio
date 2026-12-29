@@ -72,13 +72,14 @@ export function useTabState(ctx) {
   }
   async function projectText() {
     const history = toRaw(datasetHistory.value);
-    const steps = history.undo.length + history.redo.length;
+    // Of a step, the larger of its two tables: the data may have been much larger before than they are now.
+    const cellsOf = (table) => (table?.rows?.length ?? 0) * (table?.variables?.length ?? 0);
+    const cells = [...history.undo, ...history.redo].reduce((sum, { before, after }) => sum + Math.max(cellsOf(before), cellsOf(after)), 0);
     const data = toRaw(dataset.value);
     const rows = toRaw(data.rows);
-    const { variables } = data;
     const rest = JSON.stringify({
       dataset: { ...data, rows: undefined }, notebook: writeNumbers(toRaw(analysisHistory.value)), reports: writeNumbers(toRaw(reportDrafts.value)),
-      datasetHistory: steps * rows.length * variables.length <= HISTORY_CELLS ? history : { undo: [], redo: [] },
+      datasetHistory: cells <= HISTORY_CELLS ? history : { undo: [], redo: [] },
       datasetAudit: toRaw(datasetAudit.value), datasetVersions: toRaw(datasetVersions.value),
     });
     // `dataset` comes first: its rows are put in at its beginning.

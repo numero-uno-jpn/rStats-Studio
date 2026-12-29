@@ -1,11 +1,12 @@
 <script setup>
-import { computed, inject, ref } from 'vue';
+import { computed, inject, ref, watch } from 'vue';
 import CheckField from '../../components/fields/CheckField.vue';
 import ChoiceField from '../../components/fields/ChoiceField.vue';
 import ColumnField from '../../components/fields/ColumnField.vue';
 import MoreOptions from '../../components/fields/MoreOptions.vue';
 import NumberField from '../../components/fields/NumberField.vue';
 import { optionText } from '../../i18n/options/index.js';
+import { settingsRestored } from '../../services/settings-restored.js';
 import { etsModelProblem, etsModelValues, notPositive, seriesValues } from '../ets/model-choice.js';
 import SearchFields from '../arima/SearchFields.vue';
 import FitFields from '../ets/FitFields.vue';
@@ -28,6 +29,7 @@ const differences = computed(() => Number(tscvArimaD.value) + Number(tscvArimaSe
 
 // The setting is one text: '' (none), "auto" (ARIMA only) or a number.
 const entering = ref(false);
+watch(settingsRestored, () => { entering.value = false; });
 const lambdaMode = computed({
   get: () => (String(tscvLambda.value).trim().toLowerCase() === 'auto' ? 'auto' : tscvLambda.value !== '' || entering.value ? 'number' : 'none'),
   set: (next) => { entering.value = next === 'number'; tscvLambda.value = { none: '', auto: 'auto', number: '0' }[next]; },
