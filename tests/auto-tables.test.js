@@ -112,3 +112,26 @@ test('the tables keep every language and infinite limits as JSON', () => {
   const saved = JSON.parse(JSON.stringify(pack(versions)));
   versions.forEach((version, at) => assert.deepEqual(unpack(saved, at), version));
 });
+
+test('a limit that is infinite does not make the interval one of 100%', async () => {
+  const [preset] = generatedPresets('rs:crr');
+  const binding = Object.values(bindings).flat().find((item) => item.fn === 'crr');
+  const data = structuredClone(await exampleData(preset.data));
+  const headOf = async (covariates) => {
+    const made = {};
+    const value = await runExample({ ...preset.generated, example: { ...preset.generated.example, columns: { ...preset.generated.example.columns, cov1: covariates } } }, data, 0, made);
+    const inputs = inputsOf(binding, value, made.given);
+    const result = { kind: 'generated', fn: 'crr', values: readable(value, made.given), further: await furtherResults('crr', value, made.given), ...(inputs ? { inputs } : {}) };
+    const table = autoTables({ autoTables: JSON.parse(JSON.stringify(autoTablesOf('rs:crr', result, data, api))) }, 'en').find(({ columns }) => columns.some(({ type }) => type === 'interval'));
+    return { head: table.columns.find(({ type }) => type === 'interval').label, limits: table.rows.map((row) => row.ratioLimits?.[1]) };
+  };
+  assert.match((await headOf(['treatment_score', 'age_years'])).head, /^95%/);
+  // Only those with the event have a score: the estimate grows without end.
+  for (const row of data.rows) row.treatment_score = row.status === 1 ? 0.0185 : 0;
+  const alone = await headOf(['treatment_score']);
+  assert.deepEqual(alone.limits, [Infinity]);
+  assert.doesNotMatch(alone.head, /%/);
+  const both = await headOf(['treatment_score', 'age_years']);
+  assert.ok(both.limits.includes(Infinity) && both.limits.some(Number.isFinite), JSON.stringify(both));
+  assert.match(both.head, /^95%/);
+});

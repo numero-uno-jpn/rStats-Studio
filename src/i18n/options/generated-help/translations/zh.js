@@ -518,7 +518,7 @@ export default {
   "For each event: the covariates of that person minus the average of those still at risk. One row per event.": "对每个事件: 该人的协变量减去当时仍处于风险中者的平均值。每个事件一行。",
   "For checking proportional hazards: plotted against time, a trend shows that the effect changes over time. One row per event.": "用于检查比例风险假定: 对时间作图时若有趋势，说明效应随时间变化。每个事件一行。",
   "The martingale residuals plus the effect of one covariate, for each covariate. Plotted against it, they show the shape of its effect.": "鞅残差加上某一协变量的效应 (每个协变量分别计算)。对该协变量作图可看出效应的形状。",
-  "Multiplies the two kinds that show the change in the coefficients by the weights of the rows. Turn it off to see them without weights. The other kinds are not multiplied. No effect without weights.": "对表示系数变化的两类残差乘以各行权重。想看未加权的值时关闭。其他类型不相乘。没有权重时没有影响。",
+  "Whether the residuals are multiplied by the weights of the rows. By default, only the two kinds that show the change in the coefficients are. No effect without weights.": "决定残差是否乘以各行权重。默认只对表示系数变化的两类相乘。没有权重时没有影响。",
   "Which distribution the times are thought to follow. For most of them exp(coefficient) says by how many times the survival time gets longer.": "认为时间服从哪种分布。对多数分布，exp(系数) 表示生存时间延长到多少倍。",
   "Weibull; compare the fit of others with the log-likelihood.": "Weibull 分布；用对数似然比较其他分布的拟合。",
   "For the times themselves, less affected by extreme values. A coefficient is a difference in time.": "直接用于时间本身，受极端值影响较小。系数是时间之差。",

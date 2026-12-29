@@ -518,7 +518,7 @@ export default {
   "For each event: the covariates of that person minus the average of those still at risk. One row per event.": "사건마다 그 사람의 공변량에서 그 시점에 남아 있던 사람들의 평균을 뺀 것입니다. 사건 하나가 1행입니다.",
   "For checking proportional hazards: plotted against time, a trend shows that the effect changes over time. One row per event.": "비례위험 가정을 확인할 때 씁니다. 시간에 대해 그렸을 때 추세가 보이면 효과가 시간에 따라 달라지는 것입니다. 사건 하나가 1행입니다.",
   "The martingale residuals plus the effect of one covariate, for each covariate. Plotted against it, they show the shape of its effect.": "마팅게일 잔차에 공변량 하나의 효과를 더한 것입니다(공변량별). 그 공변량에 대해 그리면 효과의 모양을 알 수 있습니다.",
-  "Multiplies the two kinds that show the change in the coefficients by the weights of the rows. Turn it off to see them without weights. The other kinds are not multiplied. No effect without weights.": "계수의 변화를 보여 주는 2가지 잔차에 행의 가중치를 곱합니다. 가중치 없이 보려면 끄세요. 다른 종류에는 곱하지 않습니다. 가중치가 없으면 영향이 없습니다.",
+  "Whether the residuals are multiplied by the weights of the rows. By default, only the two kinds that show the change in the coefficients are. No effect without weights.": "잔차에 행의 가중치를 곱할지 정합니다. 기본값에서는 계수의 변화를 보여 주는 2가지에만 곱합니다. 가중치가 없으면 영향이 없습니다.",
   "Which distribution the times are thought to follow. For most of them exp(coefficient) says by how many times the survival time gets longer.": "시간이 어떤 분포를 따른다고 볼지 정합니다. 대부분의 분포에서는 exp(계수)가 생존시간이 몇 배 길어지는지를 나타냅니다.",
   "Weibull; compare the fit of others with the log-likelihood.": "Weibull을 사용하세요. 다른 분포와의 적합도는 로그가능도로 비교하세요.",
   "For the times themselves, less affected by extreme values. A coefficient is a difference in time.": "시간 자체에 쓰며 극단값의 영향을 덜 받습니다. 계수는 시간의 차이입니다.",

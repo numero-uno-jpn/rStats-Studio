@@ -20,12 +20,13 @@ function numbers(source, keys, size) {
 const SIGNS = [[/^t( value)?$/i, 't'], [/^z( value)?$/i, 'z'], [/^wald$/i, 'χ²']];
 const signOf = (name) => SIGNS.find(([pattern]) => pattern.test(name ?? ''))?.[1] ?? null;
 const PERCENT = /^\s*([\d.]+)\s*%$/;
-/** The level of an interval that is as wide as a normal quantile times the standard error; null for any other. */
+/** The level of an interval that is as wide as a normal quantile times the standard error; null for any other. A limit that is infinite (an estimate that diverged) says nothing of it. */
 function waldLevel({ stdError, lower, upper, exponentiated }, pnorm) {
   const own = exponentiated ? Math.log : (value) => value;
-  const levels = stdError.map((error, i) => 2 * pnorm((own(upper[i]) - own(lower[i])) / (2 * error)) - 1).filter(Number.isFinite);
+  const widths = stdError.map((error, i) => (own(upper[i]) - own(lower[i])) / (2 * error)).filter(Number.isFinite);
+  const levels = widths.map((width) => 2 * pnorm(width) - 1);
   const [level] = levels.map((value) => Math.round(value * 1000) / 1000);
-  return level > 0 && levels.every((value) => Math.abs(value - level) < 1e-5) ? level : null;
+  return level > 0 && level < 1 && levels.every((value) => Math.abs(value - level) < 1e-5) ? level : null;
 }
 /** The level of an interval from the shares its limits are named after ("2.5 %", "97.5 %"). */
 const levelOf = (names) => { const [low, high] = (names ?? []).map((name) => Number(PERCENT.exec(name)?.[1])); return Number.isFinite(high - low) ? (high - low) / 100 : null; };

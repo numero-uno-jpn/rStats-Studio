@@ -381,7 +381,7 @@ export default [
       partial: ['The martingale residuals plus the effect of one covariate, for each covariate. Plotted against it, they show the shape of its effect.', 'マルチンゲール残差に、共変量 1 つの効果を足したものです (共変量ごと)。その共変量に対して図にすると、効果の形が分かります。'],
     },
   },
-  { of: ['coxphResiduals.weighted'], what: ['Multiplies the two kinds that show the change in the coefficients by the weights of the rows. Turn it off to see them without weights. The other kinds are not multiplied. No effect without weights.', '係数の変化を表す 2 種類に、行の重みを掛けます。重みなしの値を見るときはオフにします。ほかの種類には掛けません。重みを使っていなければ関係ありません。'], tip: LEAVE },
+  { of: ['coxphResiduals.weighted'], what: ['Whether the residuals are multiplied by the weights of the rows. By default, only the two kinds that show the change in the coefficients are. No effect without weights.', '残差に、行の重みを掛けるかどうかを決めます。既定では、係数の変化を表す 2 種類にだけ掛けます。重みを使っていなければ関係ありません。'], tip: LEAVE },
 
   // Parametric survival models
   {

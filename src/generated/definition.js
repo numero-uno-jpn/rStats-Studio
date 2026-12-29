@@ -6,7 +6,7 @@ import { fieldNameOf } from '../i18n/options/field-names.js';
 // of every family). rstats-ui does not pass a value that is the default, so that this one, chosen, was not calculated with.
 // Without a default here, what is chosen is passed. tests/generated-settings.test.js
 const NO_SINGLE_DEFAULT = {
-  betareg: ['options.linkPhi'], contrast: ['options.ref'], emtrends: ['options.deltaVar'], glmer: ['options.link'], jointTests: ['options.covReduce'],
+  betareg: ['options.linkPhi'], contrast: ['options.ref'], coxphResiduals: ['options.weighted'], emtrends: ['options.deltaVar'], glmer: ['options.link'], jointTests: ['options.covReduce'],
   lowess: ['options.delta'], pmvnorm: ['options.maxpts'], pmvt: ['options.maxpts'], qcc: ['options.stdDev'], qmvnorm: ['options.abseps', 'options.maxpts'],
   qmvt: ['options.abseps', 'options.maxpts'], smoothSpline: ['options.tol'], vcovCL: ['options.type'],
 };
@@ -19,7 +19,8 @@ function withoutDefaults(definition, paths) {
     wrongDefaults[control.path] = defaultValue;
     const names = control.path.split('.');
     delete names.slice(0, -1).reduce((part, name) => part?.[name], initialValues)?.[names.at(-1)];
-    return rest;
+    // On and off leave no place for "as the function decides".
+    return rest.widget === 'checkbox' ? { ...rest, widget: 'select', choices: [{ value: true }, { value: false }] } : rest;
   });
   return { ...definition, controls, initialValues, wrongDefaults };
 }

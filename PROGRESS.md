@@ -5042,3 +5042,9 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 ## 2026-12-29 2 回目の公開と、ChatGPT のコードレビューの終了
 - `3e441d2f` を `main` に push し、本番に公開した (CI と `main` 側の E2E は全件成功)。レビュー 125・128・132・133・139・140・144・146 番の修正が本番に出た
 - ユーザーの決定で、ChatGPT のレビューを終えた。`review/chatgpt-2026-12` の先端 `1c49076d` をタグ `archive/review-chatgpt-2026-12` に残し、GitHub のブランチを消した
+
+## 2026-12-29 「100% 信頼区間」(claude-code-work の #50) と、Cox 回帰の残差の「重み付き」
+- `waldLevel` (`src/analyses/auto-tables/coefficients.js`): 信頼水準を区間の幅から求めるとき、幅が無限大の係数を使わない。ほかの係数から水準がわかればそれを示し、わからなければ「信頼区間」とだけ書く。区間の値は変わらない
+- `coxphResiduals` の `weighted`: 既定は残差の種類で違う (`dfbeta`・`dfbetas` は掛け、ほかの 6 種類は掛けない。動かして確かめた) のに、画面ではいつもオンだった。「既定」「重みを掛ける」「重みを掛けない」の選択欄にした (`NO_SINGLE_DEFAULT`)。オンのまま保存したカードは「既定」になり、計算し直しても結果は同じ。説明文も 8 言語で直した
+- `coxphResiduals` の種類の `partial` が「偏相関」と表示されていた。「偏残差」に直した (8 言語)。`acf` の `partial` は「偏相関」のまま
+- テストを足した (`auto-tables`・`generated-settings`)。どちらも直す前は失敗し、直した後は成功

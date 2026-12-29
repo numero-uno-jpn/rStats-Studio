@@ -61,3 +61,28 @@ test('a form saved before keeps its calculation; one of now keeps what was chose
   assert.ok(!('options.link' in read.values));
   assert.deepEqual(withParts(read, definition, overload), read);
 });
+
+test('the weights of the residuals of a Cox model are used as chosen, and as the function does until something is chosen', async () => {
+  const binding = await load('tests', 'coxphResiduals');
+  const [overload] = binding.overloads;
+  const definition = formDefinition(manifest('tests'), 'coxphResiduals', overload.id);
+  const control = definition.controls.find(({ path }) => path === 'options.weighted');
+  assert.deepEqual([control.widget, control.choices.map(({ value }) => value)], ['select', [true, false]]);
+  const fresh = createFormState(definition, overload);
+  assert.equal(fresh.values['options.weighted'], undefined);
+  const given = async (type, values = {}) => (await calculate('tests', 'coxphResiduals', 0, { 'options.type': type, ...values })).given.at(-1).weighted;
+  assert.equal(await given('score', { 'options.weighted': true }), true);
+  assert.equal(await given('dfbeta', { 'options.weighted': false }), false);
+  for (const type of ['score', 'dfbeta']) assert.equal(await given(type), undefined);
+  const { chosenOnly, ...before } = { ...fresh, values: { ...fresh.values, 'options.weighted': true } };
+  assert.ok(!('options.weighted' in withParts(before, definition, overload).values), 'a card saved before calculates as it did');
+});
+
+test('"partial" is a residual among residuals, and a correlation among correlations', async () => {
+  const { choiceNames } = await import('../src/generated/choice-names.js');
+  const { optionText } = await import('../src/i18n/options/index.js');
+  const control = { path: 'options.type', acceptedValues: ['partial'] };
+  const names = (fn) => ['en', 'ja'].map((locale) => choiceNames(control, fn, optionText(locale))[0].label);
+  assert.deepEqual(names('coxphResiduals'), ['Partial residuals', '偏残差']);
+  assert.deepEqual(names('acf'), ['Partial correlation', '偏相関']);
+});
