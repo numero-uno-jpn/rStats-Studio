@@ -2,8 +2,14 @@
 // { scale: { fix } } where the function takes { 'scale.fix' }.
 const DOTTED = { geeglm: ['std.err', 'scale.fix', 'scale.value'] };
 
-/** The arguments of a call, with those names as the function takes them. */
-export function withDottedNames(fn, args) {
+// (yi, vi, options), or (result, options): given the result of another analysis, these take the settings in the second place.
+const OPTIONS_SECOND = new Set(['rma', 'regtest']);
+const inPlace = (fn, args) => (OPTIONS_SECOND.has(fn) && args.length > 2 && args[1] === undefined && args[0] && !Array.isArray(args[0]) && typeof args[0] === 'object'
+  ? [args[0], ...args.slice(2)] : args);
+
+/** The arguments of a call as the function takes them: the settings in their place, and those names. */
+export function withDottedNames(fn, given) {
+  const args = inPlace(fn, given);
   if (!DOTTED[fn]) return args;
   return args.map((arg) => {
     if (!arg || typeof arg !== 'object' || Array.isArray(arg)) return arg;
