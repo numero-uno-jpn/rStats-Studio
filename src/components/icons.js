@@ -3,7 +3,7 @@
 import { icon } from '@fortawesome/fontawesome-svg-core';
 import {
   faArrowDown, faArrowLeft, faArrowRight, faArrowUp, faArrowUpRightFromSquare, faBars, faCaretDown, faCheck,
-  faCircleInfo, faCircleXmark, faClone, faCopy, faDownLeftAndUpRightToCenter, faDownload, faGear,
+  faCircleInfo, faCircleUser, faCircleXmark, faClone, faCopy, faDownLeftAndUpRightToCenter, faDownload, faGear,
   faGripVertical, faLock, faRotate, faWandMagicSparkles, faSort, faSortDown, faSortUp, faThumbtack, faThumbtackSlash,
   faTriangleExclamation, faUpRightAndDownLeftFromCenter, faXmark,
 } from '@fortawesome/free-solid-svg-icons';
@@ -29,6 +29,7 @@ export const icons = {
   duplicate: faCopy,
   export: faDownload,
   external: faArrowUpRightFromSquare,
+  person: faCircleUser,
   // The states of a Notebook card (components/CardStatusBand.vue and the Notebook badges).
   latest: faCheck,
   stale: faTriangleExclamation,

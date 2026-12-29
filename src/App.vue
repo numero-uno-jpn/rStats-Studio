@@ -876,6 +876,8 @@ const { sampleDialogOpen, presetBusy, currentPresets, openSampleDataset, loadPre
 });
 // Loaded when it is first opened, with the words of all its questions.
 const TestWizard = defineAsyncComponent(() => import('./components/TestWizard.vue'));
+// Not in the published app yet (.env, docs/account/PLAN.ja.md).
+const AccountPreview = import.meta.env.VITE_ACCOUNT === '1' ? defineAsyncComponent(() => import('./components/AccountPreview.vue')) : null;
 const { openWithModel, testWizardOpen, testWizardData, testWizardAnswers, openTestWizard, closeTestWizard, applyTestWizard } = useTestWizard({
   analysisOptionRefs: analysisOptionState.analysisOptionRefs, dataset: analysisChoiceDataset, navigate, runAndShowResults, updateVariableDefinition,
 });
@@ -1229,6 +1231,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
       </div>
       </template>
     </SortableList>
+    <component :is="AccountPreview" v-if="AccountPreview" :locale="locale" />
   </aside>
   <div v-if="pendingDataset" class="modal-scrim" role="presentation" @click.self="cancelImport">
     <section ref="importDialogRef" class="import-dialog" role="dialog" aria-modal="true" aria-labelledby="import-preview-title" aria-describedby="import-preview-description" @keydown="handleImportDialogKeydown">

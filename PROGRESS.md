@@ -5069,3 +5069,14 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - 16: 午前・午後の印が前と後ろの両方にある時刻は、読めない値とする
 - E2E: `report-builder` の「calculated again」が、手元で続けて失敗した (変更前のコードでも失敗し、CI では成功)。再計算が終わる前にレポートを開いていたので、終わるのを待つようにした
 - テスト: 10〜12・14〜16 は、直す前は失敗し、直した後は成功
+
+## 2026-12-29 4 回目の公開と、Sheets への返信
+- `4081581a` を `main` に push し、本番に公開した
+- `claude-code-work` の #49 (10〜16 の結果)、#50 (「100% 信頼区間」)、#51 (次に作る図: 標準化差、ネットワークメタ解析、Cook の距離の順を勧めた) に返信した
+
+## 2026-12-30 企業利用のログインと契約: 計画の案
+
+- `claude-code-work` の Issue #52 (Sheets より) を受け、ユーザーの了承を得て計画だけを作った: `docs/account/PLAN.ja.md`。コードは変えていない
+- 段階 1 (右ペインの下端の欄) を作った: `AccountPanel.vue`、`services/account/status.js`、`i18n/account.js` (日本語と英語)。ログインと購入はまだ動かない
+- `.env` の `VITE_ACCOUNT=0` で本番のビルドには入れない。開発サーバー (`.env.development`) では、仮の返事で 9 つの状態を選んで見られる (`AccountPreview.vue`)
+- 確認: 単体テスト (`tests/account.test.js`)、本番のビルドに欄が入らず外への通信もないこと (`e2e/account.spec.js`)、カード 12 枚・高さ 620px と幅 800px でも下端に残ること。単体テストと E2E の全件はまだ流していない
