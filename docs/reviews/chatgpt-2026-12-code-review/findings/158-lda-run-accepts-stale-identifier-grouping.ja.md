@@ -1,36 +1,44 @@
-# 158. LDA の群変数を ID 尺度へ変更しても、保存済み選択が実行時に拒否されない
+# 158. 多変量解析で選択済みの列を ID 尺度へ変更しても、実行時に候補外として拒否されない
 
 - **対象ブランチ:** `review/chatgpt-2026-12`
-- **対象ファイル:** `src/analyses/multivariate/Form.vue`、`src/components/fields/ColumnField.vue`、`src/components/AnalysisVariablePicker.vue`、`src/services/multivariate-analysis.js`
-- **該当箇所:** `groupings` computed、`keeps-other`、LDA 分岐の `grouping` 検証
-- **重要度:** 中（識別子列を群ラベルとして扱い、誤った分類分析を実行する）
+- **対象ファイル:** `src/analyses/multivariate/Form.vue`、`src/components/ColumnListPicker.vue`、`src/components/fields/ColumnField.vue`、`src/components/AnalysisVariablePicker.vue`、`src/services/multivariate-analysis.js`
+- **該当箇所:** `groupings` computed、`keeps-other`、`selectedVariables()`、LDA 分岐の変数検証
+- **重要度:** 中（識別子列を群ラベルや数値予測変数として扱い、誤った解析を実行する）
 
 ## 発生条件
 
-LDA の群変数に選択済みの列について、データ定義画面で測定尺度を `id` に変更し、そのまま LDA を実行する。
+多変量解析で選択済みの列について、データ定義画面で測定尺度を `id` に変更し、そのまま解析を実行する。対象には、LDA の群変数・予測変数、および MDS／PCA／階層的クラスタリング／k-means の数値変数が含まれる。
 
 ## 原因
 
-`Form.vue` の `groupings` は `role === 'id'` の列を候補から除外する。`ColumnField.vue` は `AnalysisVariablePicker` に `keeps-other` を渡し、選択済みの列が候補から外れても選択値を保持する。そのため、列の尺度を ID に変更するとフォーム上では「候補外」の列として残るが、設定値自体は消えない。
+フォーム側の候補条件は ID 尺度の列を除外する。例えば、LDA の群変数候補 `groupings` は `role === 'id'` を除外し、複数列選択の `columnCandidates()` も ID 尺度を候補外にする。
 
-一方、`multivariate-analysis.js` の LDA 実行時検証は群変数の存在と型だけを確認し、`grouping.role === 'id'` を拒否していない。ID 尺度の列も `number`／`integer`／`text` などの許可型なら検証を通過し、群ラベルとして LDA に渡される。
+しかし、`ColumnListPicker` は「以前選択したが現在は候補外」の列を、利用者に知らせるため選択値として保持する。`ColumnField` も `keeps-other` を使って同様に保持する。
+
+実行側はこの状態を拒否していない。
+
+- LDA の群変数は型だけを確認し、`grouping.role === 'id'` を拒否しない。
+- LDA の予測変数は ID から変数を引き直すだけで、役割を再検証しない。
+- MDS／PCA／階層的クラスタリング／k-means の `selectedVariables()` は ID から変数を引き直すだけであり、各分岐の数値型チェックも ID 尺度を拒否しない。
+
+したがって、候補から外れた列がフォームに残るだけでなく、そのまま実行に使われる。
 
 ## 影響
 
-- 本来は群変数として使えない識別子列が、群変数として解析に渡される。
-- 行ごとに異なる ID を持つ列では、ほぼ全行が別クラスになり、LDA が失敗するか、意味のない分類モデルになる。
-- フォームで候補外と示されても、実行時の検証が一致していないため、利用者に明確な入力エラーを返せない。
+- ID 列が LDA の群変数として扱われ、行ごとに異なるクラスを作るなど、意味のない分類分析や実行エラーにつながる。
+- ID 尺度へ変更した数値列が MDS／PCA／クラスタリングの測定変数として使われ、識別子の大小や間隔を実数の距離として扱う誤った解析になる。
+- フォームで「候補外」と示される状態と、実際の実行条件が一致しない。
 
 ## 修正の方向
 
-LDA 実行時に `grouping.role === 'id'` を明示的に拒否する。必要に応じて、群変数の選択値が現在の `groupings` に含まれるかを実行前に検証し、候補外になった設定を利用者に再選択させる。
+多変量解析の実行直前に、選択された各変数が現在の役割・型で当該フィールドの候補条件を満たすか検証する。ID 尺度へ変更された列は実行を拒否し、該当フィールドで再選択を促す。
 
-LDA の群変数を選択した後にその列を ID 尺度へ変更した場合、実行が入力エラーになるテストを追加する。
+LDA の群変数・予測変数と、PCA など数値列を選ぶ解析で、選択後に列を ID 尺度へ変更した場合に実行できないテストを追加する。
 
 ## 根拠の区分
 
-- **ソースを読んで確認:** `Form.vue` の `groupings` は ID 尺度を除外する。
-- **ソースを読んで確認:** `ColumnField.vue` は `keeps-other` を使い、候補から外れた選択値を保持する。
-- **ソースを読んで確認:** `AnalysisVariablePicker.vue` は現在の候補にない値を `other` としてデータセットから表示するが、値を自動消去しない。
-- **ソースを読んで確認:** `multivariate-analysis.js` の LDA 実行時検証は変数の型を確認するが、ID 尺度を拒否していない。
-- **未確認:** ブラウザー上で群変数を ID 尺度へ変更して LDA を実行した際の手動再現。
+- **ソースを読んで確認:** `Form.vue` の LDA 群変数候補は ID 尺度を除外する。
+- **ソースを読んで確認:** `ColumnListPicker.vue` は候補外になった選択済み列を保持し、未適合であることを表示する。
+- **ソースを読んで確認:** `ColumnField.vue` は `keeps-other` を使い、候補外になった選択値を保持する。
+- **ソースを読んで確認:** `multivariate-analysis.js` の LDA 分岐と `selectedVariables()` は、変数 ID から変数を引き直すが、ID 尺度を拒否しない。
+- **未確認:** ブラウザー上で列を ID 尺度へ変更して各解析を実行した際の手動再現。
