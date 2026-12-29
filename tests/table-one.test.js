@@ -135,7 +135,7 @@ test('hidden levels: an "Other" row and column when asked; one level is tested a
 });
 
 test('without grouping: one column, the binomial test for two levels, correlations in the continuous columns', () => {
-  const model = buildTableOne(dataset, { ...defaultTableOneSettings(), targets: [target('v3'), target('v2')], continuousColumns: ['v2'] }, rs);
+  const model = buildTableOne(dataset, { ...defaultTableOneSettings(), targets: [target('v3'), target('v2')], grouping: { column: null, byContinuous: true }, continuousColumns: ['v2'] }, rs);
   assert.deepEqual(model.columns.map((column) => column.key), [OVERALL, 'cor:v2']);
   const sex = model.rows.find((row) => row.kind === 'categorical');
   assert.equal(sex.test, 'binom');
@@ -468,10 +468,28 @@ test('the whole keeps the people with no group when their column is hidden; a gr
 
 test('the form of the table has the continuous columns of the table, and what stands in them', async () => {
   const { tableOneSkeleton } = await import('../src/services/table-one-format.js');
-  const about = { ...defaultTableOneSettings(), continuousColumns: ['v2'], targets: [target('v2'), target('v2', { summary: 'median', dispersion: 'iqr' }), target('v3')] };
+  const about = { ...defaultTableOneSettings(), grouping: { column: null, byContinuous: true }, continuousColumns: ['v2'], targets: [target('v2'), target('v2', { summary: 'median', dispersion: 'iqr' }), target('v3')] };
   const skeleton = tableOneSkeleton(dataset, about, (key) => key);
   assert.deepEqual(skeleton.columns.map(({ key }) => key), buildTableOne(dataset, about, rs).columns.map(({ key }) => key));
   assert.equal(skeleton.columns.at(-1).label, 'age');
   assert.deepEqual(skeleton.rows.slice(0, 5).map(({ across }) => across), [undefined, 'r (Pearson)', 'ρ (Spearman)', undefined, 'tableOneSummaryMeanSd']);
   assert.ok(tableOneSkeleton(dataset, settings({ continuousColumns: ['v2'], targets: [target('v3')] }), (key) => key).columns.every(({ continuousColumn }) => !continuousColumn));
+});
+
+test('continuous columns: only where "Group by" asks for them, in the order of the list and not of the choosing', async () => {
+  const { continuousItems } = await import('../src/services/table-one.js');
+  const { tableOneSkeleton } = await import('../src/services/table-one-format.js');
+  const more = { variables: [...variables, { id: 'w1', name: 'weight', type: 'number', role: 'continuous' }, { id: 'w2', name: 'height', type: 'number', role: 'continuous' }], rows: rows.map((row, i) => ({ ...row, weight: 50 + i, height: 160 + (i % 7) })) };
+  const keys = (patch, byContinuous = true) => {
+    const all = { ...defaultTableOneSettings(), grouping: { column: null, byContinuous }, targets: [target('v3')], ...patch };
+    const drawn = buildTableOne(more, all, rs).columns.map(({ key }) => key);
+    assert.deepEqual(tableOneSkeleton(more, all, (key) => key).columns.map(({ key }) => key), drawn);
+    return drawn;
+  };
+  // Chosen from the last to the first: the table follows the list, here the order of the data.
+  assert.deepEqual(keys({ continuousColumns: ['w2', 'w1', 'v2'] }), [OVERALL, 'cor:v2', 'cor:w1', 'cor:w2']);
+  assert.deepEqual(keys({ continuousColumns: ['v2', 'w2'], continuousOrder: ['w2', 'w1', 'v2'] }), [OVERALL, 'cor:w2', 'cor:v2']);
+  // Columns that came after the list was arranged stand at its end; those that are gone leave no gap.
+  assert.deepEqual(continuousItems(more.variables, { continuousColumns: ['w1'], continuousOrder: ['gone', 'w2'] }).map(({ variable, enabled }) => [variable.id, enabled]), [['w2', false], ['v2', false], ['w1', true]]);
+  assert.deepEqual(keys({ continuousColumns: ['v2'] }, false), [OVERALL]);
 });

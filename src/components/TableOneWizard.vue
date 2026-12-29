@@ -92,13 +92,17 @@ function setPurpose(value) {
 const valuesOf = (item) => props.dataset.rows.map((row) => row[item.name]);
 const missingCount = (item) => valuesOf(item).filter(isMissing).length;
 const candidates = computed(() => props.dataset.variables.filter((item) => item.role !== 'id'));
+// Offered here only when the table already has continuous columns, so that the field says what the table is; they are
+// chosen in the settings of the table.
+const BY_CONTINUOUS = '__continuous';
+const otherGroupings = computed(() => (props.settings.grouping.byContinuous ? [{ value: BY_CONTINUOUS, label: L('tableOneByContinuous') }] : []));
 const groupingCandidates = computed(() => candidates.value.filter((item) => !isNumeric(item) || item.role !== 'continuous'));
 const rowCandidates = computed(() => candidates.value.filter((item) => item.id !== draft.value?.grouping.column));
 const levelCount = (item) => new Set(valuesOf(item).filter((value) => !isMissing(value)).map(String)).size;
 const isRow = (id) => draft.value.targets.some((item) => item.column === id);
 function setGrouping(id) {
   const item = variableOf(id);
-  draft.value.grouping = { ...draft.value.grouping, column: id || null, levels: item ? initialLevels(item, valuesOf(item)) : [], ordered: item?.role === 'ordinal' };
+  draft.value.grouping = { ...draft.value.grouping, column: item?.id ?? null, byContinuous: id === BY_CONTINUOUS, levels: item ? initialLevels(item, valuesOf(item)) : [], ordered: item?.role === 'ordinal' };
   draft.value.targets = draft.value.targets.filter((row) => row.column !== id);
 }
 function toggleRow(item) {
@@ -351,7 +355,7 @@ function apply() {
         <WizardCard v-else-if="step.kind === 'setup'" name="setup" :state="cardState(draft.targets.length)" :title="L('tableOneWizardSetupTitle')">
           <p class="m-0 ui-help">{{ L('tableOneWizardSetupHint') }}</p>
           <div class="table-one-wizard-field"><label for="table-one-wizard-grouping">{{ L('tableOneGrouping') }}</label>
-            <AnalysisVariablePicker id="table-one-wizard-grouping" :model-value="draft.grouping.column || ''" :variables="groupingCandidates" :dataset="dataset" :locale="locale" allow-empty :empty-label="L('tableOneNoGrouping')" @update:model-value="setGrouping" /></div>
+            <AnalysisVariablePicker id="table-one-wizard-grouping" :model-value="!groupVariable && draft.grouping.byContinuous ? BY_CONTINUOUS : draft.grouping.column || ''" :other-choices="otherGroupings" :variables="groupingCandidates" :dataset="dataset" :locale="locale" allow-empty :empty-label="L('tableOneNoGrouping')" @update:model-value="setGrouping" /></div>
           <fieldset class="table-one-wizard-rows"><legend>{{ L('tableOneWizardSetupRows') }}</legend>
             <div class="table-one-wizard-row-actions">
               <button type="button" class="ui-button ui-button--text" @click="selectAllRows">{{ L('tableOneWizardSelectAll') }}</button>

@@ -27,7 +27,7 @@ test('Table 1: a correlation leaves out the rows with a missing value (C-1)', ()
   const x = [50, 52, 54, 57, null, 60, null, 58];
   const y = [1, 3, 2, 4, 5, null, 1, 5];
   const data = table([column('x'), column('y')], x.map((value, i) => [value, y[i]]));
-  const model = buildTableOne(data, { ...defaultTableOneSettings(), targets: [defaultTarget(data.variables[0], x)], continuousColumns: ['y'] }, tableOne);
+  const model = buildTableOne(data, { ...defaultTableOneSettings(), targets: [defaultTarget(data.variables[0], x)], grouping: { column: null, byContinuous: true }, continuousColumns: ['y'] }, tableOne);
   const cell = model.rows.find((row) => row.kind === 'continuous').cells['cor:y'];
   assert.equal(cell.n, 5);
   near([cell.correlation], [rsTests.corTest([50, 52, 54, 57, 58], [1, 3, 2, 4, 5]).estimate]);

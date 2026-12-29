@@ -622,3 +622,39 @@ test('dragging near the edge of the pane scrolls it, so an item reaches a place 
   await page.mouse.up();
   await expect(names).toHaveText(['Outcome score', 'Follow-up (months)', 'Treatment group', 'Age (years)']);
 });
+
+test('continuous columns: the last choice of "Group by" opens their list; the table follows its order, changed by dragging', async ({ page }) => {
+  await openTableOne(page);
+  await page.locator('.table-one-builder').getByRole('button', { name: 'Add all' }).click();
+  const headings = page.locator('.table-one-table thead th');
+  const list = page.locator('.table-one-continuous');
+  await expect(headings).toHaveText(['', 'Overall']);
+  await expect(list).toHaveCount(0);
+
+  await page.locator('#table-one-grouping').click();
+  await page.locator('#table-one-grouping-listbox').getByRole('option').last().click();
+  await expect(page.locator('#table-one-grouping')).toHaveText('Use continuous variables as columns');
+  await expect(headings).toHaveText(['', 'Overall']);
+  // Chosen from below: the order of the list all the same.
+  await list.getByRole('checkbox', { name: /^Outcome score/ }).check();
+  await list.getByRole('checkbox', { name: /^Age/ }).check();
+  await expect(headings).toHaveText(['', 'Overall', 'Age (years)', 'Outcome score']);
+
+  const row = (name) => list.locator('.sortable-item', { hasText: name });
+  const from = await row('Age (years)').locator('.sortable-handle').boundingBox();
+  const to = await row('Outcome score').boundingBox();
+  await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(from.x + from.width / 2, to.y + to.height - 4, { steps: 8 });
+  await page.mouse.up();
+  await expect(headings).toHaveText(['', 'Overall', 'Outcome score', 'Age (years)']);
+
+  // Kept by the browser, and by the wizard.
+  await page.locator('.table-one-wizard-open').click();
+  await page.keyboard.press('Escape');
+  await expect(headings).toHaveText(['', 'Overall', 'Outcome score', 'Age (years)']);
+  await page.locator('#table-one-grouping').click();
+  await page.locator('#table-one-grouping-listbox').getByRole('option').first().click();
+  await expect(headings).toHaveText(['', 'Overall']);
+  await expect(list).toHaveCount(0);
+});

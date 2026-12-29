@@ -45,15 +45,31 @@ export function defaultTableOneOptions() {
 
 export function defaultTableOneSettings() {
   return {
-    grouping: { column: null, levels: [], showOther: false, showMissing: true, ordered: false },
+    // byContinuous: no groups, but a column for each chosen continuous variable ("Group by" offers it, the exception).
+    grouping: { column: null, byContinuous: false, levels: [], showOther: false, showMissing: true, ordered: false },
     targets: [],
-    continuousColumns: [],
+    continuousColumns: [], // the chosen ones; their order is that of continuousItems
+    continuousOrder: [], // the list as it was arranged
     options: defaultTableOneOptions(),
   };
 }
 
 const isMissing = (value) => value === null || value === undefined || value === '' || (typeof value === 'number' && Number.isNaN(value));
 export const isNumericVariable = (variable) => ['number', 'integer'].includes(variable?.type);
+
+/** The continuous variables as the settings list them, [{ variable, enabled }]: as arranged, the others after them in the order of the data. */
+export function continuousItems(variables, settings) {
+  const offered = variables.filter((variable) => isNumericVariable(variable) && variable.role === 'continuous');
+  const arranged = (settings.continuousOrder || []).map((id) => offered.find((variable) => variable.id === id)).filter(Boolean);
+  const chosen = settings.continuousColumns || [];
+  return [...new Set([...arranged, ...offered])].map((variable) => ({ variable, enabled: chosen.includes(variable.id) }));
+}
+
+/** The variables that get a column of their own, from left to right: as the list shows them, not as they were chosen. */
+export function continuousColumnsOf(variables, settings) {
+  if (!settings.grouping?.byContinuous || variables.some((variable) => variable.id === settings.grouping.column)) return [];
+  return continuousItems(variables, settings).filter((item) => item.enabled).map((item) => item.variable);
+}
 
 /** Levels as the settings keep them: [{ value, enabled }], in the variable's order, all enabled. */
 export function levelItems(variable, values) {
@@ -319,8 +335,7 @@ export function buildTableOne(dataset, settings, rs) {
   const groupLevelCount = groupItems?.length ?? 0;
   if (grouped && groupLevelCount > TABLE_ONE_LIMITS.groups) return { error: 'tooManyGroups', count: groupLevelCount };
 
-  const continuousColumns = grouped ? [] : (settings.continuousColumns || [])
-    .map((id) => dataset.variables.find((item) => item.id === id)).filter((item) => item && isNumericVariable(item));
+  const continuousColumns = continuousColumnsOf(dataset.variables, settings);
   const overall = { key: OVERALL, rows: grouped ? [...baseColumns.flatMap((column) => column.rows), ...unshown] : dataset.rows, overall: true };
   const groupCols = grouped ? baseColumns : [];
   // Without grouping the whole sample is the only column (then the continuous columns); with it, where asked.

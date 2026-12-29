@@ -1,6 +1,6 @@
 // The text of Table 1 (services/table-one.js): cells, headers and notes for the screen, and the same matrix for
 // copying (TSV, Markdown, HTML) and CSV. `label(key, params)` gives the translated words (i18n keys tableOne*).
-import { MISSING, OTHER, OVERALL, defaultTableOneOptions, isNumericVariable, mergeLevelItems, resolveTest } from './table-one.js';
+import { MISSING, OTHER, OVERALL, continuousColumnsOf, defaultTableOneOptions, mergeLevelItems, resolveTest } from './table-one.js';
 
 export const NAME_COLUMN = '__name__';
 export const P_COLUMN = '__p__';
@@ -212,8 +212,8 @@ export function tableOneSkeleton(dataset, settings, label, testOf = (column, tes
   const grouped = Boolean(groupVariable);
   const overall = { key: OVERALL, label: label('tableOneOverall') };
   const groupColumns = groupLevels.map((level) => ({ key: level, label: level, group: true }));
-  // As in the table: without a grouping, the continuous columns after the whole sample.
-  const across = grouped ? [] : (settings.continuousColumns || []).map(variableOf).filter((item) => item && isNumericVariable(item))
+  // As in the table: the continuous columns after the whole sample.
+  const across = continuousColumnsOf(dataset.variables, settings)
     .map((variable) => ({ key: 'cor:' + variable.id, label: variable.label || variable.name, continuousColumn: true }));
   const columns = !grouped ? [overall, ...across]
     : [...(options.showOverall && options.overallPosition !== 'right' ? [overall] : []), ...groupColumns, ...(options.showOverall && options.overallPosition === 'right' ? [overall] : [])];

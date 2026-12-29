@@ -21,6 +21,7 @@ const props = defineProps({
   allowEmpty: { type: Boolean, default: false },
   emptyDisabled: { type: Boolean, default: false },
   emptyLabel: { type: String, default: '' },
+  otherChoices: { type: Array, default: () => [] }, // [{ value, label }] after the columns: choices that are not a column
   preview: { type: Boolean, default: true }, // the kind and the statistics of the chosen column below the control
   keepsOther: { type: Boolean, default: false }, // the setting keeps a column that is not (or no longer) offered: say so
   footer: { type: String, default: '' }, // a line at the end of the list: which columns are not offered
@@ -64,11 +65,13 @@ const topCategories = computed(() => (categoricalSummary.value?.rows || [])
 const options = computed(() => [
   ...(props.allowEmpty ? [{ value: '', label: props.emptyLabel || t('selectVariable'), disabled: props.emptyDisabled, variable: null }] : []),
   ...props.variables.map((variable) => ({ value: variable.id, label: variableName(variable), disabled: false, variable })),
+  ...props.otherChoices.map((choice) => ({ ...choice, disabled: false, variable: null })),
 ]);
+const otherChoice = computed(() => props.otherChoices.find((choice) => choice.value === props.modelValue) || null);
 const optionId = (index) => `${props.id}-option-${index}`;
 const triggerLabel = computed(() => selectedVariable.value
   ? variableName(selectedVariable.value)
-  : (props.emptyLabel || t('selectVariable')));
+  : (otherChoice.value?.label || props.emptyLabel || t('selectVariable')));
 
 function formatNumber(value) {
   return value === null || value === undefined || !Number.isFinite(value)
@@ -206,7 +209,7 @@ onBeforeUnmount(() => {
         :aria-describedby="selectedVariable && preview ? id + '-preview' : missingName ? id + '-missing' : undefined" :data-value="modelValue"
         @click="open ? closeList() : openList()" @keydown="onTriggerKeydown">
         <component :is="other && !other.excluded ? 'span' : 's'" v-if="missingName" class="variable-combobox-name variable-missing-name">{{ missingName }}</component>
-        <span v-else class="variable-combobox-name" :class="{ 'is-placeholder': !selectedVariable }">{{ triggerLabel }}</span>
+        <span v-else class="variable-combobox-name" :class="{ 'is-placeholder': !selectedVariable && !otherChoice }">{{ triggerLabel }}</span>
         <span class="variable-combobox-caret"><AppIcon name="open" /></span>
       </button>
       <ul v-if="open" :id="id + '-listbox'" ref="listbox" class="variable-combobox-list" role="listbox"

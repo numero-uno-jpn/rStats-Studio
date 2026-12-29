@@ -9,7 +9,7 @@ import { loadRStatsAreas } from '../services/rstats.js';
 import { buildAnalysisDataset } from '../services/data-definitions.js';
 import {
   BOSCHLOO_MAX_N, TWO_BY_TWO_TESTS,
-  buildTableOne, defaultTableOneSettings, defaultTarget, levelItems, mergeLevelItems,
+  buildTableOne, continuousItems, defaultTableOneSettings, defaultTarget, levelItems, mergeLevelItems,
 } from '../services/table-one.js';
 import { MARK_PRESETS, NAME_COLUMN, P_COLUMN, SMD_COLUMN, createTableOneFormatter, isRaised } from '../services/table-one-format.js';
 import { MIN_COLUMN_WIDTH, buildTableOneSvg, columnWidths, measureText } from '../services/table-one-image.js';
@@ -26,6 +26,7 @@ import TableOneExportMenu from './TableOneExportMenu.vue';
 import { moveItem } from '../services/sortable.js';
 import { keepTabSetting, tabSetting } from '../services/tab-settings.js';
 
+const BY_CONTINUOUS = '__continuous';
 const props = defineProps({
   dataset: { type: Object, required: true },
   locale: { type: String, default: 'en' },
@@ -63,9 +64,11 @@ function readStore() {
 function normalize(saved) {
   const base = defaultTableOneSettings();
   return {
-    grouping: { ...base.grouping, ...(saved?.grouping || {}) },
+    // Kept before "byContinuous" was a choice: the columns were in the table whenever there was no grouping.
+    grouping: { ...base.grouping, byContinuous: !saved?.grouping?.column && saved?.continuousColumns?.length > 0, ...(saved?.grouping || {}) },
     targets: Array.isArray(saved?.targets) ? saved.targets.filter((target) => target?.column) : [],
     continuousColumns: Array.isArray(saved?.continuousColumns) ? saved.continuousColumns : [],
+    continuousOrder: Array.isArray(saved?.continuousOrder) ? saved.continuousOrder : [],
     options: { ...base.options, ...(saved?.options || {}) },
     // { column: px }, for the columns whose heading was dragged.
     columnWidths: { ...(saved?.columnWidths || {}) },
@@ -120,7 +123,7 @@ const groupVariable = computed(() => variableOf(settings.value.grouping.column))
 const groupItems = computed(() => (groupVariable.value ? mergeLevelItems(settings.value.grouping.levels, groupVariable.value, valuesOf(groupVariable.value)) : []));
 function setGrouping(id) {
   const variable = variableOf(id);
-  settings.value.grouping = { ...settings.value.grouping, column: id || null, levels: variable ? levelItems(variable, valuesOf(variable)) : [], ordered: variable?.role === 'ordinal' };
+  settings.value.grouping = { ...settings.value.grouping, column: variable?.id ?? null, byContinuous: id === BY_CONTINUOUS, levels: variable ? levelItems(variable, valuesOf(variable)) : [], ordered: variable?.role === 'ordinal' };
   settings.value.targets = settings.value.targets.filter((target) => target.column !== id);
 }
 function targetItems(target) {
@@ -136,7 +139,11 @@ function moveLevel(owner, items, from, to) { owner.levels = moveItem(items.map((
 const levelKey = (item) => item.value;
 const levelName = (item) => item.value;
 const groupingCandidates = computed(() => variables.value.filter((variable) => !isNumeric(variable) || variable.role !== 'continuous'));
-const continuousCandidates = computed(() => variables.value.filter((variable) => isNumeric(variable) && variable.role === 'continuous'));
+// The continuous columns are the exception: the last choice of "Group by", and their list shows only once it is chosen.
+const continuousList = computed(() => continuousItems(variables.value, settings.value));
+const byContinuous = computed(() => !groupVariable.value && settings.value.grouping.byContinuous);
+const otherGroupings = computed(() => (continuousList.value.length || byContinuous.value ? [{ value: BY_CONTINUOUS, label: L('tableOneByContinuous') }] : []));
+function moveContinuousColumn(from, to) { settings.value.continuousOrder = moveItem(continuousList.value.map((item) => item.variable.id), from, to); }
 function toggleContinuousColumn(id) {
   const list = settings.value.continuousColumns;
   const at = list.indexOf(id);
@@ -294,7 +301,7 @@ const headingOf = (index) => (index === 0 ? L('tableOneNameColumn') : screenKeys
         <details class="table-one-section" open>
           <summary>{{ L('tableOneGrouping') }}</summary>
           <div class="table-one-field"><label for="table-one-grouping">{{ L('tableOneGrouping') }}</label>
-            <AnalysisVariablePicker id="table-one-grouping" :model-value="settings.grouping.column || ''" :variables="groupingCandidates" :dataset="data" :locale="locale" allow-empty :empty-label="L('tableOneNoGrouping')" :preview="false" @update:model-value="setGrouping" /></div>
+            <AnalysisVariablePicker id="table-one-grouping" :model-value="byContinuous ? BY_CONTINUOUS : settings.grouping.column || ''" :other-choices="otherGroupings" :variables="groupingCandidates" :dataset="data" :locale="locale" allow-empty :empty-label="L('tableOneNoGrouping')" :preview="false" @update:model-value="setGrouping" /></div>
           <template v-if="groupVariable">
             <fieldset class="table-one-levels"><legend>{{ L('tableOneLevels') }}</legend>
               <SortableList :items="groupItems" :item-key="levelKey" :item-label="levelName" :label="L('tableOneLevels')" :locale="locale" list-class="table-one-level-list" @move="(from, to) => moveLevel(settings.grouping, groupItems, from, to)">
@@ -305,8 +312,10 @@ const headingOf = (index) => (index === 0 ? L('tableOneNameColumn') : screenKeys
             <label class="table-one-check"><input v-model="settings.grouping.showOther" type="checkbox"> {{ L('tableOneGroupOther') }}</label>
             <label class="table-one-check"><input v-model="settings.grouping.showMissing" type="checkbox"> {{ L('tableOneGroupMissing') }}</label>
           </template>
-          <fieldset v-else-if="continuousCandidates.length" class="table-one-levels"><legend>{{ L('tableOneContinuousColumns') }}</legend>
-            <ColumnRow v-for="variable in continuousCandidates" :key="variable.id" v-slot="{ describedBy }" :variable="variable" :dataset="data" :locale="locale"><input type="checkbox" :checked="settings.continuousColumns.includes(variable.id)" :aria-describedby="describedBy" @change="toggleContinuousColumn(variable.id)"></ColumnRow>
+          <fieldset v-else-if="byContinuous" class="table-one-levels table-one-continuous"><legend>{{ L('tableOneContinuousColumns') }}</legend>
+            <SortableList v-if="continuousList.length" :items="continuousList" :item-key="(item) => item.variable.id" :item-label="(item) => nameOf(item.variable)" :label="L('tableOneContinuousColumns')" :locale="locale" @move="moveContinuousColumn">
+              <template #default="{ item }"><ColumnRow v-slot="{ describedBy }" :variable="item.variable" :dataset="data" :locale="locale"><input type="checkbox" :checked="item.enabled" :aria-describedby="describedBy" @change="toggleContinuousColumn(item.variable.id)"></ColumnRow></template>
+            </SortableList>
             <p class="table-one-hint">{{ L('tableOneContinuousColumnsHint') }}</p>
           </fieldset>
         </details>
@@ -412,12 +421,12 @@ const headingOf = (index) => (index === 0 ? L('tableOneNameColumn') : screenKeys
 .table-one-heading p { margin: 4px 0 12px; color: var(--theme-text-secondary); }
 .table-one-body { display: grid; grid-template-columns: minmax(0, 3fr) minmax(16rem, 1fr); gap: 16px; align-items: start; }
 @media (max-width: 900px) { .table-one-body { grid-template-columns: minmax(0, 1fr); } }
-.table-one-figure { min-width: 0; display: grid; gap: 10px; }
+.table-one-figure { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
 .table-one-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .table-one-table th[scope="row"] { white-space: pre; font-weight: 400; background: transparent; color: var(--ink); }
 .table-one-table .table-one-row--continuous th[scope="row"], .table-one-table .table-one-row--categorical th[scope="row"], .table-one-table .table-one-row--n th[scope="row"] { font-weight: 700; }
 /* As wide as its content, also on a wide screen; a wider table scrolls in its frame. */
-.table-one-wrap { width: fit-content; }
+.table-one-wrap { width: fit-content; max-width: 100%; }
 .table-one-wrap .table-one-table { width: auto; }
 .table-one-table td { white-space: nowrap; }
 .table-one-table thead th { position: relative; }
