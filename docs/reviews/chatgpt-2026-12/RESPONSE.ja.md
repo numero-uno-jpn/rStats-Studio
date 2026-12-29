@@ -920,3 +920,13 @@ Rochon et al. (2012) は正規性の予備検定で後続検定を選ぶ手順�
 - **困る人と場面**: 数値列のセルへ `1e309` など、数値の書式としては正しいが JavaScript の有限数値範囲を超える指数表記を入力する場合。`isPlainNumber()` は書式だけを判定するため true を返すが、`mergeWorksheetRows()` は `Number.isFinite(Number(value))` が false のとき数値化せず文字列のまま保持する。その後 `onWorksheetChange()` も `isPlainNumber()` が true なので欠損化・警告を行わず、整数列から数値列への変更も行わない。結果として数値列に非数値文字列が残り、`validateDataset()` を通過しないデータ状態になる。後続のブラウザー保存も失敗する。
 - **提案**: 数値列の編集確定時に書式だけでなく有限数値への変換可否も検証し、範囲外なら入力を拒否するか、明示的な警告とともに欠損値へ変換する。指数表記の有限境界値とオーバーフロー値を含む編集テストを追加する。
 - **確かさ**: 高い（書式判定と有限数値判定が分離され、後段でオーバーフロー文字列を除外していないことを確認）
+
+
+### 97. 共通フィールドの disabled 指定が一部の入力部品に反映されない
+
+- **分野**: B 使いやすさ / 入力制御
+- **重要度**: 低
+- **根拠**: 読んだ。 `src/components/fields/use-option.js` の共通 `fieldProps.disabled`、`src/components/fields/ColumnField.vue`、`src/components/fields/TextField.vue`、`src/components/fields/NumberField.vue`。
+- **困る人と場面**: フォーム側からこれらのフィールドへ `disabled` を渡して操作を禁止する場合。ColumnField は `disabled` を候補ピッカーへ渡しておらず、TextField は複数行の textarea に `disabled` を設定していない（単一行 input には設定している）。NumberField も数値 input は無効化するが、信頼水準を選ぶボタンには `disabled` がない。そのため、フィールドを無効化したつもりでも、列選択・複数行入力・信頼水準ボタンから値を変更できる。
+- **提案**: 共通 `disabled` を各入力部品の全ての操作要素へ伝播する。ColumnField のピッカー、複数行 TextField、level 付き NumberField について、disabled 時にマウス・キーボードのいずれでも値が変更されないテストを追加する。
+- **確かさ**: 高い（共通 props に disabled が定義されている一方、各テンプレートで一部の操作要素にのみ反映されていることを確認）
