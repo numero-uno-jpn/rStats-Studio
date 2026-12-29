@@ -127,6 +127,7 @@ export function useAnalysisNotebook(ctx) {
   }
   /** Another work takes the place of this one: its runs end. */
   function dropRuns() {
+    revivedModels.clear();
     detachedRuns.clear();
     executionState.foreground = null;
     executionState.analysisExecutionSequence += 1;
@@ -282,6 +283,7 @@ export function useAnalysisNotebook(ctx) {
       // The same model, or none: a random part or another version of the engine would give other numbers than the card shows.
       if (result.formattedByLocale.en !== card.result.formattedByLocale?.en) return null;
       const live = { of: saved, values: toRaw(handedOn({ section: card.section, result })?.value) };
+      for (const id of revivedModels.keys()) if (!cardOf(id)) revivedModels.delete(id); // cards deleted since
       revivedModels.set(card.id, live);
       return live;
     } catch { return null; }
