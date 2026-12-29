@@ -66,7 +66,7 @@ export function pairsCellSpec(cell, { showX, showY, options }) {
       const percent = options.heatmapValue === 'percent';
       return {
         ...base, color: { type: 'linear', domain: [0, max], range: [colors.background, ink] },
-        x: { ...base.x, type: 'band', domain: cell.xLevels, grid: false }, y: { ...base.y, type: 'band', domain: cell.yLevels, grid: false },
+        x: { ...base.x, type: 'band', domain: cell.xLevels, grid: false }, y: { ...base.y, type: 'band', domain: [...cell.yLevels].reverse(), grid: false }, // the first at the bottom, as beside it in the boxes
         marks: [
           Plot.cell(cell.cells, { x: 'x', y: 'y', fill: 'n', inset: 1 }),
           Plot.text(cell.cells, { x: 'x', y: 'y', className: 'figure-value', text: (d) => (percent ? Math.round(d.share * 1000) / 10 + '%' : String(d.n)), fill: (d) => (d.n > max / 2 ? colors.background : colors.text) }),

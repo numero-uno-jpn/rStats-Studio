@@ -186,3 +186,18 @@ test('settings: the summary statistics of a column', () => {
   assert.deepEqual(grid.cells[1][1].summary, { n: 12, missing: 0, categories: 2, mode: 'A', share: 0.5 });
   assert.equal(pairsGrid(dataset, ['w', 'g'], rs).cells[0][0].summary, undefined);
 });
+
+test('the categories of a row stand in the same order in its boxes and its crosstabs: the first at the bottom', async () => {
+  const Plot = await import('@observablehq/plot');
+  const { pairsCellSpec } = await import('../src/charts/pairs-grid-spec.js');
+  const { defaultPairsOptions } = await import('../src/charts/pairs-options.js');
+  const levels = ['I', 'II', 'III'];
+  const heights = (cell, places) => {
+    const { y } = pairsCellSpec(cell, { showX: true, showY: true, options: defaultPairsOptions() })(Plot, { colors: { series: ['#112233'], background: '#ffffff', text: '#000000' } });
+    const drawn = Plot.scale({ y: { type: y.type, domain: y.domain, range: y.type === 'band' ? [0, 100] : [100, 0] } }); // from the top, as Plot does
+    return places.map((place) => drawn.apply(place));
+  };
+  const boxes = heights({ kind: 'box', horizontal: true, levels, boxes: levels.map((group) => ({ group, lower: 1, q1: 2, median: 3, q3: 4, upper: 5 })) }, [0, 1, 2]);
+  const table = heights({ kind: 'heatmap', xLevels: ['A'], yLevels: levels, cells: levels.map((y) => ({ x: 'A', y, n: 1, share: 1 / 3 })) }, levels);
+  for (const [first, second, third] of [boxes, table]) assert.ok(first > second && second > third);
+});
