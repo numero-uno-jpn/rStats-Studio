@@ -4016,6 +4016,20 @@ test('mobile Notebook drawer manages focus and closes with Escape', async ({ pag
 });
 
 
+test('a long text in the first row of large data leaves the other rows where they belong', async ({ page }) => {
+  await page.goto('/');
+  const lines = Array.from({ length: 1000 }, (_, i) => `${i + 1},${i ? 'ok' : 'long answer in a survey '.repeat(15)}`);
+  await page.locator('.data-menu-file[data-kind="data"]').setInputFiles({ name: 'answers.csv', mimeType: 'text/csv', buffer: Buffer.from(['id,answer', ...lines].join('\n')) });
+  await page.getByRole('dialog').getByRole('button', { name: 'Import data' }).click();
+  await expect(page.locator('.worksheet-spacer')).toHaveCount(2);
+  const grid = page.locator('.jss_content').first();
+  // Rows of other heights than the first one were put out of view: the table was blank.
+  await grid.evaluate((element) => { element.scrollTop = element.scrollHeight / 2; });
+  await expect(grid.locator('tr[data-y="505"]')).toBeInViewport();
+  await grid.evaluate((element) => { element.scrollTop = element.scrollHeight; });
+  await expect(grid.locator('tr[data-y="999"]')).toBeInViewport();
+});
+
 test('large worksheet and chart workflows remain responsive with many columns', async ({ page }) => {
   test.setTimeout(90000);
   await page.goto('/');

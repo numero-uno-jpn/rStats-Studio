@@ -115,6 +115,11 @@ function assertDatasetAudit(entries) {
   }
 }
 
+// The figures stored with a section (report-section.js): the page reads the parts of each one.
+const figuresAreReadable = ({ snapshot }) => snapshot.figures === undefined
+  || (Array.isArray(snapshot.figures) && snapshot.figures.every((figure) => figure && typeof figure === 'object'
+    && (typeof figure.svg === 'string' || typeof figure.picture?.src === 'string')));
+
 function assertReports(reports) {
   if (!Array.isArray(reports) || reports.length > 100) {
     throw new TypeError('Project reports must be a bounded array.');
@@ -140,6 +145,7 @@ function assertReports(reports) {
         || !section.snapshot || typeof section.snapshot !== 'object' || Array.isArray(section.snapshot)) {
         throw new TypeError('Project report section is malformed.');
       }
+      if (!figuresAreReadable(section)) throw new TypeError('Project report figure is malformed.');
     }
   }
 }

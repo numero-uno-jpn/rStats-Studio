@@ -36,7 +36,6 @@ function makeRow(instance, y, values) {
     cell.textContent = value;
     if (column.readOnly) cell.className = 'readonly';
     cell.style.textAlign = column.align || instance.options.defaultColAlign || 'center';
-    if (String(value).length > 200) cell.style.whiteSpace = 'pre-wrap';
     element.append(cell);
     column.render?.(cell, value, x, y, instance, column);
     return { element: cell, x, y };
@@ -63,6 +62,8 @@ export function windowWorksheet(instance, rest, { onFilled } = {}) {
   let frame = 0;
   let shown = { start: 0, end: 0 };
   let dead = false;
+  // Every row has the same height: the place of a row is counted from it. The library wraps texts over 200 characters.
+  table.classList.add('is-windowed');
   const above = spacer();
   const below = spacer();
   table.insertBefore(above, tbody);

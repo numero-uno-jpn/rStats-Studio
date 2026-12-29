@@ -128,11 +128,13 @@ export function useDataImport(ctx) {
     importSettingsError.value = '';
     try {
       const options = parseImportOptions();
+      const asked = importOptionsJson.value;
       const preview = await readData(pendingImportFile.value, options, { locale: locale.value });
       if (mine !== request) return;
       pendingDataset.value = preview;
       const canonical = JSON.stringify(options, null, 2);
-      importOptionsJson.value = canonical;
+      // Changed while the file was read: that stays, as settings not applied yet.
+      if (importOptionsJson.value === asked) importOptionsJson.value = canonical;
       appliedImportOptionsJson.value = canonical;
     } catch (error) {
       if (mine === request) importSettingsError.value = error.message || String(error);

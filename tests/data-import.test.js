@@ -49,3 +49,21 @@ test('cancelled while its settings are applied, the dialog stays closed', async 
   assert.equal(it.pendingDataset.value, null);
   assert.equal(it.importOptionsJson.value, '{}');
 });
+
+test('settings changed while others are applied stay in the dialog, to be applied next', async () => {
+  const it = made();
+  const file = new File(['x;y\n1;2\n'], 'c.csv', { type: 'text/csv' });
+  await it.importDataFile(chosen(file));
+  const gate = later();
+  for (const method of ['arrayBuffer', 'text']) { const own = file[method].bind(file); file[method] = async () => { await gate.wait; return own(); }; }
+  it.updateImportDelimiter(';');
+  const applied = it.applyImportSettings();
+  it.updateImportRowNames('1');
+  const changed = it.importOptionsJson.value;
+  gate.go();
+  await applied;
+  assert.equal(it.importOptionsJson.value, changed);
+  assert.equal(it.importOptionsDirty.value, true);
+  await it.applyImportSettings();
+  assert.equal(it.importOptionsDirty.value, false);
+});

@@ -207,6 +207,24 @@ test('project report validation rejects duplicate ids and malformed source snaps
   }), /report section is malformed/);
 });
 
+test('a report figure that is not a drawing is rejected when the file is read', () => {
+  const withFigures = (figures) => [{
+    id: 'report-1', title: 'Report',
+    sections: [{ id: 'section-1', sourceBlockId: 'block-1', snapshot: { id: 'block-1', figures } }],
+  }];
+  const file = (figures) => {
+    const project = JSON.parse(JSON.stringify(createProjectSnapshot(dataset, [], { reports: withFigures([]) })));
+    project.reports = withFigures(figures);
+    delete project.integrity;
+    return project;
+  };
+  const figure = { title: 'Plot', svg: '<svg xmlns="http://www.w3.org/2000/svg"></svg>' };
+  assert.deepEqual(parseProjectSnapshot(file([figure])).reports[0].sections[0].snapshot.figures, [figure]);
+  for (const figures of [[null], ['plot'], [{}], [{ title: 'Plot' }], {}]) {
+    assert.throws(() => parseProjectSnapshot(file(figures)), /report figure is malformed/, JSON.stringify(figures));
+  }
+});
+
 test('project report version history is bounded and validated', () => {
   const base = { id: 'report-versions', title: 'Versioned', sections: [] };
   assert.doesNotThrow(() => createProjectSnapshot(dataset, [], {
