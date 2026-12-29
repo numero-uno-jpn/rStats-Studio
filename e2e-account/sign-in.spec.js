@@ -207,3 +207,20 @@ test('Settings > About says where the licence for commercial use is bought', asy
   await expect(page.locator('.settings-about')).toContainText('Commercial use needs a licence: US$10 a year + tax for each person. You can buy it at the bottom of “Analysis log” on the right.');
   await expect(page.locator('.settings-about').getByRole('link', { name: 'emuyn.llc@emuyn.net' })).toBeVisible();
 });
+
+test('the pages about the licence are linked where they are needed, and open in a tab of their own', async ({ page, context }) => {
+  await fake(page);
+  await page.goto('/');
+  await panel(page).getByRole('button', { name: 'Sign in' }).click();
+  await expect(dialog(page).locator('.account-dialog-pages a')).toHaveText([/Terms of use/, /Privacy policy/]);
+  const [terms] = await Promise.all([context.waitForEvent('page'), dialog(page).getByRole('link', { name: 'Terms of use' }).click()]);
+  await expect(terms.getByRole('heading', { level: 1 })).toHaveText('Terms of use (subscription for commercial use)');
+  await terms.getByRole('link', { name: '日本語' }).click();
+  await expect(terms.getByRole('heading', { level: 1 })).toHaveText('利用規約 (商用利用の契約)');
+  await terms.getByRole('link', { name: '特定商取引法に基づく表示' }).first().click();
+  await expect(terms.getByRole('cell', { name: '販売業者' })).toBeVisible();
+  await terms.close();
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await expect(page.locator('.settings-about a[href^="/en/"]')).toHaveCount(4);
+});

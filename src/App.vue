@@ -82,6 +82,7 @@ import AnalysisPresetButton from './components/AnalysisPresetButton.vue';
 import SampleDataDialog from './components/SampleDataDialog.vue';
 import ReportFigureCapture from './components/ReportFigureCapture.vue';
 import WorkMenu from './components/WorkMenu.vue';
+import { accountPageLinks } from './i18n/account-pages.js';
 import { ACCOUNT_ABOUT, ACCOUNT_LICENSE } from './i18n/account-about.js';
 import BeginnerGuide from './components/BeginnerGuide.vue';
 import MethodReferences from './components/MethodReferences.vue';
@@ -412,6 +413,7 @@ const aboutCopy = computed(() => aboutMessages[locale.value] || aboutMessages.en
 const aboutCompanies = computed(() => (import.meta.env.VITE_ACCOUNT === '1'
   ? (ACCOUNT_ABOUT[locale.value] || ACCOUNT_ABOUT.en).replace('{notebook}', notebookCopy.value.heading) : aboutCopy.value.commercial));
 const aboutLicense = computed(() => (import.meta.env.VITE_ACCOUNT === '1' ? ACCOUNT_LICENSE[locale.value] || ACCOUNT_LICENSE.en : aboutCopy.value.license));
+const aboutPages = computed(() => (import.meta.env.VITE_ACCOUNT === '1' ? accountPageLinks(locale.value) : []));
 // The demo of the statistics engine (every function, for developers): linked from "About this app" only.
 const RSTATS_DEMO_URL = 'https://numero-uno-jpn.github.io/rStats.js/demo/';
 const selectedVariable = computed(() => dataset.value.variables.find((v) => v.id === selectedVariableId.value));
@@ -1292,6 +1294,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
           <li><a :href="RSTATS_DEMO_URL" target="_blank" rel="noopener">{{ aboutCopy.demo }} <AppIcon name="external" /><span class="sr-only"> ({{ uiCopy.newTab }})</span></a></li>
           <li><a href="https://github.com/numero-uno-jpn/rStats-Studio" target="_blank" rel="noopener">{{ aboutCopy.source }} <AppIcon name="external" /><span class="sr-only"> ({{ uiCopy.newTab }})</span></a> · {{ aboutLicense }}</li>
           <li>{{ aboutCompanies }} (<a href="mailto:emuyn.llc@emuyn.net">emuyn.llc@emuyn.net</a>)</li>
+          <li v-for="item in aboutPages" :key="item.page"><a :href="item.href" target="_blank" rel="noopener">{{ item.name }} <AppIcon name="external" /><span class="sr-only"> ({{ uiCopy.newTab }})</span></a></li>
           <li><a :href="THIRD_PARTY_LICENSES_URL" target="_blank" rel="noopener">{{ aboutCopy.thirdParty }} <AppIcon name="external" /><span class="sr-only"> ({{ uiCopy.newTab }})</span></a></li>
           <li><a href="https://fontawesome.com/license/free" target="_blank" rel="noopener">{{ aboutCopy.icons }} <AppIcon name="external" /><span class="sr-only"> ({{ uiCopy.newTab }})</span></a></li>
         </ul>

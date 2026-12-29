@@ -1,7 +1,9 @@
 <script setup>
 // Signing in, creating an account, a new password, and waiting for the address to be confirmed (useAccount.js).
 import { computed, nextTick, ref, watch } from 'vue';
+import AppIcon from './AppIcon.vue';
 import { accountText } from '../i18n/account.js';
+import { accountPageLinks } from '../i18n/account-pages.js';
 
 const props = defineProps({
   page: { type: String, default: '' }, // '' (closed), 'signIn', 'register', 'reset', 'verify', 'buy', 'link'
@@ -17,6 +19,7 @@ const props = defineProps({
 const emit = defineEmits(['google', 'submit', 'turn', 'confirmed', 'resend', 'other', 'pay', 'close']);
 const text = computed(() => accountText(props.locale));
 const copy = computed(() => text.value.dialog);
+const pages = computed(() => accountPageLinks(props.locale, props.page === 'buy' ? undefined : ['terms', 'privacy']));
 const element = ref(null);
 const address = ref('');
 const password = ref('');
@@ -36,7 +39,7 @@ const press = (...event) => { if (!props.busy) emit(...event); };
 <template>
   <dialog ref="element" class="account-dialog m-auto w-[min(28rem,calc(100vw-2rem))] rounded-xl border border-line bg-surface p-0 font-sans text-fg"
     aria-labelledby="account-dialog-title" @cancel.prevent="emit('close')">
-    <div v-if="page" class="flex h-[min(38rem,90vh)] flex-col gap-3 p-6">
+    <div v-if="page" class="flex h-[min(42rem,90vh)] flex-col gap-3 p-6">
       <h2 id="account-dialog-title" class="m-0 text-xl font-bold leading-snug">{{ copy.titles[page] }}</h2>
       <div class="account-dialog-body flex min-h-0 flex-1 flex-col gap-3 overflow-auto">
         <p v-if="problem" class="account-dialog-problem" role="alert">{{ text.problems[problem] }}</p>
@@ -55,6 +58,7 @@ const press = (...event) => { if (!props.busy) emit(...event); };
           <p class="m-0">{{ copy.free }}</p>
           <ul class="account-dialog-terms"><li v-for="term in copy.terms" :key="term">{{ term }}</li></ul>
           <p v-if="early" class="m-0">{{ copy.early }}</p>
+          <p class="account-dialog-pages"><a v-for="item in pages" :key="item.page" :href="item.href" target="_blank" rel="noopener">{{ item.name }} <AppIcon name="external" /></a></p>
           <button type="button" class="ui-button ui-button--primary" data-first data-action="pay" :data-busy="busy === 'pay' || null" :aria-busy="busy === 'pay' || null" :aria-disabled="busy ? 'true' : null" @click="press('pay')">{{ copy.pay }}</button>
           <p class="m-0 ui-help">{{ copy.payNote }}</p>
         </template>
@@ -81,6 +85,7 @@ const press = (...event) => { if (!props.busy) emit(...event); };
             <button v-for="name in others" :key="name" type="button" class="ui-button ui-button--text ui-button--dense" :data-turn="name" :aria-disabled="busy ? 'true' : null" @click="press('turn', name)">{{ copy.turns[name] }}</button>
           </div>
           <p class="m-0 ui-help">{{ copy.privacy }}</p>
+          <p class="account-dialog-pages"><a v-for="item in pages" :key="item.page" :href="item.href" target="_blank" rel="noopener">{{ item.name }} <AppIcon name="external" /></a></p>
         </template>
       </div>
       <div class="flex justify-end">
@@ -99,6 +104,8 @@ const press = (...event) => { if (!props.busy) emit(...event); };
 .account-dialog-price { margin: 0; font-size: 18px; font-weight: 700; }
 .account-dialog-terms { margin: 0; padding-left: 1.4em; list-style: disc; }
 .account-dialog-terms li + li { margin-top: 4px; }
+.account-dialog-pages { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; }
+.account-dialog-pages a { color: var(--theme-brand-primary); }
 .account-dialog-or { margin: 0; color: var(--theme-text-secondary); text-align: center; }
 .account-dialog-problem, .account-dialog-note { margin: 0; padding: 8px 12px; border-left: 4px solid var(--theme-brand-primary); background: var(--theme-btn-secondary-bg); }
 .account-dialog-problem { border-color: var(--color-danger); font-weight: 700; }
