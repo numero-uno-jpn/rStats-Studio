@@ -17,6 +17,10 @@ export async function run({ api, executionDataset, executionLocale, executionOpt
   const check = variableChecks({ executionDataset, getOption, t, executionLocale });
   check.variable('survivalTimeVariable', 'survivalTime');
   check.variable('survivalStatusVariable', 'survivalStatus');
+  if (grouping) check.variable('survivalGroupVariable', 'survivalGroup');
+  if (start) check.variable('survivalStartVariable', 'survivalStart');
+  if (subjectId) check.variable('survivalIdVariable', 'survivalId');
+  if (weight) check.variable('survivalWeightsVariable', 'survivalWeights');
   if (start && !['number', 'integer'].includes(start.type)) throw new Error(t('survivalStartInvalid'));
   if (weight && !['number', 'integer'].includes(weight.type)) throw new Error(t('survivalWeightsInvalid'));
   const confInt = Number(getOption('survivalConfInt'));

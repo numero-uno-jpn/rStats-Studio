@@ -179,6 +179,9 @@ test('a column chosen for two parts of an analysis is said, and not calculated',
   const survival = (id) => ({ survivalTimeVariable: id('month'), survivalStatusVariable: id('event'), survivalEventValue: '1' });
   await runWith('survival', survival);
   await assert.rejects(runWith('survival', (id) => ({ ...survival(id), survivalTimeVariable: id('event') })), /use the same column, “event”/);
+  await runWith('survival', (id) => ({ ...survival(id), survivalGroupVariable: id('arm') }));
+  for (const other of ['month', 'event']) await assert.rejects(runWith('survival', (id) => ({ ...survival(id), survivalGroupVariable: id(other) })), new RegExp(`use the same column, “${other}”`));
+  await assert.rejects(runWith('survival', (id) => ({ ...survival(id), survivalWeightsVariable: id('month') })), /use the same column, “month”/);
   await assert.rejects(runWith('coxph', (id) => ({ coxStatusVariable: id('event'), coxEventValue: '1', coxFormula: 'Surv(event, event) ~ dose' })), /use the same column, “event”/);
   const glm = (id) => ({ glmResponseVariable: id('level'), glmFamily: 'poisson', glmLink: 'log', glmFormula: 'level ~ dose' });
   await runWith('glm', (id) => ({ ...glm(id), glmWeights: id('month') }));
