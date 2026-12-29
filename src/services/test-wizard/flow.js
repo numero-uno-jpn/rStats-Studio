@@ -32,6 +32,7 @@
 //   the generated forms: { columns, slots, values, levels } by column name), or { section } alone.
 import { BELIEFS, choiceFor, describeShape, recommendSummary } from '../table-one-wizard.js';
 import { orderedLevels } from '../data-definitions.js';
+import { LEVELS } from './kept-answers.js';
 import { columnOf, distinct, distinctOf, isBlank, isNumeric, kindOf, outcomeChoices, repeatedIds, sampleOf, valuesOf } from '../test-wizard.js';
 
 /**
@@ -56,7 +57,6 @@ export const choice = (key, legend, options) => ({ type: 'choice', key, legend, 
 const SCALE = 'scale.';
 export const scaleKey = (variable) => SCALE + variable.id;
 // The confirmed order of its categories ('levels.<id>'), and the column that says who a row belongs to ('people').
-const LEVELS = 'levels.';
 export const levelsKey = (variable) => LEVELS + variable.id;
 export const PEOPLE = 'people';
 const isScaleKey = (key) => key.startsWith(SCALE);

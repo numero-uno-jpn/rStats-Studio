@@ -462,6 +462,11 @@ export function readColumns(expression, variables) {
   return { columns, calculations: [...calculations] };
 }
 
+/** A value as it is put into an expression, read back as it is. */
+export function quoteText(text) {
+  if (!/["\\]/.test(text)) return `"${text}"`;
+  return /['\\]/.test(text) ? `"${text.replace(/["\\]/g, '\\$&')}"` : `'${text}'`;
+}
 /**
  * A column name as it is put into an expression: names of more than one word get backticks. columnText() does without
  * them where the columns of the data are known.

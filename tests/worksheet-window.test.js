@@ -17,5 +17,6 @@ test('the bars of a mini histogram hold every value once', () => {
     assert.ok(quickBars(values).length <= 20);
   }
   // Whole numbers spread evenly give even bars.
+  assert.equal(total([-1e308, 0, 1e308]) >= 1, true, 'a range beyond the numbers');
   assert.deepEqual(quickBars([1, 2, 3, 4]).map(({ count }) => count), [2, 2]);
 });

@@ -20,6 +20,7 @@ async function redefine(page, change) {
   delete project.integrity;
   page.on('dialog', (dialog) => dialog.accept());
   await page.locator('input.work-menu-file').setInputFiles({ name: 'p.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(project)) });
+  await page.locator('.app-dialog').getByRole('button', { name: 'Open', exact: true }).click(); // replaces unsaved work
   await expect.poll(() => page.evaluate(() => window.__rStatsStudioTest.project().dataset.variables.some(({ missingCodes }) => missingCodes?.length))).toBe(true);
 }
 async function charts(page, kind) {
@@ -151,4 +152,25 @@ test('a column that can no longer be used is chosen again alone, and that is sai
   await expect(page.getByText('“h” can no longer be used in this chart')).toBeVisible();
   await expect(page.locator('#chart-x')).toContainText('g');
   await expect(page.locator('#chart-y')).toContainText('z');
+});
+
+test('many points are one image, and can still be read, right-clicked and chosen', async ({ page }) => {
+  const rows = Array.from({ length: 1500 }, (_, i) => `${i % 50},${(i * 7) % 40},${i % 5}`);
+  await load(page, 'x,y,z\n' + rows.join('\n'));
+  await charts(page, 'scatter');
+  const svg = page.locator('.chart-plot svg[role="img"]');
+  await expect(svg.locator('image')).toHaveAttribute('data-points', '1500');
+  await expect(svg.locator('circle')).toHaveCount(0);
+  await expect(page.locator('.chart-hint').filter({ hasText: 'Every point is drawn' })).toHaveCount(1);
+  const box = await svg.boundingBox();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await expect(svg.locator('g[aria-label="tip"]')).toContainText('x');
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2, { button: 'right' });
+  await expect(page.locator('.plot-chart-context-menu')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await page.mouse.move(box.x + box.width * 0.3, box.y + box.height * 0.3);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * 0.7, box.y + box.height * 0.7, { steps: 3 });
+  await page.mouse.up();
+  await expect(page.locator('.chart-brush-status')).toBeVisible();
 });

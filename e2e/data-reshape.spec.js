@@ -125,3 +125,15 @@ test('another file is joined by its ID', async ({ page }) => {
   await dialog.locator('.transform-submit').click();
   await expect(page.getByText('3 rows · 5 variables')).toBeVisible();
 });
+
+test('a part that cannot be loaded is said in the dialogs that need it', async ({ page }) => {
+  await page.route('**/assets/timeseries*.js', (route) => route.abort());
+  await load(page, WIDE);
+  const dialog = await openDialog(page, 'rows');
+  await expect(dialog.locator('#reshape-hint')).toContainText('could not be loaded');
+  await expect(dialog.locator('.transform-submit')).toBeDisabled();
+  await page.keyboard.press('Escape');
+  await page.locator('.data-menu-button').click();
+  await page.getByRole('menuitem', { name: 'Make a new column…' }).click();
+  await expect(page.locator('dialog[open] [role="alert"]')).toContainText('could not be loaded');
+});

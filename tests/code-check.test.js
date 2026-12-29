@@ -113,3 +113,21 @@ test('every text is there in the 8 languages', () => {
     for (const text of texts) { assert.ok(text.trim(), key); assert.equal(marks(text), marks(texts[0]), key); }
   }
 });
+
+test('a long text in the data is written over several lines, none longer than R takes', async () => {
+  const long = '説明"\\n'.repeat(1200);
+  const texts = rows.map((row, i) => ({ ...row, group: i ? row.group : long }));
+  const data = { ...dataset, rows: texts };
+  const record = recordOf(calls);
+  record.result.code = analysisCode([{ area: 'tests', name: 'mean', args: [column('after', texts.filter(({ group }) => group === 'b'))], value: 1 }], { dataset: data, engine: '1', r });
+  record.inputSnapshot = { dataset: data };
+  const { rWithData: code } = await fullCode(record);
+  assert.match(code, /paste0\(\n/);
+  assert.ok(Math.max(...code.split('\n').map((line) => new TextEncoder().encode(line).length)) < 4095);
+  const written = [...code.matchAll(/^ {6}("(?:[^"\\]|\\.)*")/gm)].map(([, text]) => JSON.parse(text)).join('');
+  assert.equal(written, long);
+});
+
+test('a statistic keeps its name after one without a value', () => {
+  assert.match(appValues({ pValue: 0.5, statistic: [null, 2.5], statisticName: ['W', 'F'] })[0], /^F = 2\.5, p-value = 0\.5/);
+});

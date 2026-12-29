@@ -25,7 +25,7 @@ export function blandAltmanSpec(Plot, context, { points, lines, labels }) {
       Plot.ruleY(lines.filter(({ mean }) => !mean), { y: 'value', stroke: 'currentColor', strokeDasharray: '5,4', strokeWidth: 1.4 }),
       beside(-7, 'label', 600),
       beside(8, 'text', 400),
-      Plot.dot(points, { x: 'x', y: 'y', r: 3.5, fill: 'currentColor', fillOpacity: 0.4, title: (d) => labels.pair + ' ' + d.index, tip: true }),
+      Plot.dot(points, { x: 'x', y: 'y', r: 3.5, fill: 'currentColor', fillOpacity: 0.4, crowd: true, title: (d) => labels.pair + ' ' + d.index, tip: true }),
     ],
   };
 }

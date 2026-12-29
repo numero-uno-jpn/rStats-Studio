@@ -3,6 +3,7 @@
 import { loadRStats } from '../../services/rstats.js';
 import { asColumn, groupLevels } from '../chart-values.js';
 import { orderedColor, readable } from '../theme-colors.js';
+import { limitsOf } from '../../services/limits.js';
 
 export async function data({ data, xVariable, groupVariable, yVariable, options, t, rt }) {
   if (!xVariable || !groupVariable || xVariable.id === groupVariable.id) throw new Error(t('chartNeedsX'));
@@ -47,7 +48,7 @@ const plain = (value) => (Number.isInteger(value) ? String(value) : Math.abs(val
 export function draw({ Plot, context, data, layers, o }) {
   const { cells, order, groups, diverging, limit } = layers;
   const values = cells.map((cell) => cell.value).filter(Number.isFinite);
-  const [min, max] = [Math.min(...values), Math.max(...values)];
+  const [min, max] = limitsOf(values);
   const size = limit ?? Math.max(Math.abs(min), Math.abs(max), 1e-9);
   const { orderedLow = '#bae2ff', categorical = '#1d4ed8', background = '#ffffff' } = context.colors ?? {};
   // Red below zero, blue above, the background at zero; one hue from light to dark for the rest.

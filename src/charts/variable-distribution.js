@@ -32,7 +32,7 @@ export function normalQqSpec(Plot, context, data) {
     y: { label: data.yLabel, nice: true },
     marks: [
       Plot.line(data.line, { x: 'x', y: 'y', stroke: accent(context), strokeWidth: 1.5 }),
-      Plot.dot(data.points, { x: 'x', y: 'y', fill: numeric(context), r: 2.5, tip: true }),
+      Plot.dot(data.points, { x: 'x', y: 'y', fill: numeric(context), r: 2.5, crowd: true, tip: true }),
     ],
   };
 }
@@ -54,7 +54,7 @@ export function boxPointsSpec(Plot, context, data) {
       Plot.ruleY([0], { x1: box.lower, x2: box.upper, stroke: 'currentColor' }),
       Plot.rect(band, { x1: 'x1', x2: 'x2', y1: -0.7, y2: 0.7, fill: numeric(context), fillOpacity: 0.15, stroke: numeric(context) }),
       Plot.ruleX([box.median], { y1: -0.7, y2: 0.7, stroke: 'currentColor', strokeWidth: 2 }),
-      Plot.dot(data.points, { x: 'value', y: (d) => d.offset * 0.6, r: 2, fill: numeric(context), fillOpacity: 0.7, tip: true }),
+      Plot.dot(data.points, { x: 'value', y: (d) => d.offset * 0.6, r: 2, fill: numeric(context), fillOpacity: 0.7, crowd: true, tip: true }),
       Plot.dot(data.outliers.map((value) => ({ value })), { x: 'value', y: 0, r: 3.5, stroke: accent(context), strokeWidth: 1.5 }),
       ...meanSd.flatMap((item) => [
         Plot.ruleY([1.15], { x1: item.x1, x2: item.x2, stroke: accent(context), strokeWidth: 1.5 }),

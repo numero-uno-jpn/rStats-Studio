@@ -5,10 +5,12 @@
 // dnorm / pnorm); for categories the counts. Plot data come from rStats.js /plot.
 import { computed, ref, watch } from 'vue';
 import PlotChart from './PlotChart.vue';
+import { usePointNote } from '../composables/usePointDrawing.js';
 import { boxPointsSpec, categoryCountsSpec, ecdfNormalSpec, histogramNormalSpec, normalQqSpec } from '../charts/variable-distribution.js';
 import { variableInspectorMessages } from '../i18n/app-copy.js';
 import { createTranslator } from '../i18n/messages.js';
 import { loadRStats, loadRStatsPlot } from '../services/rstats.js';
+import { limitsOf } from '../services/limits.js';
 import { orderedPosition } from '../services/frequencies.js';
 
 const props = defineProps({
@@ -45,8 +47,7 @@ async function refresh() {
     const bars = breaks ? plot.histPlotData(numbers, { breaks }).layers.bars : standard;
     const mean = api.core.mean(numbers);
     const sd = api.core.sd(numbers);
-    const low = Math.min(bars[0].x0, ...numbers);
-    const high = Math.max(bars.at(-1).x1, ...numbers);
+    const [low, high] = limitsOf([bars[0].x0, bars.at(-1).x1], numbers);
     const grid = Array.from({ length: 101 }, (_, index) => low + ((high - low) * index) / 100);
     const width = bars[0].x1 - bars[0].x0;
     const normalOk = Number.isFinite(sd) && sd > 0;
@@ -70,6 +71,7 @@ async function refresh() {
 }
 watch(() => [props.values, props.continuous, bins.value], refresh, { immediate: true });
 
+const pointNote = usePointNote();
 const histogramSpec = computed(() => {
   const data = { bars: plots.value.bars, normal: compareNormal.value ? plots.value.histNormal : null, xLabel: props.label, yLabel: t.value('count') };
   return (Plot, context) => histogramNormalSpec(Plot, context, data);
@@ -127,6 +129,7 @@ const histogramTable = computed(() => ({
           <PlotChart :paper="false" :spec="ecdfSpec" :title="copy.ecdf" :summary="compareNormal ? copy.normalCdfNote : ''" :height="240" :locale="locale" host-class="variable-chart-ecdf" filename="ecdf" />
         </figure>
       </div>
+      <p v-if="pointNote" class="form-hint">{{ pointNote }}</p>
     </template>
     <figure v-else-if="frequencies?.length" class="variable-distribution-chart"><figcaption>{{ copy.counts }}</figcaption>
     <PlotChart :paper="false" :spec="countsSpec" :title="copy.counts" :height="240" :locale="locale" host-class="variable-chart-counts" filename="counts" />

@@ -166,3 +166,8 @@ test('the row filter goes with the data put together for an export', () => {
   const filtered = { ...dataset, rowFilter: { expression: 'group == "A"' } };
   assert.deepEqual(createAnalysisExport(record({ inputRevision: 4, resultRevision: 4 }), filtered).inputSnapshot.dataset.rowFilter, { expression: 'group == "A"' });
 });
+
+test('the open end of an interval is not lost in the file', async () => {
+  const { analysisExportText } = await import('../src/services/analysis-export.js');
+  assert.deepEqual(JSON.parse(analysisExportText({ analysis: { result: { confInt: [1.5, Infinity], low: -Infinity, none: NaN, missing: null } } })).analysis.result, { confInt: [1.5, 'Infinity'], low: '-Infinity', none: 'NaN', missing: null });
+});

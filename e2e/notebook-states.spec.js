@@ -218,6 +218,7 @@ test('a card calculated by an earlier version says so and offers a rerun', async
   });
   await page.reload();
   await page.locator('input.work-menu-file').setInputFiles({ name: 'earlier.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(project)) });
+  await page.locator('.app-dialog').getByRole('button', { name: 'Open', exact: true }).click(); // replaces unsaved work
   await selectAnalysis(page, 'descriptives');
   await page.locator('#research-notebook .notebook-block-open').first().click();
   const band = page.locator('.card-status-band');

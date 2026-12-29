@@ -4,6 +4,7 @@
 import { withFixedDraws } from '../../generated/run.js';
 import { loadRStatsArea } from '../../services/rstats.js';
 import { orderedLevels } from '../../services/data-definitions.js';
+import { limitsOf } from '../../services/limits.js';
 import { plainText } from '../../services/formula-words.js';
 import { addedColumns, covariateColumns, covariateName, isAmount, isCertain, termsOf, usablePlaces } from '../../services/propensity.js';
 
@@ -37,8 +38,9 @@ function checkCovariates(rows, treat, covariates) {
     const cells = rows.map((row) => (isAmount(variable) ? Number(row[variable.name]) : String(row[variable.name])));
     const [control, treated] = [0, 1].map((group) => new Set(cells.filter((_, i) => treat[i] === group)));
     if (new Set(cells).size < 2) throw new DesignProblem('constant', { name: nameOf(variable) });
+    const [ofControl, ofTreated] = [control, treated].map((values) => limitsOf(values));
     const apart = isAmount(variable)
-      ? Math.max(...control) < Math.min(...treated) || Math.max(...treated) < Math.min(...control)
+      ? ofControl[1] < ofTreated[0] || ofTreated[1] < ofControl[0]
       : ![...control].some((level) => treated.has(level));
     if (apart) throw new DesignProblem('apart', { name: nameOf(variable) });
     if (!isAmount(variable)) for (const level of new Set(cells)) if (control.has(level) !== treated.has(level)) oneSided.push(`${nameOf(variable)}: ${level}`);
@@ -111,7 +113,7 @@ export async function propensityDesign({ rows: all, treatment, levels, covariate
     const own = adjusted.summary?.[group ? 'treated' : 'control'];
     return {
       level: levels[group], n: members.length, kept: members.filter((i) => weights[i] > 0).length,
-      ...(scores.length ? { scores: [Math.min(...scores), Math.max(...scores)], below: scores.filter((score) => score < 0.1).length, above: scores.filter((score) => score > 0.9).length } : {}),
+      ...(scores.length ? { scores: limitsOf(scores), below: scores.filter((score) => score < 0.1).length, above: scores.filter((score) => score > 0.9).length } : {}),
       ...(own ? { weights: { range: own.range, mean: own.mean, cv: own.coefOfVar, ess: own.ess } } : {}),
     };
   });

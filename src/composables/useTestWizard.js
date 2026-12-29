@@ -3,6 +3,7 @@ import { buildAnalysisDataset } from '../services/data-definitions.js';
 import { bindingFor } from '../generated/catalog.js';
 import { exampleFormState } from '../generated/examples.js';
 import { modelSpec, overloadBinding } from '../generated/form-state.js';
+import { categoriesAsked, withCurrentOrders } from '../services/test-wizard/kept-answers.js';
 import { notify } from './useNotifications.js';
 
 /**
@@ -12,10 +13,10 @@ import { notify } from './useNotifications.js';
 export function useTestWizard({ analysisOptionRefs, dataset, navigate, runAndShowResults, updateVariableDefinition }) {
   const testWizardOpen = ref(false);
   // The answers stay while the data have the same columns, so that looking something up does not lose them.
-  const kept = shallowRef({ columns: '', answers: {} });
+  const kept = shallowRef({ columns: '', answers: {}, categories: {} });
   const columns = () => JSON.stringify([dataset.value.id, dataset.value.variables.map((item) => [item.id, item.type])]);
-  const testWizardAnswers = computed(() => (kept.value.columns === columns() ? kept.value.answers : {}));
-  const keep = (answers = {}) => { kept.value = { columns: columns(), answers: toRaw(answers) }; };
+  const testWizardAnswers = computed(() => (kept.value.columns === columns() ? withCurrentOrders(kept.value.answers, kept.value.categories, testWizardData.value) : {}));
+  const keep = (answers = {}) => { kept.value = { columns: columns(), answers: toRaw(answers), categories: categoriesAsked(toRaw(answers), testWizardData.value) }; };
   function closeTestWizard(answers) { keep(answers); testWizardOpen.value = false; }
   // The data as analyses see them; an invalid row filter is reported when the wizard is opened.
   const testWizardData = computed(() => {

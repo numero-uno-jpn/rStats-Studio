@@ -61,10 +61,20 @@ export function latestUndoId() {
   return state.undo[state.undo.length - 1]?.id ?? null;
 }
 
+/** The area of the most recent entry (null when there is none). */
+export function latestUndoDomain() {
+  return state.undo[state.undo.length - 1]?.domain ?? null;
+}
+
 /** Undo one specific entry if it is still the most recent operation (used by "Undo" in toasts). */
 export function undoIfLatest(id) {
-  if (state.undo[state.undo.length - 1]?.id !== id) return false;
-  return Boolean(undo());
+  const entry = state.undo[state.undo.length - 1];
+  if (entry?.id !== id) return false;
+  state.undo.pop();
+  // Where it cannot be reverted any more, the operation before it is not undone in its place.
+  if (domains.get(entry.domain)?.undo(entry) === false) return false;
+  state.redo.push(entry);
+  return true;
 }
 
 /**

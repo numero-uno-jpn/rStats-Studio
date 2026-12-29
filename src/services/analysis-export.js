@@ -87,3 +87,6 @@ export function createAnalysisExport(record, dataset, { exportedAt = new Date().
     inputSnapshot,
   };
 }
+
+/** The file. JSON has no NaN or Infinity (the open end of a confidence interval): they are written as text, as in text-export.js. */
+export const analysisExportText = (bundle) => JSON.stringify(bundle, (_, value) => (typeof value === 'number' && !Number.isFinite(value) ? String(value) : value), 2);

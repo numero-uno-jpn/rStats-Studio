@@ -40,9 +40,11 @@ const answers = ref({ ...props.initial });
 
 const needed = computed(() => (flowOf(answers.value.purpose) ? ['tests', 'descriptive', ...(flowOf(answers.value.purpose).areas ?? [])] : []));
 watch(needed, (names) => {
+  loadError.value = '';
   for (const name of names) {
     if (areas.value[name]) continue;
-    loadRStatsArea(name).then((area) => { areas.value = { ...areas.value, [name]: area }; loadError.value = ''; }).catch((error) => { loadError.value = error.message || String(error); });
+    loadRStatsArea(name).then((area) => { areas.value = { ...areas.value, [name]: area }; })
+      .catch((error) => { if (needed.value.includes(name)) loadError.value = error.message || String(error); });
   }
 }, { immediate: true });
 const ready = computed(() => needed.value.every((name) => areas.value[name]));

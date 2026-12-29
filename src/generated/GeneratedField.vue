@@ -2,7 +2,7 @@
 // One control of a generated form that the user fills in (not a column, the data or a fitted model): a checkbox,
 // a choice, a number, or text read as JSON (arrays, records) or as a string (a union that takes names).
 // The frame is that of the dedicated screens (components/fields/FormField.vue): the help (help.js) is behind the (i).
-import { computed, inject, onBeforeUnmount, ref, watchEffect } from 'vue';
+import { computed, inject, onBeforeUnmount, ref, watch, watchEffect } from 'vue';
 import AnalysisVariablePicker from '../components/AnalysisVariablePicker.vue';
 import FormField from '../components/fields/FormField.vue';
 import { optionText } from '../i18n/options/index.js';
@@ -11,6 +11,7 @@ import { helpOf } from './help.js';
 import { typedExample } from './typed-examples.js';
 import HelpText from './HelpText.vue';
 import { readTyped } from './typed-values.js';
+import { settingsRestored } from '../services/settings-restored.js';
 import { unlessTyping } from '../services/typing.js';
 
 const props = defineProps({
@@ -46,6 +47,9 @@ const numberOf = (text) => (text === '' ? undefined : Number(text));
 // A choice beside which something of the user's own can be written: a value that is none of the choices is that.
 const OWN = '…own';
 const writes = ref(false);
+// Settings brought in from elsewhere (an example, a card): the way of entering follows them.
+const usualWay = () => { fromColumn.value = false; writes.value = false; };
+watch(settingsRestored, usualWay);
 const isOwn = computed(() => Boolean(props.control.free) && (writes.value || (props.value !== undefined && !choices.value.some((choice) => choice.value === props.value))));
 function choose(text) {
   writes.value = text === OWN;
@@ -78,7 +82,7 @@ if (more) {
   watchEffect(() => more.set(key, {
     label: props.control.label,
     changed: JSON.stringify(props.value ?? null) !== JSON.stringify(props.control.defaultValue ?? null),
-    reset: () => emit('update', props.control.defaultValue),
+    reset: () => { usualWay(); emit('update', props.control.defaultValue); },
   }));
   onBeforeUnmount(() => more.remove(key));
 }

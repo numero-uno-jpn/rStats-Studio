@@ -9,7 +9,7 @@ import { generatedPresets } from '../src/generated/examples.js';
 import { entryPointOf, functionMetadata } from '../src/generated/run.js';
 import { analysisPresets, applyPresetColumns, resolvePresetSettings } from '../src/data/analysis-presets.js';
 import { REPORT_CODE_TEXTS } from '../src/i18n/report-code.js';
-import { analysisCode } from '../src/services/analysis-code.js';
+import { analysisCode, hasNumbers } from '../src/services/analysis-code.js';
 import { buildAnalysisDataset } from '../src/services/data-definitions.js';
 import { formulaName } from '../src/services/formula-words.js';
 import { serializeReportHtml } from '../src/services/report-export.js';
@@ -171,4 +171,39 @@ test('two runs at the same time give no code rather than that of each other', as
   const alone = noteCalls();
   mean([5, 6]);
   assert.deepEqual(alone().map(({ name, value }) => [name, value]), [['mean', 5.5]]);
+});
+
+test('values of the data are written as columns: groups of the same size, small groups, and what is made of columns', () => {
+  const sizes = { a: 8, b: 8, c: 3, d: 1 };
+  const rows = Object.entries(sizes).flatMap(([group, n], g) => Array.from({ length: n }, (_, i) => ({ group, score: 20.5 + g * 7 + i * 1.25 + (i % 3), se: 0.1 + g / 10 + i / 50, events: i + 1, size: 40 + g * 10 + i * 3 })));
+  const dataset = { rows, variables: ['group', 'score', 'se', 'events', 'size'].map((name) => ({ id: name, name, type: name === 'group' ? 'text' : 'number' })) };
+  const of = (group) => rows.filter((row) => row.group === group).map((row) => row.score);
+  const all = (name) => rows.map((row) => row[name]);
+  const chosen = new Set(['group', 'score', 'events', 'size']);
+  const { js } = analysisCode([
+    { area: 'tests', name: 'tTest', args: [of('a'), of('b'), { mu: 0 }], value: { a: 1 } },
+    { area: 'tests', name: 'oneway', args: [[of('b'), of('c'), of('d')]], value: { a: 2 } },
+    { area: 'tests', name: 'jonckheereTest', args: [[...of('c'), ...of('a'), ...of('b')]], value: { a: 3 } },
+    { area: 'tests', name: 'rma', args: [all('score'), all('se').map((value) => value * value)], value: { a: 4 } },
+    { area: 'tests', name: 'mean', args: [all('events').map((value, i) => value / rows[i].size)], value: { a: 5 } },
+    { area: 'tests', name: 'sd', args: [all('score').slice(1, 12)], value: { a: 6 } },
+  ], { dataset, chosen });
+  assert.match(js, /tTest\(column\(d1, "score"\), column\(d2, "score"\)/);
+  assert.match(js, /oneway\(\[column\(d2, "score"\), column\(d3, "score"\), column\(d4, "score"\)\]\)/);
+  assert.match(js, /jonckheereTest\(\[\.\.\.column\(d3, "score"\), \.\.\.column\(d1, "score"\), \.\.\.column\(d2, "score"\)\]\)/);
+  assert.match(js, /column\(data, "se"\)\.map\(\(value\) => value \* value\)/);
+  assert.match(js, /row\["events"\] \/ row\["size"\]/);
+  assert.match(js, /column\(data, "score"\)\.slice\(1, 12\)/);
+  assert.doesNotMatch(js.replace(/^\/\/.*$/m, ''), /\d\.\d/, 'no value of the data');
+});
+
+test('a report does not say that the data are not in it when its code has some of their values', () => {
+  const listed = 'const data = JSON.parse(x);\nconst result1 = tTest(column(d1, "Age"), [51, 46.5, 39, 48, 57, 52]);';
+  assert.equal(hasNumbers(listed), true);
+  assert.equal(hasNumbers('t.test(d1$Age, c(51, 46.5, 39,\n  48, NA, 52))'), true);
+  assert.equal(hasNumbers('quantile(column(d1, "Age"), [0.25, 0.75]); chisqTest([[12, 5], [3, 9]])'), false);
+  const html = (js) => serializeReportHtml({ title: 'R', sections: [{ id: 'a', included: true, includeCode: true, snapshot: { section: 'groups', title: 'T', code: { js }, result: {} } }] }, 'en');
+  const [some, none] = [html(listed), html('const data = JSON.parse(x);')];
+  assert.ok(some.includes('written in this code') && !some.includes('not in this report'));
+  assert.ok(none.includes('not in this report') && !none.includes('written in this code'));
 });

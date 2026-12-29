@@ -10,6 +10,7 @@ import InfoTip from './InfoTip.vue';
 import SortableList from './SortableList.vue';
 import { moveItem } from '../services/sortable.js';
 import { getInterfaceHelp } from '../i18n/help/interface.js';
+import { readDecimal } from '../services/count-table.js';
 import { hasCategoryOrder, isUserMissing, orderedLevels } from '../services/data-definitions.js';
 
 const MAX_LEVELS = 50;
@@ -73,10 +74,9 @@ watch(() => [props.variable.id, props.variable.missingRange?.low, props.variable
   rangeError.value = false;
 }, { immediate: true });
 function applyRange() {
-  const low = Number(rangeLow.value);
-  const high = Number(rangeHigh.value);
-  if (String(rangeLow.value).trim() === '' || String(rangeHigh.value).trim() === ''
-    || !Number.isFinite(low) || !Number.isFinite(high) || low > high) {
+  const low = readDecimal(rangeLow.value, props.locale);
+  const high = readDecimal(rangeHigh.value, props.locale);
+  if (low === '' || high === '' || !Number.isFinite(low) || !Number.isFinite(high) || low > high) {
     rangeError.value = true;
     return;
   }
@@ -167,8 +167,9 @@ function removeLevel(level) {
             </span>
           </template>
         </SortableList>
-        <div><button v-if="variable.levels?.length" type="button" class="ui-button ui-button--text ui-button--dense level-order-reset" @click="setLevels([])">{{ copy.resetLevels }}</button></div>
       </template>
+      <!-- Also where there are too many to list: the order set before still counts. -->
+      <div v-if="variable.levels?.length"><button type="button" class="ui-button ui-button--text ui-button--dense level-order-reset" @click="setLevels([])">{{ copy.resetLevels }}</button></div>
     </section>
   </div>
 </template>

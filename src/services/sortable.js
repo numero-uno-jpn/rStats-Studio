@@ -8,6 +8,12 @@ export function moveItem(list, from, to) {
   return next;
 }
 
+/** The same in a list of ids of which only some are shown (`shown`, in the order of the list): the others keep their places. */
+export function moveShown(ids, shown, from, to) {
+  const moved = moveItem(shown, from, to);
+  return ids.map((id) => (shown.includes(id) ? moved.shift() : id));
+}
+
 const middle = (rect, orientation) => (orientation === 'horizontal' ? (rect.left + rect.right) / 2 : (rect.top + rect.bottom) / 2);
 
 /**

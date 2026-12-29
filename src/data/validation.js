@@ -3,6 +3,9 @@ import { isUserMissing } from '../services/data-definitions.js';
 const validTypes = new Set(['number', 'integer', 'factor', 'text']);
 const validRoles = new Set(['id', 'nominal', 'ordinal', 'continuous']);
 
+// An end left empty is no number (Number(null) is 0).
+const isEnd = (end) => end !== null && String(end).trim() !== '' && Number.isFinite(Number(end));
+
 /** allowEmpty: no data are open (data/empty.js), which a project can be saved with. */
 export function validateDataset(dataset, { allowEmpty = false } = {}) {
   const errors = [];
@@ -21,7 +24,7 @@ export function validateDataset(dataset, { allowEmpty = false } = {}) {
     if (variable.role === 'continuous' && !['number', 'integer'].includes(variable.type)) errors.push('Continuous variables must use a numeric data type: ' + variable.name + '.');
     // Data definitions (services/data-definitions.js).
     if (variable.missingCodes !== undefined && (!Array.isArray(variable.missingCodes) || variable.missingCodes.some((code) => typeof code !== 'string'))) errors.push('Missing codes must be a list of text values: ' + variable.name + '.');
-    if (variable.missingRange !== undefined && variable.missingRange !== null && !(Number.isFinite(Number(variable.missingRange.low)) && Number.isFinite(Number(variable.missingRange.high)) && Number(variable.missingRange.low) <= Number(variable.missingRange.high))) errors.push('Missing range must have numeric low <= high: ' + variable.name + '.');
+    if (variable.missingRange !== undefined && variable.missingRange !== null && !(isEnd(variable.missingRange.low) && isEnd(variable.missingRange.high) && Number(variable.missingRange.low) <= Number(variable.missingRange.high))) errors.push('Missing range must have numeric low <= high: ' + variable.name + '.');
     if (variable.levels !== undefined && (!Array.isArray(variable.levels) || new Set(variable.levels.map(String)).size !== variable.levels.length)) errors.push('Levels must be a list of distinct values: ' + variable.name + '.');
     if (variable.excluded !== undefined && typeof variable.excluded !== 'boolean') errors.push('Excluded must be true or false: ' + variable.name + '.');
     variableIds.add(variable.id);

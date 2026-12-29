@@ -168,10 +168,16 @@ export function useWorkSession(ctx) {
       scheduleAutosave();
     }
   }
-  const loadWork = (meta, options) => whileOpening(() => loadWorkNow(meta, options));
+  // Of works and files chosen one after another, the last one counts, whichever is read first.
+  let request = 0;
+  function loadWork(meta, options) {
+    const mine = ++request;
+    return whileOpening(() => loadWorkNow(meta, { ...options, isLast: () => mine === request }));
+  }
   // The list entry is read again with the contents: another tab may have saved the work since the list was shown.
-  async function loadWorkNow({ id }, { quiet = false } = {}) {
+  async function loadWorkNow({ id }, { quiet = false, isLast }) {
     const { meta, project: saved } = await getWork(id);
+    if (!isLast()) return false;
     const project = parseProjectSnapshot(saved);
     loading = true;
     try {
@@ -183,20 +189,21 @@ export function useWorkSession(ctx) {
     setWork({ id: meta.id, name: meta.name, time: meta.savedAt, auto: Boolean(meta.autosave) });
     dirty.value = false;
     if (!quiet) notify(fill(copy.value.resumed, { name: meta.name }), { tone: 'success' });
+    return true;
   }
 
+  /** Whether the work may be replaced by `name`: asked only when it has changes that are saved nowhere. */
+  const mayReplace = async (name) => !dirty.value || confirmDialog({
+    title: copy.value.confirmReplaceTitle,
+    message: fill(copy.value.confirmReplace, { name }),
+    confirmLabel: copy.value.open,
+    cancelLabel: t('cancel'),
+  });
+
   async function resumeWork(meta) {
-    if (dirty.value) {
-      const replace = await confirmDialog({
-        title: copy.value.confirmReplaceTitle,
-        message: fill(copy.value.confirmReplace, { name: meta.name }),
-        confirmLabel: copy.value.open,
-        cancelLabel: t('cancel'),
-      });
-      if (!replace) return false;
-    }
+    if (!(await mayReplace(meta.name))) return false;
     try {
-      await loadWork(meta);
+      if (!(await loadWork(meta))) return false;
       resumeOpen.value = false;
       return true;
     } catch (error) {
@@ -270,12 +277,16 @@ export function useWorkSession(ctx) {
   // A project file: written → the work is saved (in that file).
   function markExported() { dirty.value = false; }
   // A project file opened: a new work, not yet saved in this browser (the file holds it).
-  const startFromFile = (load) => whileOpening(() => startFromFileNow(load));
-  async function startFromFileNow(load) {
+  // `read` gives { name, load } or null; the work is replaced only by load(), after the question about unsaved changes.
+  const startFromFile = (read) => whileOpening(() => startFromFileNow(read));
+  async function startFromFileNow(read) {
+    const mine = ++request;
+    const file = await read();
+    if (!file || mine !== request || !(await mayReplace(file.name))) return false;
     loading = true;
     let loaded = false;
     try {
-      loaded = await load();
+      loaded = file.load();
       await nextTick();
     } finally {
       loading = false;

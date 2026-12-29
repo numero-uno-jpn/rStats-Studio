@@ -2,6 +2,7 @@ import { ref, toRaw } from 'vue';
 import { STUDIO_VERSION } from '../services/rstats.js';
 import { appendDatasetAuditEntry, createDatasetAuditEntry } from '../services/dataset-audit.js';
 import { createProjectSnapshot, parseProjectSnapshot } from '../services/project-file.js';
+import { triggerChartDownload as download } from '../services/chart-export.js';
 import { pruneVersions } from '../services/dataset-versions.js';
 import { normalizeNotebookBlocksOnLoad } from '../services/notebook.js';
 import { textFile } from '../services/text-export.js';
@@ -35,15 +36,7 @@ export function useProjectFiles(ctx) {
   /** Downloads the data as CSV, TSV, JSON or YAML (components/TextExportDialog.vue). */
   function exportTextFile(format, options) {
     const { filename, type, text } = textFile(dataset.value, format, options);
-    const blob = new Blob([text], { type: type + ';charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const anchor = document.createElement('a');
-    anchor.href = url;
-    anchor.download = filename;
-    document.body.append(anchor);
-    anchor.click();
-    anchor.remove();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    download(new Blob([text], { type: type + ';charset=utf-8' }), filename);
   }
 
   // A loaded project brings its own data history and Notebook: the undo timeline restarts from
@@ -70,13 +63,7 @@ export function useProjectFiles(ctx) {
     const errors = validateDataset(dataset.value, { allowEmpty: true });
     if (errors.length) { notify(t('datasetInvalid'), { tone: 'error' }); return false; }
     const project = currentProject();
-    const blob = new Blob([writeYaml(project, { comment: PROJECT_NOTE })], { type: 'application/yaml;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const anchor = document.createElement('a');
-    anchor.href = url;
-    anchor.download = 'rstats-studio-project.yaml';
-    anchor.click();
-    URL.revokeObjectURL(url);
+    download(new Blob([writeYaml(project, { comment: PROJECT_NOTE })], { type: 'application/yaml;charset=utf-8' }), 'rstats-studio-project.yaml');
     return true;
   }
 
@@ -112,23 +99,36 @@ export function useProjectFiles(ctx) {
     analysisStatus.value = 'idle';
   }
 
-  /** A project file chosen by the user; true when it was loaded. */
-  async function importProjectFile(event) {
+  /** A project file chosen by the user, read and checked, with the work left as it is: { name, load }, or null when it cannot be opened. */
+  async function readProjectFile(event) {
     const file = event.target.files?.[0];
     event.target.value = '';
-    if (!file) return false;
+    if (!file) return null;
+    const invalid = () => { notify(t('projectInvalid'), { tone: 'error' }); };
     try {
-      applyProject(parseProjectSnapshot(await readProjectText(await file.text())), { fromFile: true });
-      notify(t('projectLoaded'), { tone: 'success' });
-      return true;
+      const project = parseProjectSnapshot(await readProjectText(await file.text()));
+      if (validateDataset(project.dataset, { allowEmpty: true }).length) { invalid(); return null; }
+      return {
+        name: file.name,
+        load() {
+          try {
+            applyProject(project, { fromFile: true });
+            notify(t('projectLoaded'), { tone: 'success' });
+            return true;
+          } catch {
+            invalid();
+            return false;
+          }
+        },
+      };
     } catch {
-      notify(t('projectInvalid'), { tone: 'error' });
-      return false;
+      invalid();
+      return null;
     }
   }
 
   return {
     reportDrafts, exportTextFile,
-    saveReportDrafts, currentProject, downloadProject, importProjectFile, applyProject,
+    saveReportDrafts, currentProject, downloadProject, readProjectFile, applyProject,
   };
 }

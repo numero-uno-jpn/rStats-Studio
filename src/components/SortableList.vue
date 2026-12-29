@@ -150,7 +150,7 @@ function commit(from, to, refocus) {
   const name = props.itemLabel(props.items[from], from);
   emit('move', from, to);
   announcement.value = L.value('moved', { name, position: to + 1, total: props.items.length });
-  if (refocus) void nextTick(() => list.value?.querySelector(`[data-sortable-handle="${to}"]`)?.focus());
+  if (refocus) void nextTick(() => itemElements()[to]?.querySelector('[data-sortable-handle]')?.focus());
 }
 function onKeydown(event, index) {
   const to = keyMove(event, props.orientation, index, props.items.length);

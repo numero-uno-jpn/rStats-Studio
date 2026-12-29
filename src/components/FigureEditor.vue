@@ -281,17 +281,19 @@ async function withFinished(use) {
 }
 const png = () => ({ scale: printScale(size.width, Number(width.value), dpi.value), maxPixels: MAX_PRINT_PIXELS });
 async function save(kind) {
+  const made = svg.value.innerHTML; // what is changed meanwhile is not in the file
   try {
     const widthMm = Number(width.value);
     const blob = await withFinished((figure) => (kind === 'svg' ? svgBlob(figure, { widthMm }) : svgToPngBlob(figure, { ...png(), widthMm })));
     triggerChartDownload(blob, `${props.filename}-edited.${kind}`);
-    saved = svg.value.innerHTML;
+    saved = made;
   } catch { notify(copy.value.saveFailed, { tone: 'error' }); }
 }
 async function copyImage() {
+  const made = svg.value.innerHTML;
   try {
     await withFinished((figure) => copyPng(figure, png()));
-    saved = svg.value.innerHTML;
+    saved = made;
     notify(copy.value.copied, { tone: 'success' });
   } catch { notify(copy.value.copyFailed, { tone: 'error' }); }
 }

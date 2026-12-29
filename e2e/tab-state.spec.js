@@ -67,3 +67,27 @@ test('a reload keeps the settings of Table 1 of data nobody has changed', async 
   await page.reload();
   await expect(page.locator('.table-one-target-name')).toHaveText(['Outcome score']);
 });
+
+test('Ctrl+Shift+R answered with "cancel" is over: a later reload keeps the state', async ({ page }) => {
+  await page.goto('/');
+  await selectAnalysis(page, 'coxph');
+  await page.waitForTimeout(600);
+  await page.keyboard.press('Control+Shift+R');
+  // The question about unsaved changes, answered with "cancel": the page only sees this event and stays.
+  await page.evaluate(() => { window.dispatchEvent(new Event('beforeunload')); });
+  await page.waitForTimeout(5500);
+  await page.reload();
+  await expect(page.locator('#cox-ties')).toBeAttached();
+});
+
+test('the app starts and keeps its state also where the browser refuses locks', async ({ page }) => {
+  await page.addInitScript(() => { navigator.locks.request = () => Promise.reject(new DOMException('refused', 'SecurityError')); });
+  await page.goto('/');
+  await selectAnalysis(page, 'descriptives');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(blocks(page)).toHaveCount(1);
+  await page.waitForTimeout(1500);
+  page.on('dialog', (dialog) => dialog.accept());
+  await page.reload();
+  await expect(blocks(page)).toHaveCount(1);
+});

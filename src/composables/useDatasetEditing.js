@@ -1,3 +1,4 @@
+import { isReservedName } from '../data/reserved-names.js';
 import { dataFileText } from '../i18n/data-files.js';
 import { defaultNumericRole } from '../services/column-role.js';
 import { computed, ref, toRaw, watch } from 'vue';
@@ -12,8 +13,8 @@ import { columnTitle, isFileName } from '../services/column-title.js';
 import { computeDerived, dependentsOf, fixedVariable, hasLiveColumns, isComputed, isLive, isResultColumn, loadCore, loadedCore, refreshDerived } from '../services/transforms/derived-columns.js';
 import { transformText } from '../i18n/data-transform.js';
 import { notify } from './useNotifications.js';
-import { cardStatusMessages, uiMessages, worksheetEditMessages } from '../i18n/app-copy.js';
-import { latestUndoId, recordUndo, redo, registerUndoDomain, undo, undoIfLatest, updateLatestUndo } from './useUndoHistory.js';
+import { cardStatusMessages, uiMessages, workMessages, worksheetEditMessages } from '../i18n/app-copy.js';
+import { latestUndoDomain, latestUndoId, recordUndo, redo, registerUndoDomain, undo, undoIfLatest, updateLatestUndo } from './useUndoHistory.js';
 
 const fill = (text, values) => text.replace(/\{(\w+)\}/g, (match, key) => values[key] ?? match);
 
@@ -55,7 +56,11 @@ export function useDatasetEditing(ctx) {
     if (!engine) {
       if (!waiting) {
         waiting = true;
-        loadCore().then(() => { waiting = false; commitDatasetChange(dataset.value, { recordHistory: false }); }, () => { waiting = false; });
+        loadCore().then(() => { waiting = false; commitDatasetChange(dataset.value, { recordHistory: false }); }, () => {
+          waiting = false;
+          // The columns made from others still have the values from before this change.
+          notify((workMessages[locale.value] ?? workMessages.en).partMissing, { tone: 'error', timeout: 0 });
+        });
       }
       return next;
     }
@@ -110,10 +115,11 @@ export function useDatasetEditing(ctx) {
     };
     if (recordHistory) {
       const latest = datasetHistory.value.undo[datasetHistory.value.undo.length - 1];
-      // Same rule as recordDatasetChange: a change in the same group within 400 ms extends the last step.
-      const merged = Boolean(historyGroup && latest?.group === historyGroup && timestamp - latest.timestamp <= 400);
+      // Same rule as recordDatasetChange: a change in the same group within 400 ms extends the last step, unless something
+      // else was done in between: each step of the timeline is one step of the data history.
+      const merged = Boolean(historyGroup && latestUndoDomain() === 'dataset' && latest?.group === historyGroup && timestamp - latest.timestamp <= 400);
       datasetHistory.value = recordDatasetChange(datasetHistory.value, toRaw(previous), toRaw(nextDataset), {
-        group: historyGroup, now: timestamp, summary: historySummary,
+        group: historyGroup, now: timestamp, summary: historySummary, ...(merged ? {} : { mergeWindow: -1 }),
       });
       const label = describeDatasetChange({ summary: historySummary });
       if (!merged || !updateLatestUndo((entry) => entry.domain === 'dataset', { label })) {
@@ -265,11 +271,11 @@ export function useDatasetEditing(ctx) {
     const key = event.key.toLowerCase();
     if (key !== 'z' && key !== 'y') return;
     const target = event.target;
-    const inWorksheet = Boolean(worksheetRef.value?.$el?.contains(target));
     const editingText = target?.isContentEditable
       || target?.matches?.('input, textarea, select, [contenteditable="true"]');
-    // Text being typed, also in a cell, is undone by the browser.
-    if (editingText && (!inWorksheet || target.closest('td.editor'))) return;
+    // Text being typed (a cell, the search above the grid) is undone by the browser. While cells are selected,
+    // the grid keeps the keyboard in a hidden field of its own.
+    if (editingText && !target.matches('.jss_textarea')) return;
     event.preventDefault();
     if (key === 'y' || (key === 'z' && event.shiftKey)) redo();
     else undo();
@@ -324,7 +330,7 @@ export function useDatasetEditing(ctx) {
 
   // ---------- columns made from others (services/transforms/) ----------
   function nameProblem(name, exceptId = null) {
-    if (!name || name === '__rowId') return t('reservedName');
+    if (!name || isReservedName(name)) return t('reservedName');
     // Nor the name another column is shown with.
     const { variables } = dataset.value;
     return variables.some((item) => item.id !== exceptId && (item.name === name || columnTitle(item, variables) === name)) ? t('duplicateName') : '';

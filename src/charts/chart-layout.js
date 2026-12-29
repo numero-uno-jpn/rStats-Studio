@@ -1,6 +1,8 @@
 // Where the chart builder places the points of a box plot across their box (drawing only: no statistics). The
 // offsets are fixed by the order of the values, so the same data always give the same figure (no random jitter).
 
+import { limitsOf } from '../services/limits.js';
+
 const GOLDEN = 0.6180339887498949;
 
 /** Offsets in [-width, width] for n points, spread evenly by the golden-ratio sequence. */
@@ -15,8 +17,8 @@ export function jitterOffsets(n, width) {
 export function beeswarmOffsets(values, width, bins = 16) {
   const finite = values.filter(Number.isFinite);
   if (!finite.length) return values.map(() => 0);
-  const min = Math.min(...finite);
-  const size = (Math.max(...finite) - min) / bins || 1;
+  const [min, max] = limitsOf(finite);
+  const size = (max - min) / bins || 1;
   const band = values.map((value) => (Number.isFinite(value) ? Math.floor((value - min) / size) : null));
   const counts = new Map();
   for (const key of band) if (key !== null) counts.set(key, (counts.get(key) ?? 0) + 1);
@@ -42,8 +44,7 @@ export function histogramBreaks(values, { breaks, binCount, binWidth, binStart }
   if (breaks !== 'width') return breaks;
   const finite = values.filter(Number.isFinite);
   if (!(binWidth > 0) || !finite.length) return 'Sturges';
-  const min = Math.min(...finite);
-  const max = Math.max(...finite);
+  const [min, max] = limitsOf(finite);
   const start = Number.isFinite(binStart) && binStart <= min ? binStart : Math.floor(min / binWidth) * binWidth;
   const edges = [start];
   while (edges[edges.length - 1] < max && edges.length <= 1000) edges.push(Number((edges[edges.length - 1] + binWidth).toPrecision(12)));

@@ -40,6 +40,8 @@ function timeOfDay(text) {
   if (minute > 59 || second >= 60 || hour > (half ? 12 : 23)) return null;
   if (half) hour = (hour % 12) + (['午後', 'PM'].includes(half) ? 12 : 0);
   const zone = /^([+-])(\d{2}):?(\d{2})$/.exec(match[6] ?? '');
+  // The clocks of the world are at most 14 hours from UTC.
+  if (zone && (Number(zone[3]) > 59 || Number(zone[2]) * 60 + Number(zone[3]) > 14 * 60)) return null;
   const offset = zone ? (zone[1] === '-' ? -1 : 1) * (Number(zone[2]) * 60 + Number(zone[3])) : 0;
   return ((hour * 60 + minute - offset) * 60 + second) * 1000;
 }
@@ -117,4 +119,13 @@ export function dayMonthOrder(values) {
     if (Number(match[2]) > 12) return { order: 'mdy' };
   }
   return found;
+}
+
+/**
+ * How to read the dates of a column in a chart: { format, assumed }. With 'auto' the other values of the column tell whether
+ * the day or the month comes first; where they do not, the day does, and `assumed` is true.
+ */
+export function columnFormat(values, format) {
+  const found = format === 'auto' ? dayMonthOrder(values) : null;
+  return { format: found ? found.order ?? 'dmy' : format, assumed: Boolean(found && !found.order) };
 }

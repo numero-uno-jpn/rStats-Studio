@@ -4,7 +4,7 @@ import { directAxes, directNames, directText } from '../i18n/direct-entry.js';
 import { TESTS_OF_KIND, contingencyProblem } from '../services/contingency.js';
 import { SUMMARY_COLUMNS, activeSize, changeKind, countsOf, emptyTable, familyOf, isOneProportion, isSummaryKind, readsTypedTable, sectionOfKind, tableNames, tableProblem } from '../services/count-table.js';
 import { summaryHint } from '../services/summary-table.js';
-import { notify } from './useNotifications.js';
+import { dismissToast, notify } from './useNotifications.js';
 
 const DELAY_MS = 300;
 
@@ -63,10 +63,17 @@ export function useDirectEntry(ctx) {
     if (section.value !== sectionOfKind(next)) open(sectionOfKind(next));
     return true;
   }
+  // "Undo" brings back all there was: it is offered only until something is changed again.
+  let stopOffer = () => {};
+  function offerUndo(message, handler, options = {}) {
+    stopOffer();
+    const id = notify(message, { ...options, action: { label: D.value('undo'), handler: () => { stopOffer(); handler(); } } });
+    stopOffer = watch([directTable, ...Object.values(settingsOf).flatMap((refs) => Object.values(refs))], () => { stopOffer(); dismissToast(id); });
+  }
   function clear() {
     const before = toRaw(directTable.value);
     setTable({ ...emptyTable(before.kind), groups: before.groups });
-    notify(D.value('cleared'), { action: { label: D.value('undo'), handler: () => setTable(before) } });
+    offerUndo(D.value('cleared'), () => setTable(before));
   }
 
   // Back to "Data" is back to what was there before; `stay`: to this analysis with the columns of the data.
@@ -116,10 +123,10 @@ export function useDirectEntry(ctx) {
     for (const name of Object.keys(used)) refs[name].value = example.settings[name] ?? analysisOptionDefaults[name];
     putTable(directExampleTable(example, locale.value));
     fitTest();
-    notify(D.value('exampleLoaded'), { tone: 'success', action: { label: D.value('undo'), handler: () => {
+    offerUndo(D.value('exampleLoaded'), () => {
       for (const [name, value] of Object.entries(old.values)) refs[name].value = value;
       putTable(old.table);
-    } } });
+    }, { tone: 'success' });
   }
   const settings = computed(() => settingsOf[oneProportion.value ? 'oneProportion' : sectionOfKind(kind.value)]);
   const calculated = (record) => record?.section === sectionOfKind(kind.value) && record.options?.contingencySource === 'direct'

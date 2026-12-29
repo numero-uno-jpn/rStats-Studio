@@ -18,7 +18,7 @@ export function quickBars(numbers) {
   for (const value of numbers) {
     if (value < low) low = value;
     if (value > high) high = value;
-    whole &&= Number.isInteger(value);
+    whole &&= Number.isSafeInteger(value); // beyond that they cannot be counted one by one
   }
   const wanted = Math.min(20, Math.ceil(Math.log2(numbers.length)) + 1);
   // Whole numbers: each part holds as many of them as the others, else some bars would be too high.

@@ -26,6 +26,13 @@ export function useDataImport(ctx) {
 
   const importSettingsBusy = ref(false);
 
+  // Only the file asked for last may fill the dialog: reading a large one takes seconds, in which another is chosen or all is cancelled.
+  let request = 0;
+  function newRequest() {
+    importSettingsBusy.value = false;
+    return ++request;
+  }
+
   const importOptionsDirty = computed(() => importOptionsJson.value.trim() !== appliedImportOptionsJson.value.trim());
 
   const importReaderLabels = computed(() => importReaderLabelMessages[locale.value] || {});
@@ -60,17 +67,20 @@ export function useDataImport(ctx) {
       trigger.setAttribute('tabindex', '-1');
       importDialogOpener.value = trigger;
     }
-    await openImport(file);
     event.target.value = '';
+    await openImport(file);
   }
   async function openImport(file, options = {}) {
+    const mine = newRequest();
     importOptionsJson.value = JSON.stringify(options, null, 2);
     appliedImportOptionsJson.value = importOptionsJson.value;
     importSettingsError.value = '';
     try {
       pendingImportFile.value = file;
-      pendingDataset.value = await readData(file, options, { locale: locale.value });
+      const read = await readData(file, options, { locale: locale.value });
+      if (mine === request) pendingDataset.value = read;
     } catch (error) {
+      if (mine !== request) return;
       pendingImportFile.value = null;
       notify(t('importError') + ' ' + (error.reason ? directText(locale.value)(error.reason) : error.message), { tone: 'error' });
     }
@@ -113,19 +123,21 @@ export function useDataImport(ctx) {
 
   async function applyImportSettings() {
     if (!pendingImportFile.value || importSettingsBusy.value) return;
+    const mine = newRequest();
     importSettingsBusy.value = true;
     importSettingsError.value = '';
     try {
       const options = parseImportOptions();
       const preview = await readData(pendingImportFile.value, options, { locale: locale.value });
+      if (mine !== request) return;
       pendingDataset.value = preview;
       const canonical = JSON.stringify(options, null, 2);
       importOptionsJson.value = canonical;
       appliedImportOptionsJson.value = canonical;
     } catch (error) {
-      importSettingsError.value = error.message || String(error);
+      if (mine === request) importSettingsError.value = error.message || String(error);
     } finally {
-      importSettingsBusy.value = false;
+      if (mine === request) importSettingsBusy.value = false;
     }
   }
 
@@ -159,6 +171,7 @@ export function useDataImport(ctx) {
 
   function confirmImport() {
     if (!pendingDataset.value) return;
+    newRequest();
     const imported = pendingDataset.value;
     commitDatasetChange(imported, { auditAction: 'data-import' });
     applyDatasetDefaults(imported);
@@ -171,6 +184,7 @@ export function useDataImport(ctx) {
   }
 
   function cancelImport() {
+    newRequest();
     pendingDataset.value = null;
     pendingImportFile.value = null;
     importOptionsJson.value = '{}';

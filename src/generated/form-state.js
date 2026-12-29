@@ -336,8 +336,9 @@ export function resolveCall({ definition, overloadMetadata, overload, state, dat
     if (kind === 'form' && takesColumn(control) && stored?.column) {
       // A list of numbers taken from a column: down to its last value, so that a list shorter than the data has no blanks.
       const variable = variableById.get(stored.column);
+      if (!shown.has(control.path)) continue;
       if (!variable) { problems.push({ path: control.path, code: 'columnMissing' }); continue; }
-      if (shown.has(control.path)) notUsed(control.path, [stored.column]);
+      notUsed(control.path, [stored.column]);
       columnIds.add(stored.column);
       const column = columnValues(stored.column, dataset.rows);
       values[control.path] = column.slice(0, column.findLastIndex((value) => !Number.isNaN(value)) + 1);
@@ -347,9 +348,10 @@ export function resolveCall({ definition, overloadMetadata, overload, state, dat
       const ids = [['names', 'matrix', 'frame'].includes(kind) ? stored?.columns : stored?.column].flat().filter(Boolean);
       // What a form holds that was saved while the field was typed: the number of a column, or its name.
       if ((kind === 'position' && typeof stored === 'number') || (kind === 'name' && typeof stored === 'string' && stored)) values[control.path] = stored;
-      if (!ids.length) continue;
+      // A field that is not shown keeps its columns for later: they are not of this call, also when they are gone.
+      if (!ids.length || !shown.has(control.path)) continue;
       if (ids.some((id) => !variableById.has(id))) { problems.push({ path: control.path, code: 'columnMissing' }); continue; }
-      if (shown.has(control.path)) notUsed(control.path, ids);
+      notUsed(control.path, ids);
       ids.forEach((id) => columnIds.add(id));
       if (kind === 'frame') {
         // Not the treatment itself among the covariates.

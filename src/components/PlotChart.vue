@@ -7,12 +7,15 @@ import { computed, defineAsyncComponent, inject, nextTick, onBeforeUnmount, onMo
 import { autoUpdate, computePosition, flip, offset, shift } from '@floating-ui/dom';
 import { chartMenuMessages } from '../i18n/app-copy.js';
 import { fitAxisNames, spaceLines } from '../charts/axis-names.js';
+import { densePlot } from '../charts/dense-dots.js';
 import { paperStyle } from '../charts/paper.js';
 import { lookColors, withLook } from '../charts/figure-look.js';
 import { CHART_FONT, readChartColors, readStandardColors } from '../charts/theme-colors.js';
 import { canCopyImage, chartSvg, copyPng, standaloneChartSvg, svgBlob, svgToPngBlob, triggerChartDownload } from '../services/chart-export.js';
 import { notify } from '../composables/useNotifications.js';
 import { figureSaveWords } from '../i18n/figure-save.js';
+import { pointDrawing, pointNoteOf } from '../composables/usePointDrawing.js';
+import { pointDrawingText } from '../i18n/point-drawing.js';
 import FigureSaveDialog from './FigureSaveDialog.vue';
 
 const emit = defineEmits(['brush', 'turn']);
@@ -52,6 +55,11 @@ const id = useId();
 const copy = computed(() => chartMenuMessages[props.locale] || chartMenuMessages.en);
 const fill = (text, values) => text.replace(/\{(\w+)\}/g, (_, key) => values[key] ?? '');
 const host = ref(null);
+// Its points are drawn as an image (charts/dense-dots.js): said below the figure and in its caption.
+const crowded = ref(false);
+const crowdedNote = computed(() => (crowded.value ? pointDrawingText(props.locale).note : ''));
+const setPointNote = pointNoteOf();
+watch(crowdedNote, (text) => setPointNote(id, text));
 const tableOpen = ref(false);
 let plotModule = null;
 let renderVersion = 0;
@@ -71,8 +79,9 @@ const LEGEND_SIDE_WIDTH = 160;
 // Plot's options from the spec, with the theme's colours and font. The spec may also give `legendPosition` ('top',
 // the default, 'bottom' or 'right'), which is not Plot's: the legend Plot puts above the chart is moved here.
 async function plotFor(width, themeColors, height = props.height, saving = false) {
-  const Plot = await loadPlot();
+  const FullPlot = await loadPlot();
   const colors = lookColors(themeColors, look?.value);
+  const Plot = densePlot(FullPlot, { text: colors.text, saving, drawing: pointDrawing.value });
   const { legendPosition = 'top', ...given } = withLook(props.spec(Plot, { width, height, colors, saving, locale: props.locale, look: look?.value }), look?.value);
   const drawn = legendPosition === 'right' ? Math.max(200, width - LEGEND_SIDE_WIDTH) : width;
   const options = props.paper ? fitAxisNames(paperStyle(Plot, given), { width: drawn, height }) : given;
@@ -151,6 +160,14 @@ function attachBrush(chart) {
     event.preventDefault();
   });
   svg.addEventListener('pointermove', (event) => { if (start) draw(at(event)); });
+  // Taken over by the browser, to scroll by touch for example: nothing is chosen.
+  svg.addEventListener('pointercancel', () => {
+    if (!start) return;
+    start = null;
+    rect?.remove();
+    rect = null;
+    emit('brush', null);
+  });
   svg.addEventListener('pointerup', (event) => {
     if (!start) return;
     const end = at(event);
@@ -177,6 +194,7 @@ async function render() {
     lastWidth = target.clientWidth;
     target.replaceChildren(chart);
     attachBrush(chart);
+    crowded.value = Boolean(chart.querySelector('image[data-points]'));
     target.dataset.rendered = 'true';
     delete target.dataset.renderError;
   } catch (error) {
@@ -205,26 +223,28 @@ async function exportSvg(size = props.exportSize) {
   holder.setAttribute('data-theme', 'standard');
   document.body.append(holder);
   holder.append(chart);
-  return { svg: standaloneChartSvg(chart), done: () => holder.remove(), scales };
+  try { return { svg: standaloneChartSvg(chart), done: () => holder.remove(), scales }; } catch (error) { holder.remove(); throw error; }
 }
 
-async function saveSvg() {
-  const { svg, done } = await exportSvg();
-  try { triggerChartDownload(svgBlob(svg), props.filename + '.svg'); } catch { notify(copy.value.saveFailed, { tone: 'error' }); } finally { done(); }
+/** `use` with the figure as it is saved; a failure, of the drawing too, is said with `failure` (a key of the words). */
+async function withExport(use, failure) {
+  let made = null;
+  try {
+    made = await exportSvg();
+    await use(made.svg);
+  } catch { notify(copy.value[failure], { tone: 'error' }); } finally { made?.done(); }
 }
-async function savePng() {
-  const { svg, done } = await exportSvg();
-  try { triggerChartDownload(await svgToPngBlob(svg, { scale: props.exportSize?.scale }), props.filename + '.png'); } catch { notify(copy.value.saveFailed, { tone: 'error' }); } finally { done(); }
-}
-async function copyImage() {
-  const { svg, done } = await exportSvg();
-  try { await copyPng(svg, { scale: props.exportSize?.scale }); notify(copy.value.copied, { tone: 'success' }); } catch { notify(copy.value.copyFailed, { tone: 'error' }); } finally { done(); }
-}
+const saveSvg = () => withExport((svg) => triggerChartDownload(svgBlob(svg), props.filename + '.svg'), 'saveFailed');
+const savePng = () => withExport(async (svg) => triggerChartDownload(await svgToPngBlob(svg, { scale: props.exportSize?.scale }), props.filename + '.png'), 'saveFailed');
+const copyImage = () => withExport(async (svg) => {
+  await copyPng(svg, { scale: props.exportSize?.scale });
+  notify(copy.value.copied, { tone: 'success' });
+}, 'copyFailed');
 
 // The figure at its printed size (FigureSaveDialog.vue).
 const printing = ref(false);
 const drawForPrint = (width, height) => exportSvg({ width, height });
-const startingCaption = computed(() => [/[.。!?]$/.test(props.title) ? props.title : `${props.title}${/^(ja|zh)/.test(props.locale) ? '。' : '.'}`, props.caption].filter(Boolean).join(/^(ja|zh)/.test(props.locale) ? '' : ' '));
+const startingCaption = computed(() => [/[.。!?]$/.test(props.title) ? props.title : `${props.title}${/^(ja|zh)/.test(props.locale) ? '。' : '.'}`, props.caption, crowdedNote.value].filter(Boolean).join(/^(ja|zh)/.test(props.locale) ? '' : ' '));
 // The page takes the focus again only when the modal is gone.
 async function closePrinting() {
   printing.value = false;
@@ -298,7 +318,7 @@ function onMenuKeydown(event, close = closeMenu) {
   else if (event.key === 'Home') { event.preventDefault(); focusItem(0, element); }
   else if (event.key === 'End') { event.preventDefault(); focusItem(-1, element); }
   else if (event.key === 'Escape') { event.preventDefault(); close(); }
-  else if (event.key === 'Tab') close(false);
+  else if (event.key === 'Tab') close(); // from the button on: the browser then moves on to what is next to it
 }
 function choose(item) {
   closeMenu(!['edit', 'print'].includes(item.id));
@@ -383,9 +403,10 @@ onMounted(() => {
   themeObserver = new MutationObserver(scheduleRender);
   themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 });
-watch(() => [props.spec, props.locale, props.height, look?.value], scheduleRender);
+watch(() => [props.spec, props.locale, props.height, look?.value, pointDrawing.value], scheduleRender);
 onBeforeUnmount(() => {
   renderVersion += 1;
+  setPointNote(id, '');
   cancelAnimationFrame(frame);
   resizeObserver?.disconnect();
   themeObserver?.disconnect();

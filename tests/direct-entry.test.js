@@ -139,3 +139,13 @@ test('the words are there in every language and the kinds share out the tests', 
   assert.deepEqual(new Set(Object.values(TESTS_OF_KIND).flat()), new Set(CONTINGENCY_TESTS));
   assert.ok([...TESTS_OF_KIND.paired, ...TESTS_OF_KIND.agreement].every(isPairedTest));
 });
+
+test('one number typed in the language of the screen', async () => {
+  const { readDecimal } = await import('../src/services/count-table.js');
+  for (const locale of ['de', 'fr', 'es', 'pt-BR']) assert.equal(readDecimal('1,5', locale), 1.5, locale);
+  assert.equal(readDecimal('-0,125', 'de'), -0.125);
+  assert.equal(readDecimal('1.5', 'de'), 1.5);
+  assert.equal(readDecimal('1,000', 'en'), 1000);
+  assert.ok(Number.isNaN(readDecimal('1,5', 'ja')));
+  assert.equal(readDecimal(' ', 'de'), '');
+});

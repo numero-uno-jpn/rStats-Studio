@@ -2,7 +2,7 @@
 // that makes the one of interest impossible, cumulative incidence, Gray's test, and Fine–Gray or cause-specific Cox.
 import { orderedLevels } from '../data-definitions.js';
 import { eventLevels } from '../event-coding.js';
-import { quoteColumnName } from '../row-filter.js';
+import { quoteColumnName, quoteText as quoted } from '../row-filter.js';
 import { groupChoices } from '../test-wizard.js';
 import { toAnalysisData } from '../analysisData.js';
 import { T, choice, columnOf, columnsOf, distinct, isBlank, isNumeric, nameOf, unitStep, valuesOf } from './flow.js';
@@ -22,7 +22,6 @@ function drawnTimes(times) {
   const width = times.reduce((high, time) => Math.max(high, time), 0) / DRAWN;
   return times.map((time) => Math.ceil(time / width) * width);
 }
-const quoted = (value) => (value.includes('"') ? `'${value}'` : `"${value}"`);
 
 // The step function of one group: { points, people, events, median }, or null when it cannot be calculated.
 function curveOf(rs, rows, facts) {
@@ -144,10 +143,13 @@ export const survivalFlow = {
     });
     if (!answers.goal) return steps;
 
+    // Nobody is censored: the analysis asks for a value all the same, one that no row has.
+    let nobody = 'censored';
+    for (const used = new Set(valuesOf(dataset, status).map(String)); used.has(nobody);) nobody += '_';
     // The analyses. Every option a screen keeps from before is set, so that none stays behind.
     const base = { cumincTimeVariable: time.id, cumincStatusVariable: status.id, cumincStrataVariable: '', cumincRho: 0, cumincTimes: '' };
     const incidence = (group) => (censor === null
-      ? { section: 'rs:cuminc', key: 'sig-01', example: { columns: { time: time.name, status: status.name, ...(group ? { 'options.group': group.name } : {}) }, values: { 'options.cencode': 'censored' } } }
+      ? { section: 'rs:cuminc', key: 'sig-01', example: { columns: { time: time.name, status: status.name, ...(group ? { 'options.group': group.name } : {}) }, values: { 'options.cencode': nobody } } }
       : { section: 'cuminc', settings: { ...base, cumincGroupVariable: group?.id ?? '', cumincCencode: censor } });
     const survival = (group) => ({ section: 'survival', settings: { survivalTimeVariable: time.id, survivalStatusVariable: status.id, survivalEventValue: event, survivalGroupVariable: group?.id ?? '', survivalFun: 'surv', survivalRho: 0, survivalStartVariable: '', survivalIdVariable: '', survivalWeightsVariable: '' } });
     const { keyFor } = toAnalysisData({ ...dataset, rows: [] });
@@ -247,7 +249,7 @@ export const survivalFlow = {
     if (answers.aim === 'predict' && wordsMissing) return stopMissing();
     const test = answers.aim === 'predict' ? 'fine-gray' : 'cause-specific-cox';
     const chosen = answers.test ?? test;
-    const fineGray = { section: 'rs:crr', key: 'sig-01', example: { columns: { time: time.name, status: status.name, cov1: columns.map((column) => column.name) }, values: { 'options.failcode': event, 'options.cencode': censor ?? 'censored', 'options.names': columns.map((column) => column.name) } } };
+    const fineGray = { section: 'rs:crr', key: 'sig-01', example: { columns: { time: time.name, status: status.name, cov1: columns.map((column) => column.name) }, values: { 'options.failcode': event, 'options.cencode': censor ?? nobody, 'options.names': columns.map((column) => column.name) } } };
     return [...steps, {
       id: 'result', test, reasons: [T(test === 'fine-gray' ? 'survivalReasonFineGray' : 'survivalReasonCause')], lines,
       limits: [T(chosen === 'fine-gray' ? 'survivalLimitFineGray' : 'survivalLimitCause'), ...limits],

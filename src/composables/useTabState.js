@@ -72,13 +72,14 @@ export function useTabState(ctx) {
   }
   async function projectText() {
     const history = toRaw(datasetHistory.value);
-    const steps = history.undo.length + history.redo.length;
+    // Of a step, the larger of its two tables: the data may have been much larger before than they are now.
+    const cellsOf = (table) => (table?.rows?.length ?? 0) * (table?.variables?.length ?? 0);
+    const cells = [...history.undo, ...history.redo].reduce((sum, { before, after }) => sum + Math.max(cellsOf(before), cellsOf(after)), 0);
     const data = toRaw(dataset.value);
     const rows = toRaw(data.rows);
-    const { variables } = data;
     const rest = JSON.stringify({
       dataset: { ...data, rows: undefined }, notebook: writeNumbers(toRaw(analysisHistory.value)), reports: writeNumbers(toRaw(reportDrafts.value)),
-      datasetHistory: steps * rows.length * variables.length <= HISTORY_CELLS ? history : { undo: [], redo: [] },
+      datasetHistory: cells <= HISTORY_CELLS ? history : { undo: [], redo: [] },
       datasetAudit: toRaw(datasetAudit.value), datasetVersions: toRaw(datasetVersions.value),
     });
     // `dataset` comes first: its rows are put in at its beginning.
@@ -199,6 +200,11 @@ export function useTabState(ctx) {
     else if (reloadKey || event.key === 'F5') reloadBegins();
   }
   function onPointerdown() { startOver = false; }
+  // Still here some time after the question was answered (the first timer waits for the answer): it was "cancel", and leaving
+  // later is not starting over.
+  function onBeforeUnload() {
+    if (startOver) setTimeout(() => setTimeout(() => { startOver = false; }, 5000), 0);
+  }
   function onHide() {
     if (startOver) {
       ready = false;
@@ -210,12 +216,14 @@ export function useTabState(ctx) {
   }
   window.addEventListener('keydown', onKeydown, true);
   window.addEventListener('pointerdown', onPointerdown, true);
+  window.addEventListener('beforeunload', onBeforeUnload);
   window.addEventListener('pagehide', onHide);
   // The development server reloads the page by itself after some changes of the code.
   import.meta.hot?.on('vite:beforeFullReload', reloadBegins);
   onBeforeUnmount(() => {
     window.removeEventListener('keydown', onKeydown, true);
     window.removeEventListener('pointerdown', onPointerdown, true);
+    window.removeEventListener('beforeunload', onBeforeUnload);
     window.removeEventListener('pagehide', onHide);
     clearTimeout(viewTimer);
     clearTimeout(projectTimer);

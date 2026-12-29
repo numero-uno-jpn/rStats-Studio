@@ -4,7 +4,7 @@
 import { computed } from 'vue';
 import SortableList from '../components/SortableList.vue';
 import { columnPickerLabel } from '../i18n/column-picker.js';
-import { moveItem } from '../services/sortable.js';
+import { moveShown } from '../services/sortable.js';
 
 const props = defineProps({
   id: { type: String, required: true },
@@ -28,7 +28,7 @@ const toggle = (id) => emit('update:modelValue', props.modelValue.includes(id) ?
     <template v-if="chosen.length > 1">
       <p><strong>{{ L('chosenModels') }}</strong> ({{ L('order.models') }})</p>
       <SortableList :items="chosen" :item-key="(model) => model.id" :item-label="(model) => model.label" :label="L('chosenModels')" :locale="locale" numbered
-        @move="(from, to) => emit('update:modelValue', moveItem(chosen.map((model) => model.id), from, to))">
+        @move="(from, to) => emit('update:modelValue', moveShown(modelValue, chosen.map((model) => model.id), from, to))">
         <template #default="{ item: model }"><span>{{ model.label }}</span></template>
       </SortableList>
     </template>

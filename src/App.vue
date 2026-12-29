@@ -65,6 +65,8 @@ import { createSampleDataset } from './data/sample.js';
 import { createTranslator, supportedLocales } from './i18n/messages.js';
 import { firstLocale } from './i18n/first-locale.js';
 import { useAnalysisOptions } from './composables/useAnalysisOptions.js';
+import { POINT_DRAWINGS, pointDrawing } from './composables/usePointDrawing.js';
+import { pointDrawingText } from './i18n/point-drawing.js';
 import { useTheme } from './composables/useTheme.js';
 import { useProjectFiles } from './composables/useProjectFiles.js';
 import { useAnalysisChoices } from './composables/useAnalysisChoices.js';
@@ -401,6 +403,7 @@ const guideOpen = ref(false);
 const referencesOpen = ref(false);
 const reportButtonLabel = computed(() => reportButtonLabels[locale.value] || 'Create report');
 const notebookCopy = computed(() => notebookCopyMessages[locale.value] || {});
+const pointCopy = computed(() => pointDrawingText(locale.value));
 const themeCopy = computed(() => themeSettingMessages[locale.value] || themeSettingMessages.en);
 const uiCopy = computed(() => uiMessages[locale.value] || uiMessages.en);
 const THIRD_PARTY_LICENSES_URL = import.meta.env.BASE_URL + 'third-party-licenses.txt';
@@ -528,7 +531,7 @@ const {
 });
 const {
   reportDrafts, exportTextFile,
-  saveReportDrafts, currentProject, downloadProject, importProjectFile, applyProject,
+  saveReportDrafts, currentProject, downloadProject, readProjectFile, applyProject,
 } = useProjectFiles({
   analysisError, analysisHistory, analysisResult, analysisStatus, applyDatasetDefaults, dataset, datasetAudit,
   datasetHistory, datasetVersions, dropRuns, locale, t,
@@ -544,7 +547,7 @@ const tabState = useTabState({
 });
 const { workId, dirty: workDirty, savedAt: workSavedAt, autosave: workAutosave, saving: workSaving, resumeOpen, works: savedWorks } = workSession;
 function exportProjectFile() { if (downloadProject()) workSession.markExported(); }
-function openProjectFile(event) { return workSession.startFromFile(() => importProjectFile(event)); }
+function openProjectFile(event) { return workSession.startFromFile(() => readProjectFile(event)); }
 // Automated browsers only (Playwright sets navigator.webdriver): a read-only copy of the work for e2e checks, and a
 // rerun of the open card with its saved settings (the reproducibility checks; the app offers a rerun only after a data change),
 // and the details of the selected column (the app opens them from the column's right-click menu).
@@ -727,11 +730,13 @@ function handleGlobalKeydown(event) {
   }
   // Esc restores the three panes, unless a dialog or a menu takes it.
   if (event.key === 'Escape' && (dataPaneExpanded.value || centrePaneExpanded.value) && !event.defaultPrevented
-    && !document.activeElement?.closest?.('[role="dialog"], [role="menu"], [role="listbox"]') && !document.querySelector('[role="dialog"][aria-modal="true"]')) {
+    && !event.target?.closest?.('dialog, [role="dialog"], [role="menu"], [role="listbox"]') && !document.querySelector('dialog[open], [role="dialog"][aria-modal="true"]')) {
     dataPaneExpanded.value = false;
     centrePaneExpanded.value = false;
     return;
   }
+  // A dialog over the drawers has these keys for itself.
+  if (['Escape', 'Tab'].includes(event.key) && document.querySelector('dialog[open]')) return;
   if (notebookOpen.value && notebookDrawerViewport.value) {
     if (event.key === 'Escape') {
       event.preventDefault();
@@ -776,7 +781,8 @@ function handleGlobalKeydown(event) {
       return;
     }
   }
-  handleDatasetHistoryShortcut(event);
+  // Undo is of the data behind: not while a dialog is over them, except the one that changes a column at once.
+  if (!document.querySelector('dialog[open]:not(.variable-inspector), [role="dialog"][aria-modal="true"]')) handleDatasetHistoryShortcut(event);
 }
 function onVariableSelect(id) { selectedVariableId.value = id; }
 
@@ -864,7 +870,7 @@ const { operationLog } = useOperationLog({
 const { exportBusy, exportResult } = useResultExport({ analysisResult, captureFigures: captureReportFigures, copyResults, dataset, downloadResults, locale, operationLog, printResults, resultLocale, section });
 const { sampleDialogOpen, presetBusy, currentPresets, openSampleDataset, loadPreset, loadChartExample } = useAnalysisPresets({
   analysisError, analysisOptionDefaults: analysisOptionState.analysisOptionDefaults, analysisOptionRefs: analysisOptionState.analysisOptionRefs, analysisResult, analysisStatus, applyDatasetDefaults,
-  builders: { buildCoxFormula, buildGlmFormula }, commitDatasetChange, dataset, locale, runAnalysis, section, t,
+  builders: { buildCoxFormula, buildGlmFormula }, commitDatasetChange, dataset, goQuietly: viewHistory.goQuietly, locale, runAnalysis, section, t,
   onSampleOpened: () => navigate('data'), showChart: (request) => { chartRequest.value = request; },
 });
 // Loaded when it is first opened, with the words of all its questions.
@@ -1227,7 +1233,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
     <section ref="importDialogRef" class="import-dialog" role="dialog" aria-modal="true" aria-labelledby="import-preview-title" aria-describedby="import-preview-description" @keydown="handleImportDialogKeydown">
       <div class="results-heading"><div><span class="eyebrow">{{ t('importData') }}</span><h2 id="import-preview-title">{{ t('importPreview') }}</h2></div><button class="icon-close" :aria-label="t('cancel')" @click="cancelImport"><AppIcon name="close" /></button></div>
       <p id="import-preview-description" class="preview-summary">{{ pendingDataset.name }} · {{ pendingDataset.rows.length }} {{ t('rows') }} · {{ pendingDataset.variables.length }} {{ t('variables') }}</p>
-      <label v-if="pendingDataset.importMetadata?.availableSheets?.length > 1" class="import-sheet-select">{{ t('excelSheet') }} <select :value="pendingDataset.importMetadata.sheet" @change="changeImportSheet($event.target.value)"><option v-for="sheet in pendingDataset.importMetadata.availableSheets" :key="sheet" :value="sheet">{{ sheet }}</option></select></label>
+      <label v-if="pendingDataset.importMetadata?.availableSheets?.length > 1" class="import-sheet-select">{{ t('excelSheet') }} <select :value="pendingDataset.importMetadata.sheet" :disabled="importSettingsBusy" @change="changeImportSheet($event.target.value)"><option v-for="sheet in pendingDataset.importMetadata.availableSheets" :key="sheet" :value="sheet">{{ sheet }}</option></select></label>
       <details class="import-settings">
         <summary>{{ t('importSettings') }}</summary>
         <div v-if="['csv','csv2','tsv','tab','txt'].includes(importFileExtension)" class="import-reader-controls">
@@ -1269,7 +1275,8 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
     <section ref="settingsDialogRef" class="settings-dialog" role="dialog" aria-modal="true" aria-labelledby="settings-dialog-title" aria-describedby="settings-dialog-description">
       <div class="settings-dialog-heading"><div><span class="eyebrow">rStats Studio</span><h2 id="settings-dialog-title">{{ t('settings') }}</h2></div><button type="button" class="icon-close" :aria-label="t('closeSettings')" @click="closeSettings(true)"><AppIcon name="close" /></button></div>
       <p id="settings-dialog-description" class="settings-dialog-description">{{ t('settingsDescription') }}</p>
-      <div class="settings-section"><h3>{{ t('displaySettings') }}</h3><label class="settings-language" for="settings-locale">{{ t('language') }}<select id="settings-locale" :value="locale" @change="setLocale($event.target.value)"><option v-for="item in supportedLocales" :key="item.code" :value="item.code">{{ item.label }}</option></select></label><p class="settings-hint">{{ t('settingsLanguageHint') }}</p><template v-if="theme.selectionEnabled"><label class="settings-language settings-theme" for="settings-theme">{{ themeCopy.label }}<select id="settings-theme" v-model="theme.preference.value"><option v-for="item in ['system', ...theme.themes]" :key="item" :value="item">{{ themeCopy[item] }}</option></select></label><InfoTip :label="interfaceTip('theme').label" :text="interfaceTip('theme').text" /><p class="settings-hint">{{ themeCopy.hint }}</p></template></div>
+      <div class="settings-section"><h3>{{ t('displaySettings') }}</h3><label class="settings-language" for="settings-locale">{{ t('language') }}<select id="settings-locale" :value="locale" @change="setLocale($event.target.value)"><option v-for="item in supportedLocales" :key="item.code" :value="item.code">{{ item.label }}</option></select></label><p class="settings-hint">{{ t('settingsLanguageHint') }}</p><template v-if="theme.selectionEnabled"><label class="settings-language settings-theme" for="settings-theme">{{ themeCopy.label }}<select id="settings-theme" v-model="theme.preference.value"><option v-for="item in ['system', ...theme.themes]" :key="item" :value="item">{{ themeCopy[item] }}</option></select></label><InfoTip :label="interfaceTip('theme').label" :text="interfaceTip('theme').text" /><p class="settings-hint">{{ themeCopy.hint }}</p></template>
+        <label class="settings-language settings-theme" for="settings-points">{{ pointCopy.label }}<select id="settings-points" v-model="pointDrawing" aria-describedby="settings-points-hint"><option v-for="item in POINT_DRAWINGS" :key="item" :value="item">{{ pointCopy[item] }}</option></select></label><p id="settings-points-hint" class="settings-hint">{{ pointCopy.hint }}</p></div>
       <section class="settings-section settings-about"><h3>{{ aboutCopy.title }}</h3>
         <p class="settings-about-beta"><span class="beta-badge">{{ aboutCopy.beta }}</span> {{ aboutCopy.betaNote }}</p>
         <dl class="settings-about-versions"><dt>{{ aboutCopy.studio }}</dt><dd>{{ STUDIO_VERSION }}</dd><dt>{{ aboutCopy.engine }}</dt><dd>{{ RSTATS_ENGINE_NAME }} {{ RSTATS_ENGINE_VERSION }}</dd></dl>

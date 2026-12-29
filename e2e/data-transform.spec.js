@@ -301,3 +301,15 @@ test('a column that cannot be transformed says why, by name', async ({ page }) =
   await dialog.getByRole('radio', { name: /^Yeo–Johnson/ }).check();
   await expect(dialog.getByRole('button', { name: 'Add column' })).toBeEnabled();
 });
+
+test('new values stay when the dialog was last open for another column', async ({ page }) => {
+  await page.goto('/');
+  for (const [column, level] of [['Severity', 'Low'], ['Group', 'Control']]) {
+    const made = await fromMenu(page, column, 'Replace values…');
+    await made.getByLabel(`New value for ${level}`).fill(`${level} 2`);
+    await made.locator('.transform-submit').click();
+    await expect(header(page, `${column}_recoded`)).toBeVisible();
+  }
+  const dialog = await fromMenu(page, 'Severity_recoded', 'Change how it is made…');
+  await expect(dialog.getByLabel('New value for Low')).toHaveValue('Low 2');
+});

@@ -239,13 +239,17 @@ test('Notebook report builder saves and reopens an independent report draft', as
   await expect(dialog).toBeVisible();
   const headerClose = dialog.locator('.report-builder-header').getByRole('button', { name: 'Close' });
   await expect(headerClose).toBeFocused();
+  // Once its figures are there, the report can be saved.
+  await expect(dialog.getByRole('button', { name: 'Save report' })).toBeEnabled({ timeout: 15000 });
   await page.keyboard.press('Shift+Tab');
   await expect(dialog.getByRole('button', { name: 'Save report' })).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(headerClose).toBeFocused();
   await dialog.getByLabel('Report title').fill('Primary outcome report');
+  await dialog.locator('.report-cover summary').click();
   await dialog.getByLabel('Introduction').fill('This report documents the primary outcome analysis.');
   await expect(dialog.locator('.report-section-editor')).toHaveCount(1);
+  await dialog.locator('.report-section-toggle').click();
   await dialog.locator('.report-section-title input').fill('Primary outcome summary');
   await dialog.locator('.report-comment textarea').fill('Review this result in the clinical context.');
   await dialog.getByRole('button', { name: 'Save report' }).click();
@@ -261,7 +265,7 @@ test('Notebook report builder saves and reopens an independent report draft', as
   await restoredNotebook.locator('.notebook-report-button').click();
   await expect(dialog).toBeVisible();
   await expect(dialog.getByLabel('Report title')).toHaveValue('Primary outcome report');
-  await expect(dialog.locator('.report-section-title input')).toHaveValue('Primary outcome summary');
+  await expect(dialog.locator('.report-section-toggle')).toContainText('Primary outcome summary');
 
   await dialog.getByLabel('Report title').fill('Primary outcome report v2');
   await dialog.getByRole('button', { name: 'Save report' }).click();
@@ -877,7 +881,7 @@ test('analysis results preserve native localized rStats.js formatter output', as
   const provenance = page.locator('.analysis-provenance-panel:not(.analysis-report-input-panel)');
   // Per-result details are folded; the versions are in Settings > About.
   await provenance.locator('summary').click();
-  await expect(provenance).not.toContainText('rStats.js 1.51.1');
+  await expect(provenance).not.toContainText('rStats.js 1.52.0');
   await expect(provenance).toContainText('Locale: en');
   await expect(provenance).toContainText('Dataset revision');
   await expect(provenance).toContainText('Run timestamp');
@@ -920,7 +924,7 @@ test('analysis results preserve native localized rStats.js formatter output', as
   const bundle = JSON.parse(await readFile(bundlePath, 'utf8'));
   expect(bundle.exportSchemaVersion).toBe(1);
   expect(bundle.reproducibility.available).toBe(true);
-  expect(bundle.software.engine.version).toBe('1.51.1');
+  expect(bundle.software.engine.version).toBe('1.52.0');
   expect(bundle.inputSnapshot.dataset.rows).toHaveLength(24);
   expect(bundle.inputSnapshot.dataset.variables.map((variable) => variable.id).sort()).toEqual(['group', 'score']);
   expect(Object.keys(bundle.inputSnapshot.dataset.rows[0]).sort()).toEqual(['Group', 'Score', '__rowId'].sort());
@@ -1242,6 +1246,15 @@ test('brush: points chosen by dragging over a scatter plot mark their rows in th
   await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
   await expect(status).toHaveCount(0);
   await expect(page.locator('.worksheet-host tr.worksheet-row-marked')).toHaveCount(0);
+  // A drag the browser takes over (to scroll by touch) leaves no rectangle and chooses nothing.
+  await page.mouse.move(box.x + 60, box.y + 10);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 4 });
+  await expect(plot.locator('.plot-chart-brush')).toHaveCount(1);
+  await plot.dispatchEvent('pointercancel');
+  await expect(plot.locator('.plot-chart-brush')).toHaveCount(0);
+  await page.mouse.up();
+  await expect(status).toHaveCount(0);
 });
 
 test('right-click on a chart: a histogram cell marks as many rows as its count, a bar sets the row filter, a point shows its row', async ({ page }) => {
@@ -2433,6 +2446,26 @@ test('cumulative meta-analysis respects selected study order and displays cumula
 });
 
 
+test('the order of an ARIMA model is that of the card that is shown', async ({ page }) => {
+  await page.goto('/');
+  await selectAnalysis(page, 'arima');
+  await loadExample(page, 'arima-builtin');
+  const model = page.locator('.arima-results dl dd').first();
+  const run = page.getByRole('button', { name: /Run analysis/ });
+  await run.click();
+  await expect(model).toContainText(',1,', { timeout: 20000 });
+  const first = await model.innerText();
+  await page.locator('#arima-seasonal-d').fill('0');
+  await run.click();
+  const cards = page.locator('#research-notebook .notebook-block-open');
+  await expect(cards).toHaveCount(2, { timeout: 20000 });
+  await expect(model).not.toHaveText(first);
+  const second = await model.innerText();
+  const shown = [];
+  for (const i of [0, 1]) { await cards.nth(i).click(); await page.waitForTimeout(500); shown.push(await model.innerText()); }
+  expect(shown.sort()).toEqual([first, second].sort());
+});
+
 test('ARIMA workflow fits a seasonal model and renders forecast intervals', async ({ page }) => {
   await page.goto('/');
   await searchAnalyses(page, 'ARIMA');
@@ -3046,7 +3079,7 @@ test('versioned project export and import preserve the complete dataset and Note
   expect(project.dataset.rows).toHaveLength(24);
   expect(project.dataset.variables.length).toBeGreaterThan(0);
   expect(project.notebook).toHaveLength(1);
-  expect(project.notebook[0].engineVersion).toBe('1.51.1');
+  expect(project.notebook[0].engineVersion).toBe('1.52.0');
   expect(project.notebook[0].inputSnapshot.schemaVersion).toBe(1);
   expect(project.notebook[0].inputSnapshot.dataset.rows).toHaveLength(24);
   expect(project.datasetHistory.redo).toHaveLength(1);
@@ -3057,6 +3090,8 @@ test('versioned project export and import preserve the complete dataset and Note
   await expect(page.locator('.analysis-worksheet-heading')).toContainText('8 Variables');
 
   await page.locator('input.work-menu-file').setInputFiles({ name: 'roundtrip.yaml', mimeType: 'application/yaml', buffer: await readFile(downloadPath) });
+  // The added variable is saved nowhere: opening a file asks first.
+  await page.getByRole('button', { name: 'Open', exact: true }).last().click();
   await expect(page.locator('.analysis-worksheet-heading')).toContainText('24 rows');
   await expect(page.locator('.analysis-worksheet-heading')).toContainText('7 Variables');
   await dataMenu(page, 'Change history');
@@ -4470,12 +4505,13 @@ test('the report builder previews the exported HTML and follows the settings', a
   await page.locator('.notebook-report-button').click();
   const dialog = page.locator('.report-builder-dialog');
   const preview = page.frameLocator('.report-preview-frame');
-  await dialog.locator('.report-cover-fields input').first().fill('Preview check report');
+  await dialog.locator('.report-title-field input').fill('Preview check report');
   await expect(preview.locator('h1')).toHaveText('Preview check report');
   // The calculations in both languages (docs/UI_SPECIFICATION.ja.md §82).
   await expect(preview.getByText('Code (JavaScript)')).toHaveCount(1);
   await expect(preview.getByText('Code (R)')).toHaveCount(1);
   await expect(preview.locator('.dataset-summary')).toHaveCount(1);
+  await dialog.locator('.report-cover summary').click();
   await dialog.getByLabel('Include dataset summary').uncheck();
   await expect(preview.locator('.dataset-summary')).toHaveCount(0);
   // Side by side on a wide screen.
@@ -4495,15 +4531,15 @@ test('report sections are reordered with the handle (Alt+arrows or a drag), with
   await expect(page.locator('.notebook-block')).toHaveCount(2);
   await page.locator('.notebook-report-button').click();
   const dialog = page.locator('.report-builder-dialog');
-  const titles = dialog.locator('.report-section-title input');
+  const titles = dialog.locator('.report-section-name strong');
   await expect(titles).toHaveCount(2);
-  const [first, second] = [await titles.nth(0).inputValue(), await titles.nth(1).inputValue()];
+  const [first, second] = [await titles.nth(0).textContent(), await titles.nth(1).textContent()];
   await expect(dialog.locator('.report-section-editor button[aria-label="Move up"]')).toHaveCount(0);
   await dialog.getByRole('button', { name: first + ': drag to reorder' }).focus();
   await page.keyboard.press('Alt+ArrowDown');
-  await expect(titles.nth(0)).toHaveValue(second);
+  await expect(titles.nth(0)).toHaveText(second);
   await expect(dialog.getByRole('button', { name: first + ': drag to reorder' })).toBeFocused();
   await dialog.locator('.report-section-handle').nth(1).scrollIntoViewIfNeeded();
   await dragHandle(page, dialog.locator('.report-section-handle').nth(1), dialog.locator('.report-section-editor').nth(0));
-  await expect(titles.nth(0)).toHaveValue(first);
+  await expect(titles.nth(0)).toHaveText(first);
 });

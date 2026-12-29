@@ -68,3 +68,34 @@ test('full-width signs work; the sheet shows the file\'s names; a new name goes 
   await input(page).press('Enter');
   await expect(out(page)).toHaveCount(3);
 });
+
+test('in a long sheet the rows left out are greyed also when it is scrolled to the end at once', async ({ page }) => {
+  // The rows made in turns wait until they are let go on: the end is reached before them.
+  await page.addInitScript(() => {
+    const { setTimeout: later } = window;
+    const waiting = [];
+    window.hold = false;
+    window.setTimeout = (run, ms, ...rest) => (window.hold && ms === 0 ? waiting.push(run) && 0 : later(run, ms, ...rest));
+    window.letGo = () => { window.hold = false; waiting.splice(0).forEach((run) => later(run, 0)); };
+  });
+  await load(page);
+  const csv = ['a,b', ...Array.from({ length: 1200 }, (_, i) => `${i % 2},${i}`)].join('\n');
+  await page.locator('input[data-kind="data"]').first().setInputFiles({ name: 'long.csv', mimeType: 'text/csv', buffer: Buffer.from(csv) });
+  await page.locator('.import-dialog').getByRole('button', { name: /取り込|読み込/ }).last().click();
+  await expect(page.locator('.import-dialog')).toHaveCount(0);
+  await input(page).fill('a == 1');
+  await input(page).press('Enter');
+  await expect(out(page).first()).toBeVisible();
+  // The sheet is made anew in the other language.
+  await page.evaluate(() => { document.querySelector('.worksheet-host .jss_worksheet').dataset.old = 'yes'; window.hold = true; });
+  await page.getByRole('button', { name: '設定', exact: true }).first().click();
+  await page.locator('#settings-locale').selectOption('en');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.worksheet-host .jss_worksheet:not([data-old])')).toHaveCount(1);
+  await page.locator('.worksheet-host .jss_content').evaluate((node) => { node.scrollTop = node.scrollHeight; });
+  const last = page.locator('.worksheet-host tr[data-y="1198"]');
+  await expect(last).toHaveCount(1);
+  await page.evaluate(() => window.letGo());
+  await expect(last).toHaveClass(/worksheet-row-out/);
+  await expect(page.locator('.worksheet-host tr[data-y="1199"]')).not.toHaveClass(/worksheet-row-out/);
+});

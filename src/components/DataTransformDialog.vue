@@ -22,6 +22,7 @@ import { isUserMissing, orderedLevels } from '../services/data-definitions.js';
 import { compileRowExpression } from '../services/row-filter.js';
 import { dayMonthOrder, looksLikeDates, readDate } from '../services/transforms/dates.js';
 import { decimalSign } from '../services/transforms/number-text.js';
+import { workMessages } from '../i18n/app-copy.js';
 import { computeDerived, dependentsOf, loadCore } from '../services/transforms/derived-columns.js';
 import { POWER_FUNCTIONS, numberOf, suggestBreaks } from '../services/transforms/operations.js';
 
@@ -40,6 +41,8 @@ const isNumeric = (variable) => ['number', 'integer'].includes(variable?.type);
 const element = ref(null);
 const settings = ref(null);
 const core = shallowRef(null);
+const loadError = ref(false);
+const partMissing = computed(() => (workMessages[props.locale] ?? workMessages.en).partMissing);
 const op = ref('number');
 const chosen = ref(false); // on a narrow screen: the operations first, then the settings
 const draft = reactive({});
@@ -98,7 +101,8 @@ watch(() => props.open, async (open) => {
   if (open) {
     opener = document.activeElement;
     begin();
-    loadCore().then((loaded) => { core.value = loaded; });
+    loadError.value = false;
+    loadCore().then((loaded) => { core.value = loaded; }, () => { loadError.value = true; });
     await nextTick();
     if (!element.value.open) element.value.showModal();
   } else if (element.value?.open) {
@@ -174,7 +178,10 @@ const counts = computed(() => {
   for (const value of sourceValues.value) if (value !== null && value !== undefined && value !== '') found.set(String(value), (found.get(String(value)) ?? 0) + 1);
   return orderedLevels(source.value, sourceValues.value).map((value) => ({ value, count: found.get(value) }));
 });
-watch(() => draft.source, (id, previous) => { if (previous && op.value === 'recode') draft.recode = { ...draft.recode, map: {} }; });
+// The new values are of the column that was chosen before; a map that came with the column (begin) stays.
+watch([() => draft.source, () => draft.recode?.map], ([id, map], [previous, before]) => {
+  if (previous && id !== previous && map === before && op.value === 'recode') draft.recode = { ...draft.recode, map: {} };
+});
 // Numbers stay numbers when every new value is one.
 const recodeNumeric = computed(() => {
   const { map, others, otherValue } = draft.recode;
@@ -388,7 +395,8 @@ function submit() {
           <ExpressionSettings v-else-if="op === 'expression'" v-model="draft.expression" :locale="locale" :variables="choices" :problem="expressionProblem" />
         </div>
         <div class="transform-preview" aria-live="off">
-          <p v-if="!core" class="transform-note">{{ T('loading') }}</p>
+          <p v-if="!core && loadError" class="transform-problem" role="alert">{{ partMissing }}</p>
+          <p v-else-if="!core" class="transform-note">{{ T('loading') }}</p>
           <template v-else>
             <label v-if="several && draft.sources.length > 1" class="transform-field">{{ T('before') }}
               <select class="transform-input" :value="shownId" @change="draft.shownSource = $event.target.value"><option v-for="id in draft.sources" :key="id" :value="id">{{ variableOf(id)?.name }}</option></select></label>

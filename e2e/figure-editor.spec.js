@@ -286,3 +286,21 @@ test('the results written in a figure stay as they are; the names beside them ca
   });
   expect(width).toBeGreaterThan(1990);
 });
+
+test('what is changed while a figure is being saved is not taken as saved', async ({ page }) => {
+  await openEditor(page);
+  // The picture is ready only when it is let go.
+  await page.evaluate(() => {
+    const own = HTMLCanvasElement.prototype.toBlob;
+    HTMLCanvasElement.prototype.toBlob = function toBlob(done, ...rest) { window.letGo = () => own.call(this, done, ...rest); };
+  });
+  const download = page.waitForEvent('download');
+  await page.locator('[data-editor-save="png"]').click();
+  await page.waitForFunction(() => window.letGo);
+  await words(page, 'Control').click();
+  await page.locator('[data-editor-content]').fill('Placebo');
+  await page.evaluate(() => window.letGo());
+  await download;
+  await page.locator('[data-editor-close]').click();
+  await expect(page.locator('.app-dialog[open]')).toBeVisible();
+});

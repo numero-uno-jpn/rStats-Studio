@@ -151,6 +151,44 @@ test('leaving with unsaved changes asks first', async ({ page }) => {
   await expect.poll(() => asked).toBe(true);
 });
 
+test('opening a project file asks before it replaces unsaved changes', async ({ page }) => {
+  await page.goto('/');
+  const project = await page.evaluate(() => {
+    const { manifest, integrity, ...rest } = window.__rStatsStudioTest.project();
+    return { ...rest, dataset: { ...rest.dataset, id: 'other', rows: rest.dataset.rows.slice(0, 10) } };
+  });
+  const open = (content, name = 'other.json') => page.locator('input.work-menu-file').setInputFiles({ name, mimeType: 'application/json', buffer: Buffer.from(content) });
+  const heading = page.locator('.analysis-worksheet-heading');
+  const cards = page.locator('#research-notebook .notebook-block');
+  const question = page.getByRole('dialog', { name: 'Replace the current work?' });
+
+  // Unsaved: cancelled, everything stays, and so does the note that it is not saved.
+  await runDescriptives(page);
+  await open(JSON.stringify(project));
+  await expect(question).toContainText('Opening "other.json" replaces it.');
+  await question.getByRole('button', { name: 'Cancel' }).click();
+  await expect(heading).toContainText('24 rows');
+  await expect(cards).toHaveCount(1);
+  await expect(status(page)).toContainText('Unsaved changes');
+
+  // A file that cannot be opened: no question, only the message.
+  await open('{"format":"rstats-studio-project","schemaVersion":999}', 'broken.json');
+  await expect(page.locator('.app-toast[data-tone="error"]')).toBeVisible();
+  await expect(question).toBeHidden();
+  await expect(cards).toHaveCount(1);
+
+  // The same file again, accepted.
+  await open(JSON.stringify(project));
+  await question.getByRole('button', { name: 'Open', exact: true }).click();
+  await expect(heading).toContainText('10 rows');
+  await expect(cards).toHaveCount(0);
+
+  // Nothing unsaved: opened at once.
+  await open(JSON.stringify({ ...project, dataset: { ...project.dataset, rows: project.dataset.rows.slice(0, 5) } }));
+  await expect(heading).toContainText('5 rows');
+  await expect(question).toBeHidden();
+});
+
 test('a work too large for the browser is explained, with the project file as the way out', async ({ page }) => {
   await page.goto('/');
   await runDescriptives(page);
@@ -213,4 +251,23 @@ test('opening another work while a change is about to be saved: neither work is 
   await workMenu(page, 'Save in this browser');
   await page.waitForTimeout(500);
   expect(await stored()).toEqual([10, 24]);
+});
+
+test('Tab in an open menu goes on from its button', async ({ page }) => {
+  await page.goto('/');
+  for (const selector of ['.work-menu-button', '.data-menu-button']) {
+    const button = page.locator(selector + ':visible').first();
+    await button.waitFor();
+    for (const key of ['Tab', 'Shift+Tab']) {
+      await button.focus();
+      await page.keyboard.press(key);
+      const next = await page.evaluateHandle(() => document.activeElement);
+      await button.focus();
+      await page.keyboard.press('ArrowDown');
+      await expect(page.locator('[role="menuitem"]:focus')).toHaveCount(1);
+      await page.keyboard.press(key);
+      await expect(page.locator('[role="menuitem"]:visible')).toHaveCount(0);
+      expect(await page.evaluate((element) => document.activeElement === element, next), `${selector} ${key}`).toBe(true);
+    }
+  }
 });

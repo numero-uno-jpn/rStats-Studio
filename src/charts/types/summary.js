@@ -3,7 +3,6 @@ import { loadRStats } from '../../services/rstats.js';
 import { chartOptionMessages } from '../../i18n/app-copy.js';
 import { jitterOffsets } from '../chart-layout.js';
 import { asColumn, hasMissing, groupLevels, shaped } from '../chart-values.js';
-import { DENSE_FROM, denseDots } from '../dense-dots.js';
 
 export async function data({ data, xVariable, yVariable, groupVariable, options, t, resultLocale, quietPoints }) {
   let layers;
@@ -72,7 +71,7 @@ export async function data({ data, xVariable, yVariable, groupVariable, options,
   return { layers, xLabel, yLabel, yScaleValues, groupField, targetRows, targetColumns };
 }
 
-export function draw({ P, within, context, data: { dense } = {}, layers, o, r, strokeWidth, opacity, ink, colourField, horizontal }) {
+export function draw({ P, within, context, layers, o, r, strokeWidth, opacity, ink, colourField, horizontal }) {
   let marks = [];
   let xAxis = {};
   const extra = {};
@@ -93,7 +92,7 @@ export function draw({ P, within, context, data: { dense } = {}, layers, o, r, s
       P.line(layers.cells, { x: at, y: 'y', z: 'group', ...line, strokeWidth: strokeWidth + 1 }),
     ] : []),
     ...(o.summaryElement === 'bar' ? [P.rectY(layers.cells, { x1: (d) => at(d) - half, x2: (d) => at(d) + half, y1: 0, y2: 'y', ...colour, fillOpacity: 0.85 * opacity, tip: true }), P.ruleY([0])] : []),
-    ...(o.summaryPoints && layers.points?.length ? [P.dot(layers.points, shaped({ x: (d) => at(d) + d.offset * (k > 1 ? step / 0.4 : 1), y: 'y', r: Math.max(1.5, r - 1), ...(layers.quietPoints ? { fill: 'currentColor' } : colour), fillOpacity: (layers.quietPoints ? 0.22 : 0.35) * opacity, ...(dense && layers.points.length > DENSE_FROM ? { render: denseDots({ text: context.colors?.text, saving: context.saving }) } : {}) }, o.pointShape))] : []),
+    ...(o.summaryPoints && layers.points?.length ? [P.dot(layers.points, shaped({ x: (d) => at(d) + d.offset * (k > 1 ? step / 0.4 : 1), y: 'y', r: Math.max(1.5, r - 1), ...(layers.quietPoints ? { fill: 'currentColor' } : colour), fillOpacity: (layers.quietPoints ? 0.22 : 0.35) * opacity }, o.pointShape))] : []),
     ...(o.summaryElement === 'line' ? [P.line(layers.cells, { x: at, y: 'y', z: 'group', ...line, strokeWidth, strokeOpacity: opacity })] : []),
     ...(withInterval.length ? [
       P.ruleX(withInterval, { x: at, y1: 'lower', y2: 'upper', ...(o.summaryElement === 'bar' ? { stroke: 'currentColor' } : line), strokeWidth }),

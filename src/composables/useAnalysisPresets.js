@@ -21,7 +21,7 @@ import { confirmDialog, notify } from './useNotifications.js';
 export function useAnalysisPresets(ctx) {
   const {
     analysisError, analysisOptionDefaults, analysisOptionRefs, analysisResult, analysisStatus, applyDatasetDefaults, builders,
-    commitDatasetChange, dataset, locale, onSampleOpened, runAnalysis, section, showChart, t,
+    commitDatasetChange, dataset, goQuietly = (id) => { section.value = id; }, locale, onSampleOpened, runAnalysis, section, showChart, t,
   } = ctx;
   const copy = computed(() => sampleDataMessages[locale.value] || sampleDataMessages.en);
   const sampleDialogOpen = ref(false);
@@ -97,6 +97,8 @@ export function useAnalysisPresets(ctx) {
       analysisOptionRefs.generatedForms.value = JSON.parse(JSON.stringify({ ...toRaw(analysisOptionRefs.generatedForms.value), [key]: state }));
     };
     const target = section.value;
+    // The user went to another analysis meanwhile: they stay there, and the example is left.
+    const stillAt = (id) => { if (section.value !== id) throw Object.assign(new Error('The example was left.'), { code: 'left' }); };
     // A model may need the result of another one itself (contrasts of the means of a linear model).
     const makeModels = async (example, depth = 0) => {
       if (depth > 3) throw new Error('The examples of the fitted models refer to each other.');
@@ -107,11 +109,13 @@ export function useAnalysisPresets(ctx) {
           const model = modelPreset(example, path, fn);
           if (!model) throw new Error('No example for the fitted model: ' + fn);
           const state = await formFor(model.generated.binding, model.generated.overload, model.generated.example, await makeModels(model.generated.example, depth + 1));
-          section.value = model.section;
+          stillAt(target);
+          goQuietly(model.section);
           setForm(model.section, state);
           await runAnalysis();
+          stillAt(model.section);
           const card = analysisResult.value?.id;
-          section.value = target;
+          goQuietly(target);
           if (!card) throw new Error(analysisError.value || 'The fitted model could not be made: ' + fn);
           modelCards[path].push(card);
         }
@@ -120,7 +124,9 @@ export function useAnalysisPresets(ctx) {
     };
     const modelCards = await makeModels(preset.generated.example);
     const state = await formFor(preset.generated.binding, preset.generated.overload, preset.generated.example, modelCards);
+    stillAt(target);
     setForm(target, state);
+    settingsRestored.value += 1;
   }
 
   /**
@@ -148,6 +154,7 @@ export function useAnalysisPresets(ctx) {
     try {
       await load();
     } catch (error) {
+      if (error?.code === 'left') return;
       const message = error?.code === 'missing-column'
         ? fillTemplate(copy.value.exampleMissingColumn, { column: error.column })
         : sampleDataErrorMessage(error, locale.value);

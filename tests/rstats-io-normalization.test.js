@@ -101,3 +101,18 @@ test('SPSS user-missing values kept in the data become missing definitions; deli
   assert.deepEqual(variables.find((v)=>v.name==='dose').levels,['low','mid','high']);
   assert.equal('levels' in variables.find((v)=>v.name==='value'),false);
 });
+
+test('a column called __proto__ keeps its values, under another name', async () => {
+  const { readDataFile } = await import('../src/services/rstats-io.js');
+  const { freeName } = await import('../src/services/transforms/reshape.js');
+  for (const [name, text] of [['a.csv', '__proto__,b\n1,2\n3,4\n'], ['a.json', '[{"__proto__":1,"b":2},{"__proto__":3,"b":4}]']]) {
+    const { variables, rows } = await readDataFile(new File([text], name), {}, { locale: 'en' });
+    assert.deepEqual(variables.map((variable) => variable.name), ['source___proto__', 'b'], name);
+    assert.deepEqual(rows.map((row) => [row.source___proto__, row.b]), [[1, 2], [3, 4]], name);
+  }
+  // The names under which a row keeps its own name and what the file said of its cells.
+  const { variables, rows } = await readDataFile(new File(['__importMeta,__sourceRowName\n1,x\n2,y\n'], 'a.csv'), {}, { locale: 'en' });
+  assert.deepEqual(rows.map((row) => variables.map(({ name }) => row[name])), [[1, 'x'], [2, 'y']]);
+  assert.deepEqual(variables.map(({ name }) => name), ['source___importMeta', 'source___sourceRowName']);
+  assert.equal(freeName('__proto__', new Set()), '__proto___2');
+});

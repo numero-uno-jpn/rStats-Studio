@@ -109,3 +109,46 @@ test('another family of the generalized linear model starts with its usual link'
   await link.selectOption('probit');
   await expect(link).toHaveValue('probit');
 });
+
+test('a cross table offers the columns by the rows that are used', async ({ page }) => {
+  await page.goto('/');
+  const csv = 'dose,answer\n0,yes\n1,no\n2,yes\n0,no\n1,yes\n2,no\n';
+  await page.locator('input[data-kind="data"]').first().setInputFiles({ name: 'd.csv', mimeType: 'text/csv', buffer: Buffer.from(csv.replace(/([012]),/g, '$1.5,')) });
+  await page.locator('.import-dialog .button-primary').click();
+  await expect(page.locator('.import-dialog')).toHaveCount(0);
+  await open(page, 'contingency');
+  const offered = async () => {
+    await page.locator('#contingency-row-variable').click();
+    const list = page.locator('#contingency-row-variable-listbox');
+    await expect(list).toBeVisible();
+    const texts = await list.locator('[role="option"]').allTextContents();
+    await page.keyboard.press('Escape');
+    return texts.join('|');
+  };
+  expect(await offered()).not.toContain('dose');
+  await page.locator('#analysis-row-filter-input').fill('dose < 2');
+  await page.locator('#analysis-row-filter-input').press('Enter');
+  await expect(page.locator('.worksheet-host tr.worksheet-row-out')).toHaveCount(2);
+  expect(await offered()).toContain('dose');
+});
+
+test('an example puts back how the transformation is entered', async ({ page }) => {
+  await page.goto('/');
+  await open(page, 'tscv');
+  const load = async () => {
+    await page.getByRole('button', { name: 'Load example' }).click();
+    await page.getByRole('menu', { name: 'Examples for this analysis' }).locator('[data-preset="tscv-builtin"]').click();
+    const question = page.locator('.app-dialog').getByRole('button', { name: 'Open', exact: true });
+    await expect(page.locator('.app-toast[data-tone="success"]').or(question).first()).toBeVisible();
+    if (await question.isVisible()) await question.click();
+    await expect(page.locator('#tscv-initial-window')).toHaveValue('24');
+  };
+  await load();
+  await page.evaluate(() => document.querySelectorAll('details').forEach((node) => { node.open = true; }));
+  const mode = page.locator('#tscv-lambda-mode');
+  await mode.selectOption('number');
+  await expect(page.locator('#tscv-lambda')).toBeVisible();
+  await load();
+  await expect(mode).toHaveValue('none');
+  await expect(page.locator('#tscv-lambda')).toHaveCount(0);
+});

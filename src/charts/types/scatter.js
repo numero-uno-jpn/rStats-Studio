@@ -1,4 +1,5 @@
 // Scatter plot with fits (rStats.js lm, mcreg, lowess), regions (charts/spread.js), size and colour columns.
+import { limitsOf } from '../../services/limits.js';
 import { loadRStats, loadRStatsArea, loadRStatsPlot } from '../../services/rstats.js';
 import { chartKindText } from '../../i18n/chart-kinds.js';
 import { namesOf, shownNumber } from '../chart-names.js';
@@ -86,14 +87,13 @@ export async function data({ data, xVariable, yVariable, groupVariable, sizeVari
         intervals.push(chartKindText(resultLocale)('text.lineIntervals', {
           group: byGroup ? `${group}: ` : '', ...Object.fromEntries([['slope', slope], ['intercept', intercept]].flatMap(([key, { estimate, confInt }]) => [[key, shownNumber(estimate)], [`${key}Low`, shownNumber(confInt[0])], [`${key}High`, shownNumber(confInt[1])]])),
         }));
-        const ends = [Math.min(...xs), Math.max(...xs)];
+        const ends = limitsOf(xs);
         bands.push(...ends.map((x) => ({ x, fit: intercept.estimate + slope.estimate * x, ...(byGroup ? { group } : {}) })));
         continue;
       }
       const fit = rStatsTestModule.lm(xs, ys);
       layers.equations.push({ group: byGroup ? String(group) : '', intercept: fit.coefficients[0], slope: fit.coefficients[1], r2: fit.rSquared });
-      const min = Math.min(...xs);
-      const max = Math.max(...xs);
+      const [min, max] = limitsOf(xs);
       const grid = Array.from({ length: 80 }, (_, i) => min + (max - min) * i / 79);
       const band = rStatsPlotModule.predictionBandData(fit, grid).layers.band;
       bands.push(...band.map((point) => ({ ...point, ...(byGroup ? { group } : {}) })));

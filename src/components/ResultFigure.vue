@@ -9,8 +9,10 @@ import ChartOptionsPanel from './ChartOptionsPanel.vue';
 import { FIGURE_SHAPES } from '../charts/figure-shape.js';
 import { GROUP_LOOK, SINGLE_LOOK, figureDefaults, ownSections } from '../charts/figure-look.js';
 import { createTranslator } from '../i18n/messages.js';
+import { usePointNote } from '../composables/usePointDrawing.js';
 import { useResultFigure, useThemeColors } from '../composables/useResultFigure.js';
 
+const pointNote = usePointNote();
 defineOptions({ inheritAttrs: false });
 const props = defineProps({
   figureId: { type: String, required: true }, // its settings are kept under this name
@@ -51,4 +53,9 @@ defineExpose({ keep });
       </ChartOptionsPanel>
     </template>
   </FigureArea>
+  <p v-if="pointNote" class="figure-point-note">{{ pointNote }}</p>
 </template>
+
+<style scoped>
+.figure-point-note { margin: 6px 0 0; color: var(--theme-text-secondary); font-size: 14px; line-height: 1.6; }
+</style>

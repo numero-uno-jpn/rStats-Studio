@@ -55,7 +55,7 @@ function coefficients(value, names) {
 /** A test: its statistic with the degrees of freedom, the p-value, the estimate and its interval, by the names R has. */
 function test(value) {
   const list = (item) => (item === undefined || item === null ? [] : isList(item) ? Array.from(item) : [item]);
-  const named = (values, names, other) => list(values).filter((item) => typeof item === 'number').map((item, i) => pair(list(names)[i] || `${other}${i ? i + 1 : ''}`, item));
+  const named = (values, names, other) => list(values).flatMap((item, i) => (typeof item === 'number' ? [pair(list(names)[i] || `${other}${i ? i + 1 : ''}`, item)] : []));
   const first = [...named(value.statistic, value.statisticName, 'statistic'), ...named(value.parameter ?? value.df, value.parameterName, 'df'), ...named(value.pValue, null, 'p-value')];
   const estimates = named(value.estimate, value.estimateNames, 'estimate');
   if (isNumbers(value.confInt)) estimates.push(`${isNumber(value.confLevel) ? `${number(value.confLevel * 100)}% ` : ''}CI = ${vector(value.confInt)}`);

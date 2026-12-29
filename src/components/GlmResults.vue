@@ -2,6 +2,7 @@
 import { computed } from 'vue';
 import { createTranslator } from '../i18n/messages.js';
 import ResultFigure from './ResultFigure.vue';
+import { limitsOf } from '../services/limits.js';
 import { COLOURS } from '../charts/figure-look.js';
 import { glmCalibrationSpec, glmResidualSpec } from '../charts/glm.js';
 
@@ -46,7 +47,7 @@ const points = computed(() => (props.fit.fittedValues || []).map((fitted, i) => 
 const calibrationPoints = computed(() => props.calibrationData.map((point) => ({ ...point, row: props.rowNumbers[point.row - 1] })));
 const calibrationChartSpec = computed(() => {
   const values = props.calibrationData.flatMap((point) => [point.x, point.y]).filter(Number.isFinite);
-  const min = Math.min(...values), max = Math.max(...values);
+  const [min, max] = limitsOf(values);
   const reference = min < max ? [{ x: min, y: min }, { x: max, y: max }] : [];
   const data = {
     points: calibrationPoints.value,

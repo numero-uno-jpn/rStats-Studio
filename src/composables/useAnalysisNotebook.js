@@ -1,5 +1,6 @@
 import { computed, nextTick, ref, toRaw, watch } from 'vue';
 import { moveItem } from '../services/sortable.js';
+import { printPage } from './usePrinting.js';
 import { RSTATS_ENGINE_NAME, RSTATS_ENGINE_VERSION, STUDIO_VERSION } from '../services/rstats.js';
 import { analysisModuleFor } from '../analyses/registry.js';
 import { RunCancelled, cancelRuns, isLiveModel, runJob } from '../services/analysis-runner.js';
@@ -14,7 +15,7 @@ import { buildAnalysisDataset } from '../services/data-definitions.js';
 import { parseRowFilter } from '../services/row-filter.js';
 import { followedRowFilters, ownRowFilter, rowFilterProblem, withOwnRows } from '../services/analysis-rows.js';
 import { analysisRowsText } from '../i18n/analysis-rows.js';
-import { createAnalysisExport } from '../services/analysis-export.js';
+import { analysisExportText, createAnalysisExport } from '../services/analysis-export.js';
 import { createAnalysisInputSnapshot } from '../services/analysis-input-snapshot.js';
 import { analysisSignature, classifyCard } from '../services/analysis-signature.js';
 import { handedOn, mayHandOn } from '../analyses/handed-on.js';
@@ -62,6 +63,7 @@ export function useAnalysisNotebook(ctx) {
     pendingNotebookRecalculationIds: [],
     backgroundQueueRunning: false,
     activeBackgroundRecordId: null,
+    queuedRecordId: null, // the card of the queue under way: its models may be the ones being calculated
     foreground: null, // the run under way: { id, section, draft, goesOn, target: the card run again }
   };
   // Runs that go on after the reader went to another analysis: their results go into the log.
@@ -668,7 +670,7 @@ export function useAnalysisNotebook(ctx) {
         analysisResult.value = analysisHistory.value.find((record) => record.id === id) || analysisResult.value;
       }
     }
-    executionState.pendingNotebookRecalculationIds = mergeRecalculationQueue(executionState.pendingNotebookRecalculationIds, [id]);
+    executionState.pendingNotebookRecalculationIds = mergeRecalculationQueue(executionState.pendingNotebookRecalculationIds, [id, executionState.queuedRecordId].filter(Boolean));
     executionState.activeBackgroundRecordId = null;
   }
   function enqueueNotebookRecalculations(ids) {
@@ -687,11 +689,13 @@ export function useAnalysisNotebook(ctx) {
         const block = analysisHistory.value.find((record) => record.id === id);
         if (!block || block.fixed || block.status !== 'stale') continue;
         executionState.activeBackgroundRecordId = id;
+        executionState.queuedRecordId = id;
         try {
           // The models first: a background run in a background run would end this one.
           const models = modelCardIds(block.section, block.options);
           try { if (models.length) await readyModels(models, { path: [id] }); } catch { /* the run says why */ }
-          if (cardOf(id)?.status !== 'stale') continue;
+          // Interrupted meanwhile by a run of the reader: the card waits in the queue again.
+          if (executionState.activeBackgroundRecordId !== id || cardOf(id)?.status !== 'stale') continue;
           await runAnalysis({ targetRecordId: id, background: true });
         } catch (error) {
           const current = analysisHistory.value.find((record) => record.id === id);
@@ -704,6 +708,7 @@ export function useAnalysisNotebook(ctx) {
           }
         } finally {
           if (executionState.activeBackgroundRecordId === id) executionState.activeBackgroundRecordId = null;
+          executionState.queuedRecordId = null;
         }
       }
     } finally {
@@ -928,7 +933,7 @@ export function useAnalysisNotebook(ctx) {
   function downloadResults() {
     if (!analysisResult.value) return;
     const bundle = createAnalysisExport(analysisResult.value, dataset.value);
-    const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: 'application/json;charset=utf-8' });
+    const blob = new Blob([analysisExportText(bundle)], { type: 'application/json;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement('a');
     anchor.href = url;
@@ -939,7 +944,7 @@ export function useAnalysisNotebook(ctx) {
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
   async function copyResults(){if(analysisResult.value)await navigator.clipboard.writeText(analysisResult.value.result.formattedByLocale?.[resultLocale.value] ?? analysisResult.value.result.formatted ?? '');}
-  function printResults(){window.print();}
+  const printResults = printPage;
   return {
     datasetVersions, columnNames, askedKeys: askedSettings,
     analysisResult, analysisHistory, analysisError, analysisErrorDetail, analysisStatus, stale, settingsChanged,

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { applyRowFilter, compileRowFilter, followNames, parseRowFilter, quoteColumnName, RowFilterError } from '../src/services/row-filter.js';
+import { applyRowFilter, compileRowFilter, followNames, parseRowFilter, quoteColumnName, quoteText, RowFilterError } from '../src/services/row-filter.js';
 
 const variables = [
   { name: 'age', type: 'number' },
@@ -67,6 +67,9 @@ test('errors carry a code and the position of the problem', () => {
 });
 
 test('column names are quoted only when needed', () => {
+  for (const text of ['plain', 'say "no"', "it's", `He said "it's fine"`, 'C:\\data', '"C:\\data"']) {
+    assert.equal(applyRowFilter([{ code: text }], variables, 'code == ' + quoteText(text)).rows.length, 1, text);
+  }
   assert.equal(quoteColumnName('age'), 'age');
   assert.equal(quoteColumnName('follow.up'), 'follow.up');
   assert.equal(quoteColumnName('年齢 (歳)'), '`年齢 (歳)`');

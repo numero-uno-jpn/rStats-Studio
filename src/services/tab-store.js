@@ -43,10 +43,10 @@ const lockName = (id) => `${DB_NAME}:${id}`;
 function hold(id) {
   if (!navigator.locks) return Promise.resolve(true);
   return new Promise((resolve) => {
-    void navigator.locks.request(lockName(id), { ifAvailable: true }, (lock) => {
+    navigator.locks.request(lockName(id), { ifAvailable: true }, (lock) => {
       resolve(Boolean(lock));
       return lock ? new Promise(() => {}) : undefined;
-    });
+    }).catch(() => resolve(false)); // refused: a tab of its own, and the app starts
   });
 }
 async function dropLeftovers(db, own) {

@@ -2,11 +2,14 @@
 import AppIcon from './AppIcon.vue';
 import { computed, inject, nextTick, ref, watch } from 'vue';
 import ResultLanguageToggle from './ResultLanguageToggle.vue';
+import ReportSectionItem from './ReportSectionItem.vue';
 import SortableList from './SortableList.vue';
-import { moveItem } from '../services/sortable.js';
 import { reportCodeText } from '../i18n/report-code.js';
-import { downloadReportHtml, serializeReportHtml } from '../services/report-export.js';
-import { reportDataset, reportSection } from '../services/report-section.js';
+import { reportOutlineText } from '../i18n/report-outline.js';
+import { chainRoots } from '../services/record-chains.js';
+import { downloadReportHtml, reportSectionId, serializeReportHtml } from '../services/report-export.js';
+import { commonParts, includeNewest, linkSections, moveChapter, movePart, newestIncluded, orderSections, REPORT_ORDERS, reportOutline, setIncluded, setPart, shownChapters } from '../services/report-outline.js';
+import { figureKey, reportDataset, reportSection } from '../services/report-section.js';
 import { confirmDialog } from '../composables/useNotifications.js';
 
 const props = defineProps({
@@ -19,7 +22,8 @@ const props = defineProps({
   captureFigures: { type: Function, default: null },
 });
 const emit = defineEmits(['close', 'save']);
-const capturingFigures = ref(false);
+const captures = ref(0); // going on
+const capturingFigures = computed(() => captures.value > 0);
 const dialog = ref(null);
 const draft = ref(null);
 const selectedReportId = ref('');
@@ -36,6 +40,7 @@ const labels = {
   'pt-BR': { preview:'Pré-visualização',heading:'Criador de relatório',sectionTitle:'Título da seção',new:'Novo relatório',delete:'Excluir relatório',history:'Histórico de versões',restore:'Restaurar',confirmDelete:'Excluir este relatório e suas versões salvas?',saved:'Relatórios salvos',title:'Título do relatório',subtitle:'Subtítulo',author:'Autor',intro:'Introdução',dataset:'Incluir resumo do conjunto de dados',toc:'Incluir sumário',include:'Incluir esta seção',result:'Resultado da análise',comment:'Comentário e interpretação',options:'Configurações da análise',provenance:'Informações de reprodutibilidade',changed:'A origem foi alterada após a captura',refresh:'Atualizar captura',add:'Adicionar análises atuais do Notebook',save:'Salvar relatório',download:'Baixar HTML para impressão',close:'Fechar',empty:'Ainda não há blocos de análise no Notebook.',plots:'As figuras são salvas com cada seção, como aparecem no aplicativo, ao adicioná-la ou atualizá-la.',resultLanguageNote:'O relatório é escrito no idioma dos resultados. As figuras são capturadas nele quando uma seção é adicionada ou atualizada.' },
 };
 const copy = computed(() => labels[props.locale] || labels.en);
+const codeText = computed(() => reportCodeText(props.locale));
 const t = (key) => copy.value[key] || labels.en[key] || key;
 const savedReports = computed(() => props.reports || []);
 // The report itself (headings, result text) is written in the result language (§29); this dialog keeps the UI's.
@@ -45,10 +50,16 @@ const resultLocale = computed(() => resultLanguage?.resultLocale.value ?? props.
 function clone(value) {
   return JSON.parse(JSON.stringify(value));
 }
+// The sections of these cards, put under the analyses they go on from; `sections`: all those of the report.
+const linkCards = (sections, records) => linkSections(sections, chainRoots(props.blocks, props.dataset.variables), records.map(({ id }) => id));
+const arrange = () => { draft.value.sections = orderSections(draft.value.sections, draft.value.order, props.blocks.map(({ id }) => id)); };
 const makeSection = (record) => reportSection(record, { dataset: props.dataset, locale: props.locale });
 // A new report from the current Notebook blocks, with their figures.
 function startDraft() {
   draft.value = createDraft();
+  linkCards(draft.value.sections, props.blocks);
+  arrange();
+  openId.value = '';
   addFigures(props.blocks);
 }
 const datasetSummary = () => reportDataset(props.dataset);
@@ -70,6 +81,7 @@ function createDraft() {
     dataset: datasetSummary(),
     includeDatasetSummary: true,
     includeToc: true,
+    order: 'record',
     sections: props.blocks.map(makeSection),
   };
 }
@@ -78,29 +90,37 @@ function loadReport(id) {
   if (report) {
     draft.value = clone(report);
     selectedReportId.value = report.id;
+    openId.value = '';
   }
 }
 function addCurrentBlocks() {
   if (!draft.value) return;
   const known = new Set(draft.value.sections.map((section) => section.sourceBlockId));
   const records = props.blocks.filter((record) => !known.has(record.id));
-  draft.value.sections.push(...records.map(makeSection));
+  // They show what the others show.
+  const without = commonParts(draft.value.sections).filter(({ state }) => state === 'none');
+  const added = records.map(makeSection);
+  without.forEach(({ key }) => setPart(added, key, false));
+  draft.value.sections.push(...added);
+  linkCards(draft.value.sections, records);
+  arrange();
   followDataset(records);
   addFigures(records);
 }
 // The figures as drawn in the app (standard colours), kept in the snapshot with the rest of it.
-// The sections are looked up in the draft when the figures are ready (the draft is reactive).
+// They belong to the sections of now: meanwhile another report can be opened, which keeps its own, or one of them be updated.
 async function addFigures(records) {
   if (!props.captureFigures || !records.length) return;
-  capturingFigures.value = true;
+  const waiting = (draft.value?.sections ?? []).map((section) => ({ section, snapshot: section.snapshot }));
+  captures.value += 1;
   try {
     const captured = await props.captureFigures(records);
-    for (const section of draft.value?.sections ?? []) {
+    for (const { section, snapshot } of waiting) {
       const entry = captured.get(section.sourceBlockId);
-      if (entry) Object.assign(section.snapshot, { figures: entry.figures, figuresSkipped: entry.skipped });
+      if (entry && section.snapshot === snapshot) Object.assign(snapshot, { figures: entry.figures, figuresSkipped: entry.skipped, figuresFailed: entry.failed });
     }
   } finally {
-    capturingFigures.value = false;
+    captures.value -= 1;
   }
 }
 function isSourceChanged(section) {
@@ -113,25 +133,80 @@ function isSourceChanged(section) {
       && section.sourceDatasetRevision !== currentRevision)
     || section.sourceTitle !== (source.title || source.label || source.section || 'Analysis')
     || section.sourceComment !== (source.comment || '')
+    || (section.sourceFigure !== undefined && section.sourceFigure !== figureKey(source))
     || ['stale', 'running', 'blocked', 'error'].includes(source.status));
 }
-function refreshSection(section) {
-  const source = props.blocks.find((record) => record.id === section.sourceBlockId);
-  if (!source) return;
+// 'same', 'changed', or 'gone' when the card is no longer there.
+const sourceState = (section) => (!props.blocks.some((record) => record.id === section.sourceBlockId) ? 'gone' : isSourceChanged(section) ? 'changed' : 'same');
+const changedSections = computed(() => draft.value?.sections.filter((section) => sourceState(section) === 'changed') ?? []);
+function refreshSections(sections) {
+  const sources = sections.flatMap((section) => {
+    const source = props.blocks.find((record) => record.id === section.sourceBlockId);
+    if (source) readAgain(section, source);
+    return source ? [source] : [];
+  });
+  arrange();
+  followDataset(sources);
+  addFigures(sources);
+}
+function readAgain(section, source) {
   const refreshed = makeSection(source);
   Object.assign(section, {
     sourceUpdatedAt: refreshed.sourceUpdatedAt,
     sourceDatasetRevision: refreshed.sourceDatasetRevision,
     sourceTitle: refreshed.sourceTitle,
     sourceComment: refreshed.sourceComment,
+    sourceFigure: refreshed.sourceFigure,
+    sourceColumns: refreshed.sourceColumns,
     snapshot: refreshed.snapshot,
   });
-  followDataset([source]);
-  addFigures([source]);
 }
-// The sections are reordered with the shared list (components/SortableList.vue, §28).
-function moveSection(from, to) {
-  if (draft.value) draft.value.sections = moveItem(draft.value.sections, from, to);
+// The list of chapters (§22.3): one is open at a time; an analysis that goes on from another is a part of its chapter.
+const say = computed(() => reportOutlineText(props.locale));
+const openId = ref('');
+const hideOut = ref(false);
+const chapters = computed(() => shownChapters(draft.value?.sections, hideOut.value));
+const numbers = computed(() => new Map(reportOutline(draft.value?.sections).map(({ section, number }) => [section.id, number])));
+const common = computed(() => commonParts(draft.value?.sections ?? []));
+const reach = computed(() => newestIncluded(draft.value?.sections ?? []));
+const countText = computed(() => say.value('count', { n: numbers.value.size, total: draft.value?.sections.length ?? 0 }));
+const timeText = (time) => (time ? new Intl.DateTimeFormat(props.locale, { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date(time)) : '');
+const reachText = computed(() => (reach.value.count ? say.value('newestValue', { n: reach.value.count, time: timeText(reach.value.since) }) : say.value('newestNone')));
+const partName = (key) => ({
+  includeResult: () => t('result'), includeComment: () => t('comment'), includeOptions: () => t('options'),
+  includeCode: () => codeText.value('code'), includeRCode: () => codeText.value('codeR'), includeProvenance: () => t('provenance'),
+})[key]();
+const chapterNameOf = (section) => {
+  const chapter = section.partOf && draft.value.sections.find((item) => item.id === section.partOf);
+  return chapter ? chapter.title || chapter.sourceTitle : '';
+};
+const itemProps = (section) => ({
+  section, number: numbers.value.get(section.id) ?? null, open: openId.value === section.id, source: sourceState(section),
+  chapterName: chapterNameOf(section), time: timeText(section.sourceUpdatedAt), t, say: say.value, partName,
+});
+const itemEvents = (section) => ({
+  toggle: () => { openId.value = openId.value === section.id ? '' : section.id; if (openId.value) showInPreview(section); },
+  include: (included) => setIncluded(draft.value.sections, section, included),
+  refresh: () => refreshSections([section]),
+  apart: (apart) => { section.apart = apart; },
+});
+const nameOf = (section) => section.title || section.sourceTitle || '';
+// Moved by hand: the order is the reader's own from then on.
+function move(sections) {
+  draft.value.sections = sections;
+  draft.value.order = 'own';
+}
+const moveChapterTo = (from, to) => move(moveChapter(draft.value.sections, from, to, hideOut.value));
+const movePartTo = (chapterId, from, to) => move(movePart(draft.value.sections, chapterId, from, to, hideOut.value));
+function chooseOrder(order) {
+  draft.value.order = order;
+  arrange();
+}
+const includeAll = (included) => draft.value.sections.forEach((section) => { section.included = included; });
+function reachTo(event) {
+  includeNewest(draft.value.sections, Number(event.target.value));
+  // The slider stands at the oldest chapter that is in, which can be another one than it was put at.
+  event.target.value = newestIncluded(draft.value.sections).count;
 }
 function saveReport() {
   if (!draft.value) return;
@@ -159,6 +234,7 @@ function restoreVersion(version) {
   restored.versions = clone(current?.versions || draft.value?.versions || []);
   restored.updatedAt = new Date().toISOString();
   draft.value = restored;
+  openId.value = '';
 }
 async function deleteReport() {
   if (!draft.value || !savedReports.value.some((item) => item.id === draft.value.id)) return;
@@ -168,18 +244,44 @@ async function deleteReport() {
   startDraft();
   selectedReportId.value = '';
 }
-// Preview: the same HTML as the download, rebuilt shortly after each change (sandboxed iframe).
+// Preview: the same HTML as the download, rebuilt shortly after each change. Nothing runs in it (no allow-scripts);
+// allow-same-origin lets this dialog read and set how far it is scrolled, which a new page would lose.
+const previewFrame = ref(null);
+let previewPlace = { report: '', top: 0, id: '', offset: 0 };
+const previewPage = () => previewFrame.value?.contentDocument;
+function showInPreview(section) {
+  const page = previewPage();
+  const target = page?.getElementById(reportSectionId(section));
+  // Not scrollIntoView(): it would move the dialog too.
+  if (target) page.scrollingElement.scrollTop += target.getBoundingClientRect().top;
+}
+function writePreview() {
+  const sameReport = previewPlace.report === draft.value?.id;
+  const page = previewPage();
+  // The section that is read, and where it stands: what is above it (the contents, other chapters) can get longer or shorter.
+  const read = sameReport ? [...page?.querySelectorAll('.report-section') ?? []].findLast((item) => item.getBoundingClientRect().top <= 1) : null;
+  previewPlace = {
+    report: draft.value?.id, top: sameReport ? page?.scrollingElement?.scrollTop ?? 0 : 0, id: read?.id ?? '', offset: read?.getBoundingClientRect().top ?? 0,
+  };
+  previewHtml.value = draft.value ? serializeReportHtml(draft.value, resultLocale.value) : '';
+}
+function previewLoaded() {
+  const page = previewPage();
+  if (!page?.scrollingElement) return;
+  page.scrollingElement.scrollTop = previewPlace.top;
+  const read = page.getElementById(previewPlace.id);
+  if (read) page.scrollingElement.scrollTop += read.getBoundingClientRect().top - previewPlace.offset;
+}
 const previewHtml = ref('');
 let previewTimer = null;
 watch([draft, resultLocale], () => {
   clearTimeout(previewTimer);
-  previewTimer = setTimeout(() => { previewHtml.value = draft.value ? serializeReportHtml(draft.value, resultLocale.value) : ''; }, 300);
+  previewTimer = setTimeout(writePreview, 300);
 }, { deep: true });
 function exportReport() {
   if (!draft.value) return;
   downloadReportHtml(draft.value, resultLocale.value);
 }
-const codeText = computed(() => reportCodeText(props.locale));
 function close() {
   emit('close');
   nextTick(() => previousFocus?.focus?.());
@@ -234,50 +336,72 @@ watch(() => props.open, async (open) => {
       </div>
       <div class="report-builder-main">
       <div v-if="draft" class="report-builder-body">
-        <div class="report-cover-fields">
-          <label><span>{{ t('title') }}</span><input v-model="draft.title" type="text" maxlength="180" /></label>
-          <label><span>{{ t('subtitle') }}</span><input v-model="draft.subtitle" type="text" maxlength="240" /></label>
-          <label><span>{{ t('author') }}</span><input v-model="draft.author" type="text" maxlength="120" /></label>
-          <label class="report-introduction"><span>{{ t('intro') }}</span><textarea v-model="draft.introduction" rows="3" /></label>
-        </div>
-        <div class="report-global-options">
-          <label><input v-model="draft.includeDatasetSummary" type="checkbox" /> {{ t('dataset') }}</label>
-          <label><input v-model="draft.includeToc" type="checkbox" /> {{ t('toc') }}</label>
-        </div>
-        <SortableList v-if="draft.sections.length" :items="draft.sections" :item-key="(section) => section.id" :item-label="(section) => section.title || section.sourceTitle || ''"
-          :label="t('heading')" :locale="locale" custom-handle list-class="report-sections" @move="moveSection">
-          <template #default="{ item: section, handleProps }">
-          <article class="report-section-editor">
-            <header><label class="report-include"><input v-model="section.included" type="checkbox" /> {{ t('include') }}</label>
-              <button type="button" class="report-section-handle" v-bind="handleProps"><AppIcon name="drag" /></button>
-            </header>
-            <label class="report-section-title"><span>{{ t('sectionTitle') }}</span><input v-model="section.title" type="text" maxlength="180" /></label>
-            <p v-if="isSourceChanged(section)" class="report-source-changed" role="status">{{ t('changed') }} <button type="button" @click="refreshSection(section)">{{ t('refresh') }}</button></p>
-            <label class="report-comment"><span>{{ t('comment') }}</span><textarea v-model="section.comment" rows="2" /></label>
-            <div class="report-section-options">
-              <label><input v-model="section.includeResult" type="checkbox" /> {{ t('result') }}</label>
-              <label><input v-model="section.includeComment" type="checkbox" /> {{ t('comment') }}</label>
-              <label><input v-model="section.includeOptions" type="checkbox" /> {{ t('options') }}</label>
-              <label v-if="section.snapshot?.code"><input v-model="section.includeCode" type="checkbox" /> {{ codeText('code') }}</label>
-              <label v-if="section.snapshot?.code?.r"><input v-model="section.includeRCode" type="checkbox" /> {{ codeText('codeR') }}</label>
-              <label><input v-model="section.includeProvenance" type="checkbox" /> {{ t('provenance') }}</label>
+        <label class="report-title-field"><span>{{ t('title') }}</span><input v-model="draft.title" type="text" maxlength="180" /></label>
+        <details class="report-cover"><summary>{{ say('cover') }}</summary>
+          <div class="report-cover-fields">
+            <label><span>{{ t('subtitle') }}</span><input v-model="draft.subtitle" type="text" maxlength="240" /></label>
+            <label><span>{{ t('author') }}</span><input v-model="draft.author" type="text" maxlength="120" /></label>
+            <label class="report-introduction"><span>{{ t('intro') }}</span><textarea v-model="draft.introduction" rows="3" /></label>
+          </div>
+          <div class="report-global-options">
+            <label><input v-model="draft.includeDatasetSummary" type="checkbox" /> {{ t('dataset') }}</label>
+            <label><input v-model="draft.includeToc" type="checkbox" /> {{ t('toc') }}</label>
+          </div>
+        </details>
+        <template v-if="draft.sections.length">
+          <fieldset class="report-section-options report-common">
+            <legend>{{ say('common') }}</legend>
+            <label v-for="part in common" :key="part.key"><input type="checkbox" :data-part="part.key" :checked="part.state === 'all'" :indeterminate="part.state === 'some'" @change="setPart(draft.sections, part.key, $event.target.checked)" /> {{ partName(part.key) }}</label>
+          </fieldset>
+          <section class="report-chapters" :aria-label="say('chapters')">
+            <div class="report-chapters-heading"><h3>{{ say('chapters') }}</h3><span class="report-count" role="status">{{ countText }}</span>
+              <button type="button" class="button button-secondary" data-include="all" @click="includeAll(true)">{{ say('all') }}</button>
+              <button type="button" class="button button-secondary" data-include="none" @click="includeAll(false)">{{ say('none') }}</button>
             </div>
-            <small class="report-source-id">revision {{ section.sourceDatasetRevision ?? '—' }}</small>
-          </article>
-          </template>
-        </SortableList>
+            <div v-if="draft.sections.length > 1" class="report-chapters-tools">
+              <div class="report-order-row"><label class="report-order"><span>{{ say('order') }}</span>
+                <select :value="REPORT_ORDERS.includes(draft.order) ? draft.order : 'own'" @change="chooseOrder($event.target.value)">
+                  <option v-if="!REPORT_ORDERS.includes(draft.order)" value="own">{{ say('own') }}</option>
+                  <option v-for="order in REPORT_ORDERS" :key="order" :value="order">{{ say(order) }}</option>
+                </select>
+              </label>
+              <label class="report-hide-out"><input v-model="hideOut" type="checkbox" /> {{ say('hide') }}</label></div>
+              <label v-if="reach.total > 1" class="report-reach"><span>{{ say('newest') }}</span>
+                <input type="range" min="0" :max="reach.total" step="1" :value="reach.count" :aria-valuetext="reachText" @input="reachTo" />
+                <output>{{ reachText }}</output>
+              </label>
+            </div>
+            <button v-if="changedSections.length > 1" type="button" class="button button-secondary report-update-all" :disabled="capturingFigures" @click="refreshSections(changedSections)">{{ say('updateAll', { n: changedSections.length }) }}</button>
+            <SortableList v-if="chapters.length" :items="chapters" :item-key="({ section }) => section.id" :item-label="({ section }) => nameOf(section)"
+              :label="say('chapters')" :locale="locale" custom-handle list-class="report-sections" @move="moveChapterTo">
+              <template #default="{ item: chapter, handleProps }">
+                <div class="report-chapter">
+                  <ReportSectionItem v-bind="itemProps(chapter.section)" :handle-props="handleProps" v-on="itemEvents(chapter.section)" />
+                  <SortableList v-if="chapter.parts.length" :items="chapter.parts" :item-key="(section) => section.id" :item-label="nameOf"
+                    :label="nameOf(chapter.section)" :locale="locale" custom-handle list-class="report-parts" @move="(from, to) => movePartTo(chapter.section.id, from, to)">
+                    <template #default="{ item: part, handleProps: partHandle }">
+                      <ReportSectionItem v-bind="itemProps(part)" :handle-props="partHandle" v-on="itemEvents(part)" />
+                    </template>
+                  </SortableList>
+                </div>
+              </template>
+            </SortableList>
+            <p v-else class="report-empty">{{ say('allOut') }}</p>
+          </section>
+        </template>
         <p v-else class="report-empty">{{ t('empty') }}</p>
         <p class="report-plot-note">{{ t('plots') }}</p>
       </div>
       <section v-if="draft" class="report-preview" :aria-label="t('preview')">
         <h3 class="report-preview-heading">{{ t('preview') }}</h3>
-        <iframe class="report-preview-frame" :title="t('preview')" sandbox="" :srcdoc="previewHtml"></iframe>
+        <iframe class="report-preview-frame" :title="t('preview')" sandbox="allow-same-origin" :srcdoc="previewHtml" ref="previewFrame" @load="previewLoaded"></iframe>
       </section>
       </div>
       <footer class="report-builder-footer">
+        <p v-if="capturingFigures" class="report-figures-wait" role="status">{{ say('figuresWait') }}</p>
         <button type="button" class="button button-secondary" @click="close">{{ t('close') }}</button>
-        <button type="button" class="button button-secondary" :disabled="!draft" @click="exportReport">{{ t('download') }}</button>
-        <button type="button" class="button button-primary" :disabled="!draft" @click="saveReport">{{ t('save') }}</button>
+        <button type="button" class="button button-secondary" :disabled="!draft || capturingFigures" @click="exportReport">{{ t('download') }}</button>
+        <button type="button" class="button button-primary" :disabled="!draft || capturingFigures" @click="saveReport">{{ t('save') }}</button>
       </footer>
     </section>
   </div>

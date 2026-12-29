@@ -1,9 +1,10 @@
 // How many rows fall in each day, week, month, quarter or year: a histogram of dates, such as the curve of an outbreak.
 import { chartKindText } from '../../i18n/chart-kinds.js';
-import { readDate } from '../../services/transforms/dates.js';
+import { columnFormat, readDate } from '../../services/transforms/dates.js';
 import { present, shownNumber } from '../chart-names.js';
 import { groupLevels } from '../chart-values.js';
 import { axisRoom, timeTicks } from './timeline.js';
+import { limitsOf } from '../../services/limits.js';
 
 const DAY = 86400000;
 export const DATE_UNITS = ['day', 'week', 'month', 'quarter', 'year'];
@@ -27,7 +28,8 @@ export const unitFor = (first, last) => DATE_UNITS.find((unit) => (last - first)
 export async function data({ data, xVariable, yVariable, groupVariable, options, t, locale, resultLocale }) {
   const say = chartKindText(locale ?? resultLocale);
   if (!xVariable) throw new Error(t('chartNeedsX'));
-  const read = data.filter((row) => present(row[xVariable.name])).map((row) => ({ row, at: readDate(row[xVariable.name], options.timeFormat) }));
+  const written = columnFormat(data.map((row) => row[xVariable.name]), options.timeFormat);
+  const read = data.filter((row) => present(row[xVariable.name])).map((row) => ({ row, at: readDate(row[xVariable.name], written.format) }));
   const dated = read.filter(({ at }) => at && !at.time);
   if (!dated.length) throw new Error(say('text.noDates'));
   const amount = yVariable && yVariable.id !== xVariable.id ? yVariable : null;
@@ -51,7 +53,7 @@ export async function data({ data, xVariable, yVariable, groupVariable, options,
   return {
     layers: { bars, groups, unit, locale: resultLocale }, groupField: by, yScaleValues: [0, ...totals.values()],
     xLabel: `${xVariable.label || xVariable.name} (${T(`dateUnit.${unit}`)})`, yLabel: amount ? amount.label || amount.name : T('text.count'),
-    summary: read.length > dated.length ? say('text.unreadDates', { n: read.length - dated.length }) : '',
+    summary: [read.length > dated.length && say('text.unreadDates', { n: read.length - dated.length }), written.assumed && say('text.dayFirst')].filter(Boolean).join(' '),
   };
 }
 
@@ -70,7 +72,7 @@ export function draw({ Plot, context, layers, o, opacity, ink, colourField }) {
         title: (d) => `${rangeText(d, unit, locale)}\n${d.group ? `${d.group}: ` : ''}${shownNumber(d.y)}`, tip: true })),
       Plot.ruleY([0]),
     ],
-    xAxis: { type: 'utc', tickFormat: timeTicks(locale, false, { ...axisRoom(context, o, colourField), span: Math.max(...bars.map(({ to }) => to)) - Math.min(...bars.map(({ from }) => from)) }) },
+    xAxis: { type: 'utc', tickFormat: timeTicks(locale, false, { ...axisRoom(context, o, colourField), span: limitsOf(bars.map(({ to }) => to))[1] - limitsOf(bars.map(({ from }) => from))[0] }) },
     extra: { marginBottom: 60, marginRight: 32, ...(colourField ? { color: { domain: groups, legend: o.legend } } : {}) },
   };
 }

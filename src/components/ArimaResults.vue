@@ -23,8 +23,10 @@ const coefficients = computed(() => props.fit.coef.map((value, index) => ({
   estimate: value,
   se: Number.isFinite(props.fit.varCoef?.[index]?.[index]) ? Math.sqrt(Math.max(0, props.fit.varCoef[index][index])) : NaN,
 })));
-const [ar, ma, sar, sma, period, d, D] = props.fit.arma;
-const modelLabel = computed(() => 'ARIMA(' + ar + ',' + d + ',' + ma + ')' + (sar + D + sma > 0 ? ' (' + sar + ',' + D + ',' + sma + ')[' + period + ']' : ''));
+const modelLabel = computed(() => {
+  const [ar, ma, sar, sma, period, d, D] = props.fit.arma;
+  return 'ARIMA(' + ar + ',' + d + ',' + ma + ')' + (sar + D + sma > 0 ? ' (' + sar + ',' + D + ',' + sma + ')[' + period + ']' : '');
+});
 const traceRows = computed(() => props.fit.trace || []);
 const diagnosticWarnings = computed(() => Object.entries(props.diagnostics).flatMap(([name, entry]) => [
   ...(entry?.error ? [name + ': ' + entry.error] : []),

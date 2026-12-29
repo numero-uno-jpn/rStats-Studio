@@ -74,3 +74,11 @@ test('a reduced version is replaced by the whole data when another card is made 
   const whole = addVersion(first.versions, dataset(), cards, { dependencies: { datasetWide: true, columnIds: [] }, recordId: 'c', limit: 100 });
   assert.equal(whole.versions[whole.key].reduced, false);
 });
+
+test('a reduced version keeps the names of the rows and what the file said of the cells that stay', () => {
+  const whole = dataset();
+  whole.rows[0] = { ...whole.rows[0], __sourceRowName: 'Mazda', __importMeta: { score: { missingTag: 'a' }, other: { missingTag: 'b' } } };
+  const { rows } = reduceToColumns(whole, ['score']);
+  assert.deepEqual(rows[0], { __rowId: 'r0', Score: 1, __sourceRowName: 'Mazda', __importMeta: { score: { missingTag: 'a' } } });
+  assert.deepEqual(Object.keys(rows[1]), ['__rowId', 'Score']);
+});

@@ -22,8 +22,8 @@ const appliedExpression = computed(() => props.dataset.rowFilter?.expression?.tr
 const draft = ref(appliedExpression.value);
 const input = ref(null);
 const valuesColumn = ref('');
-// Follow outside changes (undo/redo, project load) of the applied filter.
-watch(appliedExpression, (expression) => { draft.value = expression; });
+// Follow outside changes (undo/redo) of the applied filter; what was typed for other data goes with them.
+watch([appliedExpression, () => props.dataset.id], ([expression]) => { draft.value = expression; });
 
 function evaluate(expression) {
   const trimmed = expression.trim();

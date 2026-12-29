@@ -85,7 +85,7 @@ function onMenuKeydown(event) {
   else if (event.key === 'Home') { event.preventDefault(); focusItem(0); }
   else if (event.key === 'End') { event.preventDefault(); focusItem(-1); }
   else if (event.key === 'Escape') { event.preventDefault(); close(); }
-  else if (event.key === 'Tab') close(false);
+  else if (event.key === 'Tab') close(); // from the button on: the browser then moves on to what is next to it
 }
 const chooseFile = () => dataInput.value?.click();
 defineExpose({ chooseFile });

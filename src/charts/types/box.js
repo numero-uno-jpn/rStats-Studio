@@ -2,6 +2,7 @@
 import { loadRStats, loadRStatsPlot } from '../../services/rstats.js';
 import { beeswarmOffsets, jitterOffsets } from '../chart-layout.js';
 import { asColumn, groupLevels, hasMissing, shaped } from '../chart-values.js';
+import { limitsOf } from '../../services/limits.js';
 
 export async function data({ data, xVariable, yVariable, groupVariable, xCategorical, options, t, rt }) {
   let layers;
@@ -56,10 +57,10 @@ export async function data({ data, xVariable, yVariable, groupVariable, xCategor
   if (settings.violin) {
     const curves = cells.filter(({ values }) => values.length >= 2)
       .map(({ x, group, values }) => ({ x, group, curve: rStatsPlotModule.densityPlotData(values).layers.curve }));
-    const peak = Math.max(...curves.flatMap(({ curve }) => curve.map((point) => point.y)), 0);
+    const peak = limitsOf([0], ...curves.map(({ curve }) => curve.map((point) => point.y)))[1];
     if (peak > 0) {
       layers.violin = curves.flatMap(({ x, group, curve }) => curve.map((point) => ({ x, group, y: point.x, half: (point.y / peak) * 0.42 })));
-      yScaleValues.push(...layers.violin.map((point) => point.y));
+      for (const point of layers.violin) yScaleValues.push(point.y);
     }
   }
   groupField = groups.length ? groupVariable.name : undefined;

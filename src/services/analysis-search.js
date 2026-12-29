@@ -50,9 +50,20 @@ export function searchAnalyses(items, query) {
   return found.sort((a, b) => a.rank - b.rank).map(({ id, text }) => ({ id, text }));
 }
 
-/** A text cut at the words as typed, to mark them: [before, match, after]; no match gives [text, '', '']. */
+/** A text cut at the words that were searched for, to mark them, in the spelling of the text: [before, match, after]; no match gives [text, '', '']. */
 export function markMatch(text, query) {
-  const word = String(query).trim();
-  const at = word ? text.toLowerCase().indexOf(word.toLowerCase()) : -1;
-  return at < 0 ? [text, '', ''] : [text.slice(0, at), text.slice(at, at + word.length), text.slice(at + word.length)];
+  const word = searchKey(query);
+  let key = '';
+  const from = []; // for each character of the key, where its character starts in the text, and where that ends
+  let at = 0;
+  for (const char of text) {
+    const part = searchKey(char);
+    key += part;
+    for (let i = 0; i < part.length; i += 1) from.push([at, at + char.length]);
+    at += char.length;
+  }
+  const found = word ? key.indexOf(word) : -1;
+  if (found < 0) return [text, '', ''];
+  const [start, end] = [from[found][0], from[found + word.length - 1][1]];
+  return [text.slice(0, start), text.slice(start, end), text.slice(end)];
 }

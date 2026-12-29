@@ -3,6 +3,8 @@
 // (services/code-check.js, docs/UI_SPECIFICATION.ja.md §82.2). On a narrow screen one of them at a time, R first.
 import { computed, nextTick, ref, shallowRef, toRaw, watch } from 'vue';
 import { codeDialogText } from '../i18n/code-dialog.js';
+import { reportCodeText } from '../i18n/report-code.js';
+import { hasNumbers } from '../services/analysis-code.js';
 import { triggerChartDownload } from '../services/chart-export.js';
 import { codeToCheck, withData } from '../services/code-check.js';
 
@@ -26,9 +28,11 @@ const said = ref({ of: '', key: '' }); // the last copy: of which code, and how 
 const rText = computed(() => (include.value && code.value?.rWithData) || code.value?.r || '');
 const panes = computed(() => [{ id: 'js', text: code.value?.js ?? '' }, { id: 'r', text: rText.value }]);
 const reasons = computed(() => Object.entries(code.value?.reasons ?? {}));
+// The code without the data may still have some values of them.
+const holds = computed(() => !(code.value?.rWithData && include.value) && (hasNumbers(code.value?.js) || hasNumbers(code.value?.r)));
 const missing = computed(() => reasons.value.reduce((sum, [, count]) => sum + count, 0));
 
-watch(() => props.open, async (open) => {
+watch([() => props.open, () => props.record?.id], async ([open]) => {
   if (open) {
     opening += 1;
     const mine = opening;
@@ -38,8 +42,9 @@ watch(() => props.open, async (open) => {
     const made = codeToCheck(record);
     preparing.value = made?.data === 'many';
     saveWhenReady.value = false;
-    code.value = made?.data === 'few' ? await withData(record, made) : made;
+    const first = made?.data === 'few' ? await withData(record, made) : made;
     if (stopped()) return;
+    code.value = first;
     include.value = true;
     side.value = 'r';
     said.value = { of: '', key: '' };
@@ -83,6 +88,7 @@ function saveData() {
           <button type="button" class="ui-button ui-button--secondary code-dialog-save" :aria-busy="preparing" @click="saveData">{{ T(preparing ? 'preparing' : 'saveData') }}</button>
           <span class="ui-help">{{ T(code.rWithData && include ? 'included' : 'fileHelp') }}</span>
         </div>
+        <p v-if="holds" class="code-dialog-values" role="note">{{ reportCodeText(locale)('values') }}</p>
         <div class="code-dialog-sides" role="group" :aria-label="T('open')">
           <button v-for="id in ['r', 'js']" :key="id" type="button" class="ui-button" :class="side === id ? 'ui-button--primary' : 'ui-button--secondary'" :aria-pressed="side === id" @click="side = id">{{ T(id) }}</button>
         </div>

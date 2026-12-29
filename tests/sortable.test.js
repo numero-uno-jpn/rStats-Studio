@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { dropIndexFor, dropMarker, edgeScrollSpeed, keyMove, moveItem, shiftRects } from '../src/services/sortable.js';
+import { dropIndexFor, dropMarker, edgeScrollSpeed, keyMove, moveItem, moveShown, shiftRects } from '../src/services/sortable.js';
 
 test('moveItem returns a new array with the item at its new place', () => {
   const list = ['a', 'b', 'c', 'd'];
@@ -56,4 +56,9 @@ test('shiftRects moves the boxes by what was scrolled, so the drop place follows
   const rects = [0, 1, 2, 3].map((i) => ({ top: i * 40, bottom: i * 40 + 30, left: 0, right: 100 }));
   assert.equal(dropIndexFor(rects, { x: 50, y: 60 }, 'vertical', 0), 1);
   assert.equal(dropIndexFor(shiftRects(rects, { x: 0, y: -80 }), { x: 50, y: 60 }, 'vertical', 0), 3);
+});
+
+test('moveShown keeps the ids that are not shown, in their places', () => {
+  assert.deepEqual(moveShown(['a', 'gone', 'b', 'c'], ['a', 'b', 'c'], 2, 0), ['c', 'gone', 'a', 'b']);
+  assert.deepEqual(moveShown(['a', 'b'], ['a', 'b'], 0, 1), ['b', 'a']);
 });

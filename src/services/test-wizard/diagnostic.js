@@ -1,11 +1,10 @@
 // Purpose "how well does a test find a disease": sensitivity and specificity of a test with two results, the ROC curve of
 // a test with numbers, and DeLong's comparison of two such tests in the same people. The true answer comes first.
 import { orderedLevels } from '../data-definitions.js';
-import { quoteColumnName } from '../row-filter.js';
+import { quoteColumnName, quoteText as quoted } from '../row-filter.js';
 import { T, choice, columnOf, columnsOf, isBlank, isNumeric, nameOf, sampleOf, unitStep, valuesOf } from './flow.js';
 
 const complete = (rows, columns) => rows.filter((row) => columns.every((column) => !isBlank(row[column.name])));
-const quoted = (value) => (value.includes('"') ? `'${value}'` : `"${value}"`);
 const percent = (value) => Number((100 * value).toFixed(1));
 const FEW = 30;
 

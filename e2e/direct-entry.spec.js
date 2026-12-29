@@ -283,3 +283,17 @@ test('examples: those of the kind that is shown fill the table and its settings;
   await page.locator('[data-preset="means-change"]').click();
   await expect(cell(page, 0, 0)).toHaveValue('-4.2');
 });
+
+test('Undo of an example is no longer offered once the table is changed', async ({ page }) => {
+  await openDirect(page);
+  await typeCounts(page, [[12, 5], [3, 14]]);
+  await page.getByRole('button', { name: 'Load example' }).click();
+  await page.locator('[data-preset="cross-opinion"]').click();
+  await expect(cell(page, 2, 2)).toHaveValue('25');
+  const undo = page.locator('.app-toast').getByRole('button', { name: 'Undo' });
+  await expect(undo).toBeVisible();
+  await cell(page, 0, 0).fill('99');
+  await expect(undo).toHaveCount(0, { timeout: 2000 });
+  await expect(cell(page, 0, 0)).toHaveValue('99');
+  await expect(cell(page, 2, 2)).toHaveValue('25');
+});

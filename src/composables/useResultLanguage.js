@@ -11,14 +11,16 @@ export function resultLocaleFor(uiLocale, mode) {
   return mode === 'en' && uiLocale !== 'en' ? 'en' : uiLocale;
 }
 
-export function useResultLanguage(uiLocale, storage = globalThis.localStorage) {
-  const read = () => { try { return storage?.getItem(RESULT_LANGUAGE_KEY) === 'en' ? 'en' : 'ui'; } catch { return 'ui'; } };
+export function useResultLanguage(uiLocale, given) {
+  // Where the page may not store anything, asking for it throws already.
+  const storage = () => given ?? globalThis.localStorage;
+  const read = () => { try { return storage()?.getItem(RESULT_LANGUAGE_KEY) === 'en' ? 'en' : 'ui'; } catch { return 'ui'; } };
   const mode = ref(read());
   const available = computed(() => uiLocale.value !== 'en');
   const resultLocale = computed(() => resultLocaleFor(uiLocale.value, mode.value));
   function setMode(value) {
     mode.value = value === 'en' ? 'en' : 'ui';
-    try { storage?.setItem(RESULT_LANGUAGE_KEY, mode.value); } catch { /* a preference only */ }
+    try { storage()?.setItem(RESULT_LANGUAGE_KEY, mode.value); } catch { /* a preference only */ }
   }
   return { mode, available, resultLocale, setMode, uiLocale };
 }

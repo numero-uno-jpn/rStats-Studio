@@ -107,6 +107,11 @@ test('the note says what an analysis needs or how it differs', () => {
 test('the words found in a description can be marked', () => {
   assert.deepEqual(markMatch('Compares two Means.', 'means'), ['Compares two ', 'Means', '.']);
   assert.deepEqual(markMatch('abc', 'x'), ['abc', '', '']);
+  assert.deepEqual(markMatch('abc', ' - '), ['abc', '', '']);
+  // Found in another spelling, marked as it is written.
+  assert.deepEqual(markMatch('The t-test of Welch', 'T test'), ['The ', 't-test', ' of Welch']);
+  assert.deepEqual(markMatch('Le modèle mixte', 'modele'), ['Le ', 'modèle', ' mixte']);
+  assert.deepEqual(markMatch('対応のあるデータです', 'でーた'), ['対応のある', 'データ', 'です']);
 });
 
 test('analyses that go on from a result are kept apart from those to start with', () => {

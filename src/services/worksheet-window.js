@@ -81,19 +81,25 @@ export function windowWorksheet(instance, rest, { onFilled } = {}) {
     }
   }
   const pending = () => rest.length - next;
+  let told = false;
+  function tell() {
+    if (told) return;
+    told = true;
+    onFilled?.();
+  }
   /** Make all rows now: before anything that reads or changes the whole table. */
   function fill() {
     if (dead || !pending()) return;
     clearTimeout(timer);
     makeUntil(Infinity);
-    onFilled?.();
+    tell();
   }
   function turn() {
-    if (dead || !pending()) return;
+    if (dead) return;
     const end = performance.now() + TURN;
     while (pending() && performance.now() < end) makeUntil(instance.rows.length + 20);
     if (pending()) timer = setTimeout(turn, 0);
-    else onFilled?.();
+    else tell(); // also when the last ones were made by scrolling to the end
   }
 
   // While a filter under the headers hides rows, `results` holds the places of those shown.

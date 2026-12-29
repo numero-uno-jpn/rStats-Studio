@@ -47,11 +47,13 @@ function onPaste(event) {
   event.preventDefault();
   if (html) read(html); else useText(plain);
 }
+let request = 0; // only the text asked for last counts, and none once the dialog is closed
 async function useText(value) {
+  const mine = ++request;
   text.value = value;
   if (props.mode !== 'data') { read(readPastedText(value).grid); return; }
   const { problem: found = '' } = await formatOfPasted(value);
-  if (text.value !== value) return;
+  if (mine !== request || text.value !== value) return;
   problem.value = found;
   if (!problem.value) emit('text', value);
 }
@@ -78,6 +80,7 @@ const partOf = (i, j) => {
 const upTo = (count) => Array.from({ length: Math.min(4, count) }, (_, index) => index);
 
 watch(() => props.open, async (open) => {
+  request += 1;
   if (!open) { if (element.value?.open) element.value.close(); return; }
   pasted.value = null; text.value = ''; notFound.value = false; problem.value = '';
   if (props.grid) read(props.grid);

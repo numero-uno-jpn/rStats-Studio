@@ -22,7 +22,7 @@ const O = computed(() => optionText(locale.value));
 const tests = computed(() => (isDirect.value ? directTests.value : CONTINGENCY_TESTS).map((test) => ({ value: test, name: contingencyTestName(locale.value, test), note: O.value(`choice.contingencyTest.${test}.note`) })));
 const columnOf = (id) => dataset.value.variables.find((variable) => variable.id === id);
 const levelsOf = (id) => { const variable = columnOf(id); return variable ? orderedLevels(variable, usedRows(dataset.value).map((row) => row[variable.name])).map((level) => ({ value: level, name: level })) : []; };
-const variables = computed(() => dataset.value.variables.filter((variable) => variable.role !== 'id' && (variable.role !== 'continuous' || new Set(dataset.value.rows.map((row) => row[variable.name]).filter((value) => value !== null && value !== undefined && value !== '')).size === 2)));
+const variables = computed(() => dataset.value.variables.filter((variable) => variable.role !== 'id' && (variable.role !== 'continuous' || new Set(usedRows(dataset.value).map((row) => row[variable.name]).filter((value) => value !== null && value !== undefined && value !== '')).size === 2)));
 const table = computed(() => {
   if (isDirect.value) return direct.counts.value;
   const [rows, columns] = [columnOf(contingencyRowVariable.value), columnOf(contingencyColumnVariable.value)];

@@ -9,7 +9,8 @@ export function readData(file, options = {}, { locale } = {}) {
   const here = () => readDataFile(file, options, { locale });
   if (typeof Worker === 'undefined' || !(file?.size > LARGE)) return here();
   return new Promise((resolve, reject) => {
-    const worker = new Worker(new URL('../workers/read-data.worker.js', import.meta.url), { type: 'module' });
+    let worker;
+    try { worker = new Worker(new URL('../workers/read-data.worker.js', import.meta.url), { type: 'module' }); } catch { resolve(here()); return; }
     let ready = false;
     const end = (settle, value) => { worker.terminate(); settle(value); };
     worker.onmessage = ({ data }) => {

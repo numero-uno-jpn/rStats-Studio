@@ -1,6 +1,7 @@
 import { takesStrata } from '../analyses/contingency/strata.js';
 import { readsTypedTable } from './count-table.js';
 import { formulaColumns, usedFormulaColumns } from './formula-columns.js';
+import { ownSettings } from './section-options.js';
 
 function requiredColumns(options, required, optional = []) {
   if (!required.every((key) => typeof options[key] === 'string' && options[key].length > 0)) return null;
@@ -137,6 +138,18 @@ export function unusableColumns(section, options, dataset, names = new Map()) {
     if (variable && (!variable.excluded || (inFormula.includes(id) && !ids.flat().includes(id) && !read.has(id)))) return [];
     return [{ kind: variable ? 'excluded' : 'missing', id, name: variable?.name ?? names.get(id) ?? '?' }];
   });
+}
+
+/**
+ * The ids of the columns a card is about, also when it depends on the whole data (a model with a formula): those chosen and those
+ * the formula names. Without those that only the row filter reads.
+ */
+export function columnsRead({ section, options, dependencies, formulaColumns: named }) {
+  if (dependencies && !dependencies.datasetWide) return (dependencies.columnIds ?? []).filter((id) => !dependencies.filterOnlyColumnIds?.includes(id));
+  if (!options) return [];
+  const chosen = chosenBeside[section]?.(options).flatMap((key) => options[key] ?? []) ?? [];
+  const written = usedFormulaColumns(ownSettings(section, options), named ?? []).map(({ id }) => id);
+  return [...new Set([...chosen, ...written])].filter((id) => typeof id === 'string' && id);
 }
 
 const rowOrderSensitiveSections = new Set([

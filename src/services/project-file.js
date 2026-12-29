@@ -259,6 +259,8 @@ export function parseProjectSnapshot(value) {
   assertDataset(project.dataset);
   if (!Array.isArray(project.notebook)) throw new TypeError('Project notebook must be an array.');
   assertProjectManifest(project);
+  // A file from before the data had a count of their changes.
+  if (!Number.isInteger(project.dataset.revision)) project.dataset = { ...project.dataset, revision: 0 };
   project.notebook = readNumbers(project.notebook);
   if (project.reports) project.reports = readNumbers(project.reports);
   if (!project.datasetHistory) project.datasetHistory = { undo: [], redo: [] };

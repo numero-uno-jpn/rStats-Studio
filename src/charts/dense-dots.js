@@ -1,10 +1,13 @@
 // Many points of a figure as one image in which a place is the darker the more points lie on it. Every point is counted,
-// none is left out; one point alone stays as visible as when it is drawn by itself. The axes and the lines stay vector.
+// none is left out. The axes and the lines stay vector.
 export const DENSE_FROM = 1000; // up to here each point is an element of its own
 const SHOWN = 3; // pixels per unit on the screen and in a report (whose figures have a limit of size)
 const SAVED = 6; // in a saved image and the figure editor
 const MOST_PIXELS = 12_000_000;
 const DARKEST = 0.95;
+// The opacity of one point alone: where the points are opaque, and the most it may be; how much more in the way 'clear'.
+const [LONE, MOST_LONE, CLEARER] = [0.45, 0.8, 1.8];
+const SMALLER = 0.6;
 
 /** How many of the points cover each pixel. `stamp`: the pixels of one point, [dx, dy] from its middle. */
 export function overlaps(points, stamp, width, height) {
@@ -58,45 +61,79 @@ function stampOf(document, { symbol, r, line, scale }) {
   return stamp;
 }
 
-/**
- * The `render` of a dot mark of Observable Plot, which has placed the points already. `text`: the colour that
- * "currentColor" stands for; `saving`: for a file, with more pixels.
- */
-export const denseDots = ({ text, saving = false }) => function render(index, scales, values, dimensions, context, next) {
+// A colour for each value of a number would make as many layers as there are points.
+const MOST_COLOURS = 40;
+
+/** The colours of the pixels (RGBA): where groups overlap, their colours are mixed by their numbers of points. */
+export function blended(layers, opacity, pixels) {
+  const total = new Uint32Array(pixels.length / 4);
+  for (const { rgb, count } of layers) {
+    count.forEach((n, i) => {
+      if (!n) return;
+      total[i] += n;
+      for (let k = 0; k < 3; k += 1) pixels[i * 4 + k] += (rgb[k] - pixels[i * 4 + k]) * (n / total[i]);
+    });
+  }
+  total.forEach((n, i) => { if (n) pixels[i * 4 + 3] = Math.round(255 * opacity(n)); });
+  return pixels;
+}
+
+// The `render` of a dot mark, which Plot has placed already. Few points, and points that differ in size, shape or
+// opacity or have a colour each, are drawn by Plot (`next`).
+const renderDense = ({ text, saving, clear, circle, crowd }) => function render(index, scales, values, dimensions, context, next) {
   const { document } = context;
-  const layer = next([], scales, values, dimensions, context);
   const { x, y } = values;
+  const plain = () => next(index, scales, values, dimensions, context);
+  if (index.length <= DENSE_FROM || !Number.isFinite(this.r) || typeof this.symbol?.draw !== 'function' || values.opacity || values.fillOpacity || values.strokeOpacity) return plain();
   const stroked = this.fill === 'none';
-  const [paints, paint, one] = stroked ? [values.stroke, this.stroke, this.strokeOpacity] : [values.fill, this.fill, this.fillOpacity];
-  const line = stroked ? Number(this.strokeWidth) || 1.5 : 0;
-  const room = this.r * 2 + line + 1;
-  let [left, top, right, bottom] = [Infinity, Infinity, -Infinity, -Infinity];
+  const ring = stroked && this.symbol === circle; // rings over each other are a black mass: small dots instead
+  const [paints, paint, given] = stroked ? [values.stroke, this.stroke, this.strokeOpacity] : [values.fill, this.fill, this.fillOpacity];
   const groups = new Map();
   for (const i of index) {
-    left = Math.min(left, x[i]); right = Math.max(right, x[i]);
-    top = Math.min(top, y[i]); bottom = Math.max(bottom, y[i]);
     const colour = paints ? paints[i] : paint;
     if (!groups.has(colour)) groups.set(colour, []);
     groups.get(colour).push(i);
+    if (groups.size > MOST_COLOURS) return plain();
   }
-  if (!groups.size) return layer;
+  const layer = next([], scales, values, dimensions, context);
+  layer.removeAttribute('opacity');
+  const own = Number(given ?? 1) * Number(this.opacity ?? 1);
+  const soft = crowd || ring || own >= 1 ? LONE : own;
+  const one = clear ? Math.max(soft, Math.min(MOST_LONE, soft * CLEARER)) : soft;
+  const r = this.r * (ring || crowd ? SMALLER : 1);
+  const line = stroked && !ring ? Number(this.strokeWidth) || 1.5 : 0;
+  const room = r * 2 + line + 1;
+  let [left, top, right, bottom] = [Infinity, Infinity, -Infinity, -Infinity];
+  for (const i of index) {
+    left = Math.min(left, x[i]); right = Math.max(right, x[i]);
+    top = Math.min(top, y[i]); bottom = Math.max(bottom, y[i]);
+  }
   left -= room; top -= room; right += room; bottom += room;
   const scale = Math.min(saving ? SAVED : SHOWN, Math.sqrt(MOST_PIXELS / ((right - left) * (bottom - top))));
   const [width, height] = [Math.ceil((right - left) * scale), Math.ceil((bottom - top) * scale)];
-  const stamp = stampOf(document, { symbol: this.symbol, r: this.r, line, scale });
-  const counts = [...groups].map(([colour, list]) => [colour, list.length, overlaps(list.map((i) => [(x[i] - left) * scale, (y[i] - top) * scale]), stamp, width, height)]);
-  const opacity = darkness(crowded(counts.map(([, , count]) => count)), Number(one ?? 1));
+  const stamp = stampOf(document, { symbol: this.symbol, r, line, scale });
   const { canvas, pen } = canvasOf(document, width, height);
-  for (const [colour, points, count] of counts) {
+  const layers = [...groups].map(([colour, list]) => {
     pen.fillStyle = !colour || colour === 'currentColor' ? text : colour; // Plot leaves out its own default
     pen.fillRect(0, 0, 1, 1);
-    const [red, green, blue] = pen.getImageData(0, 0, 1, 1).data;
-    const pixels = pen.createImageData(width, height);
-    count.forEach((n, i) => { if (n) pixels.data.set([red, green, blue, Math.round(255 * opacity(n))], i * 4); });
-    pen.putImageData(pixels, 0, 0);
-    const image = document.createElementNS('http://www.w3.org/2000/svg', 'image');
-    for (const [name, value] of Object.entries({ x: left, y: top, width: width / scale, height: height / scale, href: canvas.toDataURL('image/png'), 'data-points': points })) image.setAttribute(name, value);
-    layer.append(image);
-  }
+    return { rgb: pen.getImageData(0, 0, 1, 1).data, count: overlaps(list.map((i) => [(x[i] - left) * scale, (y[i] - top) * scale]), stamp, width, height) };
+  });
+  const pixels = pen.createImageData(width, height);
+  blended(layers, darkness(crowded(layers.map(({ count }) => count)), one), pixels.data);
+  pen.putImageData(pixels, 0, 0);
+  const image = document.createElementNS('http://www.w3.org/2000/svg', 'image');
+  for (const [name, value] of Object.entries({ x: left, y: top, width: width / scale, height: height / scale, href: canvas.toDataURL('image/png'), 'data-points': index.length })) image.setAttribute(name, value);
+  layer.append(image);
   return layer;
 };
+
+/**
+ * Plot whose dot() draws more than DENSE_FROM points as one image. `text`: the colour that "currentColor" stands for;
+ * `saving`: for a file, with more pixels; `drawing`: the setting of composables/usePointDrawing.js. A dot mark with `crowd: true` (a figure without a setting for the opacity) then has smaller, fainter dots.
+ */
+export function densePlot(Plot, { text, saving = false, drawing = 'shade' }) {
+  if (drawing === 'each') return Plot;
+  const circle = Plot.dot([]).symbol;
+  const dot = (data, { crowd = false, ...options } = {}) => Plot.dot(data, { ...options, render: renderDense({ text, saving, clear: drawing === 'clear', circle, crowd }) });
+  return Object.create(Plot, { dot: { value: dot } });
+}
