@@ -11,6 +11,8 @@ const props = defineProps({
   user: { type: Object, default: null },
   account: { type: Object, default: null },
   failed: { type: Boolean, default: false },
+  starting: { type: Boolean, default: false },
+  busy: { type: String, default: '' }, // the action under way
 });
 const emit = defineEmits(['action']);
 const text = computed(() => accountText(props.locale));
@@ -31,9 +33,9 @@ watch(() => props.account?.photo, () => { photoBroken.value = false; });
     </p>
     <p class="account-message" role="status"><AppIcon v-if="urgent" name="stale" /> {{ message }}</p>
     <div v-if="view.actions.length" class="account-actions">
-      <button v-for="action in view.actions" :key="action" type="button" class="ui-button ui-button--dense" :data-action="action"
+      <button v-for="action in view.actions" :key="action" type="button" class="ui-button ui-button--dense" :data-action="action" :data-busy="busy === action || null" :aria-disabled="busy ? 'true' : null"
         :class="action === 'signOut' ? 'ui-button--text' : ['buy', 'signIn'].includes(action) ? 'ui-button--primary' : 'ui-button--secondary'"
-        @click="emit('action', action)">{{ text.actions[action] }}</button>
+        @click="busy || emit('action', action)">{{ text.actions[action] }}</button>
     </div>
   </section>
 </template>

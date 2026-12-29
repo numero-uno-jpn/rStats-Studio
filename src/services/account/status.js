@@ -5,9 +5,12 @@
  * @param user null, or `{ email, verified }` of the person signed in
  * @param account the server's answer: `{ state: 'none' | 'paid' | 'expired', until, renews, problem, hasBilling }`, or null
  * @param failed the server could not be asked
+ * @param starting someone has signed in here before, and it is not known yet who
  * @returns `{ kind, until, actions }`: the actions in the order of the buttons
  */
-export function accountView({ user = null, account = null, failed = false } = {}) {
+export function accountView({ user = null, account = null, failed = false, starting = false } = {}) {
+  if (!user && starting) return { kind: 'loading', until: null, actions: [] };
+  if (!user && failed) return { kind: 'failed', until: null, actions: ['retry'] };
   if (!user) return { kind: 'signedOut', until: null, actions: ['signIn'] };
   if (!user.verified) return { kind: 'unverified', until: null, actions: ['verify', 'signOut'] };
   if (failed) return { kind: 'failed', until: null, actions: ['retry', 'signOut'] };

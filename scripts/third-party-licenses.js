@@ -27,6 +27,12 @@ function licenseText(root, name, dir) {
   }
   const text = filesText(dir, LICENSE_NAME);
   if (text) return text;
+  if (name.startsWith('@firebase/')) {
+    // No license file in the packages; their package.json and the headers of their sources state Apache-2.0.
+    const apache = filesText(join(root, 'node_modules/material-icons'), LICENSE_NAME);
+    const { license } = JSON.parse(readText(join(dir, 'package.json')));
+    if (license === 'Apache-2.0' && apache.includes('Apache License')) return `Copyright Google LLC\n\n${apache}`;
+  }
   if (name === '@jspreadsheet/formula') {
     // No license file or field in the package; only the header of its source states MIT.
     const header = readText(join(dir, 'dist/index.js')).split('*/')[0];

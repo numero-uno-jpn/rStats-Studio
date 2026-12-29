@@ -5080,3 +5080,10 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - 段階 1 (右ペインの下端の欄) を作った: `AccountPanel.vue`、`services/account/status.js`、`i18n/account.js` (日本語と英語)。ログインと購入はまだ動かない
 - `.env` の `VITE_ACCOUNT=0` で本番のビルドには入れない。開発サーバー (`.env.development`) では、仮の返事で 9 つの状態を選んで見られる (`AccountPreview.vue`)
 - 確認: 単体テスト (`tests/account.test.js`)、本番のビルドに欄が入らず外への通信もないこと (`e2e/account.spec.js`)、カード 12 枚・高さ 620px と幅 800px でも下端に残ること。単体テストと E2E の全件はまだ流していない
+
+### 段階 2 (ログイン)
+- `AccountArea.vue` (全体)、`AccountDialog.vue`、`useAccount.js`、`services/account/` の `auth.js`・`calls.js`・`problems.js`。Google、メールアドレス、登録、メールの確認、パスワードの決め直し、契約の状態の読み込み
+- 部品は `@firebase/app` 0.16.8 と `@firebase/auth` 1.13.13。ログインを押したときか、前にログインした印 (`rStatsStudioSignedIn`) があるときだけ読み込む。パッケージにライセンスの文がないので、一覧を作る処理で Apache-2.0 の文を付けた
+- 開発サーバーの中継 `/__license` (`vite.config.js`、公開用のビルドには入らない)
+- テスト: 単体は `tests/account.test.js`。E2E は `npm run test:e2e:account` (欄を出したビルドを別に作り、Firebase とサーバーの返事は偽物)。CI では shard 1 で流す
+- 確認: 上の単体 14 件と E2E 4 件、既存の `settings-dialog` と `account` の E2E。本番のビルドに Firebase が入らないこと。手元で Google のログインの窓が開くこと。本物のログインは、ユーザーが手元で試してうまくいった (2026-12-30。どの方法で試したかは聞いていない)。全件のテストは CI で確かめる

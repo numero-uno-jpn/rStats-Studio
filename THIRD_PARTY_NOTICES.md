@@ -17,6 +17,8 @@ rStats Studio 0.3.0 and later are licensed under the PolyForm Noncommercial Lice
 | Font Awesome SVG core (fontawesome-svg-core) | 7.3.1 | MIT | https://fontawesome.com/license/free |
 | @fortawesome/vue-fontawesome | 3.3.3 | MIT | https://github.com/FortAwesome/vue-fontawesome |
 | Floating UI (@floating-ui/dom) | 1.8.0 | MIT | https://github.com/floating-ui/floating-ui |
+| Firebase (@firebase/app; loaded only for someone who signs in) | 0.16.8 | Apache-2.0 | https://github.com/firebase/firebase-js-sdk/blob/main/LICENSE |
+| Firebase Authentication (@firebase/auth) | 1.13.13 | Apache-2.0 | https://github.com/firebase/firebase-js-sdk/blob/main/LICENSE |
 | Observable Plot | 0.6.19 | ISC | https://github.com/observablehq/plot |
 | d3-chord | 3.0.2 | ISC | https://github.com/d3/d3-chord |
 | d3-hierarchy | 3.1.3 | ISC | https://github.com/d3/d3-hierarchy |

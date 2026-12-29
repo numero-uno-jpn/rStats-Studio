@@ -56,6 +56,9 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Run browser smoke tests
         run: npm run test:e2e -- --shard=${{ matrix.shard }}/3
+      - name: Run the tests of the sign-in (a build of its own)
+        if: matrix.shard == 1
+        run: npm run test:e2e:account
       - name: Print Playwright failure contexts
         if: failure()
         run: |

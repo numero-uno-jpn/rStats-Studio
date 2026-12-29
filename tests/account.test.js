@@ -3,6 +3,9 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { accountText } from '../src/i18n/account.js';
 import { ACCOUNT_SAMPLES } from '../src/services/account/samples.js';
+import { useAccount } from '../src/composables/useAccount.js';
+import { createCalls } from '../src/services/account/calls.js';
+import { problemName } from '../src/services/account/problems.js';
 import { accountView } from '../src/services/account/status.js';
 
 const user = { email: 'a@example.com', verified: true };
@@ -36,4 +39,136 @@ test('"manage" is only offered to someone who has bought before', () => {
 
 test('the account area is not in the published app yet', () => {
   assert.match(readFileSync(new URL('../.env', import.meta.url), 'utf8'), /^VITE_ACCOUNT=0$/m);
+});
+
+test('while it is not known who is signed in, nobody is asked to sign in', () => {
+  assert.deepEqual(accountView({ starting: true }), { kind: 'loading', until: null, actions: [] });
+  assert.deepEqual(accountView({ failed: true }).actions, ['retry']);
+});
+
+const same = (a, b, path) => {
+  assert.deepEqual(Object.keys(a).sort(), Object.keys(b).sort(), path);
+  for (const key of Object.keys(a)) if (typeof a[key] === 'object') same(a[key], b[key], `${path}.${key}`); else assert.ok(a[key] && b[key], `${path}.${key}`);
+};
+test('the Japanese texts are complete', () => same(accountText('en'), accountText('ja'), 'texts'));
+
+test('every error has a text', () => {
+  for (const [error, name] of [
+    [{ code: 'auth/wrong-password' }, 'wrong'], [{ code: 'auth/popup-blocked' }, 'popup'], [{ code: 'auth/popup-closed-by-user' }, ''],
+    [new Error('too-many'), 'many'], [new Error('network'), 'network'], [new Error('origin'), 'server'], [{ code: 'auth/unheard-of' }, 'server'],
+  ]) { assert.equal(problemName(error), name); assert.ok(!name || accountText('en').problems[name], name); }
+});
+
+test('the server always learns the product, and only what is meant for it', async () => {
+  let sent;
+  const call = createCalls('https://server/?action=', async () => 'proof', { fetch: async (url, options) => { sent = { url, ...options }; return { ok: true, json: async () => ({ fine: 1 }) }; } });
+  assert.deepEqual(await call('mail/verify', { lang: 'ja', product: 'sheets' }), { fine: 1 });
+  assert.equal(sent.url, 'https://server/?action=mail%2Fverify');
+  assert.deepEqual(sent.headers, { 'content-type': 'application/json' });
+  assert.deepEqual(JSON.parse(sent.body), { lang: 'ja', product: 'studio', idToken: 'proof' });
+  await assert.rejects(createCalls('', () => '', { fetch: async () => ({ ok: false, json: async () => ({ error: 'too-many' }) }) })('account'), /^Error: too-many$/);
+  await assert.rejects(createCalls('', () => '', { fetch: async () => { throw new TypeError('x'); } })('account'), /^Error: network$/);
+});
+
+/** Firebase and the server, made up. */
+function setUp({ people = {}, answers = {}, language = 'ja', now = null } = {}) {
+  const asked = [];
+  let loads = 0;
+  let current = now;
+  const later = () => new Promise((resolve) => { setTimeout(resolve, 0); });
+  const loadAuth = async () => {
+    loads += 1;
+    return {
+      createAuth(onUser) {
+        const become = (found) => { current = found; onUser(found && { ...found }); };
+        setTimeout(() => become(current), 0);
+        return {
+          google: async () => become({ email: 'g@example.com', verified: true }),
+          signIn: async (email, password) => { if (people[email]?.password !== password) throw Object.assign(new Error('no'), { code: 'auth/invalid-credential' }); become({ email, verified: people[email].verified }); },
+          register: async (email) => become({ email, verified: false }),
+          check: async () => { current = { ...current, verified: Boolean(people[current.email]?.verified) }; return { ...current }; },
+          token: async (fresh) => `${current?.email ?? ''}${fresh ? '!' : ''}`,
+          signOut: async () => become(null),
+        };
+      },
+    };
+  };
+  const fetch = async (url, { body }) => {
+    const action = decodeURIComponent(url);
+    asked.push([action, JSON.parse(body)]);
+    const answer = answers[action] ?? {};
+    const found = typeof answer === 'function' ? await answer(asked.length) : answer;
+    return { ok: !found.error, json: async () => found };
+  };
+  return { it: useAccount({ language: () => language, loadAuth, server: '', fetch }), asked, later, loads: () => loads, people };
+}
+const settle = async (later) => { for (let i = 0; i < 5; i += 1) await later(); };
+
+test('nothing is loaded or asked before someone signs in', async () => {
+  const { it, asked, loads } = setUp();
+  await it.start();
+  assert.deepEqual([loads(), asked.length, it.user.value], [0, 0, null]);
+});
+
+test('signing in closes the dialog and reads the licence', async () => {
+  const { it, asked, later } = setUp({ people: { 'a@example.com': { password: 'right', verified: true } }, answers: { account: { state: 'none' } } });
+  await it.signIn();
+  assert.equal(it.page.value, 'signIn');
+  await it.submit({ email: ' a@example.com ', password: 'wrong' });
+  assert.deepEqual([it.problem.value, it.page.value, it.busy.value], ['wrong', 'signIn', '']);
+  await it.submit({ email: ' a@example.com ', password: 'right' });
+  await settle(later);
+  assert.deepEqual([it.page.value, it.problem.value, it.account.value], ['', '', { state: 'none' }]);
+  assert.deepEqual(asked.map(([action]) => action), ['account']);
+  await it.signOut();
+  assert.deepEqual([it.user.value, it.account.value], [null, null]);
+});
+
+test('a new account waits until the address is confirmed', async () => {
+  const { it, asked, later, people } = setUp({ people: {}, answers: { account: { state: 'none' } } });
+  await it.signIn();
+  it.turnTo('register');
+  await it.submit({ email: 'new@example.com', password: 'long enough' });
+  assert.deepEqual([it.page.value, asked.map(([action, body]) => [action, body.lang])], ['verify', [['mail/verify', 'ja']]]);
+  await it.confirmed();
+  assert.deepEqual([it.problem.value, it.page.value], ['unverified', 'verify']);
+  await it.resend();
+  assert.deepEqual([it.problem.value, it.note.value], ['', 'verifySent']);
+  people['new@example.com'] = { verified: true };
+  await it.confirmed();
+  await settle(later);
+  assert.deepEqual([it.page.value, it.user.value.verified, it.account.value], ['', true, { state: 'none' }]);
+});
+
+test('a new password: the same answer for every address, and English mail for the other languages', async () => {
+  const { it, asked } = setUp({ language: 'de' });
+  await it.signIn();
+  it.turnTo('reset');
+  await it.submit({ email: 'x@example.com', password: '' });
+  assert.deepEqual([it.page.value, it.note.value], ['signIn', 'resetSent']);
+  assert.deepEqual(asked, [['mail/reset', { email: 'x@example.com', lang: 'en', product: 'studio', idToken: '' }]]);
+});
+
+test('an old proof is renewed once; a server that cannot be reached can be asked again', async () => {
+  let works = false;
+  const { it, asked, later } = setUp({ answers: { account: (count) => (count === 1 ? { error: 'sign-in' } : works ? { state: 'paid' } : { error: 'server' }) } });
+  await it.signIn();
+  await it.google();
+  await settle(later);
+  assert.deepEqual([asked.length, it.failed.value, it.account.value], [2, true, null]);
+  works = true;
+  await it.retry();
+  assert.deepEqual([it.failed.value, it.account.value], [false, { state: 'paid' }]);
+});
+
+test('an answer that comes after signing out is not shown', async () => {
+  let give;
+  const { it, later } = setUp({ answers: { account: () => new Promise((resolve) => { give = resolve; }) } });
+  await it.signIn();
+  await it.google();
+  await settle(later);
+  await it.signOut();
+  give({ state: 'paid' });
+  await settle(later);
+  assert.deepEqual([it.user.value, it.account.value, it.failed.value], [null, null, false]);
 });
