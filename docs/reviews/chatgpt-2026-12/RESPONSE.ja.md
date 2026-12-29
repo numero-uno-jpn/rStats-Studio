@@ -558,3 +558,13 @@ Rochon et al. (2012) は正規性の予備検定で後続検定を選ぶ手順�
 - **困る人と場面**: キーボードだけでレポート編集ダイアログを操作し、プレビューへ Tab 移動した場合。フォーカストラップは button/input/textarea/select/summary だけを列挙しているが、プレビュー iframe はその一覧に含まれない。iframe は通常フォーカス可能であり、sandbox 内へフォーカスが移ると、その内部のキーイベントは親ダイアログの `keydown` に届かないため、Tab 操作でダイアログ外へフォーカスが抜ける可能性がある。
 - **提案**: プレビューを操作対象にしないなら iframe を `tabindex="-1"` にする。フォーカス可能にするならトラップの対象へ iframe を含め、iframe 内から Tab で移動したときもダイアログ内に留まるようにする。キーボードだけでプレビューを通過する E2E テストを追加する。
 - **確かさ**: 高い（トラップ対象の selector に iframe がなく、プレビューが通常の iframe であることを確認）
+
+
+### 60. 結果図の表示設定を変更しても、レポート側でスナップショット変更として検出されない
+
+- **分野**: B 使いやすさ / E レポート内容の不整合
+- **重要度**: 中
+- **根拠**: 読んだ。 `src/composables/useResultFigure.js` の `save()` / `keepLook()` と、`src/composables/useAnalysisNotebook.js` の `saveResultFigure()`、`src/components/ReportBuilder.vue` の `isSourceChanged()`。
+- **困る人と場面**: Notebook の結果図を追加した後、色・向き・幅・有意差表示などの図の見た目を変更し、レポートビルダーを開いた場合。`saveResultFigure()` は Notebook レコードの `figure` だけを更新し、`updatedAt` を更新しない。一方、レポートの `isSourceChanged()` は `updatedAt`、データセット revision、タイトル、コメント、状態だけを比較し、`figure` の変更を見ていない。そのため、レポートに保存した図が古いままでも「ソースが変更された」表示が出ず、更新を促されない。
+- **提案**: 図設定の変更を検知できるよう、図設定の更新時に専用 revision/timestamp を更新するか、レポート側で保存済みの figure 設定と現在の設定を比較する。図の見た目を変更した後にレポートで変更通知が出て、更新後の図が保存されるテストを追加する。
+- **確かさ**: 高い（図設定の保存経路とレポートの変更判定を照合）
