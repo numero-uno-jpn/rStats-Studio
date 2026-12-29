@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { ACCOUNT_ABOUT } from '../src/i18n/account-about.js';
+import { ACCOUNT_ABOUT, ACCOUNT_LICENSE } from '../src/i18n/account-about.js';
 import { ACCOUNT_TEXTS, accountText } from '../src/i18n/account.js';
 import { ACCOUNT_SAMPLES } from '../src/services/account/samples.js';
 import { useAccount } from '../src/composables/useAccount.js';
@@ -249,8 +249,9 @@ test('after paying, the licence is asked for until it is there, not for ever', a
   assert.equal(never.asked.length, 6);
 });
 
-test('Settings > About tells companies the price and the place, in the eight languages', () => {
+test('Settings > About tells the price of commercial use and the place, in the eight languages', () => {
   assert.deepEqual(Object.keys(ACCOUNT_ABOUT).sort(), Object.keys(ACCOUNT_TEXTS).sort());
+  assert.deepEqual(Object.keys(ACCOUNT_LICENSE).sort(), Object.keys(ACCOUNT_TEXTS).sort());
   for (const [locale, text] of Object.entries(ACCOUNT_ABOUT)) assert.match(text, /10.*[{]notebook[}].*EMUYN LLC$/, locale);
 });
 

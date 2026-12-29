@@ -200,10 +200,10 @@ test('a narrow screen, with the keyboard: Escape closes the dialog and not the d
   await expect(panel(page)).toBeHidden();
 });
 
-test('Settings > About says where a company gets its licence', async ({ page }) => {
+test('Settings > About says where the licence for commercial use is bought', async ({ page }) => {
   await fake(page);
   await page.goto('/');
   await page.getByRole('button', { name: 'Settings' }).click();
-  await expect(page.locator('.settings-about')).toContainText('US$10 a year + tax for each person. You can buy it at the bottom of “Analysis log” on the right.');
+  await expect(page.locator('.settings-about')).toContainText('Commercial use needs a licence: US$10 a year + tax for each person. You can buy it at the bottom of “Analysis log” on the right.');
   await expect(page.locator('.settings-about').getByRole('link', { name: 'emuyn.llc@emuyn.net' })).toBeVisible();
 });
