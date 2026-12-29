@@ -474,6 +474,10 @@ test('Table 1: the headings are dragged to other widths; the other columns stay;
   const widths = () => heads.evaluateAll((nodes) => nodes.map((node) => Math.round(node.getBoundingClientRect().width)));
   const reset = page.getByRole('button', { name: 'Reset the column widths' });
   await expect(reset).toHaveCount(0);
+  // The widths once the values are in the table.
+  await expect(heads).toHaveCount(5);
+  let last = '';
+  await expect.poll(async () => { const now = JSON.stringify(await widths()); const still = now === last; last = now; return still; }, { intervals: [300] }).toBe(true);
   const before = await widths();
   const rowHeights = () => page.locator('.table-one-table tbody tr').evaluateAll((nodes) => nodes.map((node) => node.offsetHeight));
   const heightsBefore = await rowHeights();

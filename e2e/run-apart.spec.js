@@ -17,6 +17,11 @@ async function example(page, id) {
   await expect(page.locator('.app-toast').first()).toBeVisible();
 }
 const run = (page) => page.locator('.run-button');
+/** Every calculation starts later, so that there is time to leave or stop it however fast it is. */
+const slowly = (page) => page.addInitScript((wait) => {
+  // Copied at once: what cannot be sent is said to the sender, who then sends it in another form.
+  window.Worker = class extends window.Worker { postMessage(message) { const copy = structuredClone(message); setTimeout(() => super.postMessage(copy), wait); } };
+}, 2500);
 
 test('a long calculation leaves the page usable and can be stopped; the next one runs', async ({ page }) => {
   await page.goto('/');
@@ -44,6 +49,7 @@ test('a long calculation leaves the page usable and can be stopped; the next one
 });
 
 test('going to another analysis does not end a run: its result comes into the log, with a notice that opens it', async ({ page }) => {
+  await slowly(page);
   await page.goto('/');
   await open(page, 'rs:clmm', 'clmm');
   await example(page);
@@ -84,6 +90,7 @@ test('when the files of the worker are gone, the page calculates by itself', asy
 });
 
 test('running a card again goes on when another card is opened, and can be stopped from the notice', async ({ page }) => {
+  await slowly(page);
   await page.goto('/');
   await open(page, 'descriptives');
   await run(page).click();
