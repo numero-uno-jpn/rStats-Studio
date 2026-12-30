@@ -1,4 +1,6 @@
 <script setup>
+import { useColumnPages } from '../composables/useColumnPages.js';
+import { columnPickerLabel } from '../i18n/column-picker.js';
 import AppIcon from './AppIcon.vue';
 // Column details: everything about one column of the data in one dialog (the distribution and summary, the
 // values worth a look, the definition and settings, where the data came from), opened from every place a
@@ -112,12 +114,10 @@ const rowNames = computed(() => props.dataset.rows.filter((row) => row.__sourceR
 const hasProvenance = computed(() => Boolean(variable.value?.source || importAnnotations.value.length || rowNames.value.length));
 
 // Other columns: previous / next, or chosen from the list (filtered by name).
-const columnQuery = ref('');
 const index = computed(() => props.dataset.variables.findIndex((item) => item.id === props.variableId));
-const listedColumns = computed(() => {
-  const query = columnQuery.value.trim().toLocaleLowerCase();
-  return props.dataset.variables.filter((item) => !query || `${item.name} ${item.label || ''}`.toLocaleLowerCase().includes(query));
-});
+const { words: columnQuery, shown, next: nextPage, more } = useColumnPages(() => props.dataset.variables);
+// Far down in a long list, the open column comes first.
+const listedColumns = computed(() => (columnQuery.value.trim() || !variable.value || shown.value.includes(variable.value) ? shown.value : [variable.value, ...shown.value]));
 function step(delta) {
   const next = props.dataset.variables[index.value + delta];
   if (next) emit('select', next.id);
@@ -172,11 +172,12 @@ function onNameChange(event) {
 
       <div class="variable-inspector-layout">
         <nav class="variable-inspector-columns" :aria-label="copy.columns">
-          <input v-model="columnQuery" type="search" class="ui-input" :placeholder="copy.findColumn" :aria-label="copy.findColumn">
+          <input v-model="columnQuery" type="search" class="ui-input" :placeholder="columnPickerLabel(locale)('filter')" :aria-label="columnPickerLabel(locale)('filter')">
           <ul>
             <li v-for="item in listedColumns" :key="item.id">
               <button type="button" :aria-current="item.id === variable.id ? 'true' : undefined" :class="{ excluded: item.excluded }" @click="emit('select', item.id)">{{ name(item) }}</button>
             </li>
+            <li v-if="nextPage > 0"><button type="button" class="variable-inspector-more" @click="more">{{ columnPickerLabel(locale)('more', { n: nextPage }) }}</button></li>
           </ul>
         </nav>
 

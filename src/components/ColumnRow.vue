@@ -17,11 +17,12 @@ const props = defineProps({
   locale: { type: String, default: 'en' },
   // 'label' makes the whole row the label of the control in the slot.
   tag: { type: String, default: 'label' },
+  pressed: { type: Boolean, default: false }, // with the tag 'button': the one that is chosen
   note: { type: String, default: '' },
   // The active option of a listbox, which never has the focus itself: shows the statistics as the focus does elsewhere.
   active: { type: Boolean, default: false },
 });
-const emit = defineEmits(['inspect']);
+const emit = defineEmits(['inspect', 'choose']);
 const row = ref(null);
 const tip = ref(null);
 const tipId = useId();
@@ -96,7 +97,7 @@ onBeforeUnmount(() => { version += 1; observer?.disconnect(); hide(); });
 
 <template>
   <div ref="row" class="column-row" :class="{ 'has-note': note }" :data-column="variable.id" @pointerenter="onEnter" @pointerleave="onLeave" @focusin="onFocus" @focusout="hide">
-    <component :is="tag" class="column-row-main">
+    <component :is="tag" class="column-row-main" v-bind="tag === 'button' ? { type: 'button', 'aria-pressed': pressed, 'aria-describedby': open ? tipId : undefined, onClick: () => emit('choose') } : {}">
       <slot :described-by="open ? tipId : undefined" />
       <span class="column-row-name"><span>{{ name }}</span><small v-if="dataName">{{ dataName }}</small><small v-if="note" class="column-row-note">{{ note }}</small></span>
       <ColumnMiniDistribution v-if="kind" :variable="variable" :kind="kind" :locale="locale" :label="name" :distribution="distribution ?? { status: 'loading', bars: [], stats: null }" decorative />
@@ -117,6 +118,7 @@ onBeforeUnmount(() => { version += 1; observer?.disconnect(); hide(); });
 .column-row:hover { background: color-mix(in srgb, var(--theme-brand-primary) 8%, var(--theme-bg-primary)); }
 .column-row-main { display: flex; flex: 1; align-items: center; gap: 10px; min-width: 0; min-height: 44px; margin: 0; padding: 4px 0 4px 8px; color: var(--theme-text-primary); font-size: 14px; font-weight: 400; }
 label.column-row-main { cursor: pointer; }
+button.column-row-main { border: 0; background: transparent; font-family: inherit; text-align: left; cursor: pointer; }
 .column-row-name { flex: 1; min-width: 0; line-height: 1.4; overflow-wrap: anywhere; }
 .column-row-name > span { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .column-row-name small { display: block; margin: 0; color: var(--theme-text-secondary); font-size: 14px; }

@@ -8,8 +8,15 @@ export function isFileName({ name, label }) {
   return [changed, 'X' + changed].some((text) => name === text || (name.startsWith(text + '.') && /^\.\d+$/.test(name.slice(text.length))));
 }
 
-/** The name to show, unless another column has it too. */
-export function columnTitle(variable, variables) {
-  const shared = variables.some((item) => item.id !== variable.id && (item.label === variable.label || item.name === variable.label));
-  return isFileName(variable) && !shared ? variable.label : variable.name;
+/** The names to show, by the ID of the column: read once for all columns, as looking through all of them for each takes
+ * minutes in a table with thousands. A name that another column has too is not shown. */
+export function columnTitles(variables) {
+  const owners = new Map(); // a name or a label → the IDs of the columns that have it (two are enough to know)
+  const own = (text, id) => {
+    const ids = owners.get(text);
+    if (!ids) owners.set(text, [id]); else if (ids.length < 2 && ids[0] !== id) ids.push(id);
+  };
+  for (const { id, name, label } of variables) { own(name, id); own(label, id); }
+  return new Map(variables.map((variable) => [variable.id, isFileName(variable) && owners.get(variable.label).length < 2 ? variable.label : variable.name]));
 }
+export const columnTitle = (variable, variables) => columnTitles(variables).get(variable.id) ?? variable.name;

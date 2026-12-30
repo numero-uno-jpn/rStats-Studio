@@ -3,6 +3,7 @@
 // columns is enough for an ordinary model: what can be added, and the formula, are folded below. Each addition is decided in a small
 // dialog of its own (ModelPartDialog.vue). `build` gives the formula of the chosen columns: the field follows the choice, and what was added
 // stays while the columns change (services/model-formula.js followChoice). A formula that cannot be read as parts stays as it is.
+import ColumnPages from '../ColumnPages.vue';
 import { computed, nextTick, ref, watch } from 'vue';
 import { modelText } from '../../i18n/model-content.js';
 import { formulaAliases } from '../../services/analysisData.js';
@@ -279,7 +280,7 @@ function useText() {
             <button type="button" class="ui-button ui-button--text" @click="text = kept">{{ M('text.undo') }}</button>
           </div>
           <strong>{{ M('text.columns') }}</strong>
-          <div class="model-names"><button v-for="column in columns" :key="column.name" type="button" @click="insert(column.name)">{{ titleOf(column.name) }}</button></div>
+          <ColumnPages v-slot="{ items }" :items="columns" :names-of="(column) => [column.name, titleOf(column.name)]" :locale="locale" height="12rem"><div class="model-names"><button v-for="column in items" :key="column.name" type="button" @click="insert(column.name)">{{ titleOf(column.name) }}</button></div></ColumnPages>
           <strong>{{ M('text.how') }}</strong>
           <dl><div v-for="[code, key] in HOW" :key="key"><dt><code>{{ code }}</code></dt><dd>{{ M(`text.how.${key}`) }}</dd></div></dl>
         </details>

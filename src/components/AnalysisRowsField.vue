@@ -1,6 +1,7 @@
 <script setup>
 // "Rows used in this analysis" (services/analysis-rows.js), folded above the run button. Its heading says how many rows are
 // used, so that a condition is never hidden.
+import ColumnPages from './ColumnPages.vue';
 import { computed, inject, ref } from 'vue';
 import { rowFilterMessages } from '../i18n/app-copy.js';
 import { analysisRowsText } from '../i18n/analysis-rows.js';
@@ -53,9 +54,9 @@ const calculation = computed(() => readColumns(expression.value, props.dataset.v
         aria-describedby="analysis-rows-help analysis-rows-status" :aria-invalid="errorText ? 'true' : 'false'" />
       <p id="analysis-rows-status" class="row-filter-status" :class="{ 'is-error': errorText }" aria-live="polite">{{ errorText || count }}</p>
       <p v-if="calculation" class="analysis-rows-note" role="status">{{ fill(copy.readAsCalculation, { detail: calculation }) }}</p>
-      <div class="row-filter-chips" role="group" :aria-label="copy.columns">
-        <button v-for="variable in dataset.variables" :key="variable.id" type="button" class="row-filter-chip" @click="input.insert(columnText(variable, dataset.variables))">{{ variable.label || variable.name }}</button>
-      </div>
+      <ColumnPages v-slot="{ items }" :items="dataset.variables" :locale="locale" height="12rem"><div class="row-filter-chips" role="group" :aria-label="copy.columns">
+        <button v-for="variable in items" :key="variable.id" type="button" class="row-filter-chip" @click="input.insert(columnText(variable, dataset.variables))">{{ variable.label || variable.name }}</button>
+      </div></ColumnPages>
       <button v-if="written" type="button" class="ui-button ui-button--text" @click="expression = ''">{{ T('remove') }}</button>
     </div>
   </details>

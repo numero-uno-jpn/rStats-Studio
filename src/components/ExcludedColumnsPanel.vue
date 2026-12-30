@@ -1,6 +1,8 @@
 <script setup>
 // "Columns not used" below the worksheet: a collapsed one-line summary; opened, one toggle chip
 // per column (pressed = not used) with a search box for wide data. Emits 'set' (ids, excluded).
+import { useColumnPages } from '../composables/useColumnPages.js';
+import { columnPickerLabel } from '../i18n/column-picker.js';
 import { computed, ref } from 'vue';
 import { variableDefinitionMessages } from '../i18n/app-copy.js';
 
@@ -14,12 +16,7 @@ const emit = defineEmits(['set']);
 const copy = computed(() => variableDefinitionMessages[props.locale] || variableDefinitionMessages.en);
 const fill = (text, values) => text.replace(/\{(\w+)\}/g, (match, key) => values[key] ?? match);
 const excludedIds = computed(() => props.variables.filter((variable) => variable.excluded).map((variable) => variable.id));
-const query = ref('');
-const shown = computed(() => {
-  const text = query.value.trim().toLowerCase();
-  if (!text) return props.variables;
-  return props.variables.filter((variable) => [variable.name, variable.label].some((name) => name?.toLowerCase().includes(text)));
-});
+const { words: query, shown, next: nextPage, more } = useColumnPages(() => props.variables);
 </script>
 
 <template>
@@ -41,6 +38,7 @@ const shown = computed(() => {
         <button v-for="variable in shown" :key="variable.id" type="button" class="ui-chip excluded-column-toggle"
           :class="variable.excluded ? 'text-fg-muted line-through' : ''" :aria-pressed="variable.excluded ? 'true' : 'false'"
           :data-variable="variable.name" @click="emit('set', [variable.id], !variable.excluded)">{{ variable.name }}</button>
+        <button v-if="nextPage > 0" type="button" class="ui-button ui-button--text ui-button--dense" @click="more">{{ columnPickerLabel(locale)('more', { n: nextPage }) }}</button>
       </div>
     </div>
   </details>

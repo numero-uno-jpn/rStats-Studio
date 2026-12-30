@@ -20,7 +20,7 @@ const { dataset, locale, numericColumnVariables, categoricalVariables } = contex
 const nameOf = (variable) => variable.label || variable.name;
 const fitting = computed(() => (props.variables ?? (props.kind === 'numeric' ? numericColumnVariables.value : props.kind === 'category' ? categoricalVariables.value : dataset.value.variables)).filter((variable) => props.withId || variable.role !== 'id'));
 const offered = computed(() => fitting.value.filter((variable) => !props.exclude.includes(variable.id)));
-const left = computed(() => dataset.value.variables.filter((variable) => !fitting.value.some((item) => item.id === variable.id)));
+const left = computed(() => { const fits = new Set(fitting.value.map(({ id }) => id)); return dataset.value.variables.filter(({ id }) => !fits.has(id)); });
 const only = computed(() => O.value(`column.only.${props.kind}`) ?? '');
 const footer = computed(() => (props.kind !== 'any' && left.value.length ? O.value('column.left', { only: only.value, names: left.value.slice(0, 6).map(nameOf).join(', ') + (left.value.length > 6 ? '…' : '') }) : ''));
 const failed = inject('analysisFailedRuns', null);

@@ -3,6 +3,7 @@
 // (guide §9 "other frameworks"): the controls of the chosen overload, their localized labels and help, and
 // the conditions under which they show. Columns, the data and fitted models are chosen with Studio's own
 // pickers (form-state.js keeps references to them). The state lives in the option `generatedForms`.
+import ColumnPages from '../components/ColumnPages.vue';
 import { computed, inject, ref, toRaw, watch } from 'vue';
 import AnalysisVariablePicker from '../components/AnalysisVariablePicker.vue';
 import ColumnListPicker from '../components/ColumnListPicker.vue';
@@ -237,7 +238,8 @@ const variablesFor = (accepted) => compatibleVariables(dataset.value, scales.val
           <div class="form-field">
             <label :for="fieldId(formulaControl.path)">{{ formulaControl.label }}<span aria-hidden="true"> *</span></label>
             <input :id="fieldId(formulaControl.path)" type="text" spellcheck="false" :value="unlessTyping(fieldId(formulaControl.path), toTitles(state.formula, formulaColumns))" @change="setState({ ...state, formula: fromTitles($event.target.value, formulaColumns).formula })">
-            <small class="form-hint">{{ copy.formulaNames }} <code v-for="variable in dataset.variables" :key="variable.id" class="generated-name">{{ written(variable.label || variable.name) }}</code></small>
+            <small class="form-hint">{{ copy.formulaNames }}</small>
+            <ColumnPages v-slot="{ items }" :items="dataset.variables" :locale="locale" height="12rem"><small class="form-hint"><code v-for="variable in items" :key="variable.id" class="generated-name">{{ written(variable.label || variable.name) }}</code></small></ColumnPages>
           </div>
           <button v-if="overload.formula.template" type="button" class="button button-secondary" @click="setState({ ...state, formula: null })">{{ copy.useSlots }}</button>
         </template>

@@ -5,6 +5,7 @@
 // questions, so the aim chooses, not the distribution (services/table-one-wizard.js; user's decision 2026-12-27). The
 // answers are kept in the rows (`wizard`), so they are there when the wizard is opened again. Above, the form of the table without numbers (tableOneSkeleton); no card shows
 // a p-value. The changes go to the table only with "Apply".
+import ColumnPages from './ColumnPages.vue';
 import { computed, inject, nextTick, onBeforeUnmount, ref, watch } from 'vue';
 import PlotFigure from './PlotFigure.vue';
 import AnalysisVariablePicker from './AnalysisVariablePicker.vue';
@@ -110,7 +111,8 @@ function toggleRow(item) {
   else draft.value.targets.push(defaultTarget(item, valuesOf(item)));
 }
 function selectAllRows() {
-  for (const item of rowCandidates.value) if (!isRow(item.id)) draft.value.targets.push(defaultTarget(item, valuesOf(item)));
+  const rows = new Set(draft.value.targets.map((item) => item.column));
+  draft.value.targets.push(...rowCandidates.value.filter((item) => !rows.has(item.id)).map((item) => defaultTarget(item, valuesOf(item))));
 }
 function clearRows() { draft.value.targets = []; }
 
@@ -361,8 +363,8 @@ function apply() {
               <button type="button" class="ui-button ui-button--text" @click="selectAllRows">{{ L('tableOneWizardSelectAll') }}</button>
               <button type="button" class="ui-button ui-button--text" @click="clearRows">{{ L('tableOneWizardSelectNone') }}</button>
             </div>
-            <label v-for="item in rowCandidates" :key="item.id"><input type="checkbox" :checked="isRow(item.id)" @change="toggleRow(item)"> {{ nameOf(item) }}
-              <small>{{ L(isNumeric(item) && item.role === 'continuous' ? 'tableOneWizardKindNumber' : 'tableOneWizardKindCategory') }}, {{ L('tableOneWizardLevelCount', { count: levelCount(item) }) }}, {{ L('tableOneWizardMissingCount', { count: missingCount(item) }) }}</small></label>
+            <ColumnPages v-slot="{ items }" :items="rowCandidates" :locale="locale" height="18rem"><label v-for="item in items" :key="item.id"><input type="checkbox" :checked="isRow(item.id)" @change="toggleRow(item)"> {{ nameOf(item) }}
+              <small>{{ L(isNumeric(item) && item.role === 'continuous' ? 'tableOneWizardKindNumber' : 'tableOneWizardKindCategory') }}, {{ L('tableOneWizardLevelCount', { count: levelCount(item) }) }}, {{ L('tableOneWizardMissingCount', { count: missingCount(item) }) }}</small></label></ColumnPages>
           </fieldset>
         </WizardCard>
 

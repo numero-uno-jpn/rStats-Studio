@@ -3,13 +3,16 @@
 // with their distributions, and the ones that do not, with the reason. Where the order counts, the chosen columns are
 // repeated below in a list that is reordered with SortableList (the candidates stay in place, so nothing moves under the pointer). The value is the list of variable IDs: in the order of the data, or in the
 // chosen order.
-import { computed, inject, ref, useId, watch } from 'vue';
+import { computed, inject, onMounted, ref, useId, watch } from 'vue';
 import AppIcon from './AppIcon.vue';
 import ColumnRow from './ColumnRow.vue';
+import ColumnsDialog from './ColumnsDialog.vue';
 import SortableList from './SortableList.vue';
 import { cardStatusMessages } from '../i18n/app-copy.js';
 import { columnCountText, columnPickerLabel } from '../i18n/column-picker.js';
 import { columnCandidates, columnCountProblem, columnLimits } from '../services/column-candidates.js';
+import { useColumnPages } from '../composables/useColumnPages.js';
+import { FEW_CHOSEN, MANY_COLUMNS, PAGE } from '../services/many-columns.js';
 import { moveShown } from '../services/sortable.js';
 
 const props = defineProps({
@@ -37,7 +40,6 @@ const FILTER_FROM = 9;
 const L = computed(() => columnPickerLabel(props.locale));
 const hintId = useId();
 const statusId = useId();
-const search = ref('');
 const nameOf = (variable) => variable.label || variable.name;
 const opened = ref(false);
 const folded = computed(() => props.foldable && !props.required && !props.modelValue.length && !opened.value);
@@ -45,18 +47,33 @@ const folded = computed(() => props.foldable && !props.required && !props.modelV
 const found = computed(() => columnCandidates(props.dataset, props.kind, props.accepts));
 const limits = computed(() => columnLimits(props, props.dataset));
 const reasonOf = (item) => L.value('reason.' + item.reason, { example: item.example });
+const offered = computed(() => new Set(found.value.candidates.map(({ id }) => id)));
+const left = computed(() => new Map(found.value.left.map((item) => [item.variable.id, item])));
 // Chosen before, but not offered now: kept and marked, never dropped silently.
 const missingColumns = inject('analysisMissingColumns', null);
 const unfit = computed(() => props.modelValue.flatMap((id) => {
-  if (found.value.candidates.some((variable) => variable.id === id)) return [];
-  const item = found.value.left.find(({ variable }) => variable.id === id);
+  if (offered.value.has(id)) return [];
+  const item = left.value.get(id);
   return [item ? { id, variable: item.variable, note: L.value('unfit', { reason: reasonOf(item) }) } : { id, name: missingColumns?.value?.get(id) ?? (cardStatusMessages[props.locale] ?? cardStatusMessages.en).unknownColumn, note: L.value('gone') }];
 }));
-const chosen = computed(() => props.modelValue.map((id) => props.dataset.variables.find((variable) => variable.id === id)).filter(Boolean));
-const matches = computed(() => {
-  const text = search.value.trim().toLowerCase();
-  return found.value.candidates.filter((variable) => !text || [variable.name, variable.label].some((item) => item?.toLowerCase().includes(text)));
-});
+const byId = computed(() => new Map(props.dataset.variables.map((variable) => [variable.id, variable])));
+const chosen = computed(() => props.modelValue.map((id) => byId.value.get(id)).filter(Boolean));
+const { words: search, found: matches, shown, next, more } = useColumnPages(() => found.value.candidates);
+// Very many columns: the field lists the chosen ones only and the choice is made in a dialog (as in rStats-Sheets). A
+// field that is in a dialog already keeps its own list, with the search and a page of columns at a time.
+const field = ref(null);
+const inDialog = ref(false);
+onMounted(() => { inDialog.value = Boolean(field.value?.closest('dialog, [role="dialog"]')); });
+const many = computed(() => found.value.candidates.length > MANY_COLUMNS && !inDialog.value);
+const choosing = ref(false);
+const fewChosen = computed(() => (props.order ? [] : chosen.value.filter(({ id }) => offered.value.has(id)).slice(0, FEW_CHOSEN)));
+const ordered = computed(() => chosen.value.slice(0, PAGE));
+const moreChosen = computed(() => props.modelValue.length - unfit.value.length - fewChosen.value.length);
+const problemWith = (n) => { const wrong = columnCountProblem(n + unfit.value.length, { ...limits.value, required: props.required }); return wrong ? L.value(wrong.code, { n: wrong.count }) : ''; };
+function take(ids) {
+  const wanted = new Set(ids);
+  set([...props.modelValue.filter((id) => wanted.has(id) || !offered.value.has(id)), ...ids]);
+}
 const problem = computed(() => columnCountProblem(props.modelValue.length, { ...limits.value, required: props.required }));
 const countText = computed(() => columnCountText(L.value, { ...limits.value, square: props.square }));
 // The problem turns into an error once a run was tried with it.
@@ -69,7 +86,7 @@ function set(ids) {
   opened.value = true; // clearing the choice does not fold the list under the pointer
   const wanted = new Set(ids);
   const known = props.dataset.variables.filter((variable) => wanted.has(variable.id)).map((variable) => variable.id);
-  emit('update:modelValue', props.order ? [...wanted] : [...known, ...[...wanted].filter((id) => !known.includes(id))]);
+  emit('update:modelValue', props.order ? [...wanted] : [...known, ...[...wanted].filter((id) => !byId.value.has(id))]);
 }
 const toggle = (id) => set(props.modelValue.includes(id) ? props.modelValue.filter((item) => item !== id) : [...props.modelValue, id]);
 const selectAll = () => set([...props.modelValue, ...matches.value.map((variable) => variable.id)]);
@@ -84,43 +101,52 @@ function onListKeydown(event) {
 </script>
 
 <template>
-  <fieldset :id="id" class="column-list-picker" :class="{ 'is-invalid': attempted && problem }" :aria-describedby="`${hintId} ${statusId}`" :data-short="problem ? '' : undefined">
+  <fieldset :id="id" ref="field" class="column-list-picker" :class="{ 'is-invalid': attempted && problem }" :aria-describedby="`${hintId} ${statusId}`" :data-short="problem ? '' : undefined">
     <legend>{{ label }}<span v-if="required" aria-hidden="true"> *</span></legend>
     <button v-if="folded" type="button" class="ui-button ui-button--text column-list-open" :aria-label="`${L('open')}: ${label}`" @click="opened = true">{{ L('open') }}</button>
     <template v-else>
     <p :id="hintId" class="column-list-hint">{{ hint || L('kind.' + kind) }} <strong v-if="countText">{{ countText }}</strong></p>
 
     <div class="column-list-tools">
-      <input v-if="found.candidates.length >= FILTER_FROM" v-model="search" type="search" :aria-label="L('filter')" :placeholder="L('filter')">
+      <input v-if="!many && found.candidates.length >= FILTER_FROM" v-model="search" type="search" :aria-label="L('filter')" :placeholder="L('filter')">
       <span class="column-list-count">{{ L('selected', { n: modelValue.length }) }}</span>
-      <button v-if="limits.max === Infinity && matches.length > 1" type="button" class="ui-button ui-button--text" @click="selectAll">{{ L('all') }}</button>
+      <button v-if="!many && limits.max === Infinity && matches.length > 1" type="button" class="ui-button ui-button--text" @click="selectAll">{{ L('all') }}</button>
       <button v-if="modelValue.length" type="button" class="ui-button ui-button--text" @click="set([])">{{ L('none') }}</button>
     </div>
 
-    <ul v-if="matches.length || unfit.length" class="column-list-options" @keydown="onListKeydown">
+    <ul v-if="many ? unfit.length || fewChosen.length : matches.length || unfit.length" class="column-list-options" @keydown="onListKeydown">
       <template v-for="item in unfit" :key="item.id">
         <li v-if="!item.variable"><label class="column-list-gone"><input type="checkbox" checked @change="toggle(item.id)"> <s>{{ item.name }}</s> <small>{{ item.note }}</small></label></li>
         <li v-else><ColumnRow :variable="item.variable" :dataset="dataset" :locale="locale" :note="item.note"><input type="checkbox" checked @change="toggle(item.id)"></ColumnRow></li>
       </template>
-      <li v-for="variable in matches" :key="variable.id">
+      <li v-for="variable in many ? fewChosen : shown" :key="variable.id">
         <ColumnRow :variable="variable" :dataset="dataset" :locale="locale">
           <template #default="{ describedBy }"><input type="checkbox" :value="variable.id" :checked="modelValue.includes(variable.id)" :aria-describedby="describedBy" @change="toggle(variable.id)"></template>
         </ColumnRow>
       </li>
+      <li v-if="!many && next > 0"><button type="button" class="ui-button ui-button--secondary column-list-more" @click="more">{{ L('more', { n: next }) }}</button></li>
     </ul>
-    <p v-else-if="search" class="column-list-empty">{{ L('noMatch') }}</p>
+    <p v-else-if="!many && search" class="column-list-empty">{{ L('noMatch') }}</p>
     <p v-else-if="!found.candidates.length" class="column-list-empty">{{ L('noCandidates') }}</p>
+
+    <template v-if="many">
+      <p v-if="!order && fewChosen.length && moreChosen > 0" class="column-list-hint">{{ L('others', { n: moreChosen }) }}</p>
+      <button type="button" class="ui-button ui-button--secondary column-list-choose" aria-haspopup="dialog" :aria-label="`${label}: ${L('from', { n: found.candidates.length })}`" @click="choosing = true">{{ L('from', { n: found.candidates.length }) }}</button>
+      <ColumnsDialog v-if="choosing" :title="label" :hint="[hint || L('kind.' + kind), countText].filter(Boolean).join(' ')" multiple :variables="found.candidates" :dataset="dataset" :locale="locale"
+        :chosen="modelValue.filter((id) => offered.has(id))" :problem-of="problemWith" @apply="take" @close="choosing = false" />
+    </template>
 
     <template v-if="order && chosen.length">
       <p class="column-list-heading">{{ L('chosen') }} <span>({{ L('order.' + order) }})</span></p>
-      <SortableList :items="chosen" :item-key="(variable) => variable.id" :item-label="nameOf" :label="L('chosen')" :locale="locale" numbered list-class="column-list-chosen"
-        @move="(from, to) => emit('update:modelValue', moveShown(modelValue, chosen.map((variable) => variable.id), from, to))">
+      <SortableList :items="ordered" :item-key="(variable) => variable.id" :item-label="nameOf" :label="L('chosen')" :locale="locale" numbered list-class="column-list-chosen"
+        @move="(from, to) => emit('update:modelValue', moveShown(modelValue, ordered.map((variable) => variable.id), from, to))">
         <template #default="{ item: variable }">
           <ColumnRow :variable="variable" :dataset="dataset" :locale="locale" tag="div" :note="unfit.find((item) => item.id === variable.id)?.note">
             <template #action><button type="button" class="column-list-remove" :aria-label="L('remove', { name: nameOf(variable) })" @click="toggle(variable.id)"><AppIcon name="close" /></button></template>
           </ColumnRow>
         </template>
       </SortableList>
+      <p v-if="chosen.length > ordered.length" class="column-list-hint">{{ L('others', { n: chosen.length - ordered.length }) }}</p>
     </template>
 
     <p :id="statusId" class="column-list-status" role="status">{{ problem ? L(problem.code, { n: problem.count }) : '' }}</p>
@@ -148,7 +174,9 @@ function onListKeydown(event) {
 .column-list-picker { container-type: inline-size; }
 /* A narrow panel: the names of the chosen columns first; their distributions are in the list above. */
 @container (max-width: 300px) { .column-list-picker :deep(.column-list-chosen .column-row-main > :last-child:not(.column-row-name)) { display: none; } }
-.column-list-picker :deep(.column-list-chosen) { padding: 4px; border: 1px solid var(--theme-input-border); border-radius: 8px; }
+.column-list-choose { margin-top: 8px; }
+.column-list-more { display: block; margin: 6px auto; }
+.column-list-picker :deep(.column-list-chosen) { max-height: 22rem; overflow-y: auto; padding: 4px; border: 1px solid var(--theme-input-border); border-radius: 8px; }
 .column-list-options input[type="checkbox"] { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--theme-brand-primary); }
 .column-list-picker :is(input, summary, button):focus-visible { outline: 3px solid var(--dads-focus); outline-offset: 2px; }
 .column-list-remove { display: inline-grid; place-items: center; flex: none; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--theme-text-secondary); cursor: pointer; }

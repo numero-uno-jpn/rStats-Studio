@@ -6,6 +6,7 @@
 // "Run" or "Look at the settings" (event `open`).
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import AnalysisVariablePicker from './AnalysisVariablePicker.vue';
+import ColumnPages from './ColumnPages.vue';
 import ColumnRow from './ColumnRow.vue';
 import WizardCard from './WizardCard.vue';
 import WizardFigure from './WizardFigure.vue';
@@ -54,9 +55,10 @@ onMounted(() => {
   body.value.focus();
 });
 
+const variablesById = computed(() => new Map(props.dataset.variables.map((variable) => [variable.id, variable])));
 // The columns of a question whose choices are all columns: shown with their distributions.
 function columnsOf(item) {
-  const found = item.options.map((option) => props.dataset.variables.find((variable) => variable.id === option.value));
+  const found = item.options.map((option) => variablesById.value.get(option.value));
   return found.every(Boolean) ? found : null;
 }
 
@@ -143,11 +145,13 @@ function barsOf({ variable, kind }) {
   const top = Math.max(1, ...counts);
   return counts.map((count) => count / top);
 }
-const columnFigures = computed(() => {
-  const figures = {};
-  for (const step of cards.value) for (const item of step.items ?? []) if (item.type === 'column') for (const option of item.options) figures[option.variable.id] ??= { bars: barsOf(option), count: new Set(present(option.variable).map(String)).size };
-  return figures;
-});
+// The small figure of a column, made when the column is first listed: a table can have thousands of columns.
+const madeFigures = computed(() => { void [props.dataset.rows, plot.value]; return new Map(); });
+function figureOf(option) {
+  const { id } = option.variable;
+  if (!madeFigures.value.has(id)) madeFigures.value.set(id, { bars: barsOf(option), count: new Set(present(option.variable).map(String)).size });
+  return madeFigures.value.get(id);
+}
 
 // Card names: an earlier answer changes the names of the cards that rest on it (step.about; without it, all earlier
 // answers), so that they come in anew.
@@ -217,20 +221,20 @@ watch(names, async (now, before) => {
               <template v-else-if="item.type === 'column'">
                 <p v-if="!item.options.length" class="test-wizard-note" role="status">{{ write(item.empty) }}</p>
                 <fieldset v-else class="test-wizard-question"><legend>{{ write(item.legend) }}</legend>
-                  <div class="test-wizard-columns">
-                    <label v-for="option in item.options" :key="option.variable.id"><input type="radio" :name="'test-wizard-' + item.key" :value="option.variable.id" :checked="answers[item.key] === option.variable.id" @change="answer(item.key, option.variable.id)">
-                      <span class="test-wizard-column"><span>{{ nameOf(option.variable) }}</span><small>{{ L('testWizardKind.' + option.kind, { count: columnFigures[option.variable.id]?.count }) }}</small></span>
-                      <svg class="test-wizard-bars" viewBox="0 0 60 24" preserveAspectRatio="none" aria-hidden="true"><rect v-for="(height, i) in columnFigures[option.variable.id]?.bars ?? []" :key="i" :x="(60 * i) / columnFigures[option.variable.id].bars.length + 0.5" :width="Math.max(0.5, 60 / columnFigures[option.variable.id].bars.length - 1)" :y="24 - 24 * height" :height="24 * height" /></svg></label>
-                  </div>
+                  <ColumnPages v-slot="{ items }" :items="item.options" :names-of="(option) => [option.variable.name, option.variable.label]" :locale="locale" height="18rem"><div class="test-wizard-columns">
+                    <label v-for="option in items" :key="option.variable.id"><input type="radio" :name="'test-wizard-' + item.key" :value="option.variable.id" :checked="answers[item.key] === option.variable.id" @change="answer(item.key, option.variable.id)">
+                      <span class="test-wizard-column"><span>{{ nameOf(option.variable) }}</span><small>{{ L('testWizardKind.' + option.kind, { count: figureOf(option).count }) }}</small></span>
+                      <svg class="test-wizard-bars" viewBox="0 0 60 24" preserveAspectRatio="none" aria-hidden="true"><rect v-for="(height, i) in figureOf(option).bars" :key="i" :x="(60 * i) / figureOf(option).bars.length + 0.5" :width="Math.max(0.5, 60 / figureOf(option).bars.length - 1)" :y="24 - 24 * height" :height="24 * height" /></svg></label>
+                  </div></ColumnPages>
                 </fieldset>
               </template>
 
               <template v-else-if="item.type === 'several'">
                 <p v-if="!item.options.length" class="test-wizard-note" role="status">{{ write(item.empty) }}</p>
                 <fieldset v-else class="test-wizard-question" data-several><legend>{{ write(item.legend) }}</legend>
-                  <div :class="item.options.length > 6 ? 'test-wizard-columns' : 'test-wizard-choices'">
-                    <ColumnRow v-for="variable in item.options" :key="variable.id" v-slot="{ describedBy }" :variable="variable" :dataset="dataset" :locale="locale"><input type="checkbox" :value="variable.id" :checked="answers[item.key]?.includes(variable.id)" :aria-describedby="describedBy" @change="toggle(item, variable.id)"></ColumnRow>
-                  </div>
+                  <ColumnPages v-slot="{ items }" :items="item.options" :locale="locale" height="18rem"><div :class="item.options.length > 6 ? 'test-wizard-columns' : 'test-wizard-choices'">
+                    <ColumnRow v-for="variable in items" :key="variable.id" v-slot="{ describedBy }" :variable="variable" :dataset="dataset" :locale="locale"><input type="checkbox" :value="variable.id" :checked="answers[item.key]?.includes(variable.id)" :aria-describedby="describedBy" @change="toggle(item, variable.id)"></ColumnRow>
+                  </div></ColumnPages>
                 </fieldset>
               </template>
 

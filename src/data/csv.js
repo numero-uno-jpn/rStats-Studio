@@ -1,4 +1,4 @@
-import { columnTitle } from '../services/column-title.js';
+import { columnTitles } from '../services/column-title.js';
 
 function detectDelimiter(input) {
   let quoted = false;
@@ -159,7 +159,8 @@ export function serializeDelimited(dataset, delimiter = ',', { includeRowNames =
   }
   const names = dataset.variables.map((variable) => variable.name);
   // The names as the worksheet shows them ("年齢 (歳)", not "年齢..歳.").
-  const titles = dataset.variables.map((variable) => columnTitle(variable, dataset.variables));
+  const shown = columnTitles(dataset.variables);
+  const titles = dataset.variables.map((variable) => shown.get(variable.id) ?? variable.name);
   const headers = includeRowNames ? ['', ...titles] : titles;
   return [
     headers.map((name) => escapeDelimited(name, delimiter)).join(delimiter),

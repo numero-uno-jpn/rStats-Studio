@@ -1,4 +1,5 @@
 <script setup>
+import ColumnPages from './ColumnPages.vue';
 import { computed, ref, watch } from 'vue';
 import { rowFilterMessages, uiMessages } from '../i18n/app-copy.js';
 import ExpressionInput from './ExpressionInput.vue';
@@ -92,10 +93,10 @@ function clear() {
       <p :id="idPrefix + '-help'" class="row-filter-help">{{ copy.help }}</p>
       <p class="row-filter-help">{{ copy.columnHelp }}</p>
       <p class="row-filter-help">{{ copy.insertHelp }}</p>
-      <div class="row-filter-chips" role="group" :aria-label="copy.columns">
-        <button v-for="variable in dataset.variables" :key="variable.id" type="button" class="row-filter-chip"
+      <ColumnPages v-slot="{ items }" :items="dataset.variables" :locale="locale" height="12rem"><div class="row-filter-chips" role="group" :aria-label="copy.columns">
+        <button v-for="variable in items" :key="variable.id" type="button" class="row-filter-chip"
           @click="insert(columnText(variable, dataset.variables))">{{ variable.label || variable.name }}</button>
-      </div>
+      </div></ColumnPages>
       <div class="row-filter-chips" role="group" :aria-label="copy.operators">
         <button v-for="operator in operators" :key="operator" type="button" class="row-filter-chip is-code" @click="insert(operator)">{{ operator }}</button>
       </div>

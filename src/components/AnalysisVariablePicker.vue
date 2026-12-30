@@ -7,6 +7,10 @@ import { openVariableInspector } from '../composables/useVariableInspector.js';
 import { valuesInUse } from '../services/data-definitions.js';
 import ColumnMiniDistribution from './ColumnMiniDistribution.vue';
 import ColumnRow from './ColumnRow.vue';
+import ColumnsDialog from './ColumnsDialog.vue';
+import { columnPickerLabel } from '../i18n/column-picker.js';
+import { useColumnPages } from '../composables/useColumnPages.js';
+import { MANY_COLUMNS } from '../services/many-columns.js';
 import { createTranslator } from '../i18n/messages.js';
 import { loadRStats, summarize } from '../services/rstats.js';
 import { buildFrequencyTable } from '../services/frequencies.js';
@@ -62,10 +66,21 @@ const isCategorical = computed(() => distributionKind(selectedVariable.value) ==
 const values = computed(() => selectedVariable.value ? valuesOf(selectedVariable.value) : []);
 const topCategories = computed(() => (categoricalSummary.value?.rows || [])
   .slice().sort((a, b) => b.count - a.count).slice(0, 3));
+// Very many columns: chosen in a dialog of their own (as in rStats-Sheets), or, in a dialog already, in the list with a
+// search and a page of them at a time.
+const P = computed(() => columnPickerLabel(props.locale));
+const many = computed(() => props.variables.length > MANY_COLUMNS);
+const inDialog = ref(false);
+const choosing = ref(false);
+const searchBox = ref(null);
+const { words, found, shown, next: nextPage, more } = useColumnPages(() => props.variables);
+const empty = computed(() => (props.allowEmpty ? [{ value: '', label: props.emptyLabel || t('selectVariable'), disabled: props.emptyDisabled, variable: null }] : []));
+const dialogTitle = computed(() => (choosing.value && document.querySelector(`label[for="${CSS.escape(props.id)}"]`)?.textContent.replace('*', '').trim()) || P.value('open'));
+function chooseInDialog([value]) { if (value !== props.modelValue) emit('update:modelValue', value); }
 const options = computed(() => [
-  ...(props.allowEmpty ? [{ value: '', label: props.emptyLabel || t('selectVariable'), disabled: props.emptyDisabled, variable: null }] : []),
-  ...props.variables.map((variable) => ({ value: variable.id, label: variableName(variable), disabled: false, variable })),
-  ...props.otherChoices.map((choice) => ({ ...choice, disabled: false, variable: null })),
+  ...(words.value.trim() ? [] : empty.value),
+  ...shown.value.map((variable) => ({ value: variable.id, label: variableName(variable), disabled: false, variable })),
+  ...(words.value.trim() ? [] : props.otherChoices.map((choice) => ({ ...choice, disabled: false, variable: null }))),
 ]);
 const otherChoice = computed(() => props.otherChoices.find((choice) => choice.value === props.modelValue) || null);
 const optionId = (index) => `${props.id}-option-${index}`;
@@ -84,6 +99,7 @@ function selectedIndex() {
   return options.value.findIndex((option) => option.value === props.modelValue);
 }
 function moveActive(step) {
+  if (step > 0 && activeIndex.value >= options.value.length - 1 - (words.value.trim() ? 0 : props.otherChoices.length) && nextPage.value > 0) more();
   const count = options.value.length;
   if (!count) return;
   let index = activeIndex.value;
@@ -96,7 +112,10 @@ function moveActive(step) {
 }
 function openList() {
   if (open.value) return;
+  if (many.value && !inDialog.value) { choosing.value = true; return; }
+  words.value = '';
   open.value = true;
+  if (many.value) nextTick(() => searchBox.value?.focus());
   const current = selectedIndex();
   activeIndex.value = current >= 0 ? current : options.value.findIndex((option) => !option.disabled);
 }
@@ -117,6 +136,12 @@ function inspect(option) {
   closeList();
   openVariableInspector(option.variable.id);
 }
+// In the search, letters, the space and Home/End belong to the text.
+function onSearchKeydown(event) {
+  if (['ArrowDown', 'ArrowUp', 'Enter', 'Escape', 'Tab'].includes(event.key) && !event.isComposing) onTriggerKeydown(event);
+  if (event.key === 'Escape') trigger.value?.focus();
+}
+watch(words, () => { if (open.value) activeIndex.value = options.value.findIndex((option) => !option.disabled); });
 function onTriggerKeydown(event) {
   const key = event.key;
   if (!open.value) {
@@ -175,6 +200,7 @@ function activate() {
   refresh();
 }
 onMounted(() => {
+  inDialog.value = Boolean(host.value?.closest('dialog, [role="dialog"]'));
   document.addEventListener('pointerdown', onDocumentPointerDown);
   if (typeof IntersectionObserver === 'undefined') {
     activate();
@@ -203,8 +229,8 @@ onBeforeUnmount(() => {
 <template>
   <div ref="host" class="analysis-variable-picker">
     <div class="variable-combobox">
-      <button :id="id" ref="trigger" type="button" class="variable-combobox-trigger" role="combobox"
-        aria-haspopup="listbox" :aria-expanded="open ? 'true' : 'false'" :aria-controls="id + '-listbox'"
+      <button :id="id" ref="trigger" type="button" class="variable-combobox-trigger" :role="many ? undefined : 'combobox'"
+        :aria-haspopup="many && !inDialog ? 'dialog' : 'listbox'" :aria-expanded="many && !inDialog ? undefined : open ? 'true' : 'false'" :aria-controls="many && !inDialog ? undefined : id + '-listbox'"
         :aria-activedescendant="open && activeIndex >= 0 ? optionId(activeIndex) : undefined"
         :aria-describedby="selectedVariable && preview ? id + '-preview' : missingName ? id + '-missing' : undefined" :data-value="modelValue"
         @click="open ? closeList() : openList()" @keydown="onTriggerKeydown">
@@ -212,7 +238,10 @@ onBeforeUnmount(() => {
         <span v-else class="variable-combobox-name" :class="{ 'is-placeholder': !selectedVariable && !otherChoice }">{{ triggerLabel }}</span>
         <span class="variable-combobox-caret"><AppIcon name="open" /></span>
       </button>
-      <ul v-if="open" :id="id + '-listbox'" ref="listbox" class="variable-combobox-list" role="listbox"
+      <div v-if="open" :class="{ 'variable-combobox-panel': many }">
+      <input v-if="many" ref="searchBox" v-model="words" type="search" class="ui-input" role="combobox" aria-expanded="true" autocomplete="off" :aria-controls="id + '-listbox'" :aria-label="P('filter')" :placeholder="P('filter')"
+        :aria-activedescendant="activeIndex >= 0 ? optionId(activeIndex) : undefined" @keydown="onSearchKeydown">
+      <ul :id="id + '-listbox'" ref="listbox" class="variable-combobox-list" role="listbox"
         :aria-label="triggerLabel" tabindex="-1">
         <li v-for="(option, index) in options" :id="optionId(index)" :key="option.value || '__empty'" role="option"
           class="variable-combobox-option" :class="{ 'is-active': index === activeIndex }"
@@ -221,8 +250,13 @@ onBeforeUnmount(() => {
           <ColumnRow v-if="option.variable" :variable="option.variable" :dataset="dataset" :locale="locale" tag="span" :active="index === activeIndex" @inspect="closeList()" />
           <span v-else class="variable-combobox-option-name">{{ option.label }}</span>
         </li>
+        <li v-if="many && !found.length" role="presentation" class="variable-combobox-footer">{{ P('noMatch') }}</li>
+        <li v-if="nextPage > 0" role="presentation"><button type="button" class="ui-button ui-button--text" @click="more">{{ P('more', { n: nextPage }) }}</button></li>
         <li v-if="footer" role="presentation" class="variable-combobox-footer">{{ footer }}</li>
       </ul>
+      </div>
+      <ColumnsDialog v-if="choosing" :title="dialogTitle" :hint="footer" :variables="variables" :dataset="dataset" :locale="locale" :chosen="modelValue ? [modelValue] : []"
+        :others="[...empty.filter(({ disabled }) => !disabled), ...otherChoices]" @apply="chooseInDialog" @close="choosing = false" />
     </div>
     <p v-if="missingName" :id="id + '-missing'" class="analysis-variable-missing" role="note">{{ missingNote }}</p>
     <div v-if="selectedVariable && preview" :id="id + '-preview'" class="analysis-variable-preview" role="note" :aria-live="status === 'loading' ? 'polite' : 'off'">

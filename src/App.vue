@@ -1,4 +1,5 @@
 <script setup>
+import ColumnPages from './components/ColumnPages.vue';
 import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, provide, ref, shallowRef, watch } from 'vue';
 import Worksheet from './components/Worksheet.vue';
 import ColumnMiniDistribution from './components/ColumnMiniDistribution.vue';
@@ -1096,14 +1097,14 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
           <div class="column-overview-header"><strong>{{ t('variables') }}</strong><span>{{ visibleVariables.length }}</span></div>
           <p class="pairs-grid-hint">{{ pairsIds.length >= PAIRS_GRID_MAX ? pairsCopy('max', { max: PAIRS_GRID_MAX }) : pairsCopy('hint', { max: PAIRS_GRID_MAX }) }}
             <button v-if="pairsIds.length" type="button" class="ui-button ui-button--text pairs-grid-clear" @click="pairsChecked = []">{{ pairsCopy('clear') }}</button></p>
-          <div class="column-overview-grid">
+          <ColumnPages v-slot="{ items }" :items="visibleVariables" :locale="locale" height="70vh"><div class="column-overview-grid">
             <!-- The checkbox sits on the card's corner, beside its button (not inside it): checking does not open the details. -->
-            <div v-for="variable in visibleVariables" :key="variable.id" class="column-overview-cell">
+            <div v-for="variable in items" :key="variable.id" class="column-overview-cell">
               <ColumnOverviewItem :variable="variable" :rows="dataset.rows" :dataset-revision="dataset.revision" :locale="locale" @select="(id) => { onVariableSelect(id); openVariableInspector(id); }" />
               <input v-if="selectableForPairs(variable)" type="checkbox" class="pairs-grid-check" :checked="pairsIds.includes(variable.id)"
                 :disabled="!pairsIds.includes(variable.id) && pairsIds.length >= PAIRS_GRID_MAX" :aria-label="pairsCopy('select', { name: variable.label || variable.name })" @change="togglePairs(variable.id)">
             </div>
-          </div>
+          </div></ColumnPages>
           <PairsGrid :dataset="analysisChoiceDataset" :ids="pairsIds" :locale="locale" />
         </section>
       </section>

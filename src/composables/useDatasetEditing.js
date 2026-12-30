@@ -9,7 +9,7 @@ import { outputKey } from '../analyses/result-columns.js';
 import { followNames, parseRowFilter } from '../services/row-filter.js';
 import { convertedDefinitions, hasCategoryOrder, isUserMissing, mergedOrder, orderedLevels } from '../services/data-definitions.js';
 import { decimalSign, isPlainNumber, readNumber } from '../services/transforms/number-text.js';
-import { columnTitle, isFileName } from '../services/column-title.js';
+import { columnTitle, columnTitles, isFileName } from '../services/column-title.js';
 import { computeDerived, dependentsOf, fixedVariable, hasLiveColumns, isComputed, isLive, isResultColumn, loadCore, loadedCore, refreshDerived } from '../services/transforms/derived-columns.js';
 import { transformText } from '../i18n/data-transform.js';
 import { notify } from './useNotifications.js';
@@ -334,7 +334,8 @@ export function useDatasetEditing(ctx) {
     if (!name || isReservedName(name)) return t('reservedName');
     // Nor the name another column is shown with.
     const { variables } = dataset.value;
-    return variables.some((item) => item.id !== exceptId && (item.name === name || columnTitle(item, variables) === name)) ? t('duplicateName') : '';
+    const titles = columnTitles(variables);
+    return variables.some((item) => item.id !== exceptId && (item.name === name || titles.get(item.id) === name)) ? t('duplicateName') : '';
   }
   // The row filter and the calculated columns read columns by their names: after a new name, or a new column, each
   // expression is written so that it reads the same columns as before.

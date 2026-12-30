@@ -16,7 +16,7 @@ import { buildAnalysisDataset, isUserMissing } from '../services/data-definition
 import { resultColumnText } from '../i18n/result-columns.js';
 import { isComputed, isLive, isResultColumn } from '../services/transforms/derived-columns.js';
 import { transformText } from '../i18n/data-transform.js';
-import { columnTitle } from '../services/column-title.js';
+import { columnTitles } from '../services/column-title.js';
 import { rowFilterMessages, variableInspectorMessages, worksheetEditMessages } from '../i18n/app-copy.js';
 import 'jsuites/dist/jsuites.css';
 import 'jspreadsheet-ce/dist/jspreadsheet.css';
@@ -78,7 +78,8 @@ const missingCellTitle = computed(() => ({
 }[props.locale] || 'Treated as missing in analyses'));
 const hasMissingDefinition = (variable) => Boolean(variable.missingCodes?.length || variable.missingRange);
 
-const titleOf = (variable) => columnTitle(variable, props.dataset.variables);
+const titles = computed(() => columnTitles(props.dataset.variables));
+const titleOf = (variable) => titles.value.get(variable.id) ?? variable.name;
 const layoutOf = (variable) => headerLayout({
   title: titleOf(variable), mini: Boolean(distributionKind(variable)), mark: isComputed(variable), plain: Boolean(variable.excluded), values: props.dataset.rows.slice(0, 200).map((row) => row[variable.name]),
 });
