@@ -8,6 +8,8 @@ import { autoUpdate, computePosition, flip, offset, shift } from '@floating-ui/d
 import { chartMenuMessages } from '../i18n/app-copy.js';
 import { fitAxisNames, spaceLines } from '../charts/axis-names.js';
 import { densePlot } from '../charts/dense-dots.js';
+import { paintImages } from '../services/dense-runner.js';
+import { nextPaint } from '../services/page-turns.js';
 import { paperStyle } from '../charts/paper.js';
 import { lookColors, withLook } from '../charts/figure-look.js';
 import { CHART_FONT, readChartColors, readStandardColors } from '../charts/theme-colors.js';
@@ -15,10 +17,11 @@ import { canCopyImage, chartSvg, copyPng, standaloneChartSvg, svgBlob, svgToPngB
 import { notify } from '../composables/useNotifications.js';
 import { figureSaveWords } from '../i18n/figure-save.js';
 import { pointDrawing, pointNoteOf } from '../composables/usePointDrawing.js';
+import DrawingNote from './DrawingNote.vue';
 import { pointDrawingText } from '../i18n/point-drawing.js';
 import FigureSaveDialog from './FigureSaveDialog.vue';
 
-const emit = defineEmits(['brush', 'turn']);
+const emit = defineEmits(['brush', 'turn', 'drawn']);
 const FigureEditor = defineAsyncComponent(() => import('./FigureEditor.vue'));
 const props = defineProps({
   spec: { type: Function, required: true },
@@ -32,6 +35,10 @@ const props = defineProps({
   contextMenu: { type: Function, default: null },
   title: { type: String, required: true },
   summary: { type: String, default: '' },
+  // What it shows is still being prepared (it says so).
+  busy: { type: Boolean, default: false },
+  // Another spec is on its way: this one is not drawn any more.
+  hold: { type: Boolean, default: false },
   height: { type: Number, default: 360 },
   // Class of the drawing box, kept from the chart's earlier markup (e2e and styles use it).
   hostClass: { type: String, default: '' },
@@ -78,10 +85,11 @@ const LEGEND_SIDE_WIDTH = 160;
 
 // Plot's options from the spec, with the theme's colours and font. The spec may also give `legendPosition` ('top',
 // the default, 'bottom' or 'right'), which is not Plot's: the legend Plot puts above the chart is moved here.
-async function plotFor(width, themeColors, height = props.height, saving = false) {
+async function plotFor(width, themeColors, height = props.height, saving = false, wanted = undefined) {
   const FullPlot = await loadPlot();
   const colors = lookColors(themeColors, look?.value);
-  const Plot = densePlot(FullPlot, { text: colors.text, saving, drawing: pointDrawing.value });
+  const later = [];
+  const Plot = densePlot(FullPlot, { text: colors.text, saving, drawing: pointDrawing.value, later });
   const { legendPosition = 'top', ...given } = withLook(props.spec(Plot, { width, height, colors, saving, locale: props.locale, look: look?.value }), look?.value);
   const drawn = legendPosition === 'right' ? Math.max(200, width - LEGEND_SIDE_WIDTH) : width;
   const options = props.paper ? fitAxisNames(paperStyle(Plot, given), { width: drawn, height }) : given;
@@ -98,6 +106,7 @@ async function plotFor(width, themeColors, height = props.height, saving = false
   chartSvg(chart)?.style.setProperty('--plot-background', colors.background);
   spaceLines(chart);
   placeLegend(chart, legendPosition);
+  await paintImages(later, wanted);
   return chart;
 }
 
@@ -120,9 +129,9 @@ function label(element) {
   if (props.summary) svg?.setAttribute('aria-describedby', id + '-summary');
 }
 
-async function drawInto(target, height = props.height) {
+async function drawInto(target, wanted) {
   const width = Math.max(280, Math.floor(target.clientWidth || 720));
-  const chart = await plotFor(width, readChartColors(target), height);
+  const chart = await plotFor(width, readChartColors(target), props.height, false, wanted);
   label(chart);
   return chart;
 }
@@ -184,13 +193,26 @@ function attachBrush(chart) {
   });
 }
 
+// Said over the figure when drawing takes a while; before it starts where it did so the last time, since the page
+// cannot say anything while Plot places the marks.
+const SLOW = 250; // ms
+const drawing = ref(false);
+let slow = false;
 async function render() {
   const version = ++renderVersion;
   const target = host.value;
   if (!target) return;
+  const wanted = () => version === renderVersion && Boolean(host.value);
+  const timer = setTimeout(() => { if (wanted()) drawing.value = true; }, SLOW);
+  const started = performance.now();
   try {
-    const chart = await drawInto(target);
-    if (version !== renderVersion || !host.value) return;
+    if (slow) {
+      drawing.value = true;
+      await nextPaint();
+      if (!wanted()) return;
+    }
+    const chart = await drawInto(target, wanted);
+    if (!wanted()) return;
     lastWidth = target.clientWidth;
     target.replaceChildren(chart);
     attachBrush(chart);
@@ -203,10 +225,18 @@ async function render() {
       target.dataset.renderError = detail;
       target.textContent = fill(copy.value.renderFailed, { detail });
     }
+  } finally {
+    clearTimeout(timer);
+    if (version === renderVersion) {
+      slow = performance.now() - started > SLOW;
+      drawing.value = false;
+      emit('drawn');
+    }
   }
 }
 
 function scheduleRender() {
+  if (props.hold) return;
   cancelAnimationFrame(frame);
   frame = requestAnimationFrame(render);
 }
@@ -403,7 +433,7 @@ onMounted(() => {
   themeObserver = new MutationObserver(scheduleRender);
   themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 });
-watch(() => [props.spec, props.locale, props.height, look?.value, pointDrawing.value], scheduleRender);
+watch(() => [props.spec, props.locale, props.height, look?.value, pointDrawing.value, props.hold], scheduleRender);
 onBeforeUnmount(() => {
   renderVersion += 1;
   setPointNote(id, '');
@@ -422,6 +452,7 @@ onBeforeUnmount(() => {
         :aria-label="fill(copy.menu, { title })" :title="copy.menuLabel" @click="menuOpen ? closeMenu() : openMenu(0)" @keydown="onButtonKeydown">…</button>
     </div>
     <p v-if="summary" :id="id + '-summary'" class="sr-only">{{ summary }}</p>
+    <DrawingNote v-if="busy || drawing" class="plot-chart-working" :locale="locale" />
     <div ref="host" class="plot-chart-host" :class="hostClass" @pointerdown.capture="onHostPointerDown" @contextmenu="onContextMenu"
       v-bind="turnHost" @pointerdown="onTurnStart" @pointermove="onTurnMove" @pointerup="onTurnEnd" @pointercancel="onTurnEnd" @keydown="onTurnKey"></div>
     <div v-if="tableOpen && table?.rows?.length" class="plot-chart-table-wrap">
@@ -447,6 +478,7 @@ onBeforeUnmount(() => {
 <style scoped>
 .plot-chart { position: relative; }
 .plot-chart-bar { position: absolute; top: 0; right: 0; z-index: 2; }
+.plot-chart-working { position: absolute; top: 40px; left: 50%; z-index: 2; transform: translateX(-50%); }
 .plot-chart-menu-button {
   min-width: 34px; min-height: 30px; padding: 0 8px; border: 1px solid var(--theme-input-border); border-radius: 6px;
   background: var(--theme-bg-primary); color: var(--theme-text-primary); font-size: 16px; font-weight: 700; line-height: 1; cursor: pointer;

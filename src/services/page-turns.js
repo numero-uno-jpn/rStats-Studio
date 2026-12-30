@@ -23,3 +23,11 @@ export function inPageTurn(work) {
   timer ||= setTimeout(run, 0);
 }
 export function leavePageTurn(work) { waiting.delete(work); }
+
+/** After the page has shown what was changed so far; soon also in a tab that is not shown, which paints nothing. */
+export function nextPaint() {
+  return new Promise((resolve) => {
+    const late = setTimeout(resolve, 100);
+    requestAnimationFrame(() => setTimeout(() => { clearTimeout(late); resolve(); }, 0));
+  });
+}

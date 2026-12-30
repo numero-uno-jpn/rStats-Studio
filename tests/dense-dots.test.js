@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as Plot from '@observablehq/plot';
-import { blended, circles, coverage, crossings, crowded, darkness, DENSE_FROM, densePlot, overlaps } from '../src/charts/dense-dots.js';
+import { DENSE_FROM, densePlot } from '../src/charts/dense-dots.js';
+import { blended, circles, coverage, crossings, crowded, darkness, overlaps } from '../src/charts/dense-image.js';
 import { POINT_DRAWINGS } from '../src/composables/usePointDrawing.js';
 import { pointDrawingMessages } from '../src/i18n/point-drawing.js';
 
@@ -60,7 +61,7 @@ test('more than 1,000 like points are an image; also points with a size, shape o
 
 test('the setting has its words in every language', () => {
   assert.deepEqual(Object.keys(pointDrawingMessages), ['en', 'ja', 'zh', 'ko', 'es', 'de', 'fr', 'pt-BR']);
-  for (const words of Object.values(pointDrawingMessages)) for (const key of ['label', 'hint', 'note', 'rows', ...POINT_DRAWINGS]) assert.ok(words[key], key);
+  for (const words of Object.values(pointDrawingMessages)) for (const key of ['label', 'hint', 'note', 'rows', 'drawing', ...POINT_DRAWINGS]) assert.ok(words[key], key);
 });
 
 test('every bar is counted on the pixels it covers, with the number of rows that have their place there', () => {

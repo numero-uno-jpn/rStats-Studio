@@ -1,5 +1,5 @@
 <script setup>
-import { computed, inject, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed, inject, onBeforeUnmount, onMounted, ref, shallowRef, toRaw, watch } from 'vue';
 import { createTranslator } from '../i18n/messages.js';
 import { exampleCard } from '../data/example-cards.js';
 import AnalysisPresetButton from './AnalysisPresetButton.vue';
@@ -27,6 +27,8 @@ import { chartExampleLabel, chartExamplesFor, TOOL_SETTINGS } from '../data/char
 import { chartTarget, equalsCondition, targetFilters } from '../charts/chart-targets.js';
 import { usePointNote } from '../composables/usePointDrawing.js';
 import { notify } from '../composables/useNotifications.js';
+import { nextPaint } from '../services/page-turns.js';
+import DrawingNote from './DrawingNote.vue';
 import { keepTabSetting, tabSetting } from '../services/tab-settings.js';
 
 // select-rows: row ids to mark in the worksheet; reveal-row: a row to show there; row-filter: the new row filter.
@@ -85,7 +87,7 @@ watch(() => ({
 }), (view) => emit('view', view), { immediate: true });
 const chartError = ref('');
 const chartStatus = ref('idle');
-const chartPayload = ref(null);
+const chartPayload = shallowRef(null);
 const chartTitle = ref('');
 let computeVersion = 0;
 
@@ -190,7 +192,7 @@ const optionContext = computed(() => ({
 const sizeVariable = computed(() => (['scatter', 'scatter3d', 'bubble'].includes(chartType.value) ? numericVariables.value.find((v) => v.id === options.value.sizeBy) : undefined));
 // The column the chart is split into panels by (one chart per value, in the column's order).
 const facetVariable = computed(() => categoricalVariables.value.find((v) => v.id === options.value.facetBy));
-const chartPanels = ref([]);
+const chartPanels = shallowRef([]);
 // Points chosen by dragging a rectangle over a scatter or line chart (their rows are marked in the worksheet).
 const pointNote = usePointNote();
 const BRUSH_KINDS = ['scatter', 'line'];
@@ -290,7 +292,7 @@ const exportSize = computed(() => ({ width: options.value.imageWidth, height: op
 const panelColumns = computed(() => (options.value.facetColumns === 'auto' ? Math.min(Math.max(chartPanels.value.length, 1), 2) : Number(options.value.facetColumns)));
 const colorVariable = computed(() => (['scatter', 'bubble'].includes(chartType.value) ? numericVariables.value.find((v) => v.id === options.value.colorBy) : undefined));
 const responseLevels = computed(() => {
-  if (!xVariable.value) return [];
+  if (!xVariable.value || chartType.value !== 'roc') return [];
   return [...new Set(chartRows.value.map((row) => row[xVariable.value.name]).filter((value) => value !== null && value !== undefined && value !== '').map(String))].sort();
 });
 
@@ -351,7 +353,8 @@ function validRows() {
     slots.value || chartType.value === 'scatter' ? labelVariable.value?.name : null,
     ...columnVariables.value.map((v) => v.name),
   ].filter(Boolean))];
-  return chartRows.value.map((row) => {
+  return toRaw(chartRows.value).map((kept) => {
+    const row = toRaw(kept);
     // The row id: points chosen on the chart are shown in the worksheet (brush).
     const item = { __rowId: row.__rowId };
     for (const name of names) {
@@ -398,17 +401,32 @@ function panelSpec(panel) {
   return countingSpec(panel.payload, settings, panel.level);
 }
 
+// With many rows the page is told first that a chart is being drawn, until PlotChart has drawn it.
+const MANY_ROWS = 10_000;
+const working = ref(false);
 async function computeChart() {
   const version = ++computeVersion;
   initializeVariables();
   chartError.value = '';
   chartStatus.value = 'loading';
   try {
-    await computePanels(validRows(), version);
+    working.value = chartRows.value.length > MANY_ROWS;
+    if (working.value) {
+      await nextPaint();
+      if (version !== computeVersion) return;
+    }
+    const rows = validRows();
+    // In turns, so that the page is not held up at one stretch.
+    if (working.value) {
+      await nextPaint();
+      if (version !== computeVersion) return;
+    }
+    await computePanels(rows, version);
   } catch (error) {
     if (version !== computeVersion) return;
     chartError.value = error.message || String(error);
     chartStatus.value = 'error';
+    working.value = false;
     chartPayload.value = null;
     chartPanels.value = [];
   }
@@ -421,6 +439,7 @@ async function computePanels(data, version) {
   let panels = [];
   if (!facet) {
     const payload = await buildPayload(data);
+    if (working.value) await nextPaint();
     if (version !== computeVersion) return;
     chartPayload.value = payload;
   } else {
@@ -491,16 +510,17 @@ onBeforeUnmount(() => { computeVersion += 1; });
           <div v-if="chartType === 'roc'" class="chart-control-tip"><label><span>{{ t('rocDirection') }}</span><select v-model="rocDirection"><option value="auto">{{ t('directionAuto') }}</option><option value="higher">{{ t('casesHigher') }}</option><option value="lower">{{ t('casesLower') }}</option></select></label><SettingTip name="chart.direction" :label="t('rocDirection')" :locale="locale" /></div>
         </div>
         <ResultLanguageToggle class="chart-result-language" />
+        <DrawingNote v-if="working && (!chartPayload || chartPanels.length)" :locale="locale" />
         <p v-if="chartSummary" class="chart-summary">{{ chartSummary }}</p>
         <div v-if="chartPanels.length" class="chart-panels" :style="{ gridTemplateColumns: 'repeat(' + panelColumns + ', minmax(0, 1fr))' }">
           <figure v-for="panel in chartPanels" :key="panel.level" class="chart-panel">
             <figcaption>{{ (facetVariable?.label || facetVariable?.name) + ': ' + panel.level }}</figcaption>
-            <PlotChart :paper="false" v-if="panel.payload" :turnable="optionContext.turns" @turn="turnView" :brush="brushable" :context-menu="contextMenuOn ? contextMenuFor(panel.payload) : null" @brush="(range) => onBrush(panel.payload, range)" :spec="panelSpec(panel)" :title="chartTitle + ' — ' + panel.level" :export-size="exportSize" :table="tableFor(panel.payload)" :locale="locale" :height="260" host-class="chart-plot" filename="rstats-studio-chart" />
+            <PlotChart :paper="false" v-if="panel.payload" :hold="chartStatus==='loading'" @drawn="working = false" :turnable="optionContext.turns" @turn="turnView" :brush="brushable" :context-menu="contextMenuOn ? contextMenuFor(panel.payload) : null" @brush="(range) => onBrush(panel.payload, range)" :spec="panelSpec(panel)" :title="chartTitle + ' — ' + panel.level" :export-size="exportSize" :table="tableFor(panel.payload)" :locale="locale" :height="260" host-class="chart-plot" filename="rstats-studio-chart" />
             <p v-else class="chart-error">{{ panel.error }}</p>
             <p v-if="summaryOf(panel.payload, panel.level)" class="chart-summary">{{ summaryOf(panel.payload, panel.level) }}</p>
           </figure>
         </div>
-        <PlotChart :paper="false" v-else-if="chartPayload" :turnable="optionContext.turns" @turn="turnView" :brush="brushable" :context-menu="contextMenuOn ? contextMenuFor(chartPayload) : null" @brush="(range) => onBrush(chartPayload, range)" :aria-busy="chartStatus==='loading'" :spec="chartSpec" :title="chartTitle" :export-size="exportSize" :table="chartTable" :locale="locale" :height="Math.max(chartHeight, Math.min(1600, chartPayload.height ?? 0))" host-class="chart-plot" filename="rstats-studio-chart" />
+        <PlotChart :paper="false" v-else-if="chartPayload" :turnable="optionContext.turns" @turn="turnView" :brush="brushable" :context-menu="contextMenuOn ? contextMenuFor(chartPayload) : null" @brush="(range) => onBrush(chartPayload, range)" :aria-busy="chartStatus==='loading'" :hold="chartStatus==='loading'" :busy="working" @drawn="working = false" :spec="chartSpec" :title="chartTitle" :export-size="exportSize" :table="chartTable" :locale="locale" :height="Math.max(chartHeight, Math.min(1600, chartPayload.height ?? 0))" host-class="chart-plot" filename="rstats-studio-chart" />
         <p v-if="unfilteredNote" class="chart-hint chart-unfiltered">{{ unfilteredNote }}</p>
       </div>
       <ChartOptionsPanel :dataset="dataset" v-model="options" :context="optionContext" :locale="locale" :t="t">

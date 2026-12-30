@@ -194,3 +194,23 @@ test('more than 1,000 rows with a bar, line or bubble each are an image, every r
   await expect(svg.locator('g[aria-label="tip"]')).not.toBeEmpty();
   expect(errors).toEqual([]);
 });
+
+test('while many rows are drawn the page says so and stays usable, and only the last chart asked for appears', async ({ page }) => {
+  test.setTimeout(90_000);
+  const rows = Array.from({ length: 40000 }, (_, i) => `${20 + ((i * 13) % 601) / 10},${50 + ((i * 7) % 203) / 10},${40 + ((i * 11) % 351) / 10}`);
+  await load(page, 'x,y,z\n' + rows.join('\n'));
+  await charts(page, 'scatter');
+  const svg = page.locator('.chart-plot svg[role="img"]');
+  await expect(svg.locator('image[data-points="40000"]')).toHaveCount(1, { timeout: 30_000 });
+  const working = page.getByRole('status').filter({ hasText: 'Drawing…' });
+  await expect(working).toHaveCount(0);
+  await charts(page, 'dumbbell');
+  await expect(working).toBeVisible();
+  await expect(working.locator('.drawing-note-spinner')).toHaveCount(1);
+  // Another chart before this one is there.
+  await charts(page, 'parallel');
+  await expect(svg.locator('image[data-rows="40000"]')).toHaveAttribute('href', /^data:image\/png/, { timeout: 30_000 });
+  await expect(svg).toHaveAttribute('aria-label', /Parallel/);
+  await expect(working).toHaveCount(0);
+  await expect(page.locator('.chart-builder')).toHaveAttribute('data-chart-status', 'ready');
+});
