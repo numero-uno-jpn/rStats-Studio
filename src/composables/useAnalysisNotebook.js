@@ -1,4 +1,4 @@
-import { computed, nextTick, ref, toRaw, watch } from 'vue';
+import { computed, nextTick, ref, shallowRef, toRaw, watch } from 'vue';
 import { moveItem } from '../services/sortable.js';
 import { printPage } from './usePrinting.js';
 import { RSTATS_ENGINE_NAME, RSTATS_ENGINE_VERSION, STUDIO_VERSION } from '../services/rstats.js';
@@ -27,7 +27,7 @@ import { followedFormulas, rebuiltFormulas } from '../services/model-formulas.js
 import { settingsKey } from '../services/section-options.js';
 import { settingsRestored } from '../services/settings-restored.js';
 import { withAddedSettings } from '../services/added-settings.js';
-import { cloneOptionValue, createNotebookFailurePatch, duplicateNotebookBlock as duplicateBlock, isNotebookBackgroundExecutionCurrent, isNotebookExecutionCurrent, removeNotebookBlock, replaceNotebookBlock, restoreAnalysisOptions, settledBlock, snapshotAnalysisOptions, updateNotebookBlock } from '../services/notebook.js';
+import { cloneOptionValue, createNotebookFailurePatch, duplicateNotebookBlock as duplicateBlock, isNotebookBackgroundExecutionCurrent, isNotebookExecutionCurrent, removeNotebookBlock, replaceNotebookBlock, withPlainParts, restoreAnalysisOptions, settledBlock, snapshotAnalysisOptions, updateNotebookBlock } from '../services/notebook.js';
 import { validateDataset } from '../data/validation.js';
 import { isRStatsError } from '../services/rstats-areas.js';
 import { fillMessage, inputErrorCopy } from '../analyses/require-variables.js';
@@ -50,7 +50,7 @@ export function useAnalysisNotebook(ctx) {
   const analysisResult = ref(null);
   const analysisHistory = ref([]);
   // The data each card was computed from, once per version (services/dataset-versions.js).
-  const datasetVersions = ref({});
+  const datasetVersions = shallowRef({}); // replaced as a whole
   const analysisError = ref('');
   // The engine's own words behind analysisError ('' when Studio's message says it all).
   const analysisErrorDetail = ref('');
@@ -357,7 +357,7 @@ export function useAnalysisNotebook(ctx) {
     const comparisonSource = comparisonSourceRecord || (comparisonSourceId ? analysisHistory.value.find((record) => record.id === comparisonSourceId) : null);
     if ((comparisonSourceId || comparisonSourceRecord) && (!comparisonSource?.result || !isolatedExecution)) return;
     // The source data (as stored); the data definitions are applied just before the analysis runs.
-    const storedDataset = datasetOverride || dataset.value;
+    const storedDataset = toRaw(datasetOverride || dataset.value);
     let sourceDataset = storedDataset;
     let executionDataset = sourceDataset;
     const executionSection = background ? initialTarget.section : section.value;
@@ -570,6 +570,7 @@ export function useAnalysisNotebook(ctx) {
             } : null,
             result,
           };
+      withPlainParts(record);
       if (existing) {
         analysisHistory.value = replaceNotebookBlock(analysisHistory.value, targetRecordId, {
           revision: record.revision, inputRevision: record.inputRevision, resultRevision: record.resultRevision, updatedAt: record.updatedAt, engineName: record.engineName, engineVersion: record.engineVersion, studioVersion: record.studioVersion, locale: record.locale, options: record.options, result: record.result,

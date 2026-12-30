@@ -1,7 +1,7 @@
 import { withGroupView } from '../services/group-cards.js';
 import { nextTick, onBeforeUnmount, toRaw, watch } from 'vue';
 import { restoreAnalysisOptions, snapshotAnalysisOptions } from '../services/notebook.js';
-import { readNumbers, writeNumbers } from '../services/project-file.js';
+import { numbersText, readNumbers, writeNumbers } from '../services/project-file.js';
 import { settingsRestored } from '../services/settings-restored.js';
 import { openTabStore } from '../services/tab-store.js';
 import { getWorkMeta } from '../services/work-store.js';
@@ -78,13 +78,16 @@ export function useTabState(ctx) {
     const data = toRaw(dataset.value);
     const rows = toRaw(data.rows);
     const rest = JSON.stringify({
-      dataset: { ...data, rows: undefined }, notebook: writeNumbers(toRaw(analysisHistory.value)), reports: writeNumbers(toRaw(reportDrafts.value)),
+      dataset: { ...data, rows: undefined },
       datasetHistory: cells <= HISTORY_CELLS ? history : { undo: [], redo: [] },
       datasetAudit: toRaw(datasetAudit.value), datasetVersions: toRaw(datasetVersions.value),
     });
-    // `dataset` comes first: its rows are put in at its beginning.
+    // The rows are put in at the beginning of `dataset`.
+    // The results are written once, straight into the text: with many rows they are most of it.
+    const notebook = numbersText(toRaw(analysisHistory.value));
+    const reports = numbersText(toRaw(reportDrafts.value));
     const text = await rowsText(rows);
-    return rest.replace('{"dataset":{', () => `{"dataset":{"rows":${text},`);
+    return rest.replace('{"dataset":{', () => `{"notebook":${notebook},"reports":${reports},"dataset":{"rows":${text},`);
   }
   async function writeProject() {
     clearTimeout(projectTimer);

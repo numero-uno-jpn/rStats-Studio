@@ -93,7 +93,7 @@ import PasteTableDialog from './components/PasteTableDialog.vue';
 import { useDirectEntry } from './composables/useDirectEntry.js';
 import { directText } from './i18n/direct-entry.js';
 import { transformText } from './i18n/data-transform.js';
-import { creationDataset } from './services/dataset-versions.js';
+import { creationDataset, hasCreationDataset } from './services/dataset-versions.js';
 import { buildAnalysisDataset } from './services/data-definitions.js';
 import { latestUndoId, undoIfLatest } from './composables/useUndoHistory.js';
 import { confirmDialog, notify } from './composables/useNotifications.js';
@@ -843,7 +843,7 @@ async function duplicateAndRun(record) {
 }
 // "Load the data it was made from" (docs/NOTEBOOK_DATA_CHANGES.ja.md §7.4): replaces the data through the
 // change history (Undo goes back); cards made from that data become current again.
-const canLoadCreation = computed(() => Boolean(analysisResult.value && creationDataset(analysisResult.value, datasetVersions.value)));
+const canLoadCreation = computed(() => hasCreationDataset(analysisResult.value, datasetVersions.value));
 async function loadCreationData(record) {
   const found = creationDataset(record, datasetVersions.value);
   if (!found) return;

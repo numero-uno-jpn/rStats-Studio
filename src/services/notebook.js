@@ -1,3 +1,4 @@
+import { markRaw } from 'vue';
 import { bindingFor } from '../generated/catalog.js';
 import { readsRowOrder } from '../generated/row-order.js';
 import { isValidAnalysisDependencies } from './analysis-dependencies.js';
@@ -5,6 +6,15 @@ import { analysisSignature } from './analysis-signature.js';
 import { withGroupSection } from './group-cards.js';
 
 const editableFields = new Set(['title', 'comment']);
+
+/**
+ * The result of a card and the data it was calculated from are replaced as a whole, never changed in place. Vue is kept out of
+ * them: with many rows, watching each value took longer than the calculation.
+ */
+export function withPlainParts(block) {
+  for (const part of [block.result, block.inputSnapshot]) if (part && typeof part === 'object') markRaw(part);
+  return block;
+}
 
 export function updateNotebookBlock(blocks, id, field, value) {
   if (!editableFields.has(field)) return blocks;
@@ -119,7 +129,7 @@ export function normalizeNotebookBlocksOnLoad(blocks, {
   dependencyVersion = 2,
 } = {}) {
   if (!Array.isArray(blocks)) return [];
-  return blocks.map(withGroupSection).map(withRowOrder).map((block) => {
+  return blocks.map(withGroupSection).map(withRowOrder).map(withPlainParts).map((block) => {
     const sameDataset = block.datasetId === datasetId;
     const interrupted = block.status === 'running';
     const currentDependencies = isValidAnalysisDependencies(block.dependencies, dependencyVersion);

@@ -79,6 +79,11 @@ export function addVersion(versions, dataset, records, { dependencies = null, re
   return { key, versions: pruneVersions(next, [...others, { datasetVersion: key, dependencies }], limit) };
 }
 
+/** Whether creationDataset finds them, without the copy. */
+export function hasCreationDataset(record, versions) {
+  return Boolean((record?.datasetVersion && versions?.[record.datasetVersion]) || record?.inputSnapshot?.dataset?.variables?.length);
+}
+
 /**
  * The data a card was made from: its stored version, or (cards from before versions were kept) the
  * used columns of its input snapshot. Returns { dataset, reduced } or null.

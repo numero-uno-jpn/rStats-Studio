@@ -13,6 +13,7 @@
 //   blocked    ④ it cannot be recalculated as it is (reasons: a column is missing, no longer numeric, excluded)
 //   otherData  ⑤ made from another dataset (another file or project)
 //   error      ⑥ recalculated with the current data and failed
+import { toRaw } from 'vue';
 import { modelsChanged } from './card-models.js';
 
 const FNV_OFFSET = 0x811c9dc5;
@@ -66,7 +67,9 @@ function describeVariable(variable) {
 const cache = new WeakMap();
 
 /** The signature of `dataset` as seen by an analysis with these dependencies (services/analysis-dependencies.js). */
-export function analysisSignature(dataset, dependencies) {
+export function analysisSignature(shown, dependencies) {
+  // Vue's proxy and the data behind it are the same data: one signature for both, read without the proxy.
+  const dataset = toRaw(shown);
   if (dependencies?.independent) return 'independent';
   if (!dataset || !Array.isArray(dataset.variables) || !Array.isArray(dataset.rows) || !dependencies) return null;
   const key = JSON.stringify([dependencies.datasetWide, dependencies.columnIds, dependencies.rowOrderSensitive, dependencies.rowCondition ?? '']);
@@ -85,9 +88,10 @@ export function analysisSignature(dataset, dependencies) {
   for (const variable of variables) hasher.add(variable.missing ? { id: variable.id, missing: true } : describeVariable(variable));
   const present = variables.filter((variable) => !variable.missing);
   const rows = dependencies.rowOrderSensitive || dependencies.datasetWide
-    ? dataset.rows
-    : [...dataset.rows].sort((x, y) => (String(x.__rowId) < String(y.__rowId) ? -1 : String(x.__rowId) > String(y.__rowId) ? 1 : 0));
-  for (const row of rows) {
+    ? toRaw(dataset.rows)
+    : [...toRaw(dataset.rows)].sort((x, y) => (String(x.__rowId) < String(y.__rowId) ? -1 : String(x.__rowId) > String(y.__rowId) ? 1 : 0));
+  for (const item of rows) {
+    const row = toRaw(item);
     hasher.add(String(row.__rowId));
     for (const variable of present) hasher.add(row[variable.name]);
   }
