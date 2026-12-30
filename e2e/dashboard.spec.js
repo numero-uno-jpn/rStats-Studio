@@ -4422,6 +4422,27 @@ test('(i) explanations open on tap or click and close with Escape or a press out
   await expect(panel).toHaveCount(0);
 });
 
+test('(i) explanations can be read in a dialog and stay within a low window', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 600 });
+  await page.goto('/');
+  const panel = page.locator('.info-tip-panel.is-open');
+  await selectAnalysis(page, 'contingency');
+  const buttons = page.locator('#main-content .form-field .info-tip-button:visible');
+  for (let index = 0; index < await buttons.count(); index += 1) {
+    await buttons.nth(index).click();
+    await expect.poll(() => panel.evaluate((tip) => { const { top, bottom } = tip.getBoundingClientRect(); return top >= 0 && bottom <= innerHeight; })).toBe(true);
+    await page.keyboard.press('Escape');
+  }
+  await page.locator('.data-menu-button').click();
+  await page.getByText('Open sample data', { exact: false }).first().click();
+  const dialog = page.locator('dialog[open]');
+  await dialog.locator('.info-tip-button').first().click();
+  await expect.poll(() => panel.evaluate((tip) => { const { x, y, width, height } = tip.getBoundingClientRect(); return tip.contains(document.elementFromPoint(x + width / 2, y + height / 2)); })).toBe(true);
+  await page.keyboard.press('Escape');
+  await expect(panel).toHaveCount(0);
+  await expect(dialog).toHaveCount(1);
+});
+
 test('only one (i) explanation is open: resting on another closes the one kept open by a click', async ({ page }) => {
   await page.goto('/');
   await selectAnalysis(page, 'groups');

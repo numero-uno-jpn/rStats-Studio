@@ -537,3 +537,18 @@ export function renameInExpression(expression, oldName, newName, variables = [{ 
   return readColumns(expression, variables).columns.filter(({ name }) => name === oldName)
     .reduceRight((result, { start, end }) => result.slice(0, start) + text + result.slice(end), expression);
 }
+
+/** A condition to show as an example, with columns of these data: a number at least the median, and one of the few words. */
+export function rowFilterExample({ variables, rows }) {
+  const usable = variables.filter(({ role, excluded }) => role !== 'id' && !excluded);
+  const values = ({ name }) => rows.slice(0, 1000).map((row) => row[name]).filter((value) => value !== null && value !== undefined && value !== '');
+  const parts = [];
+  const number = usable.find((variable) => variable.role === 'continuous' && values(variable).some(Number.isFinite));
+  if (number) {
+    const sorted = values(number).filter(Number.isFinite).sort((a, b) => a - b);
+    parts.push(`${columnText(number, variables)} >= ${sorted[Math.floor(sorted.length / 2)]}`);
+  }
+  const word = usable.find((variable) => ['text', 'factor'].includes(variable.type) && values(variable).length && new Set(values(variable)).size <= 10);
+  if (word) parts.push(`${columnText(word, variables)} == ${quoteText(String(values(word)[0]))}`);
+  return parts.join(' & ') || 'age >= 40 & group == "Treatment"';
+}

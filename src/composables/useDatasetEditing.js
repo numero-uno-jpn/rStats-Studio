@@ -8,7 +8,7 @@ import { recordDatasetChange, redoDatasetChange, undoDatasetChange } from '../se
 import { outputKey } from '../analyses/result-columns.js';
 import { followNames, parseRowFilter } from '../services/row-filter.js';
 import { convertedDefinitions, hasCategoryOrder, isUserMissing, mergedOrder, orderedLevels } from '../services/data-definitions.js';
-import { decimalSign, isPlainNumber, readNumber } from '../services/transforms/number-text.js';
+import { isPlainNumber, numberReader } from '../services/transforms/number-text.js';
 import { columnTitle, columnTitles, isFileName } from '../services/column-title.js';
 import { computeDerived, dependentsOf, fixedVariable, hasLiveColumns, isComputed, isLive, isResultColumn, loadCore, loadedCore, refreshDerived } from '../services/transforms/derived-columns.js';
 import { transformText } from '../i18n/data-transform.js';
@@ -467,17 +467,8 @@ export function useDatasetEditing(ctx) {
   function convertVariableValues(variableId, nextType) {
     const variable = dataset.value.variables.find((item) => item.id === variableId);
     if (!variable || isComputed(variable) || !['number', 'text'].includes(nextType)) return;
-    const decimal = decimalSign(dataset.value.rows.map((row) => row[variable.name]));
-    const toNumber = (value) => {
-      if (value === null || value === undefined || String(value).trim() === '') return null;
-      if (typeof value === 'number') return Number.isFinite(value) ? value : null;
-      // Only a number: one with a unit or words around it is for "Take the number out of a text".
-      const text = String(value).normalize('NFKC').trim();
-      const number = /^[-+−]?[\d.,'’ ]+(e[-+]?\d+)?$/i.test(text) ? readNumber(text, decimal) : null;
-      return Number.isFinite(number) ? number : null;
-    };
-    const convert = nextType === 'number' ? toNumber : (value) => (value === null || value === undefined || value === '' ? null : String(value));
     const before = dataset.value.rows.map((row) => row[variable.name]);
+    const convert = nextType === 'number' ? numberReader(before) : (value) => (value === null || value === undefined || value === '' ? null : String(value));
     const values = before.map(convert);
     const lost = before.filter((value, index) => values[index] === null && value !== null && value !== undefined && String(value).trim() !== '').length;
     const type = nextType === 'number' ? (values.every((value) => value === null || Number.isInteger(value)) ? 'integer' : 'number') : 'text';

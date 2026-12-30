@@ -1,7 +1,8 @@
-import { computed, ref } from 'vue';
+import { computed, ref, toRaw } from 'vue';
 import { directText } from '../i18n/direct-entry.js';
 import { formatOfPasted } from '../services/pasted-data.js';
 import { MAX_COLUMNS } from '../services/many-columns.js';
+import { mixedColumns, withNumbers } from '../services/mixed-columns.js';
 import { readData } from '../services/read-data.js';
 import { importReaderLabelMessages } from '../i18n/app-copy.js';
 import { notify } from './useNotifications.js';
@@ -15,7 +16,15 @@ export function useDataImport(ctx) {
   const {
     applyDatasetDefaults, commitDatasetChange, importDialogOpener, locale, section, t,
   } = ctx;
-  const pendingDataset = ref(null);
+  // The data as read, and the columns of text among them to take as numbers (chosen in the dialog).
+  const readDataset = ref(null);
+  const numberColumns = ref([]);
+  const setRead = (next) => { numberColumns.value = []; readDataset.value = next; };
+  const pendingDataset = computed(() => (numberColumns.value.length ? withNumbers(toRaw(readDataset.value), numberColumns.value) : readDataset.value));
+  const importMixed = computed(() => (readDataset.value ? mixedColumns(toRaw(readDataset.value)) : []));
+  function readAsNumbers(id, chosen) {
+    numberColumns.value = [...numberColumns.value.filter((item) => item !== id), ...(chosen ? [id] : [])];
+  }
 
   // Another sheet or separator may give fewer columns, so the dialog stays open and only the import itself is held back.
   const importTooWide = computed(() => (pendingDataset.value?.variables.length ?? 0) > MAX_COLUMNS);
@@ -82,7 +91,7 @@ export function useDataImport(ctx) {
     try {
       pendingImportFile.value = file;
       const read = await readData(file, options, { locale: locale.value });
-      if (mine === request) pendingDataset.value = read;
+      if (mine === request) setRead(read);
     } catch (error) {
       if (mine !== request) return;
       pendingImportFile.value = null;
@@ -135,7 +144,7 @@ export function useDataImport(ctx) {
       const asked = importOptionsJson.value;
       const preview = await readData(pendingImportFile.value, options, { locale: locale.value });
       if (mine !== request) return;
-      pendingDataset.value = preview;
+      setRead(preview);
       const canonical = JSON.stringify(options, null, 2);
       // Changed while the file was read: that stays, as settings not applied yet.
       if (importOptionsJson.value === asked) importOptionsJson.value = canonical;
@@ -181,7 +190,7 @@ export function useDataImport(ctx) {
     const imported = pendingDataset.value;
     commitDatasetChange(imported, { auditAction: 'data-import' });
     applyDatasetDefaults(imported);
-    pendingDataset.value = null;
+    setRead(null);
     pendingImportFile.value = null;
     importOptionsJson.value = '{}';
     appliedImportOptionsJson.value = '{}';
@@ -191,14 +200,14 @@ export function useDataImport(ctx) {
 
   function cancelImport() {
     newRequest();
-    pendingDataset.value = null;
+    setRead(null);
     pendingImportFile.value = null;
     importOptionsJson.value = '{}';
     appliedImportOptionsJson.value = '{}';
     importSettingsError.value = '';
   }
   return {
-    pendingDataset, importTooWide, pendingImportFile, importOptionsJson, appliedImportOptionsJson, importSettingsError,
+    pendingDataset, importMixed, numberColumns, readAsNumbers, importTooWide, pendingImportFile, importOptionsJson, appliedImportOptionsJson, importSettingsError,
     importSettingsBusy, importOptionsDirty, importReaderLabels, parsedImportOptions, importFileExtension,
     importDelimiter, importEncoding, importRowNames, importDateMode, importUserNa, importDataFile, importPastedText,
     updateImportReaderOption, updateImportDelimiter, updateImportEncoding, updateImportRowNames,

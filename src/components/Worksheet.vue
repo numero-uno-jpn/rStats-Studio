@@ -13,6 +13,7 @@ import { jspreadsheetDictionaries } from '../i18n/jspreadsheet.js';
 import { mergeWorksheetRows } from '../services/worksheet-sync.js';
 import { formatTemporalValue } from '../services/temporal-display.js';
 import { buildAnalysisDataset, isUserMissing } from '../services/data-definitions.js';
+import { reshapeText } from '../i18n/data-reshape.js';
 import { resultColumnText } from '../i18n/result-columns.js';
 import { isComputed, isLive, isResultColumn } from '../services/transforms/derived-columns.js';
 import { transformText } from '../i18n/data-transform.js';
@@ -175,6 +176,22 @@ function syncToInstance() {
 // While a filter under the headers hides rows, Jspreadsheet keeps the places of those shown (`results`) and does not move
 // them when rows are added or removed. It marks the rows hidden (in large data, also a row shown may be out of the table).
 const isShown = (instance, y) => Boolean(instance.rows?.[y]) && instance.rows[y].element.style.display !== 'none';
+// The filter hides rows in the view only; the analyses use them all. Said above the grid while it is on: the library tells
+// nobody, so `results` is watched (it is filled after it is set).
+const viewOnly = ref(null);
+function watchFilter(instance) {
+  let results = instance.results ?? null;
+  viewOnly.value = null;
+  Object.defineProperty(instance, 'results', { configurable: true, enumerable: true, get: () => results, set(next) {
+    results = next;
+    queueMicrotask(() => {
+      if (instance !== worksheetInstance) return;
+      const total = instance.rows.length;
+      viewOnly.value = results && results.length < total ? { shown: results.length, total } : null;
+    });
+  } });
+}
+const showAllRows = () => worksheetInstance?.resetFilters();
 function keepShownRows(instance) {
   if (instance.results) instance.results = instance.rows.flatMap((_, y) => (isShown(instance, y) ? [y] : []));
 }
@@ -552,6 +569,7 @@ async function mountGrid({ keepPlace = false } = {}) {
       if (!element.isConnected) { jspreadsheet.destroy(element); return; }
       if (request !== mountVersion) return;
       worksheetInstance = spreadsheet.worksheets?.[0] || null;
+      if (worksheetInstance) watchFilter(worksheetInstance);
       mountedVersion = request;
       // Undo is the app's (useUndoHistory): the grid's own would take back another step.
       if (worksheetInstance) {
@@ -723,6 +741,10 @@ defineExpose({ insertRow, revealCell, revealNext, markRows });
       <button type="submit" class="worksheet-search-button secondary-button">{{ menuCopy.searchButton }}</button>
       <button v-if="searchQuery || searchDraft" type="button" class="worksheet-search-clear text-button" :aria-label="menuCopy.searchClear" :title="menuCopy.searchClear" @click="clearSearch"><AppIcon name="close" /></button>
     </form>
+    <div v-if="viewOnly" class="worksheet-view-only" role="status">
+      <p>{{ reshapeText(locale)('viewOnly', { n: viewOnly.shown.toLocaleString(locale), total: viewOnly.total.toLocaleString(locale), filter: (rowFilterMessages[locale] || rowFilterMessages.en).title }) }}</p>
+      <button type="button" class="secondary-button" @click="showAllRows">{{ reshapeText(locale)('showAllRows') }}</button>
+    </div>
     <div ref="host" class="worksheet-host" role="region" :aria-label="worksheetRegionLabel" @scroll.capture="onGridScroll" @pointerdown.capture="onGridPress"></div>
     <WorksheetSearchDialog :open="searchOpen" :query="searchQuery" :matches="searchMatches" :total="searchTotal" :locale="locale" @go="goToMatch" @close="searchOpen = false" />
   </div>

@@ -8,9 +8,9 @@ let closeOther = null;
 // touch screens (a title tooltip is not). Opens and closes on click or tap; closes on Esc or a press
 // outside. The text is put in a status region when it opens, so screen readers announce it.
 // Positioned with Floating UI (@floating-ui/dom); the panel is teleported to <body> so that
-// scrolling panes do not clip it.
+// scrolling panes do not clip it, or into the modal dialog the button is in, which covers the page.
 import { computed, nextTick, onBeforeUnmount, ref, useId } from 'vue';
-import { autoUpdate, computePosition, flip, offset, shift } from '@floating-ui/dom';
+import { autoUpdate, computePosition, flip, offset, shift, size } from '@floating-ui/dom';
 import AppIcon from './AppIcon.vue';
 
 const props = defineProps({
@@ -25,12 +25,17 @@ const id = useId();
 const open = ref(false);
 const button = ref(null);
 const panel = ref(null);
+const layer = ref('body');
 const shown = computed(() => (open.value ? props.text : ''));
 let stopAutoUpdate = null;
 
 function place() {
   if (!button.value || !panel.value) return;
-  computePosition(button.value, panel.value, { placement: props.placement, strategy: 'fixed', middleware: [offset(6), flip(), shift({ padding: 8 })] })
+  computePosition(button.value, panel.value, { placement: props.placement, strategy: 'fixed', middleware: [
+    offset(6), flip({ padding: 8 }), shift({ padding: 8 }),
+    // Never higher than the room there is: the rest is scrolled to.
+    size({ padding: 8, apply: ({ availableHeight, elements }) => { elements.floating.style.maxHeight = `min(70vh, 32rem, ${Math.max(96, availableHeight)}px)`; } }),
+  ] })
     .then(({ x, y }) => Object.assign(panel.value?.style ?? {}, { left: `${x}px`, top: `${y}px` }));
 }
 function onDocumentPointerDown(event) {
@@ -45,6 +50,7 @@ function onDocumentKeydown(event) {
 async function show() {
   closeOther?.();
   closeOther = close;
+  layer.value = button.value?.closest('dialog') ?? 'body';
   open.value = true;
   await nextTick();
   if (!open.value) return; // closed again at once
@@ -77,7 +83,7 @@ onBeforeUnmount(() => { clearTimeout(timer); close(); });
     <button ref="button" type="button" class="info-tip-button" :aria-label="label" :aria-expanded="open ? 'true' : 'false'" :aria-controls="id" @click="toggle" @pointerenter="onPointer($event, true)" @pointerleave="onPointer($event, false)">
       <slot name="trigger"><AppIcon name="info" class="info-tip-icon" /></slot>
     </button>
-    <Teleport to="body">
+    <Teleport :to="layer">
       <div :id="id" ref="panel" class="info-tip-panel" :class="{ 'is-open': open }" role="status" @pointerenter="onPointer($event, true)" @pointerleave="onPointer($event, false)"><slot v-if="open">{{ shown }}</slot></div>
     </Teleport>
   </span>

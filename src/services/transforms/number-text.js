@@ -53,3 +53,16 @@ export function decimalSign(values) {
   }
   return comma ? ',' : '.';
 }
+
+/** Reads the values of a column that are nothing but a number (value → number or null), with the decimal sign they use. */
+export function numberReader(values) {
+  const decimal = decimalSign(values);
+  return (value) => {
+    if (value === null || value === undefined || String(value).trim() === '') return null;
+    if (typeof value === 'number') return Number.isFinite(value) ? value : null;
+    // Only a number: one with a unit or words around it is for "Take the number out of a text".
+    const text = String(value).normalize('NFKC').trim();
+    const number = /^[-+−]?[\d.,'’ ]+(e[-+]?\d+)?$/i.test(text) ? readNumber(text, decimal) : null;
+    return Number.isFinite(number) ? number : null;
+  };
+}

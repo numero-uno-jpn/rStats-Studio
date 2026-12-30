@@ -561,7 +561,7 @@ function openProjectFile(event) { return workSession.startFromFile(() => readPro
 // and the details of the selected column (the app opens them from the column's right-click menu).
 if (typeof navigator !== 'undefined' && navigator.webdriver) window.__rStatsStudioTest = { project: () => JSON.parse(JSON.stringify(currentProject())), rerun: () => rerunNotebookBlock(), inspectSelected: () => selectedVariable.value && openVariableInspector(selectedVariable.value.id), selectedColumn: () => selectedVariable.value?.label || selectedVariable.value?.name };
 const {
-  pendingDataset, importTooWide, pendingImportFile, importOptionsJson, appliedImportOptionsJson, importSettingsError,
+  pendingDataset, importMixed, numberColumns, readAsNumbers, importTooWide, pendingImportFile, importOptionsJson, appliedImportOptionsJson, importSettingsError,
   importSettingsBusy, importOptionsDirty, importReaderLabels, parsedImportOptions, importFileExtension,
   importDelimiter, importEncoding, importRowNames, importDateMode, importUserNa, importDataFile, importPastedText,
   updateImportReaderOption, updateImportDelimiter, updateImportEncoding, updateImportRowNames,
@@ -1278,8 +1278,13 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
         <label class="import-sheet-select"><input type="checkbox" data-import="na-text" :checked="pendingDataset.importMetadata.naText.kept" :disabled="importSettingsBusy" @change="changeImportNaText($event.target.checked)"> {{ reshapeText(locale)('naOption') }}</label>
       </template>
       <ul v-if="pendingDataset.importMetadata?.warnings?.length" class="import-warnings"><li v-for="(warning,index) in pendingDataset.importMetadata.warnings" :key="index">{{ warning }}</li></ul>
+      <div v-for="column in importMixed.slice(0, 10)" :key="column.id" class="import-mixed">
+        <p :id="'import-mixed-' + column.id">{{ reshapeText(locale)('mixedColumn', { name: column.name, n: column.count.toLocaleString(locale), examples: column.examples.slice(0, 3).join(', ') + (column.examples.length > 3 ? ', …' : '') }) }}</p>
+        <label class="import-sheet-select"><input type="checkbox" data-import="as-numbers" :aria-describedby="'import-mixed-' + column.id" :checked="numberColumns.includes(column.id)" :disabled="importSettingsBusy" @change="readAsNumbers(column.id, $event.target.checked)"> {{ reshapeText(locale)('readAsNumbers') }}</label>
+      </div>
+      <p v-if="importMixed.length > 10" class="preview-summary">{{ reshapeText(locale)('mixedMore', { n: (importMixed.length - 10).toLocaleString(locale) }) }}</p>
       <div class="preview-table-wrap"><table class="preview-table"><thead><tr><th v-for="v in pendingDataset.variables.slice(0,8)" :key="v.id" :title="v.label || v.name"><span>{{ v.label || v.name }}</span><small v-if="v.label && v.label !== v.name">{{ v.name }}</small><small>{{ t(v.type === 'number' ? 'numeric' : v.type) }} · {{ t(v.role) }}</small></th></tr></thead><tbody><tr v-for="(row,index) in pendingDataset.rows.slice(0,6)" :key="row.__rowId || index"><td v-for="v in pendingDataset.variables.slice(0,8)" :key="v.id">{{ row[v.name] === null ? '—' : row[v.name] }}</td></tr></tbody></table></div>
-      <p class="preview-summary">{{ t('sampleNotice') }}</p>
+      <p class="preview-summary">{{ t('privacy') }}</p>
       <p v-if="importTooWide" id="import-too-wide" class="import-settings-error" role="alert">{{ reshapeText(locale)('tooManyColumns', { n: pendingDataset.variables.length.toLocaleString(locale), max: MAX_COLUMNS.toLocaleString(locale) }) }}</p>
       <div class="dialog-actions"><button class="button button-secondary" @click="cancelImport">{{ t('cancel') }}</button><button class="button button-primary" :aria-describedby="importTooWide ? 'import-too-wide' : undefined" :disabled="importTooWide || importOptionsDirty || importSettingsBusy || Boolean(importSettingsError)" @click="confirmImport">{{ t('confirm') }}</button></div>
     </section>

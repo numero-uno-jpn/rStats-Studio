@@ -6,7 +6,7 @@ import ExpressionInput from './ExpressionInput.vue';
 import InfoTip from './InfoTip.vue';
 import { buildAnalysisDataset } from '../services/data-definitions.js';
 import { distinctValues } from '../services/event-coding.js';
-import { columnText, readColumns } from '../services/row-filter.js';
+import { columnText, readColumns, rowFilterExample } from '../services/row-filter.js';
 
 // "Row filter": the dataset row filter (services/row-filter.js), edited in the data pane.
 // The draft is checked as you type; Apply commits it through the dataset change history.
@@ -18,6 +18,9 @@ const props = defineProps({
 const emit = defineEmits(['apply']);
 const copy = computed(() => rowFilterMessages[props.locale] || rowFilterMessages.en);
 const fill = (template, values) => template.replace(/\{(\w+)\}/g, (_, key) => values[key] ?? '');
+
+// An example that works with these data.
+const example = computed(() => rowFilterExample(props.dataset));
 
 const appliedExpression = computed(() => props.dataset.rowFilter?.expression?.trim() || '');
 const draft = ref(appliedExpression.value);
@@ -71,13 +74,13 @@ function clear() {
   <section class="row-filter-bar" :aria-labelledby="idPrefix + '-title'">
     <div class="row-filter-heading">
       <label :id="idPrefix + '-title'" :for="idPrefix + '-input'">{{ copy.title }}</label>
-      <InfoTip :label="fill((uiMessages[locale] || uiMessages.en).about, { topic: copy.title })" :text="copy.help" />
+      <InfoTip :label="fill((uiMessages[locale] || uiMessages.en).about, { topic: copy.title })" :text="fill(copy.help, { example })" />
       <span v-if="applied?.info" class="row-filter-active" role="status">
         {{ fill(copy.active, { n: applied.info.includedRows, total: applied.info.totalRows }) }}
       </span>
     </div>
     <div class="row-filter-input-row">
-      <ExpressionInput :id="idPrefix + '-input'" ref="input" v-model="draft" class="row-filter-input" :variables="dataset.variables" :placeholder="copy.placeholder"
+      <ExpressionInput :id="idPrefix + '-input'" ref="input" v-model="draft" class="row-filter-input" :variables="dataset.variables" :placeholder="fill(copy.placeholder, { example })"
         :aria-describedby="idPrefix + '-help ' + idPrefix + '-status'" :aria-invalid="preview.error ? 'true' : 'false'"
         @keydown.enter.prevent="apply" />
       <button type="button" class="secondary-button" :disabled="!dirty || Boolean(preview.error)" @click="apply">{{ copy.apply }}</button>
@@ -90,7 +93,7 @@ function clear() {
     <p v-if="calculation" class="row-filter-help" role="status">{{ fill(copy.readAsCalculation, { detail: calculation }) }}</p>
     <details class="row-filter-helpers">
       <summary>{{ copy.columns }} · {{ copy.operators }} · {{ copy.valuesOf }}</summary>
-      <p :id="idPrefix + '-help'" class="row-filter-help">{{ copy.help }}</p>
+      <p :id="idPrefix + '-help'" class="row-filter-help">{{ fill(copy.help, { example }) }}</p>
       <p class="row-filter-help">{{ copy.columnHelp }}</p>
       <p class="row-filter-help">{{ copy.insertHelp }}</p>
       <ColumnPages v-slot="{ items }" :items="dataset.variables" :locale="locale" height="12rem"><div class="row-filter-chips" role="group" :aria-label="copy.columns">

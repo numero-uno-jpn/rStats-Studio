@@ -93,6 +93,30 @@ test('rows hidden by a filter under the headers are not deleted with those aroun
   await expect.poll(() => stored(page)).toEqual(['B,2', 'B,4', 'C,5']);
 });
 
+test('a filter under the headers says that it only changes the view', async ({ page }) => {
+  await load(page, 'g,x\nA,1\nB,2\nA,3\n');
+  const notice = page.locator('.worksheet-view-only');
+  await expect(notice).toHaveCount(0);
+  await page.locator('.worksheet-host thead tr').nth(1).locator('td[data-x="1"]').dblclick();
+  await page.locator('.jdropdown-item').filter({ hasText: 'A' }).first().click();
+  await page.keyboard.press('Escape');
+  await page.locator('.jdropdown-backdrop').click({ force: true, timeout: 1000 }).catch(() => {});
+  await expect(notice).toContainText('Showing 2 of 3 rows');
+  await notice.getByRole('button', { name: 'Show all rows' }).click();
+  await expect(notice).toHaveCount(0);
+  await expect.poll(() => shown(page)).toEqual(['A,1', 'B,2', 'A,3']);
+});
+
+test('the import offers to read a column of numbers with some words as numbers', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('input[type=file]').first().setInputFiles({ name: 'bp.csv', mimeType: 'text/csv', buffer: Buffer.from('g,bp\nA,120\nB,not measured\nA,130\n') });
+  const dialog = page.locator('.import-dialog');
+  await expect(dialog.locator('.import-mixed')).toContainText('not numbers (not measured)');
+  await dialog.locator('[data-import="as-numbers"]').check();
+  await dialog.locator('.button-primary').last().click();
+  await expect.poll(async () => (await project(page)).dataset.rows.map(({ bp }) => bp)).toEqual([120, null, 130]);
+});
+
 test('what is typed fits its column: decimals, blanks and words', async ({ page }) => {
   await load(page, CSV);
   await edit(page, 2, 0, '2.5');
