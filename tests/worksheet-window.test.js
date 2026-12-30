@@ -14,7 +14,7 @@ test('the bars of a mini histogram hold every value once', () => {
   const total = (values) => quickBars(values).reduce((sum, { count }) => sum + count, 0);
   for (const values of [[5], [2, 2, 2], [1, 2, 3, 5], [0.1, 0.2, 9.5], Array.from({ length: 5000 }, (_, i) => Math.sin(i)), [-3, 1000000]]) {
     assert.equal(total(values), values.length);
-    assert.ok(quickBars(values).length <= 20);
+    assert.ok(quickBars(values).length <= 10);
   }
   // Whole numbers spread evenly give even bars.
   assert.equal(total([-1e308, 0, 1e308]) >= 1, true, 'a range beyond the numbers');

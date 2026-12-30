@@ -8,8 +8,8 @@ import { buildFrequencyTable, categoryLevels, orderedPosition, orderFrequencyRow
 import { distributionKind } from './mini-distribution.js';
 
 /**
- * The bars of a mini histogram: how many values are in each of up to 20 equal parts of their range. Only a small picture, made
- * for speed (the user's decision, 2026-12-27); the charts and the statistics come from rStats.js.
+ * The bars of a mini histogram: how many values are in each of up to 10 equal parts of their range. Only a small picture, made
+ * for speed (the user's decisions, 2026-12-27 and, for the 10, 2026-12-30); the charts and the statistics come from rStats.js.
  */
 export function quickBars(numbers) {
   let low = Infinity;
@@ -20,7 +20,7 @@ export function quickBars(numbers) {
     if (value > high) high = value;
     whole &&= Number.isSafeInteger(value); // beyond that they cannot be counted one by one
   }
-  const wanted = Math.min(20, Math.ceil(Math.log2(numbers.length)) + 1);
+  const wanted = Math.min(10, Math.ceil(Math.log2(numbers.length)) + 1);
   // Whole numbers: each part holds as many of them as the others, else some bars would be too high.
   const step = whole ? Math.max(1, Math.ceil((high - low + 1) / wanted)) : 0;
   const parts = whole ? Math.max(1, Math.ceil((high - low + 1) / step)) : high > low ? wanted : 1;

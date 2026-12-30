@@ -10,10 +10,11 @@ import ColumnPages from './ColumnPages.vue';
 import ColumnRow from './ColumnRow.vue';
 import WizardCard from './WizardCard.vue';
 import WizardFigure from './WizardFigure.vue';
-import { loadRStatsArea, loadRStatsPlot } from '../services/rstats.js';
+import { loadRStatsArea } from '../services/rstats.js';
 import { smoothScroller } from '../services/smooth-scroll.js';
 import SortableList from './SortableList.vue';
 import { changeAnswer, definitionsOf, isBlank, isFactKey, nameOf } from '../services/test-wizard/flow.js';
+import { quickBars } from '../services/column-distribution.js';
 import { flowOf, wizardSteps } from '../services/test-wizard/index.js';
 import { testWizardSources } from '../data/test-wizard-sources.js';
 import { testWizardLabel, testWizardTestName, wizardTextWriter } from '../i18n/test-wizard.js';
@@ -32,7 +33,6 @@ const writer = computed(() => wizardTextWriter(props.locale));
 const write = (text) => writer.value(text);
 
 const areas = ref({});
-const plot = ref(null);
 const loadError = ref('');
 const element = ref(null);
 const body = ref(null);
@@ -50,7 +50,6 @@ watch(needed, (names) => {
 }, { immediate: true });
 const ready = computed(() => needed.value.every((name) => areas.value[name]));
 onMounted(() => {
-  loadRStatsPlot().then((module) => { plot.value = module; }).catch(() => { /* the list stays without its small figures */ });
   element.value.showModal();
   body.value.focus();
 });
@@ -135,8 +134,9 @@ function barsOf({ variable, kind }) {
   const values = present(variable);
   let counts = [];
   if (kind === 'continuous') {
-    if (!plot.value) return [];
-    try { counts = plot.value.histPlotData(values.map(Number).filter(Number.isFinite)).layers.bars.map((bar) => bar.count); } catch { return []; }
+    const numbers = values.map(Number).filter(Number.isFinite);
+    if (!numbers.length) return [];
+    counts = quickBars(numbers).map(({ count }) => count); // as in the worksheet and the pickers
   } else {
     const byLevel = new Map((variable.levels ?? []).map((level) => [String(level), 0]));
     for (const value of values) byLevel.set(String(value), (byLevel.get(String(value)) ?? 0) + 1);
@@ -146,7 +146,7 @@ function barsOf({ variable, kind }) {
   return counts.map((count) => count / top);
 }
 // The small figure of a column, made when the column is first listed: a table can have thousands of columns.
-const madeFigures = computed(() => { void [props.dataset.rows, plot.value]; return new Map(); });
+const madeFigures = computed(() => { void props.dataset.rows; return new Map(); });
 function figureOf(option) {
   const { id } = option.variable;
   if (!madeFigures.value.has(id)) madeFigures.value.set(id, { bars: barsOf(option), count: new Set(present(option.variable).map(String)).size });
