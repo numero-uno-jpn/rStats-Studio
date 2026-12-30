@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 import { ACCOUNT_ABOUT, ACCOUNT_LICENSE } from '../src/i18n/account-about.js';
 import { ACCOUNT_TEXTS, accountText } from '../src/i18n/account.js';
@@ -15,8 +15,8 @@ const view = (account) => accountView({ user, account: { state: 'none', until: 1
 
 test('each state has its message and its buttons', () => {
   const expected = {
-    signedOut: ['signIn'], unverified: ['verify', 'signOut'], loading: [], none: ['buy', 'signOut', 'leave'], renews: ['manage', 'signOut', 'leave'],
-    ends: ['buy', 'manage', 'signOut', 'leave'], problem: ['manage', 'signOut', 'leave'], expired: ['buy', 'manage', 'signOut', 'leave'], failed: ['retry', 'signOut'],
+    signedOut: ['signIn'], unverified: ['verify', 'signOut'], loading: [], none: ['buy', 'signOut'], renews: ['manage', 'signOut'],
+    ends: ['buy', 'manage', 'signOut'], problem: ['manage', 'signOut'], expired: ['buy', 'manage', 'signOut'], failed: ['retry', 'signOut'],
   };
   assert.deepEqual(Object.keys(ACCOUNT_SAMPLES).sort(), Object.keys(expected).sort());
   for (const [name, sample] of Object.entries(ACCOUNT_SAMPLES)) {
@@ -26,13 +26,13 @@ test('each state has its message and its buttons', () => {
     for (const locale of Object.keys(ACCOUNT_TEXTS)) {
       const { kinds, actions: labels } = accountText(locale);
       assert.ok(kinds[kind], `${locale} ${kind}`);
-      for (const action of actions) assert.ok(labels[action], `${locale} ${action}`);
+      for (const action of [...actions, 'leave']) assert.ok(labels[action], `${locale} ${action}`);
     }
   }
 });
 
 test('a failed payment offers no second purchase, whatever the state', () => {
-  for (const state of ['paid', 'expired']) assert.deepEqual(view({ state, problem: true }), { kind: 'problem', until: 1, actions: ['manage', 'signOut', 'leave'] });
+  for (const state of ['paid', 'expired']) assert.deepEqual(view({ state, problem: true }), { kind: 'problem', until: 1, actions: ['manage', 'signOut'] });
 });
 
 test('"manage" is only offered to someone who has bought before', () => {
@@ -324,6 +324,7 @@ test('telling others about the app: the services of each language, with the addr
   for (const locale of Object.keys(ACCOUNT_TEXTS)) {
     const { text } = accountText(locale).share;
     for (const { id, href } of shareLinks(locale, text)) {
+      assert.ok(['png', 'svg'].some((type) => existsSync(new URL(`../src/assets/share/${id}.${type}`, import.meta.url))), `the logo of ${id}`);
       const values = [...new URL(href).searchParams.values()].join(' ');
       assert.ok(href.startsWith('https://') && values.includes(APP_ADDRESS), `${locale} ${id}`);
       if (['x', 'weibo', 'whatsapp'].includes(id)) assert.ok(values.includes(text), `${locale} ${id}`);

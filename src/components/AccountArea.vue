@@ -1,16 +1,21 @@
 <script setup>
 // The sign-in and the licence for companies at the bottom of the Research Notebook: the panel, its dialog and what they do.
 // Loaded only where VITE_ACCOUNT is 1 (.env): not in the published app yet.
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import AccountDialog from './AccountDialog.vue';
 import AccountPanel from './AccountPanel.vue';
 import { useAccount } from '../composables/useAccount.js';
 import { notify } from '../composables/useNotifications.js';
 import { accountText } from '../i18n/account.js';
-import { ACCOUNT_SAMPLES } from '../services/account/samples.js';
+import { supportedLocales } from '../i18n/messages.js';
+import { ACCOUNT_SAMPLES, SAMPLE_NAMES } from '../services/account/samples.js';
 import { accountView } from '../services/account/status.js';
 
-const props = defineProps({ locale: { type: String, default: 'en' } });
+const props = defineProps({
+  locale: { type: String, default: 'en' },
+  settingsOpen: { type: Boolean, default: false }, // the settings have a place for closing the account: #settings-account
+});
+const emit = defineEmits(['closeSettings']);
 const { user, account, failed, starting, busy, problem, note, page, link, start, awaitLicence, linkPressed, returned, turnTo, close, ...does } = useAccount({
   language: () => props.locale, opening: () => accountText(props.locale).opening,
   left: () => notify(accountText(props.locale).left, { tone: 'success', timeout: 10_000 }),
@@ -19,7 +24,15 @@ const early = computed(() => accountView({ user: user.value, account: account.va
 // Development server only: the panel with made-up answers, to look at each state.
 const PREVIEW = import.meta.env.DEV;
 const sample = ref('');
+const sampleLocale = ref(''); // '': the language of the app
 
+// The settings close first: the focus is then back on their button when the dialog of the account closes.
+async function askToLeave() {
+  emit('closeSettings');
+  await nextTick();
+  await nextTick();
+  does.leave();
+}
 function act(action) {
   if (!sample.value) does[action]?.();
 }
@@ -60,16 +73,25 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <label v-if="PREVIEW" class="account-preview">試し表示 <select v-model="sample"><option value="">本物</option><option v-for="(_, name) in ACCOUNT_SAMPLES" :key="name">{{ name }}</option></select></label>
-  <AccountPanel v-if="sample" :locale="locale" v-bind="ACCOUNT_SAMPLES[sample]" />
-  <AccountPanel v-else ref="panel" :locale="locale" :user="user" :account="account" :failed="failed" :starting="starting" :busy="page ? '' : busy" @action="act" />
+  <div v-if="PREVIEW" class="account-preview">
+    <label>試し表示 <select v-model="sample"><option value="">本物</option><option v-for="(_, name) in ACCOUNT_SAMPLES" :key="name" :value="name">{{ SAMPLE_NAMES[name] }}</option></select></label>
+    <label>言語 <select v-model="sampleLocale"><option value="">アプリと同じ</option><option v-for="item in supportedLocales" :key="item.code" :value="item.code">{{ item.code }}</option></select></label>
+  </div>
+  <AccountPanel v-if="sample" :locale="sampleLocale || locale" v-bind="ACCOUNT_SAMPLES[sample]" />
+  <AccountPanel v-else ref="panel" :locale="sampleLocale || locale" :user="user" :account="account" :failed="failed" :starting="starting" :busy="page ? '' : busy" @action="act" />
+  <!-- Rarely needed and not to be undone: at the end of the settings, not beside the buttons of every day. -->
+  <Teleport v-if="settingsOpen && user && account" defer to="#settings-account">
+    <div class="settings-section account-leave"><button type="button" class="ui-button ui-button--dense ui-button--secondary" aria-describedby="account-leave-note" @click="askToLeave">{{ accountText(locale).actions.leave }}</button>
+      <p id="account-leave-note">{{ accountText(locale).leaveNote }}</p></div>
+  </Teleport>
   <!-- Outside the Notebook: on a narrow screen that is a drawer, which goes away when the window gets wider. -->
   <Teleport to="body"><AccountDialog :page="page" :link="link" :link-pressed="linkPressed" :early="early" :email="user?.email" :busy="busy" :problem="problem" :note="note" :locale="locale"
     @google="does.google()" @submit="does.submit($event)" @turn="turnTo" @confirmed="does.confirmed()" @resend="does.resend()" @other="does.signOut()" @pay="does.pay()" @leave="does.leaveNow()" @close="close" /></Teleport>
 </template>
 
 <style>
-.account-preview { flex: none; margin-top: auto; padding-top: 8px; font-size: 14px; }
+.account-preview { display: flex; flex-wrap: wrap; gap: 4px 12px; flex: none; margin-top: auto; padding-top: 8px; font-size: 14px; }
+.account-leave p { margin: 6px 0 0; color: var(--theme-text-secondary); font-size: 14px; }
 .account-preview + .account-panel { margin-top: 6px; }
 .is-account-busy, .is-account-busy * { cursor: progress !important; }
 /* The pressed button turns until it is done. */

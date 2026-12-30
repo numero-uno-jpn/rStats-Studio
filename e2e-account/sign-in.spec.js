@@ -227,17 +227,28 @@ test('the pages about the licence are linked where they are needed, and open in 
 
 test('closing the account: what it means first, the focus on "Close", then signed out', async ({ page }) => {
   const world = await fake(page, { account: { email: 'a@example.com', state: 'paid', until: Date.UTC(2027, 11, 30, 12), renews: true, problem: false, hasBilling: true } });
+  const ask = async () => {
+    await page.getByRole('button', { name: 'Settings', exact: true }).click();
+    await page.locator('.settings-dialog').getByRole('button', { name: 'Close account' }).click();
+    await expect(page.locator('.settings-dialog')).toBeHidden();
+  };
   await page.goto('/');
+  await page.getByRole('button', { name: 'Settings', exact: true }).click();
+  await expect(page.locator('.settings-about')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Close account' })).toHaveCount(0); // nobody is signed in
+  await page.keyboard.press('Escape');
   await signIn(page);
   await expect(panel(page)).toHaveAttribute('data-account', 'renews');
-  await panel(page).getByRole('button', { name: 'Close account' }).click();
+  await expect(panel(page).getByRole('button', { name: 'Close account' })).toHaveCount(0);
+  await ask();
   for (const words of ['ends immediately', 'not refunded automatically', 'rStats Add-in for Excel', 'cannot be undone', 'cancel under “Manage licence”']) await expect(dialog(page)).toContainText(words);
   await expect(dialog(page).getByRole('button', { name: 'Close', exact: true })).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(dialog(page)).toBeHidden();
+  await expect(page.getByRole('button', { name: 'Settings', exact: true })).toBeFocused();
   expect(world.asked.some(({ action }) => action === 'leave')).toBe(false);
 
-  await panel(page).getByRole('button', { name: 'Close account' }).click();
+  await ask();
   await dialog(page).getByRole('button', { name: 'Close account and delete records' }).click();
   await expect(page.getByText('Your account was closed.')).toBeVisible();
   await expect(dialog(page)).toBeHidden();
@@ -253,7 +264,9 @@ test('telling others about the app: only without a licence, and nothing is conta
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.goto('/');
   const share = panel(page).locator('.account-share');
-  await expect(share.getByRole('link')).toHaveText(['X', 'Facebook', 'LinkedIn']);
+  await expect(share.getByRole('link')).toHaveCount(3);
+  for (const name of ['X', 'Facebook', 'LinkedIn']) await expect(share.getByRole('link', { name, exact: true })).toBeVisible();
+  await expect.poll(() => share.locator('img').evaluateAll((images) => images.every((image) => image.naturalWidth > 0))).toBe(true);
   await share.getByRole('button', { name: 'Copy link' }).click();
   await expect(page.getByText('Link copied.')).toBeVisible();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('https://rstats-studio.emuyn.net/');

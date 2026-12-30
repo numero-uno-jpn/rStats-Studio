@@ -17,6 +17,9 @@ const props = defineProps({
   busy: { type: String, default: '' }, // the action under way
 });
 const emit = defineEmits(['action']);
+// The services' own logos, unchanged (assets/share/README.md), by the id of the link.
+const logos = Object.fromEntries(Object.entries(import.meta.glob('../assets/share/*.{png,svg}', { eager: true, query: '?url', import: 'default' }))
+  .map(([path, url]) => [path.split('/').pop().split('.')[0], url]));
 const text = computed(() => accountText(props.locale));
 const view = computed(() => accountView(props));
 const day = computed(() => (view.value.until ? new Intl.DateTimeFormat(props.locale, { dateStyle: 'long' }).format(new Date(view.value.until)) : ''));
@@ -43,14 +46,13 @@ watch(() => props.account?.photo, () => { photoBroken.value = false; });
     <p class="account-message" role="status"><AppIcon v-if="urgent" name="stale" /> {{ message }}</p>
     <div v-if="view.actions.length" class="account-actions">
       <button v-for="action in view.actions" :key="action" type="button" class="ui-button ui-button--dense" :data-action="action" :data-busy="busy === action || null" :aria-busy="busy === action || null" :aria-disabled="busy ? 'true' : null"
-        :class="['signOut', 'leave'].includes(action) ? 'ui-button--text' : ['buy', 'signIn'].includes(action) ? 'ui-button--primary' : 'ui-button--secondary'"
+        :class="action === 'signOut' ? 'ui-button--text' : ['buy', 'signIn'].includes(action) ? 'ui-button--primary' : 'ui-button--secondary'"
         @click="busy || emit('action', action)">{{ text.actions[action] }}</button>
     </div>
     <div v-if="links.length" class="account-share">
-      <p id="account-share-label">{{ text.share.label }}</p>
-      <ul aria-labelledby="account-share-label">
-        <li v-for="link in links" :key="link.id"><a :href="link.href" target="_blank" rel="noopener noreferrer" :data-share="link.id">{{ link.name }}</a></li>
-        <li><button type="button" data-share="copy" @click="copyLink">{{ text.share.copy }}</button></li>
+      <ul :aria-label="text.share.label">
+        <li v-for="link in links" :key="link.id"><a :href="link.href" target="_blank" rel="noopener noreferrer" :data-share="link.id" :aria-label="link.name" :title="link.name"><img :src="logos[link.id]" alt="" width="24" height="24"></a></li>
+        <li><button type="button" data-share="copy" :aria-label="text.share.copy" :title="text.share.copy" @click="copyLink"><AppIcon name="link" /></button></li>
       </ul>
     </div>
   </section>
@@ -65,8 +67,11 @@ watch(() => props.account?.photo, () => { photoBroken.value = false; });
 .account-person span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .account-message { color: var(--theme-text-secondary); }
 .account-actions { display: flex; flex-wrap: wrap; gap: 6px; }
-.account-share { padding-top: 6px; border-top: 1px solid var(--theme-border); }
-.account-share p { color: var(--theme-text-secondary); }
-.account-share ul { display: flex; flex-wrap: wrap; gap: 0 14px; margin: 0; padding: 0; list-style: none; }
-.account-share :is(a, button) { display: inline-block; padding: 3px 0; border: 0; background: none; color: var(--theme-brand-primary); font: inherit; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.account-share { padding-top: 8px; border-top: 1px solid var(--theme-border); }
+.account-share ul { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; padding: 0; list-style: none; }
+/* White in every theme: the logos are not recoloured, and some are black. */
+.account-share :is(a, button) { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 1px solid var(--theme-border); border-radius: 6px; background: #fff; }
+.account-share button { background: var(--theme-btn-secondary-bg); color: var(--theme-text-primary); font-size: 16px; cursor: pointer; }
+.account-share :is(a, button):hover { border-color: var(--theme-brand-primary); }
+.account-share img { width: 24px; height: 24px; object-fit: contain; }
 </style>

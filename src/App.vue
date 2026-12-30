@@ -1239,7 +1239,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
       </div>
       </template>
     </SortableList>
-    <component :is="AccountArea" v-if="AccountArea" :locale="locale" />
+    <component :is="AccountArea" v-if="AccountArea" :locale="locale" :settings-open="settingsOpen" @close-settings="closeSettings(true)" />
   </aside>
   <div v-if="pendingDataset" class="modal-scrim" role="presentation" @click.self="cancelImport">
     <section ref="importDialogRef" class="import-dialog" role="dialog" aria-modal="true" aria-labelledby="import-preview-title" aria-describedby="import-preview-description" @keydown="handleImportDialogKeydown">
@@ -1302,6 +1302,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
           <li><a href="https://fontawesome.com/license/free" target="_blank" rel="noopener">{{ aboutCopy.icons }} <AppIcon name="external" /><span class="sr-only"> ({{ uiCopy.newTab }})</span></a></li>
         </ul>
       </section>
+      <div v-if="AccountArea" id="settings-account"></div>
       <div class="dialog-actions"><button type="button" class="button button-primary" @click="closeSettings(true)">{{ t('closeSettings') }}</button></div>
     </section>
   </div>

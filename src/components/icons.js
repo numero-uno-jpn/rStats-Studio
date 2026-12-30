@@ -4,7 +4,7 @@ import { icon } from '@fortawesome/fontawesome-svg-core';
 import {
   faArrowDown, faArrowLeft, faArrowRight, faArrowUp, faArrowUpRightFromSquare, faBars, faCaretDown, faCheck,
   faCircleInfo, faCircleUser, faCircleXmark, faClone, faCopy, faDownLeftAndUpRightToCenter, faDownload, faGear,
-  faGripVertical, faLock, faRotate, faWandMagicSparkles, faSort, faSortDown, faSortUp, faThumbtack, faThumbtackSlash,
+  faGripVertical, faLink, faLock, faRotate, faWandMagicSparkles, faSort, faSortDown, faSortUp, faThumbtack, faThumbtackSlash,
   faTriangleExclamation, faUpRightAndDownLeftFromCenter, faXmark,
 } from '@fortawesome/free-solid-svg-icons';
 
@@ -27,6 +27,7 @@ export const icons = {
   fix: faThumbtack,
   unfix: faThumbtackSlash,
   duplicate: faCopy,
+  link: faLink,
   export: faDownload,
   external: faArrowUpRightFromSquare,
   person: faCircleUser,

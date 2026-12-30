@@ -16,12 +16,10 @@ export function accountView({ user = null, account = null, failed = false, start
   if (failed) return { kind: 'failed', until: null, actions: ['retry', 'signOut'] };
   if (!account) return { kind: 'loading', until: null, actions: [] };
   const manage = account.hasBilling ? ['manage'] : [];
-  // Closing the account comes last, and only opens a page that explains it.
-  const out = ['signOut', 'leave'];
   // A failed payment comes first: the server refuses a second purchase, and the card is mended under "manage".
-  if (account.problem) return { kind: 'problem', until: account.until, actions: [...manage, ...out] };
-  if (account.state === 'paid' && account.renews) return { kind: 'renews', until: account.until, actions: [...manage, ...out] };
-  if (account.state === 'paid') return { kind: 'ends', until: account.until, actions: ['buy', ...manage, ...out] };
-  if (account.state === 'expired') return { kind: 'expired', until: account.until, actions: ['buy', ...manage, ...out] };
-  return { kind: 'none', until: null, actions: ['buy', ...manage, ...out] };
+  if (account.problem) return { kind: 'problem', until: account.until, actions: [...manage, 'signOut'] };
+  if (account.state === 'paid' && account.renews) return { kind: 'renews', until: account.until, actions: [...manage, 'signOut'] };
+  if (account.state === 'paid') return { kind: 'ends', until: account.until, actions: ['buy', ...manage, 'signOut'] };
+  if (account.state === 'expired') return { kind: 'expired', until: account.until, actions: ['buy', ...manage, 'signOut'] };
+  return { kind: 'none', until: null, actions: ['buy', ...manage, 'signOut'] };
 }
