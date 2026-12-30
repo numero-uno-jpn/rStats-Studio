@@ -1,6 +1,7 @@
 import { computed, ref } from 'vue';
 import { directText } from '../i18n/direct-entry.js';
 import { formatOfPasted } from '../services/pasted-data.js';
+import { MAX_COLUMNS } from '../services/many-columns.js';
 import { readData } from '../services/read-data.js';
 import { importReaderLabelMessages } from '../i18n/app-copy.js';
 import { notify } from './useNotifications.js';
@@ -15,6 +16,9 @@ export function useDataImport(ctx) {
     applyDatasetDefaults, commitDatasetChange, importDialogOpener, locale, section, t,
   } = ctx;
   const pendingDataset = ref(null);
+
+  // Another sheet or separator may give fewer columns, so the dialog stays open and only the import itself is held back.
+  const importTooWide = computed(() => (pendingDataset.value?.variables.length ?? 0) > MAX_COLUMNS);
 
   const pendingImportFile = ref(null);
 
@@ -172,7 +176,7 @@ export function useDataImport(ctx) {
   }
 
   function confirmImport() {
-    if (!pendingDataset.value) return;
+    if (!pendingDataset.value || importTooWide.value) return;
     newRequest();
     const imported = pendingDataset.value;
     commitDatasetChange(imported, { auditAction: 'data-import' });
@@ -194,7 +198,7 @@ export function useDataImport(ctx) {
     importSettingsError.value = '';
   }
   return {
-    pendingDataset, pendingImportFile, importOptionsJson, appliedImportOptionsJson, importSettingsError,
+    pendingDataset, importTooWide, pendingImportFile, importOptionsJson, appliedImportOptionsJson, importSettingsError,
     importSettingsBusy, importOptionsDirty, importReaderLabels, parsedImportOptions, importFileExtension,
     importDelimiter, importEncoding, importRowNames, importDateMode, importUserNa, importDataFile, importPastedText,
     updateImportReaderOption, updateImportDelimiter, updateImportEncoding, updateImportRowNames,

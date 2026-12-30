@@ -9,6 +9,7 @@ import JoinSettings from './transforms/JoinSettings.vue';
 import RowPicker from './transforms/RowPicker.vue';
 import TablePreview from './transforms/TablePreview.vue';
 import { rowFilterMessages } from '../i18n/app-copy.js';
+import { MAX_COLUMNS } from '../services/many-columns.js';
 import { reshapeText } from '../i18n/data-reshape.js';
 import { compileRowExpression, parseRowFilter } from '../services/row-filter.js';
 import { workMessages } from '../i18n/app-copy.js';
@@ -160,7 +161,12 @@ const outcome = computed(() => {
   return { problem: result.matched ? '' : T.value('noMatch'), result };
 });
 const result = computed(() => outcome.value.result);
-const next = computed(() => (outcome.value.problem ? null : result.value?.dataset ?? null));
+// One column for each of many categories soon makes more of them than the worksheet takes.
+const tooWide = computed(() => {
+  const n = result.value?.dataset?.variables.length ?? 0;
+  return n > MAX_COLUMNS && n > variables.value.length ? T.value('tooManyColumns', { n: n.toLocaleString(props.locale), max: MAX_COLUMNS.toLocaleString(props.locale) }) : '';
+});
+const next = computed(() => (outcome.value.problem || tooWide.value ? null : result.value?.dataset ?? null));
 const replaces = computed(() => !['rows', 'columns'].includes(op.value));
 const notes = computed(() => {
   const made = result.value;
@@ -270,7 +276,7 @@ function submit() {
         </div>
       </div>
       <footer>
-        <p id="reshape-hint" class="transform-note" role="status">{{ outcome.problem || T(replaces ? 'replaces' : 'canUndo') }}</p>
+        <p id="reshape-hint" class="transform-note" role="status">{{ outcome.problem || tooWide || T(replaces ? 'replaces' : 'canUndo') }}</p>
         <button type="submit" class="ui-button ui-button--primary transform-submit" :disabled="!next" aria-describedby="reshape-hint">{{ replaces ? T('replace') : T(op === 'rows' ? 'deleteRows' : 'deleteColumns', { n: count }) }}</button>
       </footer>
     </form>

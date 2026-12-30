@@ -4,6 +4,7 @@ import { ENCODING_CHOICES } from '../services/file-encoding.js';
 import { TRANSFORM_LOCALES } from './data-transform.js';
 
 export const RESHAPE_TEXTS = {
+  tooManyColumns: ['This table has {n} columns. rStats Studio takes up to {max}: keep only the columns you need.', 'この表は {n} 列あります。扱えるのは {max} 列までです。必要な列だけに減らしてください。', '该表有 {n} 列，最多支持 {max} 列。请只保留需要的列。', '이 표에는 열이 {n}개 있습니다. 최대 {max}개까지 다룰 수 있으니 필요한 열만 남겨 주세요.', 'Esta tabla tiene {n} columnas y se admiten hasta {max}. Conserve solo las que necesite.', 'Diese Tabelle hat {n} Spalten; möglich sind höchstens {max}. Behalten Sie nur die benötigten Spalten.', 'Ce tableau compte {n} colonnes, pour un maximum de {max}. Ne gardez que les colonnes nécessaires.', 'Esta tabela tem {n} colunas, e o máximo é {max}. Mantenha apenas as colunas necessárias.'],
   open: ['Rearrange the data', 'データを整理する', '整理数据', '데이터 정리하기', 'Reorganizar los datos', 'Daten umordnen', 'Réorganiser les données', 'Reorganizar os dados'],
   close: ['Close', '閉じる', '关闭', '닫기', 'Cerrar', 'Schließen', 'Fermer', 'Fechar'],
   operations: ['What to do', '操作', '操作', '작업', 'Qué hacer', 'Was zu tun ist', 'Opération', 'O que fazer'],
