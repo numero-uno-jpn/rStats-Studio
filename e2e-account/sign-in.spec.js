@@ -259,6 +259,18 @@ test('closing the account: what it means first, the focus on "Close", then signe
   expect(world.others).toEqual([]);
 });
 
+test('what commercial use means: beside the message, with the page about it', async ({ page, context }) => {
+  await fake(page);
+  await page.goto('/');
+  await panel(page).getByRole('button', { name: 'About: Commercial use requires payment' }).click();
+  const tip = page.locator('.info-tip-panel.is-open');
+  await expect(tip).toContainText('directly earns payment');
+  await expect(tip).toContainText('noncommercial organizations');
+  const [pricing] = await Promise.all([context.waitForEvent('page'), tip.getByRole('link', { name: 'Pricing and license' }).click()]);
+  await expect(pricing.getByRole('heading', { name: 'What commercial use means' })).toBeVisible();
+  await expect(pricing.getByRole('row', { name: /^Education/ })).toContainText('public or private');
+});
+
 test('telling others about the app: only without a licence, and nothing is contacted before a press', async ({ page, context }) => {
   const world = await fake(page, { account: { email: 'a@example.com', state: 'paid', until: Date.UTC(2027, 11, 30), renews: true, problem: false, hasBilling: true } });
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);

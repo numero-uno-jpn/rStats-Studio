@@ -3,8 +3,11 @@
 // The app works the same without it (docs/account/PLAN.ja.md).
 import { computed, ref, watch } from 'vue';
 import AppIcon from './AppIcon.vue';
+import InfoTip from './InfoTip.vue';
 import { notify } from '../composables/useNotifications.js';
 import { accountText } from '../i18n/account.js';
+import { accountPageLinks } from '../i18n/account-pages.js';
+import { optionText } from '../i18n/options/index.js';
 import { APP_ADDRESS, offersSharing, shareLinks } from '../services/account/share.js';
 import { accountView } from '../services/account/status.js';
 
@@ -24,6 +27,8 @@ const text = computed(() => accountText(props.locale));
 const view = computed(() => accountView(props));
 const day = computed(() => (view.value.until ? new Intl.DateTimeFormat(props.locale, { dateStyle: 'long' }).format(new Date(view.value.until)) : ''));
 const message = computed(() => text.value.kinds[view.value.kind].replace('{date}', day.value));
+// "Commercial use requires payment": what counts as commercial, and the page with the details.
+const pricing = computed(() => (['signedOut', 'none'].includes(view.value.kind) ? accountPageLinks(props.locale, ['pricing'])[0] : null));
 const urgent = computed(() => ['problem', 'expired', 'failed'].includes(view.value.kind));
 const links = computed(() => (offersSharing(view.value.kind) ? shareLinks(props.locale, text.value.share.text) : []));
 async function copyLink() {
@@ -43,7 +48,16 @@ watch(() => props.account?.photo, () => { photoBroken.value = false; });
       <AppIcon v-else name="person" />
       <span :title="user.email">{{ user.email }}</span>
     </p>
-    <p class="account-message" role="status"><AppIcon v-if="urgent" name="stale" /> {{ message }}</p>
+    <div class="account-message">
+      <p role="status"><AppIcon v-if="urgent" name="stale" /> {{ message }}</p>
+      <InfoTip v-if="pricing" hover placement="top" :label="optionText(locale)('about', { name: message })">
+        <dl class="account-commercial">
+          <div><dt>{{ text.commercial.paid }}</dt><dd>{{ text.commercial.paidUse }}</dd></div>
+          <div><dt>{{ text.commercial.free }}</dt><dd>{{ text.commercial.freeUse }}</dd></div>
+        </dl>
+        <a class="account-commercial-more" :href="pricing.href" target="_blank" rel="noopener">{{ pricing.name }} <AppIcon name="external" /></a>
+      </InfoTip>
+    </div>
     <div v-if="view.actions.length" class="account-actions">
       <button v-for="action in view.actions" :key="action" type="button" class="ui-button ui-button--dense" :data-action="action" :data-busy="busy === action || null" :aria-busy="busy === action || null" :aria-disabled="busy ? 'true' : null"
         :class="action === 'signOut' ? 'ui-button--text' : ['buy', 'signIn'].includes(action) ? 'ui-button--primary' : 'ui-button--secondary'"
@@ -65,7 +79,11 @@ watch(() => props.account?.photo, () => { photoBroken.value = false; });
 .account-person { display: flex; align-items: center; gap: 7px; min-width: 0; font-weight: 700; }
 .account-person img { flex: none; border-radius: 50%; }
 .account-person span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.account-message { color: var(--theme-text-secondary); }
+.account-message { display: flex; align-items: center; gap: 4px; color: var(--theme-text-secondary); }
+.account-commercial { display: grid; gap: 6px; margin: 0 0 8px; }
+.account-commercial dt { font-weight: 700; }
+.account-commercial dd { margin: 0; }
+.account-commercial-more { color: var(--theme-brand-primary); }
 .account-actions { display: flex; flex-wrap: wrap; gap: 6px; }
 .account-share { padding-top: 8px; border-top: 1px solid var(--theme-border); }
 .account-share ul { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; padding: 0; list-style: none; }

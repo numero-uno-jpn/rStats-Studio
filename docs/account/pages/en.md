@@ -11,9 +11,19 @@ Commercial use costs US$10 per person per year, plus tax where applicable. All o
 
 ## What commercial use means
 
-Commercial use means using the app for profit-making work, such as at a company or in a business of your own. Study, hobbies, and use at noncommercial organizations, such as schools and public bodies, are not commercial use.
+Use at noncommercial organizations, such as schools, universities, public research institutes, public hospitals, government bodies, and charities, is free, whatever the source of funding.
 
-The exact scope is defined by the PolyForm Noncommercial License 1.0.0. If you are not sure which applies to you, ask us through the [contact form]({contact}).
+For any other use, it depends on whether the use directly earns payment. If it does, it is commercial use and needs a subscription. Using the app for a company’s work or to promote a business is also commercial use.
+
+| Situation | Free | Paid |
+| --- | --- | --- |
+| Research | Analysis for a conference presentation or a paper; research at universities and public research institutes, including research funded by a company | Analysis that a person or a company does for a fee |
+| Education | Classes at schools and universities, public or private; students’ own study | Teaching material for cram schools and paid seminars; staff training at a company |
+| Health care | Conference presentations and papers by medical staff; reports of results by public hospitals and other noncommercial health care providers | Statistics and promotion at for-profit providers, such as cosmetic surgery clinics; the work of a drugstore chain; preparing a clinical trial at a pharmaceutical company |
+| Company employees and the self-employed | Your own study and hobbies | Reports for clients; analysis of sales or quality within the company |
+| Articles and posts | Figures for a blog or social media open to everyone at no charge | Figures for paid articles and teaching material |
+
+The formal scope is set by the text of the PolyForm Noncommercial License 1.0.0. If this explanation differs from that text, the text takes priority. If you are not sure which applies to you, ask us through the [contact form]({contact}).
 
 No feature is locked without a subscription. For commercial use, please buy a subscription before you start. There is no trial period.
 
@@ -33,7 +43,7 @@ EMUYN LLC is not registered as a qualified invoice issuer under Japan’s consum
 
 Subscriptions are counted by the number of people. One person using the app on several computers or browsers needs one subscription. A subscription cannot be shared by two or more people.
 
-To buy for several people at once, please ask us through the [contact form]({contact}).
+To buy for several people at once (volume licensing), please ask us through the [contact form]({contact}).
 
 rStats Add-in for Excel is a separate product with its own subscription.
 
