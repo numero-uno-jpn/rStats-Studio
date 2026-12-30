@@ -534,17 +534,20 @@ export function useDatasetEditing(ctx) {
     notify(ui.deleted + ': ' + variable.name, { action: { label: ui.undo, handler: () => undoIfLatest(entryId) } });
   }
 
-  function updateVariableType(nextType) {
-    const variable = selectedVariable.value;
+  /** Changes the type. Not changed when values do not fit: returns { integer, count, examples, readable } then. */
+  function updateVariableType(nextType, variableId = selectedVariable.value?.id) {
+    const variable = dataset.value.variables.find((item) => item.id === variableId);
     if (!variable || isComputed(variable) || !['number', 'integer', 'factor', 'text'].includes(nextType)) return;
     const isEmpty = (value) => value === null || value === undefined || String(value).trim() === '';
     const values = dataset.value.rows.map((row) => row[variable.name]);
     if (['number', 'integer'].includes(nextType)) {
-      const invalid = values.some((value) => !isEmpty(value) &&
+      const unfit = values.filter((value) => !isEmpty(value) &&
         (!isPlainNumber(value) || !Number.isFinite(Number(value)) || (nextType === 'integer' && !Number.isInteger(Number(value)))));
-      if (invalid) {
-        notify(nextType === 'integer' ? t('invalidInteger') : t('invalidNumber'), { tone: 'error' });
-        return;
+      if (unfit.length) {
+        const read = numberReader(values);
+        // `readable`: the column can still be made numbers, with the rest as missing.
+        const readable = !['number', 'integer'].includes(variable.type) && values.some((value) => read(value) !== null);
+        return { integer: nextType === 'integer', count: unfit.length, examples: [...new Set(unfit.map((value) => String(value).trim()))], readable };
       }
     }
     // id and ordinal are kept (an ordinal scale may be stored as numbers or as text).

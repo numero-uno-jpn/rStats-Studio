@@ -416,7 +416,8 @@ test('CSV import opens a preview and replaces the worksheet only after confirmat
   const dialog = page.getByRole('dialog');
   await expect(dialog).toBeVisible();
   await expect(dialog).toContainText('6 rows');
-  await page.locator('.import-settings summary').click();
+  await page.locator('.import-settings > summary').click();
+  await page.locator('.import-advanced > summary').click();
   await page.locator('#import-options-json').fill('{invalid');
   await dialog.getByRole('button', { name: 'Apply settings and refresh preview' }).click();
   await expect(dialog.locator('.import-settings-error')).toBeVisible();
@@ -481,7 +482,8 @@ test('XLSX fixture preserves date metadata and exposes numeric date reader mode'
   await expect(dialog).toBeVisible();
   await expect(dialog).toContainText('3 rows');
   await expect(dialog).toContainText('visit_date');
-  await dialog.locator('.import-settings summary').click();
+  await dialog.locator('.import-settings > summary').click();
+  await dialog.locator('.import-advanced > summary').click();
   const dateMode = dialog.locator('.import-reader-controls select').first();
   await expect(dateMode).toHaveValue('iso');
   await dateMode.selectOption('number');
@@ -3883,7 +3885,8 @@ test('SPSS user-missing option retains the source code and provenance', async ({
   });
   const dialog = page.getByRole('dialog');
   await expect(dialog).toBeVisible();
-  await dialog.locator('.import-settings summary').click();
+  await dialog.locator('.import-settings > summary').click();
+  await dialog.locator('.import-advanced > summary').click();
   const userNa = dialog.locator('.import-reader-checkbox input');
   await expect(userNa).not.toBeChecked();
   await userNa.check();

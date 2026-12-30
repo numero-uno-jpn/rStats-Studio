@@ -11,6 +11,7 @@ import VariableDistributionCharts from './VariableDistributionCharts.vue';
 import VariableDefinitionsEditor from './VariableDefinitionsEditor.vue';
 import { provenanceLabelMessages, variableInspectorMessages } from '../i18n/app-copy.js';
 import { originText, transformText } from '../i18n/data-transform.js';
+import { reshapeText } from '../i18n/data-reshape.js';
 import { resultColumnText } from '../i18n/result-columns.js';
 import { isComputed, isLive, isResultColumn } from '../services/transforms/derived-columns.js';
 import { createTranslator } from '../i18n/messages.js';
@@ -27,8 +28,10 @@ const props = defineProps({
   locale: { type: String, default: 'en' },
   // For a column made from a result: { state, record, circle } (analyses/result-columns.js).
   resultState: { type: Object, default: null },
+  // (type, columnId) → what does not fit when the type could not be changed (composables/useDatasetEditing.js).
+  changeType: { type: Function, required: true },
 });
-const emit = defineEmits(['close', 'select', 'reveal', 'rename', 'set-type', 'set-role', 'update-definition', 'set-excluded', 'edit-transform', 'fix-transform', 'open-record', 'update-result']);
+const emit = defineEmits(['close', 'select', 'reveal', 'rename', 'make-numbers', 'set-role', 'update-definition', 'set-excluded', 'edit-transform', 'fix-transform', 'open-record', 'update-result']);
 const copy = computed(() => variableInspectorMessages[props.locale] || variableInspectorMessages.en);
 const T = computed(() => transformText(props.locale));
 const R = computed(() => resultColumnText(props.locale));
@@ -40,6 +43,19 @@ const datasetRef = computed(() => props.dataset);
 const variable = computed(() => props.dataset.variables.find((item) => item.id === props.variableId) ?? null);
 const variableIdRef = computed(() => props.variableId);
 const name = (item) => item.label || item.name;
+// Why the type was not changed: said at the list, which shows the type of the column again.
+const typeProblem = ref(null);
+watch([() => props.open, variable], () => { typeProblem.value = null; });
+function onTypeChange(event) {
+  typeProblem.value = props.changeType(event.target.value, variable.value.id) ?? null;
+  event.target.value = variable.value.type;
+}
+const typeProblemText = computed(() => {
+  const { integer, count, examples } = typeProblem.value ?? { examples: [] };
+  return reshapeText(props.locale)(integer ? 'typeNotInteger' : 'typeNotNumber', {
+    n: (count ?? 0).toLocaleString(props.locale), examples: examples.slice(0, 3).join(', ') + (examples.length > 3 ? ', …' : ''),
+  });
+});
 const isNumeric = computed(() => ['number', 'integer'].includes(variable.value?.type));
 const isContinuous = computed(() => isNumeric.value && variable.value?.role === 'continuous');
 const values = computed(() => (variable.value ? props.dataset.rows.map((row) => row[variable.value.name]) : []));
@@ -259,8 +275,12 @@ function onNameChange(event) {
             <div class="variable-inspector-fields">
               <label class="inspector-control"><span>{{ t('variableName') }}</span><input class="inspector-input" :value="variable.name" @change="onNameChange"></label>
               <label class="inspector-control"><span>{{ t('type') }}</span>
-                <select :value="variable.type" :disabled="isComputed(variable)" @change="emit('set-type', $event.target.value)"><option value="number">{{ t('numeric') }}</option><option value="integer">{{ t('integer') }}</option><option value="factor">{{ t('factor') }}</option><option value="text">{{ t('text') }}</option></select>
+                <select :value="variable.type" :disabled="isComputed(variable)" :aria-describedby="typeProblem ? 'variable-type-problem' : undefined" @change="onTypeChange"><option value="number">{{ t('numeric') }}</option><option value="integer">{{ t('integer') }}</option><option value="factor">{{ t('factor') }}</option><option value="text">{{ t('text') }}</option></select>
               </label>
+              <div v-if="typeProblem" class="variable-type-problem">
+                <p id="variable-type-problem" role="alert">{{ typeProblemText }}</p>
+                <button v-if="typeProblem.readable" type="button" class="ui-button ui-button--secondary" @click="emit('make-numbers', variable.id)">{{ reshapeText(locale)('typeMakeNumbers') }}</button>
+              </div>
               <label class="inspector-control"><span>{{ t('role') }}</span>
                 <select :value="variable.role" @change="emit('set-role', $event.target.value)"><option value="id">{{ t('id') }}</option><option value="nominal">{{ t('nominal') }}</option><option value="ordinal">{{ t('ordinal') }}</option><option value="continuous" :disabled="!isNumeric">{{ t('continuous') }}</option></select>
               </label>

@@ -48,6 +48,9 @@ import InfoTip from './components/InfoTip.vue';
 import { getInterfaceHelp } from './i18n/help/interface.js';
 import DataMenu from './components/DataMenu.vue';
 import NoDataPanel from './components/NoDataPanel.vue';
+import StartGuide from './components/StartGuide.vue';
+import { cardColumns, cardColumnsText } from './services/card-columns.js';
+import { listWorks } from './services/work-store.js';
 import TextExportDialog from './components/TextExportDialog.vue';
 import { createEmptyDataset, hasNoData } from './data/empty.js';
 import { dataFileText } from './i18n/data-files.js';
@@ -570,6 +573,10 @@ const {
 } = useDataImport({
   applyDatasetDefaults, commitDatasetChange, importDialogOpener, locale, section, t,
 });
+// The JSON of the import settings: opened for its error, and then left as it is until the next file.
+const readerAdvancedOpen = ref(false);
+watch(importSettingsError, (error) => { if (error) readerAdvancedOpen.value = true; });
+watch(pendingImportFile, () => { readerAdvancedOpen.value = false; });
 // Move focus to the first visible heading of the shown view (the page h1 is hidden in the
 // data and analysis views), so keyboard and screen-reader users land on the new content.
 function focusVisibleHeading(selectors) {
@@ -617,6 +624,25 @@ function onDataMenuAction(id) {
     'paste-data': () => { pasteDataOpen.value = true; },
   };
   actions[id]?.();
+}
+// The first screen (components/StartGuide.vue): while the sample the app starts with is open and nothing was done yet.
+const START_GUIDE_KEY = 'rStatsStudioStartGuideSeen';
+const startDatasetId = dataset.value.id;
+const startReady = ref(false);
+const startClosed = ref(false);
+const guideSeen = ref(true);
+try { guideSeen.value = localStorage.getItem(START_GUIDE_KEY) === '1'; } catch { /* a preference only */ }
+const startGuideShown = computed(() => startReady.value && !startClosed.value && dataset.value.id === startDatasetId && !workId.value
+  && !analysisHistory.value.length && (!guideSeen.value || savedWorks.value.length > 0));
+function closeStartGuide() {
+  startClosed.value = true;
+  try { localStorage.setItem(START_GUIDE_KEY, '1'); } catch { /* a preference only */ }
+}
+watch(() => dataset.value.id, closeStartGuide);
+function onStartAction(id) {
+  if (id !== 'try-sample') { onDataMenuAction(id); return; }
+  closeStartGuide();
+  showCentreView('analysis');
 }
 function navigate(id) {
   interruptForegroundRun();
@@ -970,7 +996,7 @@ provide('analysisContext', {
   regressionFactorVariables, cumincStatusLevels, coxProfileVariables, coxProfileLevels, coxProfileFormulaSupported,
   addCoxSurvivalProfile, removeCoxSurvivalProfile, buildCoxFormula, buildGlmFormula, glmFormulaOfChoice, coxFormulaOfChoice, section, analysisHistory,
 });
-onMounted(()=>{document.documentElement.lang=locale.value;updateMobileViewport();window.addEventListener('resize',updateMobileViewport);window.addEventListener('keydown',handleGlobalKeydown);void tabState.start().then((restored)=>{if(!restored&&!analysisResult.value&&analysisHistory.value.length)openHistory(analysisHistory.value[0]);viewHistory.start();});});
+onMounted(()=>{document.documentElement.lang=locale.value;updateMobileViewport();window.addEventListener('resize',updateMobileViewport);window.addEventListener('keydown',handleGlobalKeydown);void tabState.start().then(async(restored)=>{if(!restored&&!analysisResult.value&&analysisHistory.value.length)openHistory(analysisHistory.value[0]);viewHistory.start();if(!workId.value)savedWorks.value=await listWorks().catch(()=>[]);startReady.value=true;});});
 onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);window.removeEventListener('resize',updateMobileViewport);});
 </script>
 
@@ -1093,6 +1119,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
       </nav>
       <section v-if="centerView==='overview'" class="data-centre data-overview" :aria-label="dataMenuCopy.overview">
         <h2 class="data-centre-title">{{ dataMenuCopy.overview }}</h2>
+        <StartGuide v-if="startGuideShown" :locale="locale" :guide="!guideSeen" :works="savedWorks" @action="onStartAction" @resume="workSession.resumeWork($event)" @others="workSession.openResume()" @close="closeStartGuide" />
         <NoDataPanel v-if="noData" :locale="locale" :t="t" />
         <section v-else class="column-overview" :aria-label="t('variables')">
           <div class="column-overview-header"><strong>{{ t('variables') }}</strong><span>{{ visibleVariables.length }}</span></div>
@@ -1227,7 +1254,8 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
         <button type="button" class="notebook-drag-handle" :title="notebookCopy.drag" v-bind="handleProps"><AppIcon name="drag" /></button>
         <button class="notebook-block-open" @click="openHistory(record)">
           <strong>{{ record.title || record.label }}</strong>
-          <small>{{ t(record.section) }} · {{ formatDate(record.createdAt) }}</small>
+          <small v-if="cardColumns(record, dataset).length" class="notebook-columns">{{ cardColumnsText(cardColumns(record, dataset)) }}</small>
+          <small>{{ (record.title || record.label) === t(record.section) ? '' : t(record.section) + ' · ' }}{{ formatDate(record.createdAt) }}</small>
           <small class="notebook-badge" :class="cardBadge(record).className" :title="cardBadge(record).title || undefined"><AppIcon :name="cardBadge(record).icon" /> {{ cardBadge(record).text }}</small>
           <small v-if="cardBadge(record).changed" class="notebook-changed">{{ cardCopy.badgeChanged }}</small>
         </button>
@@ -1260,9 +1288,12 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
           <label v-if="['sav','zsav','por'].includes(importFileExtension)" class="import-reader-checkbox"><input type="checkbox" :checked="importUserNa" @change="updateImportUserNa($event.target.checked)"> {{ importReaderLabels.userNa }}</label>
         </div>
         <div class="form-field">
+          <details class="import-advanced" :open="readerAdvancedOpen" @toggle="readerAdvancedOpen = $event.target.open">
+          <summary>{{ reshapeText(locale)('readerAdvanced') }}</summary>
           <label for="import-options-json">{{ t('importOptionsJson') }}</label>
           <textarea id="import-options-json" v-model="importOptionsJson" rows="5" spellcheck="false" :aria-invalid="Boolean(importSettingsError)"></textarea>
           <small>{{ t('importOptionsHint') }}</small>
+          </details>
           <p v-if="importSettingsError" class="import-settings-error" role="alert">{{ importSettingsError }}</p>
           <button class="button button-secondary" :disabled="importSettingsBusy || (!importOptionsDirty && !importSettingsError)" @click="applyImportSettings">{{ importSettingsBusy ? t('loading') : t('applyImportSettings') }}</button>
         </div>
@@ -1321,7 +1352,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
 <TestWizard v-if="testWizardOpen" :dataset="testWizardData" :locale="locale" :initial="testWizardAnswers" @close="closeTestWizard" @open="applyTestWizard" />
 <VariableInspectorDialog :open="inspectorOpen" :dataset="dataset" :variable-id="inspectorVariableId" :locale="locale" @close="closeVariableInspector()"
   @select="showInspectedColumn" @reveal="({ variableId, rowId }) => worksheetRef?.revealCell(variableId, rowId)"
-  @rename="updateVariableName" @set-type="updateVariableType" @set-role="(role) => updateVariableRole(role, inspectorVariableId)"
+  @rename="updateVariableName" :change-type="updateVariableType" @make-numbers="(id) => convertVariableValues(id, 'number')" @set-role="(role) => updateVariableRole(role, inspectorVariableId)"
   @update-definition="(patch) => updateVariableDefinition(patch, inspectorVariableId)" @set-excluded="(excluded) => setVariablesExcluded([inspectorVariableId], excluded)"
   @edit-transform="(editId) => openTransform({ editId })" @fix-transform="fixDerivedColumn"
   :result-state="inspectedResultState" @open-record="openSourceRecord" @update-result="updateFromResult" />
