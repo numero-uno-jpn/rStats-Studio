@@ -7,6 +7,7 @@ import { ACCOUNT_SAMPLES } from '../src/services/account/samples.js';
 import { useAccount } from '../src/composables/useAccount.js';
 import { createCalls } from '../src/services/account/calls.js';
 import { problemName } from '../src/services/account/problems.js';
+import { APP_ADDRESS, offersSharing, shareLinks } from '../src/services/account/share.js';
 import { accountView } from '../src/services/account/status.js';
 
 const user = { email: 'a@example.com', verified: true };
@@ -313,4 +314,23 @@ test('closing the account fails: nothing changes, and the reason shows; an answe
   await it.leaveNow();
   await settle(later);
   assert.deepEqual([it.user.value, it.page.value, it.problem.value, times], [null, '', '', 1]);
+});
+
+test('telling others about the app: the services of each language, with the address and nothing of the work', () => {
+  const ids = (locale) => shareLinks(locale, 'text').map(({ id }) => id);
+  assert.deepEqual(ids('ja'), ['line', 'x', 'facebook']);
+  assert.deepEqual(ids('zh'), ['weibo', 'x', 'facebook', 'linkedin']);
+  assert.deepEqual(ids('ko'), ['x', 'facebook']);
+  for (const locale of Object.keys(ACCOUNT_TEXTS)) {
+    const { text } = accountText(locale).share;
+    for (const { id, href } of shareLinks(locale, text)) {
+      const values = [...new URL(href).searchParams.values()].join(' ');
+      assert.ok(href.startsWith('https://') && values.includes(APP_ADDRESS), `${locale} ${id}`);
+      if (['x', 'weibo', 'whatsapp'].includes(id)) assert.ok(values.includes(text), `${locale} ${id}`);
+    }
+  }
+});
+
+test('telling others is not offered beside a licence, or while it is not known', () => {
+  assert.deepEqual(Object.keys(ACCOUNT_SAMPLES).filter(offersSharing), ['signedOut', 'unverified', 'none', 'expired']);
 });

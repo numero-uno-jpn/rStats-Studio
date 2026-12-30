@@ -17,6 +17,7 @@ export const ACCOUNT_TEXTS = {
     thanks: 'Thank you for your purchase.',
     left: 'Your account was closed.',
     opening: 'Opening the page of Stripe…',
+    share: { label: 'Tell others about this app', text: 'rStats Studio: a statistics app for researchers that runs in your browser. Free for non-commercial use.', copy: 'Copy link', copied: 'Link copied.', failed: 'The link could not be copied.' },
     dialog: {
       titles: { signIn: 'Sign in', register: 'Create an account', reset: 'Reset your password', verify: 'Confirm your email address', buy: 'Licence for commercial use', link: 'Go on in a new tab', leave: 'Close your account' },
       lead: 'Only for the licence for commercial use. You do not need to sign in to use the app.',
@@ -97,6 +98,7 @@ export const ACCOUNT_TEXTS = {
     thanks: 'ご購入ありがとうございます。',
     left: '退会しました。',
     opening: 'Stripe の画面を開いています…',
+    share: { label: 'このアプリを紹介する', text: 'rStats Studio: ブラウザーで使える、研究者向けの統計アプリ。商用以外の利用は無料です。', copy: 'リンクをコピー', copied: 'リンクをコピーしました。', failed: 'リンクをコピーできませんでした。' },
     dialog: {
       titles: { signIn: 'ログイン', register: '新しく登録する', reset: 'パスワードを決め直す', verify: 'メールアドレスの確認', buy: '商用利用の契約', link: '新しいタブで続ける', leave: '退会しますか' },
       lead: '商用利用の契約のためのログインです。アプリは、ログインしなくても使えます。',
@@ -177,6 +179,7 @@ export const ACCOUNT_TEXTS = {
     thanks: '感谢您的购买。',
     left: '账户已注销。',
     opening: '正在打开 Stripe 页面…',
+    share: { label: '向他人推荐此应用', text: 'rStats Studio: 在浏览器中使用的科研统计应用。非商业用途免费。', copy: '复制链接', copied: '链接已复制。', failed: '无法复制链接。' },
     dialog: {
       titles: { signIn: '登录', register: '创建账户', reset: '重置密码', verify: '确认邮箱地址', buy: '商业使用许可', link: '在新标签页中继续', leave: '要注销账户吗？' },
       lead: '此登录仅用于商业使用许可。不登录也可以使用本应用。',
@@ -257,6 +260,7 @@ export const ACCOUNT_TEXTS = {
     thanks: '구매해 주셔서 감사합니다.',
     left: '계정이 삭제되었습니다.',
     opening: 'Stripe 페이지를 여는 중…',
+    share: { label: '이 앱 소개하기', text: 'rStats Studio: 브라우저에서 쓰는 연구자용 통계 앱. 비상업적 이용은 무료입니다.', copy: '링크 복사', copied: '링크를 복사했습니다.', failed: '링크를 복사하지 못했습니다.' },
     dialog: {
       titles: { signIn: '로그인', register: '계정 만들기', reset: '비밀번호 재설정', verify: '이메일 주소 확인', buy: '상업적 이용 라이선스', link: '새 탭에서 계속', leave: '계정을 삭제하시겠습니까?' },
       lead: '상업적 이용 라이선스를 위한 로그인입니다. 앱은 로그인하지 않아도 사용할 수 있습니다.',
@@ -337,6 +341,7 @@ export const ACCOUNT_TEXTS = {
     thanks: 'Gracias por su compra.',
     left: 'Su cuenta se ha eliminado.',
     opening: 'Abriendo la página de Stripe…',
+    share: { label: 'Recomendar esta aplicación', text: 'rStats Studio: una aplicación de estadística para investigadores que funciona en el navegador. Gratis para uso no comercial.', copy: 'Copiar enlace', copied: 'Enlace copiado.', failed: 'No se pudo copiar el enlace.' },
     dialog: {
       titles: { signIn: 'Iniciar sesión', register: 'Crear una cuenta', reset: 'Restablecer la contraseña', verify: 'Confirme su dirección de correo', buy: 'Licencia para uso comercial', link: 'Continuar en una pestaña nueva', leave: '¿Eliminar su cuenta?' },
       lead: 'Solo para la licencia para uso comercial. No necesita iniciar sesión para usar la aplicación.',
@@ -417,6 +422,7 @@ export const ACCOUNT_TEXTS = {
     thanks: 'Vielen Dank für Ihren Kauf.',
     left: 'Ihr Konto wurde gelöscht.',
     opening: 'Die Seite von Stripe wird geöffnet…',
+    share: { label: 'Diese App weiterempfehlen', text: 'rStats Studio: eine Statistik-App für die Forschung, die im Browser läuft. Kostenlos für nicht kommerzielle Nutzung.', copy: 'Link kopieren', copied: 'Link kopiert.', failed: 'Der Link konnte nicht kopiert werden.' },
     dialog: {
       titles: { signIn: 'Anmelden', register: 'Konto erstellen', reset: 'Passwort zurücksetzen', verify: 'E-Mail-Adresse bestätigen', buy: 'Lizenz für die kommerzielle Nutzung', link: 'In neuem Tab fortfahren', leave: 'Konto löschen?' },
       lead: 'Nur für die Lizenz für die kommerzielle Nutzung. Zum Nutzen der App müssen Sie sich nicht anmelden.',
@@ -497,6 +503,7 @@ export const ACCOUNT_TEXTS = {
     thanks: 'Merci pour votre achat.',
     left: 'Votre compte a été supprimé.',
     opening: 'Ouverture de la page de Stripe…',
+    share: { label: 'Recommander cette application', text: 'rStats Studio : une application de statistique pour la recherche, dans le navigateur. Gratuite pour un usage non commercial.', copy: 'Copier le lien', copied: 'Lien copié.', failed: 'Le lien n’a pas pu être copié.' },
     dialog: {
       titles: { signIn: 'Se connecter', register: 'Créer un compte', reset: 'Réinitialiser votre mot de passe', verify: 'Confirmez votre adresse e-mail', buy: 'Licence pour un usage commercial', link: 'Continuer dans un nouvel onglet', leave: 'Supprimer votre compte ?' },
       lead: 'Uniquement pour la licence pour un usage commercial. Il n’est pas nécessaire de vous connecter pour utiliser l’application.',
@@ -577,6 +584,7 @@ export const ACCOUNT_TEXTS = {
     thanks: 'Obrigado pela sua compra.',
     left: 'Sua conta foi excluída.',
     opening: 'Abrindo a página do Stripe…',
+    share: { label: 'Recomendar este aplicativo', text: 'rStats Studio: um aplicativo de estatística para pesquisadores que funciona no navegador. Gratuito para uso não comercial.', copy: 'Copiar link', copied: 'Link copiado.', failed: 'Não foi possível copiar o link.' },
     dialog: {
       titles: { signIn: 'Entrar', register: 'Criar uma conta', reset: 'Redefinir sua senha', verify: 'Confirme seu endereço de e-mail', buy: 'Licença para uso comercial', link: 'Continuar em uma nova aba', leave: 'Excluir sua conta?' },
       lead: 'Somente para a licença para uso comercial. Você não precisa entrar para usar o aplicativo.',

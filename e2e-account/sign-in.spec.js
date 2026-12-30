@@ -247,3 +247,22 @@ test('closing the account: what it means first, the focus on "Close", then signe
   await expect(panel(page)).toHaveAttribute('data-account', 'signedOut');
   expect(world.others).toEqual([]);
 });
+
+test('telling others about the app: only without a licence, and nothing is contacted before a press', async ({ page, context }) => {
+  const world = await fake(page, { account: { email: 'a@example.com', state: 'paid', until: Date.UTC(2027, 11, 30), renews: true, problem: false, hasBilling: true } });
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('/');
+  const share = panel(page).locator('.account-share');
+  await expect(share.getByRole('link')).toHaveText(['X', 'Facebook', 'LinkedIn']);
+  await share.getByRole('button', { name: 'Copy link' }).click();
+  await expect(page.getByText('Link copied.')).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('https://rstats-studio.emuyn.net/');
+  expect(world.others).toEqual([]);
+  const opened = context.waitForEvent('request', (request) => request.url().startsWith('https://x.com/intent/post'));
+  await share.getByRole('link', { name: 'X', exact: true }).click();
+  expect(new URL((await opened).url()).searchParams.get('url')).toBe('https://rstats-studio.emuyn.net/');
+  await page.bringToFront();
+  await signIn(page);
+  await expect(panel(page)).toHaveAttribute('data-account', 'renews');
+  await expect(share).toHaveCount(0);
+});

@@ -3,7 +3,9 @@
 // The app works the same without it (docs/account/PLAN.ja.md).
 import { computed, ref, watch } from 'vue';
 import AppIcon from './AppIcon.vue';
+import { notify } from '../composables/useNotifications.js';
 import { accountText } from '../i18n/account.js';
+import { APP_ADDRESS, offersSharing, shareLinks } from '../services/account/share.js';
 import { accountView } from '../services/account/status.js';
 
 const props = defineProps({
@@ -20,6 +22,11 @@ const view = computed(() => accountView(props));
 const day = computed(() => (view.value.until ? new Intl.DateTimeFormat(props.locale, { dateStyle: 'long' }).format(new Date(view.value.until)) : ''));
 const message = computed(() => text.value.kinds[view.value.kind].replace('{date}', day.value));
 const urgent = computed(() => ['problem', 'expired', 'failed'].includes(view.value.kind));
+const links = computed(() => (offersSharing(view.value.kind) ? shareLinks(props.locale, text.value.share.text) : []));
+async function copyLink() {
+  const { copied, failed } = text.value.share;
+  try { await navigator.clipboard.writeText(APP_ADDRESS); notify(copied, { tone: 'success' }); } catch { notify(failed, { tone: 'error' }); }
+}
 const photoBroken = ref(false);
 const element = ref(null);
 defineExpose({ focus: () => element.value?.focus({ preventScroll: true }) });
@@ -39,6 +46,13 @@ watch(() => props.account?.photo, () => { photoBroken.value = false; });
         :class="['signOut', 'leave'].includes(action) ? 'ui-button--text' : ['buy', 'signIn'].includes(action) ? 'ui-button--primary' : 'ui-button--secondary'"
         @click="busy || emit('action', action)">{{ text.actions[action] }}</button>
     </div>
+    <div v-if="links.length" class="account-share">
+      <p id="account-share-label">{{ text.share.label }}</p>
+      <ul aria-labelledby="account-share-label">
+        <li v-for="link in links" :key="link.id"><a :href="link.href" target="_blank" rel="noopener noreferrer" :data-share="link.id">{{ link.name }}</a></li>
+        <li><button type="button" data-share="copy" @click="copyLink">{{ text.share.copy }}</button></li>
+      </ul>
+    </div>
   </section>
 </template>
 
@@ -51,4 +65,8 @@ watch(() => props.account?.photo, () => { photoBroken.value = false; });
 .account-person span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .account-message { color: var(--theme-text-secondary); }
 .account-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.account-share { padding-top: 6px; border-top: 1px solid var(--theme-border); }
+.account-share p { color: var(--theme-text-secondary); }
+.account-share ul { display: flex; flex-wrap: wrap; gap: 0 14px; margin: 0; padding: 0; list-style: none; }
+.account-share :is(a, button) { display: inline-block; padding: 3px 0; border: 0; background: none; color: var(--theme-brand-primary); font: inherit; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
 </style>
