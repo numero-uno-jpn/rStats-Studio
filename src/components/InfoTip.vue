@@ -1,3 +1,8 @@
+<script>
+// The tip that is open, among all of them: its `close`. Opening another closes it, even one kept open by a click.
+let closeOther = null;
+</script>
+
 <script setup>
 // A toggletip: an (i) button that opens a short explanation, for help that must also be readable on
 // touch screens (a title tooltip is not). Opens and closes on click or tap; closes on Esc or a press
@@ -38,8 +43,11 @@ function onDocumentKeydown(event) {
   button.value?.focus();
 }
 async function show() {
+  closeOther?.();
+  closeOther = close;
   open.value = true;
   await nextTick();
+  if (!open.value) return; // closed again at once
   stopAutoUpdate = autoUpdate(button.value, panel.value, place);
   document.addEventListener('pointerdown', onDocumentPointerDown, true);
   document.addEventListener('keydown', onDocumentKeydown);
@@ -47,6 +55,7 @@ async function show() {
 function close() {
   if (!open.value) return;
   open.value = false;
+  if (closeOther === close) closeOther = null;
   stopAutoUpdate?.();
   stopAutoUpdate = null;
   document.removeEventListener('pointerdown', onDocumentPointerDown, true);

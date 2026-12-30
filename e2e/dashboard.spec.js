@@ -4422,6 +4422,26 @@ test('(i) explanations open on tap or click and close with Escape or a press out
   await expect(panel).toHaveCount(0);
 });
 
+test('only one (i) explanation is open: resting on another closes the one kept open by a click', async ({ page }) => {
+  await page.goto('/');
+  await selectAnalysis(page, 'groups');
+  const buttons = page.locator('#main-content .form-field .info-tip-button:visible');
+  const panel = page.locator('.info-tip-panel.is-open');
+  await buttons.nth(0).click();
+  await expect(panel).toHaveCount(1);
+  await buttons.nth(1).hover();
+  await expect(buttons.nth(1)).toHaveAttribute('aria-expanded', 'true');
+  await expect(panel).toHaveCount(1);
+  await expect(buttons.nth(0)).toHaveAttribute('aria-expanded', 'false');
+  await page.mouse.move(0, 0);
+  await expect(panel).toHaveCount(0);
+  await buttons.nth(1).click();
+  await buttons.nth(0).focus();
+  await page.keyboard.press('Enter');
+  await expect(panel).toHaveCount(1);
+  await expect(buttons.nth(0)).toHaveAttribute('aria-expanded', 'true');
+});
+
 test('a numeric column can be treated as ordered categories from the worksheet menu and back', async ({ page }) => {
   await page.goto('/');
   const menu = page.locator('.jcontextmenu');
