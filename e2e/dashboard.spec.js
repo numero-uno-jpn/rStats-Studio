@@ -2287,6 +2287,9 @@ test('meta-analysis fits study effects and renders forest and funnel plots', asy
   await expectVariable(page, 'meta-effect-variable', 'effect');
   await expectVariable(page, 'meta-se-variable', 'se');
   await page.locator('.more-options > summary').click();
+  // The normal approximation, with studies that differ: the result says that its interval may be too narrow.
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(page.locator('.meta-interval-note')).toContainText('Hartung–Knapp', { timeout: 15000 });
   await page.locator('#meta-tau-ci').selectOption('J');
   await page.locator('#meta-random-ci').selectOption('HK');
   await page.getByRole('button', { name: /Run analysis/ }).click();
@@ -2295,6 +2298,8 @@ test('meta-analysis fits study effects and renders forest and funnel plots', asy
   await expect(results).toBeVisible();
   await expect(results.locator('.meta-pooled-table tbody tr')).toHaveCount(3);
   await expect(results.locator('.meta-study-table-wrap tbody tr')).toHaveCount(8);
+  await expect(results.locator('.meta-stats')).toContainText('Hartung–Knapp');
+  await expect(results.locator('.meta-interval-note')).toHaveCount(0);
   const forest = results.locator('.meta-forest-host');
   const funnel = results.locator('.meta-plot-host').last();
   await expect.poll(async () => (await forest.getAttribute('data-rendered')) || (await forest.getAttribute('data-render-error'))).toBe('true');

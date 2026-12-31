@@ -23,6 +23,8 @@ const studies = computed(() => props.forestData.layers.studies || []);
 const pooled = computed(() => props.forestData.layers.pooled || []);
 const pooledLabel = (type) => type === 'common' ? t.value('metaCommon') : type === 'random' ? t.value('metaRandom') : t.value('metaPrediction');
 const displayed = (value) => value;
+// Where Hartung–Knapp is the advice (its explanation says so): three or more studies whose results differ. With two its interval is too wide to be useful.
+const intervalMayBeNarrow = computed(() => props.fit.methodRandomCi !== 'HK' && props.fit.k >= 3 && props.fit.tau2 > 0);
 
 const forestHeight = computed(() => Math.max(220, 100 + (studies.value.length + pooled.value.length) * 28));
 const forestChartSpec = computed(() => {
@@ -76,6 +78,7 @@ const funnelChartTable = computed(() => ({
         <tbody><tr v-for="row in pooled" :key="row.type"><th scope="row">{{ pooledLabel(row.type) }}</th><td>{{ fmt(displayed(row.estimate)) }}</td><td>{{ fmt(displayed(row.lower)) }}</td><td>{{ fmt(displayed(row.upper)) }}</td><td>{{ row.type === 'prediction' ? '—' : fmtP(row.type === 'common' ? fit['pval.common'] : fit['pval.random']) }}</td></tr></tbody>
       </table>
     </div>
+    <p v-if="intervalMayBeNarrow" class="meta-hint meta-interval-note">{{ resultTableText(locale)('metaNormalInterval') }}</p>
     <dl class="meta-stats">
       <div><dt>{{ t('studies') }}</dt><dd>{{ fit.k }}</dd></div>
       <div><dt>{{ t('tauSquared') }}</dt><dd>{{ fmt(fit.tau2) }}</dd></div>
