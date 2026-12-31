@@ -4,11 +4,13 @@ import * as tests from '@numero-uno-jpn/rstats/tests';
 import * as descriptive from '@numero-uno-jpn/rstats/descriptive';
 import * as causal from '@numero-uno-jpn/rstats/causal';
 import { CENTRES, adviseCentre, centreAnswer, centreChoice, choiceFor, describeShape, orderMatters, discouragedReason, recommendSummary, recommendTest, testContext, testOptions, testSetting, suggestCategorical } from '../src/services/table-one-wizard.js';
-import { buildTableOne, expectedTooSmall, defaultTableOneSettings, defaultTarget, mergeLevelItems, resolveTest, defaultTableOneOptions, MISSING, OTHER, OVERALL, TABLE_ONE_LIMITS } from '../src/services/table-one.js';
+import { buildTableOne, expectedTooSmall, defaultTableOneSettings as startingSettings, defaultTarget, mergeLevelItems, resolveTest, defaultTableOneOptions, MISSING, OTHER, OVERALL, TABLE_ONE_LIMITS } from '../src/services/table-one.js';
 import { MARK_PRESETS, createTableOneFormatter, markFor, tableOneClipboard, tableOneFile } from '../src/services/table-one-format.js';
 import { tableOneMessages } from '../src/i18n/table-one.js';
 
 const rs = { tests, descriptive, causal };
+// The p-values are off until someone wants them; the tests here want them.
+const defaultTableOneSettings = () => { const base = startingSettings(); return { ...base, options: { ...base.options, showPValue: true } }; };
 const variables = [
   { id: 'v1', name: 'arm', type: 'string', role: 'nominal' },
   { id: 'v2', name: 'age', type: 'number', role: 'continuous' },
@@ -34,6 +36,16 @@ const settings = (patch = {}) => {
 };
 const finite = (values) => values.filter((v) => v !== null);
 const close = (a, b) => assert.ok(Math.abs(a - b) < 1e-12, `${a} vs ${b}`);
+
+test('a new table has no p-values until they are asked for; settings kept with them have them', () => {
+  const about = { ...startingSettings(), grouping: { ...startingSettings().grouping, column: 'v1' }, targets: [target('v2')] };
+  const format = (model) => createTableOneFormatter({ locale: 'en', label: (key) => key, options: model.options }).matrix(model);
+  const plain = buildTableOne(dataset, about, rs);
+  assert.equal(format(plain).showP, false);
+  assert.deepEqual(format(plain).notes, []);
+  const kept = JSON.parse(JSON.stringify({ ...about, options: { ...about.options, showPValue: true } }));
+  assert.equal(format(buildTableOne(dataset, kept, rs)).showP, true);
+});
 
 test('a new row: continuous numbers are continuous, nominal and ordinal variables categorical with their levels', () => {
   assert.equal(target('v2').type, 'continuous');

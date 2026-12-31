@@ -69,6 +69,8 @@ test('Table 1 and the chart: their texts follow the result language, their setti
   await page.locator('.centre-view-switch [data-view="table-one"]').click();
   await pickColumn(page, 'table-one-grouping', 'Treatment group');
   await pickColumn(page, 'table-one-add', 'Outcome score');
+  await page.locator('.table-one-settings > details > summary').filter({ hasText: '表示' }).first().click();
+  await page.locator('.table-one-settings').getByRole('checkbox', { name: 'p 値', exact: true }).check();
   const table = page.locator('.table-one-table');
   await expect(table.locator('thead th').nth(1)).toHaveText('全体');
   await expect(page.locator('.table-one-notes')).toContainText('Welch の t 検定');

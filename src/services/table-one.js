@@ -25,7 +25,7 @@ export function defaultTableOneOptions() {
     overallPosition: 'left',
     showGroupN: true,
     showContinuousN: false,
-    showPValue: true,
+    showPValue: false, // a table of the features at the start needs none (CONSORT); the wizard asks
     showSMD: false,
     categoryFormat: 'n-percent', // or 'percent-n-total'
     confidenceLevel: 0.95,

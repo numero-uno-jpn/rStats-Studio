@@ -9,11 +9,17 @@ async function setUiLocale(page, locale) {
   await expect(page.locator('.settings-dialog')).toBeHidden();
 }
 
-async function openTableOne(page) {
+// The p-values are off at first: most tests here want them.
+async function openTableOne(page, { pValues = true } = {}) {
   await page.setViewportSize({ width: 1600, height: 1000 });
   await page.goto('/');
   await page.locator('.centre-view-switch [data-view="table-one"]').click();
   await expect(page.locator('.table-one-builder')).toBeVisible();
+  if (!pValues) return;
+  const display = page.locator('.table-one-settings > details > summary', { hasText: 'Display' });
+  await display.click();
+  await page.locator('.table-one-settings').getByRole('checkbox', { name: 'p-values', exact: true }).check();
+  await display.click();
 }
 
 // Copy or save the table in a format, from the menu.
@@ -622,6 +628,22 @@ test('dragging near the edge of the pane scrolls it, so an item reaches a place 
   await drag();
   await page.mouse.up();
   await expect(names).toHaveText(['Outcome score', 'Follow-up (months)', 'Treatment group', 'Age (years)']);
+});
+
+test('a new table shows no p-values; ticking them brings the column, which is kept for the data', async ({ page }) => {
+  await openTableOne(page, { pValues: false });
+  await page.locator('#table-one-grouping').click();
+  await page.locator('#table-one-grouping-listbox').getByRole('option', { name: /^Treatment group/ }).click();
+  await page.locator('.table-one-builder').getByRole('button', { name: 'Add all' }).click();
+  const headings = page.locator('.table-one-table thead th');
+  await expect(headings.last()).toHaveText('Treatment');
+  await expect(page.locator('.table-one-notes')).toHaveCount(0);
+  await page.locator('.table-one-settings summary', { hasText: 'Display' }).click();
+  await page.locator('.table-one-settings').getByRole('checkbox', { name: 'p-values', exact: true }).check();
+  await expect(headings.last()).toHaveText('p');
+  await page.reload();
+  await page.locator('.centre-view-switch [data-view="table-one"]').click();
+  await expect(headings.last()).toHaveText('p');
 });
 
 test('continuous columns: the last choice of "Group by" opens their list; the table follows its order, changed by dragging', async ({ page }) => {

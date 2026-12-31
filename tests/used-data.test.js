@@ -38,7 +38,7 @@ test('Table 1: one level of two shown is tested by trend against the rest, with 
   const data = table([column('g', 'text', 'ordinal', { levels: ['l', 'm', 'h'] }), words('e')], rows);
   const base = defaultTableOneSettings();
   const [both, one] = [true, false].map((enabled) => buildTableOne(data, {
-    ...base, options: { ...base.options, showSMD: true }, grouping: { ...base.grouping, column: 'g', ordered: true },
+    ...base, options: { ...base.options, showPValue: true, showSMD: true }, grouping: { ...base.grouping, column: 'g', ordered: true },
     targets: [{ ...defaultTarget(data.variables[1], ['yes', 'no']), levels: [{ value: 'yes', enabled: true }, { value: 'no', enabled }] }],
   }, tableOne).rows.find((row) => row.kind === 'categorical'));
   assert.equal(one.test, 'cochran-armitage');
