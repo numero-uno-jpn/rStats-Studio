@@ -3,6 +3,7 @@
 // services/result-table.js; copying, saving and the widths of the columns work as in Table 1.
 import { computed, ref } from 'vue';
 import ColumnResizer from './ColumnResizer.vue';
+import FigureTip from './FigureTip.vue';
 import TableOneExportMenu from './TableOneExportMenu.vue';
 import { notify } from '../composables/useNotifications.js';
 import { printing } from '../composables/usePrinting.js';
@@ -22,6 +23,11 @@ const props = defineProps({
 });
 const L = computed(() => tableOneLabel(props.uiLocale));
 const T = computed(() => resultTableText(props.uiLocale));
+// The first column of confidence intervals has an explanation; other intervals (quartiles, prediction) have none.
+const intervalColumn = computed(() => {
+  const words = resultTableText(props.locale)('ci', { level: '|' }).split('|');
+  return props.table.columns.findIndex(({ type, label }) => type === 'interval' && words.every((word) => String(label).includes(word)));
+});
 const matrix = computed(() => resultMatrix(props.table, props.locale));
 // A long table is folded on the screen; copies, files and the print have every row.
 const FOLDED_ROWS = 20;
@@ -36,7 +42,7 @@ const element = ref(null);
 const kept = ref({});
 const contentWidth = (index) => {
   const font = element.value ? getComputedStyle(element.value).fontFamily : undefined;
-  return Math.ceil(limitsOf([matrix.value.header[index], ...matrix.value.body.map((row, at) => row[index] + matrix.value.pads[at][index])].map((text) => measureText(text, { bold: true, font })))[1]) + 26;
+  return Math.ceil(limitsOf([matrix.value.header[index], ...matrix.value.body.map((row, at) => row[index] + matrix.value.pads[at][index])].map((text) => measureText(text, { bold: true, font })))[1]) + (index === intervalColumn.value ? 52 : 26);
 };
 const widths = computed(() => columnWidths(matrix.value.columnKeys, kept.value, contentWidth));
 function resize(key, width) {
@@ -64,7 +70,7 @@ async function save(kind) {
       <table ref="element" class="paper-table" :class="{ 'has-widths': widths }" :aria-labelledby="`result-table-${table.id}`" :style="widths ? { width: widths.reduce((sum, width) => sum + width, 0) + 'px' } : null">
         <colgroup v-if="widths"><col v-for="(width, index) in widths" :key="matrix.columnKeys[index]" :style="{ width: width + 'px' }"></colgroup>
         <thead><tr>
-          <th v-for="(column, index) in table.columns" :key="column.key" scope="col" :class="{ 'is-text': column.type === 'text' }">{{ matrix.header[index] }}<ColumnResizer :label="L('tableOneColumnWidth', { name: matrix.header[index] })" :min="MIN_COLUMN_WIDTH" @resize="resize(column.key, $event)" @fit="resize(column.key, Math.max(MIN_COLUMN_WIDTH, contentWidth(index)))" /></th>
+          <th v-for="(column, index) in table.columns" :key="column.key" scope="col" :class="{ 'is-text': column.type === 'text' }">{{ matrix.header[index] }}<FigureTip v-if="index === intervalColumn" name="interval" :locale="uiLocale" /><ColumnResizer :label="L('tableOneColumnWidth', { name: matrix.header[index] })" :min="MIN_COLUMN_WIDTH" @resize="resize(column.key, $event)" @fit="resize(column.key, Math.max(MIN_COLUMN_WIDTH, contentWidth(index)))" /></th>
         </tr></thead>
         <tbody>
           <tr v-for="(row, at) in shownRows" :key="at">
@@ -114,7 +120,7 @@ async function save(kind) {
   .paper-table th, .paper-table td { padding: 5px 8px !important; border: 0 !important; }
   .paper-table thead th { border-bottom: 1px solid #000 !important; }
   .paper-table { border-block: 2px solid #000 !important; border-inline: 0 !important; }
-  .paper-table-head :deep(button), .paper-table-more { display: none; }
+  .paper-table-head :deep(button), .paper-table thead :deep(.figure-tip), .paper-table-more { display: none; }
   .result-figure-table { break-inside: avoid; }
 }
 </style>

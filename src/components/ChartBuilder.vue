@@ -16,6 +16,7 @@ import ConsortForm from './ConsortForm.vue';
 import ColumnListPicker from './ColumnListPicker.vue';
 import ChartColumnField from './ChartColumnField.vue';
 import SettingTip from './SettingTip.vue';
+import FigureTip from './FigureTip.vue';
 import ChartOptionsPanel from './ChartOptionsPanel.vue';
 import ChartTypeBrowser from './ChartTypeBrowser.vue';
 import { CHART_TYPE_LABELS } from '../charts/chart-types.js';
@@ -486,7 +487,7 @@ onBeforeUnmount(() => { computeVersion += 1; });
 <template>
   <section class="chart-builder" aria-labelledby="chart-builder-title" :data-chart-status="chartStatus">
     <div class="chart-builder-heading">
-      <div><h2 id="chart-builder-title">{{ typeLabel(chartType) }}</h2></div>
+      <div class="heading-with-tip"><h2 id="chart-builder-title">{{ typeLabel(chartType) }}</h2><FigureTip v-if="chartType === 'box'" name="box" :locale="locale" /></div>
       <AnalysisPresetButton :presets="examples" :busy="exampleBusy" :label="exampleCopy.loadExample" :menu-label="chartKindText(locale)('text.examples')" @choose="(example) => emit('load-example', example, options)" />
     </div>
     <div class="chart-builder-body">

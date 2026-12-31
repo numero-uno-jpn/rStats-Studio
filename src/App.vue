@@ -49,6 +49,7 @@ import { getInterfaceHelp } from './i18n/help/interface.js';
 import DataMenu from './components/DataMenu.vue';
 import NoDataPanel from './components/NoDataPanel.vue';
 import StartGuide from './components/StartGuide.vue';
+import FigureTip from './components/FigureTip.vue';
 import { cardColumns, cardColumnsText } from './services/card-columns.js';
 import { listWorks } from './services/work-store.js';
 import TextExportDialog from './components/TextExportDialog.vue';
@@ -1167,7 +1168,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
         </details>
       </details>
       <aside class="options-card">
-        <div class="card-title"><div><span class="eyebrow">{{ t('options') }}</span><h2>{{ t(section) }}</h2></div>
+        <div class="card-title"><div><span class="eyebrow">{{ t('options') }}</span><div class="heading-with-tip"><h2>{{ t(section) }}</h2><FigureTip v-if="['groups', 'repeated'].includes(section)" name="pairing" :locale="locale" /></div></div>
           <AnalysisPresetButton :presets="directActive ? directExamples : currentPresets" :busy="!directActive && presetBusy" :label="sampleDataCopy.loadExample" :menu-label="sampleDataCopy.exampleMenuLabel" @choose="(preset) => directActive ? directEntry.loadExample(preset) : loadPreset(preset)">
             <InfoTip :label="interfaceTip('loadExample').label" :text="directActive ? directCopy('exampleHelp') : interfaceTip('loadExample').text" />
           </AnalysisPresetButton></div>
