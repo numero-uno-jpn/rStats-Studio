@@ -612,7 +612,7 @@ export default {
   "How much each further coefficient has to improve the fit to be worth it. Larger values lead to smaller models. 2 is the AIC; the natural log of the number of rows (4.6 for 100 rows) is the BIC.": "계수를 하나 늘릴 가치가 있으려면 적합이 얼마나 좋아져야 하는지입니다. 크게 하면 더 작은 모형이 선택됩니다. 2가 AIC이고, 행 수의 자연로그(100행이면 4.6)가 BIC입니다.",
   "2.": "2를 사용하세요.",
   "Whether the search takes terms out of the starting model, puts terms in, or both.": "시작 모형에서 항을 뺄지, 넣을지, 둘 다 할지 정합니다.",
-  "At each step takes the best move of either kind. Without a “Model scope” there is nothing to add, so terms are only removed.": "각 단계에서 넣기와 빼기 중 가장 좋은 것을 선택합니다. ‘모형 범위’가 없으면 넣을 것이 없으므로 빼기만 합니다.",
+  "At each step takes the best move of either kind. Without a “Model scope”, only terms of the starting model that were removed can come back.": "각 단계에서 넣기와 빼기 중 가장 좋은 것을 선택합니다. ‘모형 범위’가 없으면 시작 모형에서 뺀 항만 다시 넣을 수 있습니다.",
   "Starts from the full model and takes out what is not needed.": "전체 모형에서 시작해 필요 없는 항을 뺍니다.",
   "Starts from a small model and puts in what helps. Needs a “Model scope”; without it nothing happens.": "작은 모형에서 시작해 도움이 되는 항을 넣습니다. ‘모형 범위’가 필요하며, 없으면 아무 변화도 없습니다.",
   "The largest model the search may reach, written with a ~ in front: ~ age + sex + bmi. It has to contain all terms of the starting model. Left empty, terms can only be removed.": "탐색이 도달할 수 있는 가장 큰 모형입니다. ~ age + sex + bmi처럼 앞에 ~를 붙여 씁니다. 시작 모형의 모든 항을 포함해야 합니다. 비워 두면 항을 빼기만 합니다.",

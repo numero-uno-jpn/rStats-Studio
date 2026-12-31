@@ -2,7 +2,7 @@
 
 Updated: 2026-12-14  
 Studio branch: `work/vue3-dashboard-foundation`  
-Pinned engine: `@numero-uno-jpn/rstats@1.44.7`
+Audited engine: rStats.js 1.44.7 (the app now pins 1.52.1; the audit was not repeated). `/plot` has 29 exports in both
 
 ## Audit method
 

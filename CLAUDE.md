@@ -28,7 +28,7 @@
 - カタログに載っていることは「検証済みワークフローがある」ことを意味しない。実装状況は正確に表示する
 
 ## 技術スタック
-Vue 3.5 / Vite 8 / Jspreadsheet CE 5.0.4 / jSuites 5.12.0 / @numero-uno-jpn/rstats 1.52.0 / @numero-uno-jpn/rstats-ui 0.6.1 / Observable Plot 0.6.19 / d3-shape・d3-hierarchy・d3-chord・d3-sankey (円・ツリーマップ・流れの図だけ) / js-yaml 5.6.1 / @svgdotjs/svg.js 3.2.12 (図の編集だけ) / @firebase/app 0.16.8・@firebase/auth 1.13.13 (企業利用のログインだけ。本番ではまだ隠している) / Playwright 1.66。ビルド後に静的ファイルとして Cloudflare Pages で配信する。
+Vue 3.5 / Vite 8 / Jspreadsheet CE 5.0.4 / jSuites 5.12.0 / @numero-uno-jpn/rstats 1.52.1 / @numero-uno-jpn/rstats-ui 0.6.1 / Observable Plot 0.6.19 / d3-shape・d3-hierarchy・d3-chord・d3-sankey (円・ツリーマップ・流れの図だけ) / js-yaml 5.6.1 / @svgdotjs/svg.js 3.2.12 (図の編集だけ) / @firebase/app 0.16.8・@firebase/auth 1.13.13 (企業利用のログインだけ。本番ではまだ隠している) / Playwright 1.66。ビルド後に静的ファイルとして Cloudflare Pages で配信する。
 
 ## コマンド
 - `npm ci` 依存のインストール (lockfile どおり)
@@ -36,7 +36,6 @@ Vue 3.5 / Vite 8 / Jspreadsheet CE 5.0.4 / jSuites 5.12.0 / @numero-uno-jpn/rsta
 - `npm test` Node のユニットテスト (`tests/`) と API メタデータの整合チェック
 - `npm run build` 本番ビルド (`dist/`)
 - `npm run test:e2e` Playwright。`vite preview` (127.0.0.1:4173) を自動起動する。事前に `npm run build` が必要
-- `src/data/rstats-api-signatures.generated.js` は predev/pretest/prebuild で自動生成される (git 管理外)。手で編集しない
 
 ## コードの構成
 - `docs/ARCHITECTURE.md` に全体像。分析は `src/analyses/<id>/` (run.js / format.js / Form.vue) と `registry.js`・`forms.js`、機能の状態と処理は `src/composables/` の機能単位にまとまっている

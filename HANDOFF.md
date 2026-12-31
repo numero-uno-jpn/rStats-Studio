@@ -1,6 +1,6 @@
 # HANDOFF — rStats Studio
 
-Updated 2026-12-29
+Updated 2026-12-31
 Repository: https://github.com/numero-uno-jpn/rStats-Studio
 Working branch: `work/vue3-dashboard-foundation` (and `work/rstats-ui` for the rStats.js 1.46.0 / rstats-ui work, merged at milestones; see CLAUDE.md).
 
@@ -9,6 +9,9 @@ Working branch: `work/vue3-dashboard-foundation` (and `work/rstats-ui` for the r
 - 本番 (https://rstats-studio.emuyn.net/)、`main` は `4081581a` (2026-12-29 に公開)。rStats.js 1.52.0。CI は全件成功し、本番の画面も確かめた
 - `claude-code-work` の #49・#50 の指摘はすべて対応して公開し、#49・#50・#51 に返信した
 - `claude-code-work` の新着は、セッションの中で 1 分ごとに見張る (ユーザーの指示)。`INBOX_INTERVAL_MS=60000 node C:/Users/numer/dev/claude-code-work/tools/inbox.mjs wait` をバックグラウンドで動かし、新着で終わったら動かし直す
+
+- 作業ブランチは rStats.js 1.52.1 (2026-12-31 に手元で取り込み。記録は `PROGRESS.md` の末尾)。本番はまだ 1.52.0。次は 1.0.0 と販売開始の準備で、どちらもユーザーに確認してから
+- 上げるときの例の前後比較は、控えの `tools/snap2.mjs` と `tools/diff.mjs`。文書の版は `git grep` で探し、関数の数は `docs/RSTATS_API_INVENTORY.md` も直す
 
 **ChatGPT のコードレビューは終了 (2026-12-29、ユーザーの決定)**
 - `findings/` は 189 番まで、`RESPONSE.ja.md` は 149 番まで確かめた。判定は `PROGRESS.md`。20 分ごとの定期確認はやめた

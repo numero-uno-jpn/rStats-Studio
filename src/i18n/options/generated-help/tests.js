@@ -515,7 +515,7 @@ export default [
   {
     of: ['step.direction', 'stepAIC.direction'], what: ['Whether the search takes terms out of the starting model, puts terms in, or both.', '開始モデルから項を除いていくか、足していくか、両方行うかを決めます。'],
     choices: {
-      both: ['At each step takes the best move of either kind. Without a “Model scope” there is nothing to add, so terms are only removed.', '各段階で、足すのと除くのとの良い方を選びます。「モデルの範囲」が空欄なら足すものがないので、除くだけになります。'],
+      both: ['At each step takes the best move of either kind. Without a “Model scope”, only terms of the starting model that were removed can come back.', '各段階で、足すのと除くのとの良い方を選びます。「モデルの範囲」が空欄なら、足せるのは、開始モデルから除いた項だけです。'],
       backward: ['Starts from the full model and takes out what is not needed.', 'すべての項を入れたモデルから始めて、いらない項を除いていきます。'],
       forward: ['Starts from a small model and puts in what helps. Needs a “Model scope”; without it nothing happens.', '小さいモデルから始めて、役に立つ項を足していきます。「モデルの範囲」が必要で、空欄だと何も変わりません。'],
     },

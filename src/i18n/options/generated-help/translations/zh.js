@@ -612,7 +612,7 @@ export default {
   "How much each further coefficient has to improve the fit to be worth it. Larger values lead to smaller models. 2 is the AIC; the natural log of the number of rows (4.6 for 100 rows) is the BIC.": "每多一个系数，拟合须改善多少才值得。值越大，模型越小。2 即 AIC；行数的自然对数 (100 行时为 4.6) 即 BIC。",
   "2.": "2。",
   "Whether the search takes terms out of the starting model, puts terms in, or both.": "搜索时是从初始模型中去掉项、加入项，还是两者都做。",
-  "At each step takes the best move of either kind. Without a “Model scope” there is nothing to add, so terms are only removed.": "每一步在两类操作中选最好的。没有“模型范围”时无项可加，只会删除。",
+  "At each step takes the best move of either kind. Without a “Model scope”, only terms of the starting model that were removed can come back.": "每一步在两类操作中选最好的。没有“模型范围”时，只能把已删除的起始模型中的项加回来。",
   "Starts from the full model and takes out what is not needed.": "从完整模型出发，去掉不需要的项。",
   "Starts from a small model and puts in what helps. Needs a “Model scope”; without it nothing happens.": "从小模型出发，加入有帮助的项。需要“模型范围”；没有则不会有任何变化。",
   "The largest model the search may reach, written with a ~ in front: ~ age + sex + bmi. It has to contain all terms of the starting model. Left empty, terms can only be removed.": "搜索可达到的最大模型，前面写 ~: ~ age + sex + bmi。必须包含初始模型的所有项。留空则只能删除项。",
