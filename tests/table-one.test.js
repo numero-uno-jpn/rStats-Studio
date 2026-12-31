@@ -532,3 +532,16 @@ test('continuous columns: only where "Group by" asks for them, in the order of t
   assert.deepEqual(continuousItems(more.variables, { continuousColumns: ['w1'], continuousOrder: ['gone', 'w2'] }).map(({ variable, enabled }) => [variable.id, enabled]), [['w2', false], ['v2', false], ['w1', true]]);
   assert.deepEqual(keys({ continuousColumns: ['v2'] }, false), [OVERALL]);
 });
+
+test('the label of a row with a confidence interval says its level, in the 8 languages', () => {
+  const said = (locale, confidenceLevel) => createTableOneFormatter({
+    locale, options: { ...defaultTableOneOptions(), confidenceLevel },
+    label: (key, params = {}) => tableOneMessages[locale][key].replace(/\{(\w+)\}/g, (whole, name) => params[name] ?? whole),
+  }).summaryName({ type: 'continuous', summary: 'mean', dispersion: 'ci' });
+  assert.equal(Object.keys(tableOneMessages).length, 8);
+  for (const locale of Object.keys(tableOneMessages)) {
+    assert.match(said(locale, 0.95), /(?<!\d)95(?!\d)/, locale);
+    assert.match(said(locale, 0.999), /(?<!\d)99[.,]9(?!\d)/, locale);
+  }
+  assert.equal(said('en', 0.9), 'mean [90% CI]');
+});

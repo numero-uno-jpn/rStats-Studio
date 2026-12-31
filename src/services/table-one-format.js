@@ -1,6 +1,6 @@
 // The text of Table 1 (services/table-one.js): cells, headers and notes for the screen, and the same matrix for
 // copying (TSV, Markdown, HTML) and CSV. `label(key, params)` gives the translated words (i18n keys tableOne*).
-import { percent } from '../analyses/table-shared.js';
+import { percent as levelText } from '../analyses/table-shared.js';
 import { MISSING, OTHER, OVERALL, continuousColumnsOf, correlationMethodOf, defaultTableOneOptions, mergeLevelItems, resolveTest } from './table-one.js';
 
 export const NAME_COLUMN = '__name__';
@@ -81,7 +81,7 @@ export function createTableOneFormatter({ locale = 'en', label, options }) {
     if (target.type === 'categorical') return label(options.categoryFormat === 'percent-n-total' ? 'tableOneSummaryPercentN' : 'tableOneSummaryNPercent');
     if (target.summary === 'median') return label(target.dispersion === 'iqr' ? 'tableOneSummaryMedianIqr' : 'tableOneSummaryMedian') + (target.showRange ? ' ' + label('tableOneSummaryRange') : '');
     const key = { sd: 'tableOneSummaryMeanSd', sem: 'tableOneSummaryMeanSem', ci: 'tableOneSummaryMeanCi', none: 'tableOneSummaryMean' }[target.dispersion] ?? 'tableOneSummaryMean';
-    return label(key, { level: percent(options.confidenceLevel, locale) }) + (target.showRange ? ' ' + label('tableOneSummaryRange') : '');
+    return label(key, { level: levelText(options.confidenceLevel, locale) }) + (target.showRange ? ' ' + label('tableOneSummaryRange') : '');
   }
 
   function columnLabel(column, model) {
