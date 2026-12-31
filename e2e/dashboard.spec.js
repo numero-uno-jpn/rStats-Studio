@@ -184,7 +184,7 @@ test('data pane expands to the full workspace and restores the shared three-pane
   await page.goto('/');
   const frame = page.locator('.app-frame');
   const worksheet = page.locator('.worksheet-shell');
-  const history = page.locator('.notebook-inspector');
+  const history = page.locator('.notebook-inspector .work-menu');
   await expect(history).toBeVisible();
   await page.getByRole('button', { name: 'Expand data area' }).click();
   await expect(frame).toHaveClass(/data-pane-expanded/);
@@ -707,7 +707,7 @@ test('the analysis pane expands to the whole workspace and restores the three pa
   await page.goto('/');
   const frame = page.locator('.app-frame');
   const worksheet = page.locator('.worksheet-shell');
-  const inspector = page.locator('.app-frame > .inspector');
+  const inspector = page.locator('.app-frame > .inspector .work-menu');
   const centre = page.locator('.centre-pane');
   const before = (await centre.boundingBox()).width;
   await expect(page.locator('.pane-toggle-controls')).toHaveCount(0);
