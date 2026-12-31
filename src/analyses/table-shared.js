@@ -4,6 +4,9 @@ import { limitsOf } from '../services/limits.js';
 /** The columns of the data the result was made from: not of the present data, which may have changed since. */
 export const columnsOf = (record) => record.inputSnapshot?.dataset?.variables ?? record.tableVariables ?? [];
 
+/** A confidence level as it stands before the %: 0.95 → 95. */
+export const percent = (level, locale) => Number((100 * level).toFixed(4)).toLocaleString(locale);
+
 export function nameOfColumn(record, id) {
   const variable = columnsOf(record).find((item) => item.id === id);
   return variable ? variable.label || variable.name : '';

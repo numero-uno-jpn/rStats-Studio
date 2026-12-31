@@ -8,6 +8,7 @@ import { computed, inject, ref, toRaw, watch } from 'vue';
 import AnalysisVariablePicker from '../components/AnalysisVariablePicker.vue';
 import ColumnListPicker from '../components/ColumnListPicker.vue';
 import FormulaField from '../components/fields/FormulaField.vue';
+import NumberField from '../components/fields/NumberField.vue';
 import MoreOptions from '../components/fields/MoreOptions.vue';
 import GeneratedControl from './GeneratedControl.vue';
 import { controlsInSight, formDefinition, withParts } from './definition.js';
@@ -24,7 +25,8 @@ import {
   compatibleVariables, controlKind, createFormState, fieldVariables, formulaNames, levelEntries, modelSpec, overloadBinding, overloadKey, slotScales, solvedPaths, stateFormula, takesColumn, variableScales,
 } from './form-state.js';
 import { makerOf } from '../analyses/handed-on.js';
-import { functionMetadata, notebookModels } from './run.js';
+import { USUAL_LEVEL } from './level.js';
+import { asksLevel, functionMetadata, notebookModels } from './run.js';
 import { loadUiManifest, loadUiTranslator } from './ui-metadata.js';
 import { unlessTyping } from '../services/typing.js';
 
@@ -179,6 +181,10 @@ watch([note, () => binding.value?.fn, copy], ([text, section, words], [, before,
   if (section !== before || words !== wordsBefore || text.length > longestNote.value.length) longestNote.value = text;
 }, { immediate: true });
 
+// The level of the intervals beside the result. The usual one is not kept, so that the settings of a card from before stay the same.
+const levelAsked = computed(() => Boolean(binding.value) && asksLevel(binding.value.fn, formula.value));
+const setLevel = (value) => setState({ ...state.value, confidence: value === USUAL_LEVEL ? undefined : value });
+
 const fieldId = (path) => 'generated-' + path.replace(/[^\w-]/g, '-');
 // What a picker of several columns needs of the binding's `columnKinds`. Terms come from the columns of the chosen model.
 const accepts = (reason, variables) => ({ ids: variables.map((variable) => variable.id ?? variable), reason });
@@ -269,6 +275,8 @@ const variablesFor = (accepted) => compatibleVariables(dataset.value, scales.val
           </template>
         </div>
       </fieldset>
+
+      <NumberField v-if="levelAsked" :id="fieldId('confidence')" :model-value="state.confidence ?? USUAL_LEVEL" label="confidenceLevel" help="confidence" :min="0.5" :max="0.9999" :step="0.01" level @update:model-value="setLevel" />
 
       <MoreOptions v-if="hasMore" class="generated-options">
         <div v-if="formulaControl && !formulaEdited && !predictors" class="generated-write-formula">

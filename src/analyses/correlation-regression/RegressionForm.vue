@@ -118,6 +118,7 @@ watch(ordinalStart, (text) => {
         <ChoiceField :id="'ordinal-contrast-' + variable.id" :model-value="contrasts[aliases.get(variable.id)] || 'contr.treatment'" label="glmContrasts" help="contrast" set="contrast" :values="['contr.treatment', 'contr.sum', 'contr.helmert']" code @update:model-value="ordinalContrasts = withEntry(contrasts, variable, $event)" />
       </template>
     </FactorOrderField>
+    <NumberField id="ordinal-confidence" name="ordinalConfidence" label="regressionConfidence" help="confidence" :min="0.001" :max="0.999" level />
     <h4>{{ t('ordinalProbabilityPlot') }}</h4>
     <ColumnField id="ordinal-plot-variable" name="ordinalPlotVariable" label="ordinalPlotVariable" :variables="ordinalPredictors" required />
     <ChoiceField id="ordinal-plot-type" name="ordinalPlotType" label="ordinalPlotType" :values="['prob', 'cum.prob']" />

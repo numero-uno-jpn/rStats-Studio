@@ -25,6 +25,6 @@ const one = computed(() => groupCount.value === 1);
     <ChoiceField id="ttest-alternative" name="ttestAlternative" label="ttestAlternative" help="alternative" set="alternative" :values="['two.sided', 'less', 'greater']">
       <p v-if="groupCount === 2" class="option-field-note">{{ O('ttest.difference', { a: names.rows[0], b: names.rows[1] }) }}</p>
     </ChoiceField>
-    <NumberField id="ttest-confidence" name="ttestConfidence" label="confidenceLevel" help="confidence" :min="0.5" :max="0.9999" :step="0.01" level />
   </template>
+  <NumberField id="ttest-confidence" name="ttestConfidence" label="confidenceLevel" help="confidence" :min="0.5" :max="0.9999" :step="0.01" level />
 </template>

@@ -403,6 +403,7 @@ export function useAnalysisOptions(dataset) {
   const ordinalStart = ref('');
   const ordinalMaxit = ref(2000);
   const ordinalReltol = ref(1e-15);
+  const ordinalConfidence = ref(0.95);
   const ordinalContrasts = ref('{}');
   const ordinalLevels = ref('{}');
   const ordinalFormula = ref('');
@@ -476,6 +477,7 @@ export function useAnalysisOptions(dataset) {
     ordinalStart,
     ordinalMaxit,
     ordinalReltol,
+    ordinalConfidence,
     ordinalContrasts,
     ordinalLevels,
     ordinalFormula,

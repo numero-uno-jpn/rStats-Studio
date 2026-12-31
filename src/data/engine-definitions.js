@@ -34,6 +34,7 @@ export const ENGINE_DEFINITIONS = {
   ordinalWeights: {"min":0},
   ordinalMaxit: {"min":1,"usual":2000},
   ordinalReltol: {"usual":1e-15},
+  ordinalConfidence: {"min":0,"max":1,"usual":0.95},
   ordinalNaAction: {"choices":["omit","fail","exclude"],"usual":"omit"},
   glmWeights: {"min":0},
   glmNaAction: {"choices":["omit","exclude","fail"],"usual":"omit"},

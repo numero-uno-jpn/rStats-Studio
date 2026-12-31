@@ -317,7 +317,7 @@ const rankDefaults = { nonparametricAlternative: 'two.sided', nonparametricMu: 0
 export function analysisFor(test, answers, facts) {
   const outcomeVariable = facts.outcome.id;
   const groups = { outcomeVariable, groupVariable: facts.group?.id };
-  const byMean = { ...byRank, compareBy: meansOf([facts.outcome, ...facts.columns ?? []]) };
+  const byMean = { ...byRank, compareBy: meansOf([facts.outcome, ...facts.columns ?? []]), ttestConfidence: twoSided.ttestConfidence };
   const all = ['all', 'control'].includes(answers.pairs);
   const names = facts.columns?.map((column) => column.name) ?? [];
   const measurements = { repeatedVariables: facts.columns?.map((column) => column.id) ?? [] };

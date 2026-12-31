@@ -68,6 +68,7 @@ export const DRAWING_OPTIONS = [
   { key: 'trendEquation', type: 'checkbox', default: false, label: 'trendEquation', when: ({ kind }, options) => kind === 'scatter' && options?.trend },
   { key: 'band', type: 'checkbox', default: true, label: 'band', when: ({ kind }, options) => kind === 'scatter' && options?.trend && options.trendMethod === 'ols' },
   { key: 'predictionBand', type: 'checkbox', default: false, label: 'predictionBand', when: ({ kind }, options) => kind === 'scatter' && options?.trend && options.trendMethod === 'ols' },
+  { key: 'bandLevel', type: 'select', default: '0.95', choices: ['0.9', '0.95', '0.99'], label: 'ciLevel', when: ({ kind }, options) => kind === 'scatter' && options?.trend && options.trendMethod === 'ols' && (options.band || options.predictionBand) },
   { key: 'smooth', type: 'checkbox', default: false, label: 'smooth', when: ({ kind }) => kind === 'scatter' },
   { key: 'smoothSpan', type: 'range', default: 0.65, min: 0.1, max: 1, step: 0.05, label: 'smoothSpan', when: ({ kind }, options) => kind === 'scatter' && options?.smooth },
   { key: 'fitByGroup', type: 'checkbox', default: true, label: 'fitByGroup', when: ({ kind, hasGroup }, options) => hasGroup && ((kind === 'scatter' && (options?.trend || options?.smooth)) || (kind === 'scatter3d' && options?.cubeLine) || (['scatter', 'scatter3d'].includes(kind) && options && options.ellipseLevel !== 'none')) },

@@ -17,17 +17,19 @@ export async function run({ api, executionLocale, getOption, rs, t }) {
   // The interval of each mean, for the figure.
   const withIntervals = (confLevel) => groups.map((group, index) => ({ ...group, confInt: rs.tTest(samples[index], { confLevel }).confInt }));
 
+  const confLevel = Number(getOption('ttestConfidence'));
+
   if (groups.length > 2) {
     const anova = runAnovaAnalysis({
       values: samples.flat(), groups: groups.flatMap(({ name, n }) => Array(n).fill(name)), levels: groups.map(({ name }) => name),
-      varEqual: getOption('anovaVarEqual'), postHoc: getOption('anovaPostHoc'),
+      varEqual: getOption('anovaVarEqual'), postHoc: getOption('anovaPostHoc'), confLevel,
     }, api.tests, t, rs);
     return {
       kind: 'anova', values: anova.values, groupSummary: anova.groupSummary.map((item, index) => ({ ...item, ...typed[index] })), pairwise: anova.pairwise,
-      sampleInfo: anova.sampleInfo, postHocChoice: anova.postHocChoice, varEqual: anova.varEqual, effects: anova.effects, typedGroups: withIntervals(0.95), typedLevel: 0.95,
+      sampleInfo: anova.sampleInfo, postHocChoice: anova.postHocChoice, varEqual: anova.varEqual, effects: anova.effects, confLevel, typedGroups: withIntervals(confLevel), typedLevel: confLevel,
     };
   }
-  const [mu, confLevel] = [getOption('ttestMu'), Number(getOption('ttestConfidence'))];
+  const mu = getOption('ttestMu');
   const mode = groups.length === 1 ? 'oneSample' : 'independent';
   const info = runTTestAnalysis({
     mode, firstValues: samples[0], secondValues: samples[1] ?? [], mu, confLevel,

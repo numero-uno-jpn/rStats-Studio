@@ -15,7 +15,7 @@ const ADDED = {
   multivariateCanonicalFirst: [], multivariateCanonicalSecond: [], multivariateMcaVariables: [], multivariateMcaSupplementary: [], multivariateMcaLambda: 'adjusted', multivariateMcaDimensions: 2,
   metaPooledConfidence: 0.95, metaMoreModeratorVariables: [],
   metaBinaryPooledAdd: 0.5, metaBinaryPooledTo: 'none', metaBinaryPooledDrop00: false,
-  regressionEmmAt: '{}',
+  regressionEmmAt: '{}', ordinalConfidence: 0.95,
   arimaSearchApproximation: 'auto',
   tscvAutoD: '', tscvAutoSeasonalD: '', tscvAutoStartP: 2, tscvAutoStartQ: 2, tscvAutoStartSeasonalP: 1, tscvAutoStartSeasonalQ: 1,
   tscvAlpha: '', tscvBeta: '', tscvGamma: '', tscvPhi: '', tscvAllowMultiplicativeTrend: false, tscvOptCrit: 'lik', tscvNmse: 3, tscvBiasAdj: false,

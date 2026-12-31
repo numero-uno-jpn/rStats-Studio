@@ -94,11 +94,13 @@ export async function run({ api, executionDataset, executionLocale, executionSec
       if (startValues.some((value) => !Number.isFinite(value))) throw new Error(t('ordinalStartInvalid'));
       polrOptions.start = startValues;
     }
+    const ordinalLevel = Number(getOption('ordinalConfidence') ?? 0.95);
+    if (!(ordinalLevel > 0 && ordinalLevel < 1)) throw new Error(t('regressionConfidenceInvalid'));
     const fit = ordinalApi.polr(formula, data, polrOptions);
     const summary = ordinalApi.polrSummary(fit);
     // Wald: those from the likelihood take seconds.
     let confint = null;
-    try { confint = ordinalApi.polrConfint(fit, { method: 'wald' }); } catch { /* the coefficients alone */ }
+    try { confint = ordinalApi.polrConfint(fit, { method: 'wald', level: ordinalLevel }); } catch { /* the coefficients alone */ }
     const plotVariableId = getOption('ordinalPlotVariable') || predictors[0].id;
     const plotVariable = predictors.find((variable) => variable.id === plotVariableId);
     if (!plotVariable || !mentions(formula, keyFor(plotVariable.id))) throw new Error(t('ordinalPlotVariableRequired'));
@@ -114,7 +116,7 @@ export async function run({ api, executionDataset, executionLocale, executionSec
     if (plotOrder) probabilityPlot.layers.curves = [...probabilityPlot.layers.curves].sort((a, b) => plotOrder.indexOf(String(a.x)) - plotOrder.indexOf(String(b.x)));
     const logistic = polrOptions.method === 'logistic';
     const effects = hasAdditions(formula) ? modelEffects({
-      emm: await loadRStatsArea('emmeans'), quantile: (numbers, p) => api.core.quantile(numbers, p), fit, formula, data, level: 0.95, shownOrders,
+      emm: await loadRStatsArea('emmeans'), quantile: (numbers, p) => api.core.quantile(numbers, p), fit, formula, data, level: ordinalLevel, shownOrders,
       ratio: logistic ? 'oddsRatio' : null, link: logistic ? null : polrOptions.method, line: 'against',
     }) : null;
     result = {
@@ -122,7 +124,7 @@ export async function run({ api, executionDataset, executionLocale, executionSec
       displayFormula:formula, plotVariableName:plotVariable.label || plotVariable.name, nObs:fit.nobs,
       options:{
         regressionModelType:'ordinal', ordinalResponseVariable:response.id, ordinalPredictorVariables:predictors.map((variable)=>variable.id),
-        ordinalMethod:polrOptions.method, ordinalNaAction:polrOptions.naAction, ordinalWeights:weightId, ordinalOffset:offsetId,
+        ordinalMethod:polrOptions.method, ordinalConfidence:ordinalLevel, ordinalNaAction:polrOptions.naAction, ordinalWeights:weightId, ordinalOffset:offsetId,
         ordinalStart:startText, ordinalMaxit:maxit, ordinalReltol:reltol, ordinalContrasts:getOption('ordinalContrasts'),
         ordinalLevels:getOption('ordinalLevels'), ordinalFormula:customFormula, ordinalPlotVariable:plotVariable.id,
         ordinalPlotType:getOption('ordinalPlotType'), ordinalPlotN:plotN, ordinalPlotFrom:getOption('ordinalPlotFrom'), ordinalPlotTo:getOption('ordinalPlotTo'), ordinalPlotAt:getOption('ordinalPlotAt'),

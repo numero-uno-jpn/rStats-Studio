@@ -36,6 +36,10 @@ function makeTests() {
         pValue: [[NaN, 0.2], [0.2, NaN]],
       };
     },
+    TukeyHSD(samples, { confLevel }) {
+      calls.push({ method: 'TukeyHSD', samples, confLevel });
+      return { i: [2, 3, 3], j: [1, 1, 2], lwr: [1, 2, 3], upr: [4, 5, 6] };
+    },
   };
 }
 
@@ -70,7 +74,7 @@ test('classical equal-variance ANOVA can explicitly request Tukey post-hoc', () 
     postHoc: 'tukey',
   }, tests, undefined, summaryApi);
 
-  assert.deepEqual(tests.calls.map((call) => call.method), ['onewayTest', 'tukeyTest']);
+  assert.deepEqual(tests.calls.map((call) => call.method), ['onewayTest', 'tukeyTest', 'TukeyHSD']);
   assert.equal(tests.calls[0].options.varEqual, true);
   assert.equal(result.postHocChoice, 'tukey');
   assert.equal(result.pairwise.length, 2);

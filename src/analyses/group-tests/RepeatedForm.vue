@@ -2,6 +2,7 @@
 import { computed } from 'vue';
 import ChoiceField from '../../components/fields/ChoiceField.vue';
 import MoreOptions from '../../components/fields/MoreOptions.vue';
+import NumberField from '../../components/fields/NumberField.vue';
 import ColumnListPicker from '../../components/ColumnListPicker.vue';
 import TTestOptions from '../ttests/TTestOptions.vue';
 import CompareBy from './CompareBy.vue';
@@ -30,5 +31,6 @@ const controls = computed(() => [{ value: '', name: O.value('choice.controlGroup
       <ChoiceField v-if="by === 'rank' && goal === 'pairs'" id="repeated-posthoc" name="repeatedRankPostHoc" help="repeatedMeanPostHoc" :label-text="O('label.repeatedMeanPostHoc')" :values="['signed-rank', 'conover', 'nemenyi']" />
       <ChoiceField v-if="by === 'mean' || goal === 'control' || repeatedRankPostHoc !== 'nemenyi'" id="repeated-adjust" name="repeatedAdjust" label="nonparametricAdjust" help="nonparametricAdjust" set="nonparametricAdjust" :values="ADJUSTMENTS" />
     </MoreOptions>
+    <NumberField v-if="by === 'mean' && choices.count > 2" id="ttest-confidence" name="ttestConfidence" label="confidenceLevel" help="confidence" :min="0.5" :max="0.9999" :step="0.01" level />
   </template>
 </template>

@@ -64,7 +64,7 @@ export async function runGroups(context) {
     const { engine, ...compared } = againstControl(samples, levels, control, method, api.tests);
     return { ...base, test, control: { group: control, method, ...compared }, parts: [base.values, engine] };
   }
-  const { engine, ...trend } = by === 'mean' ? linearTrend(samples, {}, api.tests) : jonckheere(samples, levels, api.tests);
+  const { engine, ...trend } = by === 'mean' ? linearTrend(samples, { confLevel: base.confLevel }, api.tests) : jonckheere(samples, levels, api.tests);
   return { ...base, test, trend: { ...trend, levels }, parts: [engine, base.values] };
 }
 
@@ -104,9 +104,11 @@ export async function runRepeated(context) {
   const { engine: compared, ...pairs } = goal === 'pairs' ? repeatedPairs(rows, own, method, api.tests, adjust) : goal === 'control' ? againstMeasurement(rows, own, reference, method, api.tests, adjust) : {};
   const comparisons = pairs.pairs ? { method, ...pairs, ...(goal === 'control' ? { reference: own[reference] } : {}) } : null;
   if (by === 'mean') {
+    const confLevel = Number(getOption('ttestConfidence') ?? 0.95);
+    if (!(confLevel > 0 && confLevel < 1)) throw new AnalysisInputError(t('metaConfidenceInvalid'));
     const { fit, ...anova } = repeatedAnova(rows, own, api.tests);
-    const { engine, ...trend } = ordered ? repeatedTrend(rows, {}, api.tests) : {};
-    return { kind: 'repeated', test, values: fit, info, anova, trend: ordered ? trend : null, comparisons, parts: [engine, fit, compared].flat().filter(Boolean) };
+    const { engine, ...trend } = ordered ? repeatedTrend(rows, { confLevel }, api.tests) : {};
+    return { kind: 'repeated', test, confLevel, values: fit, info, anova, trend: ordered ? trend : null, comparisons, parts: [engine, fit, compared].flat().filter(Boolean) };
   }
   const friedman = api.tests.friedmanTest(rows);
   const page = ordered ? api.tests.pageTest(rows) : null;

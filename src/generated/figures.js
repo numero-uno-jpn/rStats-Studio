@@ -120,7 +120,7 @@ function writtenByHand(record, state) {
   return !overload?.formula || !dataset || isByHand(state, overload, formulaNames(dataset.allVariables ?? dataset.variables), dataset);
 }
 
-export function generatedFigures(record, { T, W, t }) {
+export function generatedFigures(record, { T, W, t, locale }) {
   const fn = record.section?.slice(3);
   const make = Object.hasOwn(MADE, fn) ? MADE[fn] : null;
   const state = record.options?.generatedForms?.[record.section];
@@ -128,7 +128,7 @@ export function generatedFigures(record, { T, W, t }) {
   const rows = rowsOf(record);
   const find = (ids) => [ids].flat().filter(Boolean).map((id) => columnOf(record, id)).filter(Boolean);
   const input = {
-    T, W, t, fn, record, rows, state, value: record.result.values,
+    T, W, t, locale, fn, record, rows, state, value: record.result.values,
     column: (path) => find(state.values?.[path]?.column)[0],
     columns: (path) => find(state.values?.[path]?.columns),
     slot: (name) => find(state.slots?.[name]),

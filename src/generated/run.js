@@ -14,6 +14,7 @@ import { formDefinition, withParts } from './definition.js';
 import { withDottedNames } from './dotted-names.js';
 import { overloadBinding, resolveCall } from './form-state.js';
 import { keepsMissing, readable } from './outcomes.js';
+import { USUAL_LEVEL, levelOf } from './level.js';
 import { slopesFor } from './slopes.js';
 import { handedOn } from '../analyses/handed-on.js';
 import { createTranslator } from '../i18n/messages.js';
@@ -85,37 +86,50 @@ export async function prepareCall({ section, options, dataset, records, locale }
 
 // What R users look at next after fitting: the summary with p-values and the intervals, shown under the fit. The result
 // itself stays the fit, which the Notebook offers to other analyses. Mixed models: Wald intervals (the profile takes long).
+// [area, function, its options, the option that takes the confidence level].
 const FURTHER = {
-  glm: [['tests', 'glmSummary'], ['tests', 'coefci']], glmNb: [['tests', 'glmSummary'], ['tests', 'coefci']],
-  multinom: [['regression', 'multinomSummary'], ['regression', 'multinomConfint']], geeglm: [['regression', 'geeSummary']],
-  lmer: [['mixed', 'lmerSummary'], ['mixed', 'confintLmer', { method: 'Wald' }]], glmer: [['mixed', 'glmerSummary'], ['mixed', 'confintGlmer', { method: 'Wald' }]], clmm: [['mixed', 'clmmSummary']],
-  roc: [['tests', 'ciAuc']],
+  glm: [['tests', 'glmSummary'], ['tests', 'coefci', {}, 'level']], glmNb: [['tests', 'glmSummary'], ['tests', 'coefci', {}, 'level']],
+  multinom: [['regression', 'multinomSummary'], ['regression', 'multinomConfint', {}, 'level']], geeglm: [['regression', 'geeSummary']],
+  lmer: [['mixed', 'lmerSummary'], ['mixed', 'confintLmer', { method: 'Wald' }, 'level']], glmer: [['mixed', 'glmerSummary'], ['mixed', 'confintGlmer', { method: 'Wald' }, 'level']], clmm: [['mixed', 'clmmSummary']],
+  roc: [['tests', 'ciAuc', {}, 'confLevel']],
   // Intervals from the likelihood of polr take seconds: Wald.
-  lm: [['tests', 'coefci']], polr: [['regression', 'polrSummary'], ['regression', 'polrConfint', { method: 'wald' }]], clm: [['regression', 'clmSummary'], ['regression', 'clmConfint']],
-  rlm: [['regression', 'rlmSummary']], nls: [['regression', 'nlsSummary'], ['regression', 'nlsConfint']], rq: [['regression', 'rqSummary']], betareg: [['regression', 'betaregSummary'], ['regression', 'betaregConfint']],
+  lm: [['tests', 'coefci', {}, 'level']], polr: [['regression', 'polrSummary'], ['regression', 'polrConfint', { method: 'wald' }, 'level']], clm: [['regression', 'clmSummary'], ['regression', 'clmConfint', {}, 'level']],
+  rlm: [['regression', 'rlmSummary']], nls: [['regression', 'nlsSummary'], ['regression', 'nlsConfint', {}, 'level']], rq: [['regression', 'rqSummary']], betareg: [['regression', 'betaregSummary'], ['regression', 'betaregConfint', {}, 'level']],
   tobit: [['regression', 'tobitSummary']], free1way: [['tests', 'free1waySummary']],
 };
 /**
  * Means by group are looked at to compare them: the means with their intervals, then every pair with its difference, interval and
  * p value, adjusted as chosen for the means or else by Tukey's method, the default of rStats.js. A table of comparisons alone gets its intervals and p values.
  */
-function comparisons({ emmSummary, pairs }, fn, grid, adjust) {
-  if (fn !== 'emmeans') return [emmSummary(grid, { infer: [true, true] })];
-  const means = emmSummary(grid);
-  const compared = emmSummary(pairs(grid, adjust ? { adjust } : {}), { infer: [true, true] });
+function comparisons({ emmSummary, pairs }, fn, grid, adjust, level) {
+  if (fn !== 'emmeans') return [emmSummary(grid, { infer: [true, true], level })];
+  const means = emmSummary(grid, { level });
+  const compared = emmSummary(pairs(grid, adjust ? { adjust } : {}), { infer: [true, true], level });
   return compared.data?.contrast?.length ? [means, compared] : [means];
 }
 const GRIDS = ['emmeans', 'pairs', 'contrast'];
+// These take the level from the model they are given: { the name it has there, its value }.
+const LEVEL_OF_MODEL = { metareg: (level) => ({ levelMa: level }), robustRma: (level) => ({ level: 100 * level }) };
+/** The arguments of a call, with the level in the model that brings it. */
+export const atLevel = (fn, given, level) => (level !== USUAL_LEVEL && Object.hasOwn(LEVEL_OF_MODEL, fn) ? [{ ...given[0], ...LEVEL_OF_MODEL[fn](level) }, ...given.slice(1)] : given);
+/**
+ * Whether the form asks for the confidence level of the intervals beside the result: the function itself has no setting for it.
+ * A figure of its own counts too (btAbilities); of other models the effects of what was added to the chosen columns have intervals.
+ */
+export function asksLevel(fn, formula) {
+  return fn === 'btAbilities' || GRIDS.includes(fn) || Object.hasOwn(LEVEL_OF_MODEL, fn) || Boolean(FURTHER[fn]?.some(([, , , name]) => name))
+    || Boolean(['clmm', 'coxme'].includes(fn) && typeof formula === 'string' && hasAdditions(formula));
+}
 /** `given`: the arguments the function was called with. */
-export async function furtherResults(fn, fit, given = []) {
+export async function furtherResults(fn, fit, given = [], level = USUAL_LEVEL) {
   if (GRIDS.includes(fn)) {
-    try { return comparisons(await loadRStatsArea('emmeans'), fn, fit, given[2]?.adjust); } catch { return []; }
+    try { return comparisons(await loadRStatsArea('emmeans'), fn, fit, given[2]?.adjust, level); } catch { return []; }
   }
   const found = [];
-  for (const [area, name, options] of FURTHER[fn] ?? []) {
+  for (const [area, name, options, levelName] of FURTHER[fn] ?? []) {
     const functions = await loadRStatsArea(area);
     // A fit without them (perfect separation, more than two classes) still has its own output.
-    try { found.push(options ? functions[name](fit, options) : functions[name](fit)); } catch { /* the fit alone */ }
+    try { found.push(options ? functions[name](fit, { ...options, [levelName]: level }) : functions[name](fit)); } catch { /* the fit alone */ }
   }
   return found;
 }
@@ -128,18 +142,18 @@ export function inputsOf({ fn, area }, value, [first] = []) {
 }
 const MOST_INTERVALS = 60; // more lines than a figure can show
 /** The effects of what was added to the chosen columns, as the other analyses of models have them. `given`: the arguments of the call. */
-async function effectsFor(fn, fit, [formula, data, options = {}]) {
+async function effectsFor(fn, fit, [formula, data, options = {}], asked) {
   const scale = modelParts(fn)?.scale;
   if (!scale || typeof formula !== 'string' || !hasAdditions(formula)) return null;
   const [emm, { core }] = await Promise.all([loadRStatsArea('emmeans'), loadRStats()]);
-  const level = [options.confLevel, options.level].find((value) => value > 0 && value < 1) ?? 0.95;
+  const level = [options.confLevel, options.level].find((value) => value > 0 && value < 1) ?? asked;
   return modelEffects({ emm, quantile: (values, p) => core.quantile(values, p), fit, formula, data, level, categories: Object.keys(options.levels ?? {}), ...scale(fit, options) });
 }
 /** The intervals the figure of a grid of means shows ({ columns, data }): they need the functions of the grid, which stay where it was calculated. */
-export async function gridIntervals(value) {
+export async function gridIntervals(value, level = USUAL_LEVEL) {
   if (!value?.emmGrid || typeof value.model?.rowsOf !== 'function' || value.linfct.length > MOST_INTERVALS) return null;
   try {
-    const { columns, data } = (await loadRStatsArea('emmeans')).emmConfint(value);
+    const { columns, data } = (await loadRStatsArea('emmeans')).emmConfint(value, { level });
     return { columns, data };
   } catch { return null; }
 }
@@ -171,22 +185,24 @@ export async function run({ executionDataset, executionOptions, executionSection
     const excluded = (cardStatusMessages[executionLocale] ?? cardStatusMessages.en).reasonExcluded;
     throw new Error(call.problems.map((problem) => (problem.code === 'columnExcluded' ? excluded.replace('{name}', problem.column) : copy[problem.code]).replace(/\{(column|chosen|values)\}/g, (_, key) => problem[key] ?? '').replace('{path}', () => definition.controls.find((control) => control.path === problem.path)?.label ?? problem.path)).join('\n'));
   }
+  const level = levelOf(state);
+  if (!(level > 0 && level < 1)) throw new Error(createTranslator(executionLocale)('metaConfidenceInvalid'));
   const api = await loadRStatsArea(entryPointOf(metadata));
   let given;
   const missingKept = keepsMissing(definition, call.values);
   let outcome;
   try {
-    outcome = await withFixedDraws(binding.fn, () => invokeUiFunction((...args) => { given = withDottedNames(binding.fn, args); return api[binding.fn](...given); }, definition, call.values, call.context));
+    outcome = await withFixedDraws(binding.fn, () => invokeUiFunction((...args) => { given = atLevel(binding.fn, withDottedNames(binding.fn, args), level); return api[binding.fn](...given); }, definition, call.values, call.context));
   } catch (error) {
     if (missingKept && /missing|NaN|partial/i.test(error?.message)) throw new Error(dataNoteTemplate('missingRefused', executionLocale));
     throw error;
   }
   if (!outcome.ok) throw new Error(outcome.errors.map((error) => formatUiInputError(error, translator)).join('\n'));
   const slopes = await slopesFor(binding.fn, given, outcome.value, loadRStatsArea);
-  const intervals = await gridIntervals(outcome.value);
-  const effects = await effectsFor(binding.fn, outcome.value, given ?? []);
+  const intervals = await gridIntervals(outcome.value, level);
+  const effects = await effectsFor(binding.fn, outcome.value, given ?? [], level);
   const inputs = inputsOf(binding, outcome.value, given);
   const drawn = binding.fn === 'match' ? outcome.value.tieSizes.length : 0;
   const dataNotes = [...(missingKept ? [{ key: 'missingKept' }] : []), ...(drawn ? [{ key: 'matchDrawn', values: { count: drawn } }] : [])];
-  return { kind: 'generated', fn: binding.fn, ...(slopes ? { slopes } : {}), ...(effects ? { effects, formula: given[0] } : {}), ...(intervals ? { intervals } : {}), ...(inputs ? { inputs } : {}), ...(given?.some((item) => item?.contrasts) ? { contrasts: true } : {}), overloadId: definition.overloadId, values: readable(outcome.value, given), ...(dataNotes.length ? { dataNotes } : {}), further: await furtherResults(binding.fn, outcome.value, given), leftOut: call.leftOut, rowCount: executionDataset.rows.length };
+  return { kind: 'generated', fn: binding.fn, ...(slopes ? { slopes } : {}), ...(effects ? { effects, formula: given[0] } : {}), ...(intervals ? { intervals } : {}), ...(inputs ? { inputs } : {}), ...(given?.some((item) => item?.contrasts) ? { contrasts: true } : {}), overloadId: definition.overloadId, values: readable(outcome.value, given), ...(dataNotes.length ? { dataNotes } : {}), further: await furtherResults(binding.fn, outcome.value, given, level), leftOut: call.leftOut, rowCount: executionDataset.rows.length };
 }

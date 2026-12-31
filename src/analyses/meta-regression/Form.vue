@@ -4,6 +4,7 @@ import CheckField from '../../components/fields/CheckField.vue';
 import ColumnListPicker from '../../components/ColumnListPicker.vue';
 import ChoiceField from '../../components/fields/ChoiceField.vue';
 import ColumnField from '../../components/fields/ColumnField.vue';
+import NumberField from '../../components/fields/NumberField.vue';
 import MoreOptions from '../../components/fields/MoreOptions.vue';
 import { optionText } from '../../i18n/options/index.js';
 
@@ -24,6 +25,7 @@ const candidates = computed(() => ({ ids: dataset.value.variables.filter(({ id }
   <ColumnListPicker id="meta-reg-moderator-variable" v-model="moderators" kind="covariates" required :min="1" :label="t('metaRegressionModerator')" :hint="O('field.metaMoreModeratorVariables')" :accepts="candidates" :dataset="dataset" :locale="locale" />
   <ChoiceField id="meta-reg-tau-method" name="metaTauMethod" label="metaTauMethod" :values="['REML', 'DL', 'PM', 'ML', 'SJ', 'HE', 'EB', 'HS']" code />
   <ChoiceField id="meta-reg-ci-method" name="metaRandomCiMethod" label="metaRandomCiMethod" :values="['classic', 'HK']" code />
+  <NumberField id="meta-reg-confidence" name="metaPooledConfidence" label="metaConfidence" help="confidence" :min="0.5" :max="0.999" :step="0.01" level />
   <CheckField id="meta-reg-exponentiate" name="metaRegExponentiate" label="metaRegExponentiate" />
   <MoreOptions>
     <ChoiceField id="meta-reg-tau-ci" name="metaTauCiMethod" label="metaTauCiMethod" :values="['QP', 'J', 'BJ']" code />

@@ -1,5 +1,5 @@
 import { joinRemarks } from '../../i18n/result-tables.js';
-import { nameOfColumn, smallestUnit } from '../table-shared.js';
+import { nameOfColumn, percent, smallestUnit } from '../table-shared.js';
 
 /** The tables of a one-way ANOVA: the groups, the F test and the pairs. The values are those of rStats.js. */
 export function anovaTables(record, { T, t }) {
@@ -16,7 +16,7 @@ export function anovaTables(record, { T, t }) {
   // (the difference over its standard error, times √2).
   const pairs = pairwise.map((pair) => {
     const difference = meanOf.get(String(pair.group2)) - meanOf.get(String(pair.group1));
-    return { pair: `${pair.group2} − ${pair.group1}`, difference, statistic: pair.statistic, p: pair.pValue, unit: Math.SQRT2 * Math.abs(difference / pair.statistic) || unit };
+    return { pair: `${pair.group2} − ${pair.group1}`, difference, statistic: pair.statistic, p: pair.pValue, interval: pair.confInt, unit: Math.SQRT2 * Math.abs(difference / pair.statistic) || unit };
   });
   return [
     {
@@ -50,7 +50,7 @@ export function anovaTables(record, { T, t }) {
     ...(result.effects ? [{
       id: 'effects',
       title: T('effectsOf', { name: outcome }),
-      columns: [{ key: 'name', label: T('measure'), type: 'text' }, { key: 'estimate', label: T('estimate'), type: 'ratio' }, { key: 'interval', label: T('ci', { level: 100 * result.effects.confLevel }), type: 'interval' }],
+      columns: [{ key: 'name', label: T('measure'), type: 'text' }, { key: 'estimate', label: T('estimate'), type: 'ratio' }, { key: 'interval', label: T('ci', { level: percent(result.effects.confLevel, record.tableLocale) }), type: 'interval' }],
       rows: result.effects.rows.map(({ id, estimate, confInt }) => ({ name: { eta: 'η²', omega: 'ω²' }[id], estimate, interval: confInt, unit: 0.1 })),
       notes: [T('etaNote'), result.varEqual ? '' : T('etaWelch')],
     }] : []),
@@ -60,6 +60,7 @@ export function anovaTables(record, { T, t }) {
       columns: [
         { key: 'pair', label: T('pair'), type: 'text' },
         { key: 'difference', label: T('meanDifference'), type: 'estimate' },
+        ...(pairs.some(({ interval }) => interval) ? [{ key: 'interval', label: T('ci', { level: percent(result.confLevel, record.tableLocale) }), type: 'interval' }] : []),
         { key: 'statistic', label: 'q', type: 'statistic' },
         { key: 'p', label: t('p'), type: 'p' },
       ],

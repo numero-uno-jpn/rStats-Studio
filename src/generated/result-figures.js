@@ -2,10 +2,12 @@
 // forecasts, intervals, trees, … One family of functions shares one figure; figures.js adds those that compare groups.
 import { loadRStatsPlot } from '../services/rstats.js';
 import { isNumber, madeColumn, nameOf, pointSizeFor } from '../analyses/figures-shared.js';
+import { percent } from '../analyses/table-shared.js';
 import { estimateText } from '../analyses/contingency/figures.js';
 import { predictiveFigure } from '../analyses/predictive-values.js';
 import { shownNumber } from '../charts/chart-names.js';
 import { correlationName } from '../charts/types/correlogram.js';
+import { levelOf } from './level.js';
 import { formulaColumnIds, formulaNames } from './form-state.js';
 
 const steps = (from, to, count = 160) => Array.from({ length: count + 1 }, (_, i) => from + ((to - from) * i) / count);
@@ -339,9 +341,9 @@ const MADE = {
   TukeyHSD: ({ T, value }) => estimatesFigure({ T, xLabel: T('difference'), reference: 0, rows: value.names.map((name, i) => ({ name, estimate: value.diff[i], lower: value.lwr[i], upper: value.upr[i] })) }),
   coxph: ({ T, value }) => estimatesFigure({ T, xLabel: T('hazard'), reference: 1, log: true, rows: (value.names ?? value.coefNames ?? []).map((name, i) => ({ name, estimate: Math.exp(value.coefficients[i]), lower: value.lower[i], upper: value.upper[i] })) }),
   crr: ({ T, value, columns }) => estimatesFigure({ T, xLabel: T('subHazard'), reference: 1, log: true, rows: value.names.map((name, i) => ({ name: crrName(name, i, value, columns), estimate: value.expCoef[i], lower: value.lower[i], upper: value.upper[i] })) }),
-  btAbilities: ({ T, value }) => [{ id: 'abilities', label: T('abilities'), kind: 'estimates', height: Math.max(220, 90 + 52 * value.levels.length), options: {}, note: T('abilitiesNote'),
+  btAbilities: ({ T, value, state, locale }) => [{ id: 'abilities', label: T('abilities'), kind: 'estimates', height: Math.max(220, 90 + 52 * value.levels.length), options: {}, note: T('abilitiesNote', { level: percent(levelOf(state), locale) }),
     payload: ({ core }) => {
-      const z = core.qnorm(0.975);
+      const z = core.qnorm((1 + levelOf(state)) / 2);
       const rows = value.levels.map((name, i) => ({ name: String(name), estimate: value.ability[i], ...(value.se[i] > 0 ? { lower: value.ability[i] - z * value.se[i], upper: value.ability[i] + z * value.se[i] } : {}) }))
         .sort((a, b) => b.estimate - a.estimate).map((row) => ({ ...row, text: estimateText(row) }));
       return { layers: { rows, reference: 0, log: false }, xLabel: T('abilities'), yLabel: '', numeric: true };

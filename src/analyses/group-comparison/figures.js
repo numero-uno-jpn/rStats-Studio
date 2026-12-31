@@ -21,8 +21,8 @@ export function anovaFigures(record, { T }) {
   const input = inputs(record);
   if (!input) return [];
   const { rows, outcome, grouping } = input;
-  const { pairwise = [], groupSummary } = record.result;
-  const shared = groupFigures({ T, ...input, brackets: { pairs: pairwise, adjusted: true, needsPostHoc: !pairwise.length } });
+  const { pairwise = [], groupSummary, confLevel } = record.result;
+  const shared = groupFigures({ T, ...input, confLevel, brackets: { pairs: pairwise, adjusted: true, needsPostHoc: !pairwise.length } });
   const meanOf = new Map(groupSummary.map(({ group, mean }) => [group, mean]));
   const residual = madeColumn('__residual', T('residual'));
   const fitted = madeColumn('__fitted', T('fitted'));

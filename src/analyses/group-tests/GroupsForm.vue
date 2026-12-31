@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue';
 import ChoiceField from '../../components/fields/ChoiceField.vue';
+import NumberField from '../../components/fields/NumberField.vue';
 import ColumnField from '../../components/fields/ColumnField.vue';
 import SortableList from '../../components/SortableList.vue';
 import { generatedMessages } from '../../i18n/app-copy.js';
@@ -60,6 +61,7 @@ function moveGroup(from, to) {
     <RankOptions v-else-if="by === 'rank'" :group-count="choices.count" :goal="goal" />
     <p v-else-if="goal === 'control'" class="form-hint">{{ O('groups.dunnett') }}</p>
     <AnovaOptions v-else-if="goal !== 'trend'" :pairs="goal === 'pairs'" />
+    <NumberField v-if="by === 'mean' && choices.count > 2" id="ttest-confidence" name="ttestConfidence" label="confidenceLevel" help="confidence" :min="0.5" :max="0.9999" :step="0.01" level />
   </template>
 </template>
 

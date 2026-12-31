@@ -19,8 +19,10 @@ export async function run({ api, executionDataset, executionLocale, getOption, l
   if (paired.length < moderators.length + 2) throw new Error(O('meta.problem.studies', { n: moderators.length + 2, moderators: moderators.length }));
   if (paired.some((item) => item.se <= 0)) throw new Error(t('metaRegressionPositiveSe'));
   if (moderators.some((_, at) => new Set(paired.map((item) => item.moderators[at])).size < 2)) throw new Error(t('metaRegressionModeratorVaries'));
+  const confidence = Number(getOption('metaPooledConfidence') ?? 0.95);
+  if (!(confidence > 0 && confidence < 1)) throw new Error(t('metaConfidenceInvalid'));
   const baseFit = api.tests.metagen(paired.map((item) => item.effect), paired.map((item) => item.se), {
-    methodTau: getOption('metaTauMethod'), methodTauCi: getOption('metaTauCiMethod'), methodRandomCi: getOption('metaRandomCiMethod'),
+    methodTau: getOption('metaTauMethod'), methodTauCi: getOption('metaTauCiMethod'), methodRandomCi: getOption('metaRandomCiMethod'), levelMa: confidence,
   });
   const fit = api.tests.metareg(baseFit, paired.map((item) => item.moderators));
   // A moderator that follows from the others is left out by the function, and its numbers would stand under another name.

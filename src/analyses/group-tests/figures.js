@@ -39,6 +39,6 @@ export function repeatedFigures(record, tools) {
   }
   // By ranks the medians and quartiles, not the means.
   const byRank = result.kind === 'signed' || Boolean(result.friedman);
-  const figures = pairedFigures({ T, rows, columns, nullValue: result.info.mu ?? 0, pValue: result.signed?.wilcoxon?.p });
+  const figures = pairedFigures({ T, rows, columns, confLevel: result.confLevel, nullValue: result.info.mu ?? 0, pValue: result.signed?.wilcoxon?.p });
   return byRank ? figures.map((figure) => (figure.id === 'paired' ? { ...figure, options: { ...figure.options, summaryStat: 'median', summaryInterval: 'iqr' } } : figure)) : figures;
 }

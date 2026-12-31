@@ -95,7 +95,7 @@ export async function data({ data, xVariable, yVariable, groupVariable, sizeVari
       layers.equations.push({ group: byGroup ? String(group) : '', intercept: fit.coefficients[0], slope: fit.coefficients[1], r2: fit.rSquared });
       const [min, max] = limitsOf(xs);
       const grid = Array.from({ length: 80 }, (_, i) => min + (max - min) * i / 79);
-      const band = rStatsPlotModule.predictionBandData(fit, grid).layers.band;
+      const band = rStatsPlotModule.predictionBandData(fit, grid, { level: Number(settings.bandLevel) }).layers.band;
       bands.push(...band.map((point) => ({ ...point, ...(byGroup ? { group } : {}) })));
     }
     if (bands.length) layers.bands = bands;

@@ -3,7 +3,7 @@
 import { joinRemarks } from '../../i18n/result-tables.js';
 import { nonparametricTables } from '../group-comparison/nonparametric-table.js';
 import { anovaTables } from '../group-comparison/table.js';
-import { nameOfColumn, smallestUnit } from '../table-shared.js';
+import { nameOfColumn, percent, smallestUnit } from '../table-shared.js';
 import { signedTable, tables as ttestTables } from '../ttests/table.js';
 
 export const ADJUSTMENTS = { holm: 'Holm', hochberg: 'Hochberg', hommel: 'Hommel', bonferroni: 'Bonferroni', BH: 'Benjamini–Hochberg', BY: 'Benjamini–Yekutieli' };
@@ -24,7 +24,7 @@ function trendTable(trend, test, name, names, { T, t, format }) {
   }
   return {
     id: 'trend', title: T('trendOf', { name }),
-    columns: [{ key: 'slope', label: T('trendSlope'), type: 'estimate' }, { key: 'interval', label: T('ci', { level: 100 * trend.confLevel }), type: 'interval' }, { key: 'statistic', label: 't', type: 'statistic' }, { key: 'df', label: T('df'), type: 'df' }, pColumn(t)],
+    columns: [{ key: 'slope', label: T('trendSlope'), type: 'estimate' }, { key: 'interval', label: T('ci', { level: percent(trend.confLevel, format.locale) }), type: 'interval' }, { key: 'statistic', label: 't', type: 'statistic' }, { key: 'df', label: T('df'), type: 'df' }, pColumn(t)],
     rows: [{ slope: trend.slope, interval: trend.confInt, statistic: trend.statistic, df: trend.df, p: trend.pValue, unit: Math.abs(trend.slope / trend.statistic) || undefined }],
     notes: [joinRemarks(format.locale, [T('test.' + test), T('side.two.sided')]), order, T('trendSteps')],
   };

@@ -34,7 +34,7 @@ export const ENGINE_SETTINGS = {
   regressionEmmLevel: 'emmSummary.level', regressionEmmType: { of: 'emmSummary.type', starts: 'the scale of the model, as the coefficients beside them' }, regressionEmmAdjust: { of: 'emmSummary.adjust', own: 'the usual corrections' },
   regressionEmmWeights: { of: 'emmeans.weights', own: 'the usual weights' }, regressionEmmAt: 'emmeans.at', regressionEmmByVariable: 'emmeans.by',
   ordinalMethod: 'polr.method', ordinalWeights: 'polr.weights', ordinalOffset: 'polr.offset', ordinalStart: 'polr.start', ordinalContrasts: 'polr.contrasts', ordinalLevels: 'polr.levels',
-  ordinalMaxit: 'polr.maxit', ordinalReltol: 'polr.reltol', ordinalNaAction: 'polr.naAction',
+  ordinalMaxit: 'polr.maxit', ordinalReltol: 'polr.reltol', ordinalConfidence: 'polrConfint.level', ordinalNaAction: 'polr.naAction',
   glmFamily: { of: 'glm.family', own: 'the families, with quasi as one of them' }, glmLink: { of: 'glm.link', own: 'the links of the family' }, glmWeights: 'glm.weights', glmOffset: 'glm.offset', glmNaAction: 'glm.naAction',
   glmStart: 'glm.start', glmEpsilon: 'glm.epsilon', glmMaxit: 'glm.maxit', glmFactorContrast: { of: 'glm.contrasts', own: 'one for all categories' }, glmLevels: 'glm.levels',
   glmConfidence: 'glmConfint.level', glmConfintTest: 'glmConfint.test',

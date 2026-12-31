@@ -1,3 +1,4 @@
+import { percent } from '../table-shared.js';
 import { estimateText } from '../contingency/figures.js';
 import { columnOf, isNumber, madeColumn, nameOf, pointSizeFor, rowsOf } from '../figures-shared.js';
 import { subgroupFigure } from '../subgroup-output.js';
@@ -28,6 +29,8 @@ export function figures(record, { T, W, t, locale }) {
   const binary = /^(quasi)?binomial$/.test(fit.family) && (Boolean(grouped) || fit.y?.every((value) => value === 0 || value === 1));
   const total = grouped && columnOf(record, grouped.totals);
 
+  const given = Number(options.glmConfidence ?? 0.95);
+  const bandLevel = given > 0 && given < 1 ? given : 0.95;
   // One numeric predictor (outcome ~ predictor): the fitted mean and its interval, computed on the scale of the link.
   const simple = new RegExp(`^\\s*(${NAME})\\s*~\\s*(${NAME})\\s*$`, 'u').exec(String(fit.formula ?? ''));
   const columns = columnsIn(record);
@@ -41,10 +44,10 @@ export function figures(record, { T, W, t, locale }) {
         const grid = Array.from({ length: 80 }, (_, index) => min + ((max - min) * index) / 79);
         const { fit: line, seFit } = core.glmPredict(fit, { newdata: { [simple[2]]: grid } });
         const mean = { logit: (value) => core.plogis(value), log: Math.exp, identity: (value) => value }[fit.link];
-        const z = core.qnorm(0.975);
+        const z = core.qnorm((1 + bandLevel) / 2);
         return { needsNumericX: true, xLabel: nameOf(x), yLabel: binary ? T('probability') : nameOf(y), xField: 'x', yField: 'y',
           layers: { valid: xs.map((value, index) => ({ x: value, y: fit.y[index] })), bands: grid.map((value, index) => ({ x: value, fit: mean(line[index]), confLower: mean(line[index] - z * seFit[index]), confUpper: mean(line[index] + z * seFit[index]) })) } };
-      }, note: T('curveNote') });
+      }, note: T('curveNote', { level: percent(bandLevel, locale) }) });
   }
   if (binary && !grouped && new Set(fit.y).size === 2) {
     found.push({ id: 'roc', label: T('roc'), kind: 'roc', height: 420, options: {}, rows: fit.y.map((value, index) => ({ __outcome: value, __fitted: fit.fittedValues[index] })), x: madeColumn('__outcome', T('value')), y: madeColumn('__fitted', T('fittedValue')),

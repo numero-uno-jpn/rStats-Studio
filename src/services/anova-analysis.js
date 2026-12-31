@@ -60,15 +60,21 @@ function buildPairwise(postHoc) {
   return pairs;
 }
 
-// η² and ω² with two-sided 95 % intervals. They split the sum of squares of the analysis with equal variances.
-function effectsOf(values, groups, tests) {
+// η² and ω² with two-sided intervals. They split the sum of squares of the analysis with equal variances.
+function effectsOf(values, groups, confLevel, tests) {
   if (typeof tests.etaSquared !== 'function' || typeof tests.lm !== 'function') return null;
   try {
     const fit = tests.lm('value ~ group', { value: values, group: groups.map(String) });
     const read = (id, { table: [[estimate, , low, high]] }) => ({ id, estimate, confInt: [low, high] });
-    const found = [read('eta', tests.etaSquared(fit, { alternative: 'two.sided' })), read('omega', tests.omegaSquared(fit, { alternative: 'two.sided' }))];
-    return found.every(({ estimate }) => Number.isFinite(estimate)) ? { confLevel: 0.95, rows: found } : null;
+    const found = [read('eta', tests.etaSquared(fit, { alternative: 'two.sided', ci: confLevel })), read('omega', tests.omegaSquared(fit, { alternative: 'two.sided', ci: confLevel }))];
+    return found.every(({ estimate }) => Number.isFinite(estimate)) ? { confLevel, rows: found } : null;
   } catch { return null; } // no spread
+}
+
+// The intervals of Tukey's pairs, by pair. The Games–Howell test gives none.
+function tukeyIntervals(samples, confLevel, tests) {
+  const { i, j, lwr, upr } = tests.TukeyHSD(samples, { confLevel });
+  return new Map(i.map((second, k) => [`${j[k] - 1} ${second - 1}`, [lwr[k], upr[k]]]));
 }
 
 export function runAnovaAnalysis({
@@ -77,6 +83,7 @@ export function runAnovaAnalysis({
   varEqual = false,
   postHoc = 'games-howell',
   levels = null,
+  confLevel = 0.95,
 }, tests, translate = (key) => key, descriptive) {
   if (typeof tests?.onewayTest !== 'function') throw new TypeError(translate('anovaApiUnavailable'));
   if (!Array.isArray(values) || !Array.isArray(groups) || values.length !== groups.length) {
@@ -88,6 +95,8 @@ export function runAnovaAnalysis({
   if (postHoc === 'tukey' && !varEqual) {
     throw new RangeError(translate('anovaTukeyEqualVariances'));
   }
+
+  if (!(confLevel > 0 && confLevel < 1)) throw new RangeError(translate('metaConfidenceInvalid'));
 
   const cleanValues = [];
   const rawGroups = [];
@@ -141,13 +150,21 @@ export function runAnovaAnalysis({
     postHocResult = tests.tukeyTest(cleanValues, cleanGroups, groupLevels);
   }
 
+  let pairwise = buildPairwise(postHocResult);
+  if (postHoc === 'tukey') {
+    const intervals = tukeyIntervals(labels.map((label) => groupedValues.get(label)), confLevel, tests);
+    const place = (group) => labels.findIndex((label) => String(label) === String(group));
+    pairwise = pairwise.map((pair) => ({ ...pair, confInt: intervals.get(`${place(pair.group1)} ${place(pair.group2)}`) ?? null }));
+  }
+
   return {
     values: valuesResult,
     groupSummary,
     postHoc: postHocResult,
-    pairwise: buildPairwise(postHocResult),
+    pairwise,
+    confLevel,
     postHocChoice: postHoc,
-    effects: effectsOf(cleanValues, cleanGroups, tests),
+    effects: effectsOf(cleanValues, cleanGroups, confLevel, tests),
     varEqual: Boolean(varEqual),
     sampleInfo: {
       totalRows: values.length,

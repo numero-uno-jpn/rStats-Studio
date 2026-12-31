@@ -26,9 +26,10 @@ export async function run({ api, executionDataset, executionLocale, executionSec
       varEqual: getOption('anovaVarEqual'),
       postHoc: getOption('anovaPostHoc'),
       levels: grouping.levels,
+      confLevel: Number(getOption('ttestConfidence') ?? 0.95),
     }, api.tests, t, rs);
     result = { kind: 'anova', values: anova.values, groupSummary: anova.groupSummary, pairwise: anova.pairwise,
-      sampleInfo: anova.sampleInfo, postHocChoice: anova.postHocChoice, varEqual: anova.varEqual, effects: anova.effects };
+      sampleInfo: anova.sampleInfo, postHocChoice: anova.postHocChoice, varEqual: anova.varEqual, effects: anova.effects, confLevel: anova.confLevel };
   } else {
     const nonparametric = runNonparametricAnalysis({
       values: valuesOf(),

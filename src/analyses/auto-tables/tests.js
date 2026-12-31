@@ -1,5 +1,6 @@
 // The result of a test as one line of a table: its numbers come from the result, the names of its statistics from the
 // engine's own words. Comparisons of all pairs and tests of equivalence have lines of their own.
+import { percent } from '../table-shared.js';
 import { smallestUnit } from '../table-shared.js';
 import { headOf } from './blocks.js';
 
@@ -14,7 +15,7 @@ const NAMELESS = [
 ];
 const isF = ({ parameter, dfResidual }) => listOf(parameter).length === 2 || isNumber(dfResidual);
 
-export const percent = (level, locale) => Number((100 * level).toFixed(4)).toLocaleString(locale);
+export { percent };
 /** Limits as the decimals of an estimate need them: a quarter of their distance is about the standard error. */
 const unitOf = (limits, estimates) => {
   const width = limits ? Math.abs(limits[1] - limits[0]) / 4 : NaN;
