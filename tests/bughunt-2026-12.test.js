@@ -72,7 +72,7 @@ const LEVELS = ['low', 'mid', 'high', 'top'];
 function tableRow(counts, target, grouping = {}, more = []) {
   const variables = [words('y', { role: 'ordinal', levels: LEVELS }), words('g')];
   const rows = [...counts.flatMap((line, i) => line.flatMap((n, j) => Array.from({ length: n }, () => ({ y: LEVELS[i], g: `g${j}` })))), ...more];
-  const model = buildTableOne({ variables, rows }, { grouping: { column: 'g', levels: [], ...grouping }, targets: [{ ...defaultTarget(variables[0], rows.map(({ y }) => y)), ...target }] }, { tests, descriptive, causal });
+  const model = buildTableOne({ variables, rows }, { grouping: { column: 'g', levels: [], ...grouping }, options: { showPValue: true }, targets: [{ ...defaultTarget(variables[0], rows.map(({ y }) => y)), ...target }] }, { tests, descriptive, causal });
   return model.rows.find(({ kind }) => kind === 'categorical');
 }
 
