@@ -1871,7 +1871,7 @@ test('Cox PH diagnostics render Schoenfeld residuals and a term test table', asy
   await writeFormula(page, 'cox-formula', 'Surv(`Follow-up`, Event) ~ Age');
   await page.locator('.more-options > summary').click();
   await page.locator('#cox-survival-conf-type').selectOption('plain');
-  await page.locator('#cox-survival-conf-int').fill('0.9');
+  await page.locator('#cox-confidence').fill('0.9');
   await page.locator('#cox-survival-times').fill('0, 1');
   await page.getByRole('button', { name: /Run analysis/ }).click();
   await expect(page.locator('.rstats-formatted-output')).toContainText('Likelihood ratio test', { timeout: 15000 });
@@ -1900,7 +1900,7 @@ test('Cox PH diagnostics render Schoenfeld residuals and a term test table', asy
   });
   expect(savedProfiles.coxSurvivalProfiles).toHaveLength(2);
   expect(savedProfiles.coxSurvivalConfType).toBe('plain');
-  expect(savedProfiles.coxSurvivalConfInt).toBe(0.9);
+  expect(savedProfiles.coxConfLevel).toBe(0.9);
   expect(savedProfiles.coxSurvivalTimes).toBe('0, 1');
   await setUiLocale(page, 'ja');
   await expect(adjusted).toContainText('Cox回帰による調整生存曲線');

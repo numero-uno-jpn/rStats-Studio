@@ -4,7 +4,7 @@ import { chartKindText } from '../../i18n/chart-kinds.js';
 import { present, shownNumber } from '../chart-names.js';
 import { groupLevels } from '../chart-values.js';
 import { drawFrame } from '../projection-3d.js';
-import { longestLine, regionOf, regionRings, silhouette } from '../spread.js';
+import { ellipseShare, longestLine, regionOf, regionRings, silhouette } from '../spread.js';
 import { legendMark, svgMark } from '../svg-mark.js';
 
 const MOST = 3000;
@@ -31,7 +31,7 @@ export async function data({ data, columnVariables = [], groupVariable, sizeVari
   const byGroup = Boolean(by) && options.fitByGroup;
   const spreads = (byGroup ? groups : [null]).map((group) => {
     const columns = used.slice(0, 3).map(({ name }) => (byGroup ? rows.filter((row) => String(row[by]) === group) : rows).map((row) => Number(row[name])));
-    return { group, line: options.cubeLine ? longestLine(core, columns) : null, region: options.ellipseLevel !== 'none' ? regionOf(core, columns, Number(options.ellipseLevel)) : null };
+    return { group, line: options.cubeLine ? longestLine(core, columns) : null, region: options.ellipseLevel !== 'none' ? regionOf(core, columns, ellipseShare(options)) : null };
   });
   const beyond = spreads.flatMap(({ line, region }) => [...(line ?? []), ...regionRings(region).flat()]);
   const [x, y, z] = used.map(({ name, label }, i) => roundAxis(core.pretty, rows.map((row) => Number(row[name])).concat(i < 3 ? beyond.map((point) => point[i]) : []), label || name));

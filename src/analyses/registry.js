@@ -68,6 +68,7 @@ import { figures as summaryMeansFigures } from './summary-means/figures.js';
 import { figures as contingencyFigures } from './contingency/figures.js';
 import { correlationFigures, regressionFigures } from './correlation-regression/figures.js';
 import { figures as descriptivesFigures } from './descriptives/figures.js';
+import { descriptivesTables } from './descriptives/table.js';
 import { tables as frequenciesTables } from './frequencies/table.js';
 import { figures as frequenciesFigures } from './frequencies/figures.js';
 import { createTranslator } from '../i18n/messages.js';
@@ -110,7 +111,7 @@ export const analysisRegistry = {
   'coxph': { run: coxphRun, format: coxphFormat, ...withEffects(coxTables, coxFigures) },
   'cuminc': { run: cumincRun, format: cumincFormat },
   'decomposition': { run: decompositionRun },
-  'descriptives': { run: descriptivesRun, figures: descriptivesFigures },
+  'descriptives': { run: descriptivesRun, tables: descriptivesTables, auto: () => true, figures: descriptivesFigures },
   'ets': { run: etsRun, format: etsFormat },
   'forecast-comparison': { run: forecastComparisonRun, tables: forecastComparisonTables },
   'frequencies': { run: frequenciesRun, format: frequenciesFormat, figures: frequenciesFigures, tables: frequenciesTables, auto: ({ proportionTest }) => Boolean(proportionTest), parts: ({ proportionTest }) => [proportionTest.values], codeNotes: frequenciesNotes },
@@ -188,7 +189,7 @@ export function autoTablesOf(section, result, dataset, api) {
     return makeAutoTables({
       parts: own?.length ? own.map((value) => ({ value, options: {} })) : parts,
       lines: (locale) => (lines.length ? partsOf(format, result, locale, { api, options: formatOptionsFor(result) }).lines : []),
-      title: (locale) => createTranslator(locale)(section), fn: result.fn, inputs: result.inputs, columns: columnsByName(variables), valuesOf, api,
+      title: (locale) => createTranslator(locale)(section), fn: result.fn, inputs: result.inputs, level: result.levelMa, ciBy: result.ciBy, columns: columnsByName(variables), valuesOf, api,
     });
   } catch (error) {
     console.warn('The result tables could not be made; the detailed output is shown instead.', error);

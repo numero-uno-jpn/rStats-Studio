@@ -1,8 +1,19 @@
 // The definition of a generated form: rstats-ui's own, with what a form of Studio has to know besides.
 import { getVisibleUiControls, resolveUiDefinition } from '@numero-uno-jpn/rstats-ui';
 import { fieldNameOf } from '../i18n/options/field-names.js';
+import { LEFT_OUT_FIELDS } from './left-out-fields.js';
 import { isNumeric, NO_SINGLE_DEFAULT, savedForm } from './saved-forms.js';
 
+/** Without the settings of LEFT_OUT_FIELDS: neither shown nor given to the function. */
+function withoutFields(definition, paths) {
+  if (!paths) return definition;
+  const initialValues = structuredClone(definition.initialValues ?? {});
+  for (const path of paths) {
+    const names = path.split('.');
+    delete names.slice(0, -1).reduce((part, name) => part?.[name], initialValues)?.[names.at(-1)];
+  }
+  return { ...definition, initialValues, controls: definition.controls.filter(({ path }) => !paths.includes(path)) };
+}
 function withoutDefaults(definition, paths) {
   const initialValues = structuredClone(definition.initialValues ?? {});
   const controls = definition.controls.map((control) => {
@@ -20,7 +31,7 @@ const withNumbers = (control) => (typeof control.defaultValue === 'number' && co
   ? { ...control, options: control.options.map(Number) } : control);
 
 export function formDefinition(manifest, fn, overloadId, translator) {
-  const resolved = resolveUiDefinition(manifest, fn, overloadId, translator);
+  const resolved = withoutFields(resolveUiDefinition(manifest, fn, overloadId, translator), LEFT_OUT_FIELDS[fn]);
   const numbered = { ...resolved, controls: resolved.controls.map(withNumbers) };
   const definition = NO_SINGLE_DEFAULT[fn] ? withoutDefaults(numbered, Object.keys(NO_SINGLE_DEFAULT[fn])) : numbered;
   // What an optional part needs once it is given (options.kernel.m) is not needed by the form as a whole.

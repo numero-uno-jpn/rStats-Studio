@@ -90,7 +90,6 @@ const twice = computed(() => {
   </FormField>
   <template v-if="coxProfileFormulaSupported && !coxChangeVariables.length">
     <NumberListField id="cox-survival-times" name="coxSurvivalTimes" label="coxSurvivalTimes" example="0, 12, 24" empty="automatic" />
-    <NumberField v-if="coxSurvivalConfType !== 'none'" id="cox-survival-conf-int" name="coxSurvivalConfInt" label="coxSurvivalConfInt" help="confidence" :min="0.001" :max="0.999" :step="0.01" level />
   </template>
   <MoreOptions>
     <ColumnField id="cox-weights" name="coxWeights" label="regressionWeights" kind="numeric" empty="none" :exclude="[coxTimeVariable, coxStatusVariable]" />

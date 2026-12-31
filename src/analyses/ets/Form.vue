@@ -10,10 +10,9 @@ import ModelFields from './ModelFields.vue';
 import { seriesValues } from './model-choice.js';
 
 const {
-  dataset, etsFrequency, etsOrderVariable, etsValueVariable, locale,
+  dataset, etsFrequency, etsOrderVariable, etsValueVariable, locale, t,
 } = inject('analysisContext');
 const O = computed(() => optionText(locale.value));
-const LEVELS = [80, 90, 95, 99].map((value) => ({ value, name: `${value}%` }));
 const values = computed(() => seriesValues(dataset.value, etsValueVariable.value));
 </script>
 
@@ -25,7 +24,8 @@ const values = computed(() => seriesValues(dataset.value, etsValueVariable.value
     <NumberField id="ets-horizon" name="etsHorizon" label="etsForecastHorizon" help="forecastHorizon" :min="1" :step="1" />
   </div>
   <ModelFields id="ets" :frequency="etsFrequency" :values="values" />
-  <ChoiceField id="ets-level" name="etsLevel" label="arimaForecastLevel" help="forecastLevel" :values="LEVELS" />
+  <NumberField id="ets-level" name="etsLevel" label="arimaForecastLevel" help="forecastLevel" :min="0.001" :max="0.999" level />
+  <p class="option-field-note">{{ O('forecastLevel.band') }}</p>
   <MoreOptions>
     <FitFields id="ets" />
   </MoreOptions>

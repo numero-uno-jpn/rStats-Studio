@@ -118,7 +118,8 @@ watch(ordinalStart, (text) => {
         <ChoiceField :id="'ordinal-contrast-' + variable.id" :model-value="contrasts[aliases.get(variable.id)] || 'contr.treatment'" label="glmContrasts" help="contrast" set="contrast" :values="['contr.treatment', 'contr.sum', 'contr.helmert']" code @update:model-value="ordinalContrasts = withEntry(contrasts, variable, $event)" />
       </template>
     </FactorOrderField>
-    <NumberField id="ordinal-confidence" name="ordinalConfidence" label="regressionConfidence" help="confidence" :min="0.001" :max="0.999" level />
+    <NumberField id="ordinal-confidence" name="ordinalConfidence" label="confidenceLevel" help="confidence" :min="0.001" :max="0.999" level />
+    <ChoiceField id="ordinal-ci-method" name="ordinalCiMethod" :label-text="O('label.ordinalCiMethod')" :values="['wald', 'profile']" />
     <h4>{{ t('ordinalProbabilityPlot') }}</h4>
     <ColumnField id="ordinal-plot-variable" name="ordinalPlotVariable" label="ordinalPlotVariable" :variables="ordinalPredictors" required />
     <ChoiceField id="ordinal-plot-type" name="ordinalPlotType" label="ordinalPlotType" :values="['prob', 'cum.prob']" />
@@ -159,7 +160,7 @@ watch(ordinalStart, (text) => {
     </FactorOrderField>
     <ChoiceField id="regression-errors" name="regressionErrors" :label-text="O('label.standardErrors')" help="standardErrors" set="standardErrors" :values="ERROR_KINDS" />
     <ColumnField v-if="regressionErrors === 'cluster'" id="regression-cluster" name="regressionClusterVariable" :label-text="O('label.clusterVariable')" help="clusterVariable" kind="any" required :exclude="[outcomeVariable]" />
-    <NumberField id="regression-confidence" name="regressionConfidence" label="regressionConfidence" help="confidence" :min="0.001" :max="0.999" level />
+    <NumberField id="regression-confidence" name="regressionConfidence" label="confidenceLevel" help="confidence" :min="0.001" :max="0.999" level />
     <section class="regression-emm-options">
       <CheckField id="regression-emm-enabled" name="regressionEmmEnabled" label="regressionEmmEnabled" />
       <template v-if="regressionEmmEnabled">
@@ -167,7 +168,6 @@ watch(ordinalStart, (text) => {
         <template v-else>
           <ColumnListPicker id="regression-emm-variables" v-model="regressionEmmVariables" kind="terms" required :label="t('regressionEmmVariables')" :accepts="{ ids: factors.map((v) => v.id), reason: 'notInModel' }" :dataset="dataset" :locale="locale" />
           <ColumnField v-if="byFactors.length || regressionEmmByVariable" id="regression-emm-by" name="regressionEmmByVariable" label="regressionEmmBy" :variables="byFactors" empty="none" />
-          <NumberField id="regression-emm-level" name="regressionEmmLevel" label="regressionEmmLevel" help="confidence" :min="0.001" :max="0.999" :step="0.01" level />
           <ChoiceField v-if="transformed || regressionEmmType !== 'link'" id="regression-emm-type" name="regressionEmmType" label="regressionEmmType" :values="['link', 'response']" code />
           <ChoiceField id="regression-emm-adjust" name="regressionEmmAdjust" label="regressionEmmAdjust" set="emmAdjust" :values="['none', 'tukey', 'scheffe', 'sidak', 'bonferroni']" />
         </template>

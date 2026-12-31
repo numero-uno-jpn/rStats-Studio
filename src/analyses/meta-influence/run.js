@@ -29,6 +29,6 @@ export async function run({ api, executionDataset, executionLocale, getOption, l
     x: baujatPlotData.layers.studies.map((point) => point.x),
     y: baujatPlotData.layers.studies.map((point) => point.y),
   };
-  result = { kind: 'meta-influence', values: overall, influence, baujat, baujatPlotData, studyLabels, pooled: getOption('metaInfluencePooled'), exponentiate: getOption('metaInfluenceExponentiate') };
+  result = { kind: 'meta-influence', values: overall, levelMa: confidence, influence, baujat, baujatPlotData, studyLabels, pooled: getOption('metaInfluencePooled'), exponentiate: getOption('metaInfluenceExponentiate') };
   return result;
 }

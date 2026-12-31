@@ -58,7 +58,7 @@ const lambdaProblem = computed(() => (lambdaMode.value === 'auto' && tscvFamily.
     </ChoiceField>
   </template>
   <template v-else>
-    <ChoiceField id="tscv-arima-mode" name="tscvArimaMode" label="tscvArimaMode" help="arimaMode" set="arimaMode" :values="['auto', 'manual']" />
+    <ChoiceField id="tscv-arima-mode" name="tscvArimaMode" label="arimaMode" help="arimaMode" set="arimaMode" :values="['auto', 'manual']" />
     <template v-if="tscvArimaMode === 'manual'">
       <div class="option-grid arima-orders">
         <NumberField id="tscv-arima-p" name="tscvArimaP" help="arimaP" :label-text="O('label.arimaP')" :min="0" :step="1" />

@@ -40,7 +40,7 @@ export const DRAWING_OPTIONS = [
   { key: 'summaryInterval', type: 'select', default: 'ci', choices: ['none', 'sd', 'se', 'ci', 'iqr'], choicesFor: (options) => (options?.summaryStat === 'median' ? MEDIAN_INTERVALS : null), label: 'summaryInterval', when: summary },
   // For a figure of a result whose numbers are given (charts/intervals.js).
   { key: 'showInterval', type: 'checkbox', default: true, label: 'showInterval', when: ({ intervals }) => Boolean(intervals) },
-  { key: 'ciLevel', type: 'level', default: '0.95', label: 'ciLevel', when: (context, options) => (summary(context) && options?.summaryInterval === 'ci') || (bar(context) && options?.errorBar === 'ci') },
+  { key: 'ciLevel', type: 'level', default: '0.95', label: 'meanCiLevel', when: (context, options) => (summary(context) && options?.summaryInterval === 'ci') || (bar(context) && options?.errorBar === 'ci') },
   { key: 'summaryPoints', type: 'checkbox', default: false, label: 'summaryPoints', when: summary },
   { key: 'dodge', type: 'range', default: 0.15, min: 0, max: 0.4, step: 0.05, label: 'dodge', when: (context) => summary(context) && context.hasGroup },
   { key: 'barValue', type: 'select', default: 'count', choices: ['count', 'mean', 'sum'], label: 'barValue', when: bar },

@@ -31,6 +31,17 @@ export function jonckheere(samples, levels, tests) {
   return { engine, statistic: engine.statistic, pValue: engine.pValue, warnings: engine.warnings ?? [] };
 }
 
+/**
+ * The simultaneous intervals of Dunnett's comparisons, in the order of `order` after the control: from the same multivariate t
+ * distribution as the p-values. With many groups they take seconds.
+ */
+export function dunnettIntervals(samples, levels, control, confLevel, tests, emm) {
+  const order = [control, ...levels.filter((level) => level !== control)];
+  const fit = tests.lm('y ~ g', { y: flat(samples), g: labelsOf(samples, levels) }, { levels: { g: order } });
+  const { data } = emm.emmSummary(emm.contrast(emm.emmeans(fit, '~g'), 'trt.vs.ctrl', { adjust: 'mvt' }), { infer: [true, false], level: confLevel });
+  return new Map(order.slice(1).map((group, i) => [group, [data['lower.CL'][i], data['upper.CL'][i]]]));
+}
+
 /** Each group against the control: [{ group1: control, group2, statistic, pValue }]. method: 'dunnett' | 'dunn' | 'steel'. */
 export function againstControl(samples, levels, control, method, tests, { pAdjustMethod = 'holm' } = {}) {
   const order = [control, ...levels.filter((level) => level !== control)];
@@ -56,6 +67,20 @@ const longOf = (rows, names) => ({
   time: rows.flatMap((row) => row.map((_, j) => names[j])),
   value: rows.flat(),
 });
+/** The interval of a mean of differences, for one of `count` comparisons (Bonferroni); null when the differences do not vary. */
+function pairedInterval(second, first, confLevel, count, tests) {
+  try {
+    const { confInt } = tests.tTest(second, first, { paired: true, confLevel: 1 - (1 - confLevel) / count });
+    return confInt.every(Number.isFinite) ? confInt : null;
+  } catch { return null; }
+}
+/** The pairs of t-tests with their intervals: for all of them together unless the p-values are not adjusted either. */
+export function withPairIntervals(pairs, rows, names, { confLevel, pAdjustMethod }, tests) {
+  const column = (name) => rows.map((row) => row[names.indexOf(name)]);
+  const count = pAdjustMethod === 'none' ? 1 : pairs.length;
+  return pairs.map((pair) => ({ ...pair, confInt: pairedInterval(column(pair.group2), column(pair.group1), confLevel, count, tests) }));
+}
+
 const lower = (result) => result.rowNames.flatMap((group2, r) => result.colNames.flatMap((group1, c) => (c <= r
   ? [{ group1, group2, statistic: result.statistic?.[r]?.[c], pValue: result.pValue[r][c] }] : [])));
 

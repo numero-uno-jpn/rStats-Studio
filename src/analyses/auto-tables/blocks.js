@@ -1,5 +1,7 @@
 // Tables from the parts the engine puts a result into (toBlocks: titles, lines, fields, tables, lists). For whatever has no
 // table of its own. The texts of a part are already in one language and its numbers are rounded; they are shown as they are.
+import { percent } from '../table-shared.js';
+
 export const MAX_ROWS = 200; // more stays in the detailed output
 export const MAX_COLUMNS = 20;
 
@@ -24,6 +26,12 @@ export function headOf(text, texts) {
 const isRounded = (value, words) => /^-?\d+(\.\d+)?(e[+-]?\d+)?$/.test(words) && Number(value.toPrecision(4)) === Number(words);
 const isForecast = ({ columns }) => columns.some(({ msg }) => msg === 'forecastPoint');
 const titleOf = (text) => String(text ?? '').trim().replace(/\s*[::]$/, '');
+
+/** The confidence level of the intervals in a table of a result: a meta-analysis has one for the heterogeneity and one for the pooled estimates. */
+function levelOf(block, value) {
+  const level = block.title?.msg === 'heterogeneity' ? value?.levelHetstat : value?.levelMa ?? value?.confLevel;
+  return level > 0 && level < 1 ? level : null;
+}
 
 /** Whether these are only the numbers of the rows. */
 const counted = (names) => names.every((name, i) => name === String(i + 1) || name === `[${i + 1},]`);
@@ -106,7 +114,8 @@ export function blockTables(blocks, value, ctx) {
       if (block.title) { titled(title, rows.splice(0)); title = ''; }
     } else if (block.type === 'table') {
       flush();
-      let heads = block.columns.map((column) => headOf(rename(text(column)), ctx));
+      const level = levelOf(block, block.source ?? value) ?? ctx.level;
+      let heads = block.columns.map((column) => (level && column?.label === 'confInt' ? T('ci', { level: percent(level, ctx.locale) }) : headOf(rename(text(column)), ctx)));
       let names = block.rowNames?.map((name) => rename(text(name)));
       let cells = block.cells.map((row) => row.map((cell) => text(cell)));
       // Many columns and few rows (a curve at every time): the other way round.

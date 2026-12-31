@@ -249,7 +249,7 @@ export function modelTables(parts, ctx) {
     if (slopes.names.length) {
       const table = coefficientTable(slopes, { title: T('coefficientsOf', { name }), scale: piece.section ? null : scale, described: slopeWords }, ctx);
       if (scale === 'oddsRatio' && thresholds.names.length) table.notes.push(T('higherCategory'));
-      if (isPolr && slopes.lower) table.notes.push(T('ciBy.Wald'));
+      if (isPolr && slopes.lower) table.notes.push(T(`ciBy.${ctx.ciBy ?? 'Wald'}`));
       if (isPolr) table.notes.push(T('pFromZ'));
       tables.push(table);
     }

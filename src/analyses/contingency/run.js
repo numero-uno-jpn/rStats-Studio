@@ -64,7 +64,8 @@ export async function run(context) {
   const prevalence = typedPrevalence === '' ? undefined : Number(typedPrevalence);
   if (applies.prevalence && prevalence !== undefined && !(prevalence > 0 && prevalence < 1)) throw new AnalysisInputError(optionText(executionLocale)('contingency.problem.prevalence'));
   const strata = direct ? null : withinStrata(context, table, test);
-  const result = runContingency(table, test, api, { alternative: getOption('contingencyAlternative'), confLevel, prevalence });
+  const result = runContingency(table, test, api, { alternative: getOption('contingencyAlternative'), confLevel, prevalence,
+    methods: { odds: getOption('contingencyOddsMethod'), ratio: getOption('contingencyRatioMethod'), difference: getOption('contingencyDifferenceMethod') } });
   return {
     kind: 'contingency',
     values: result.values,

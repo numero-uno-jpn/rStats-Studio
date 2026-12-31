@@ -51,7 +51,7 @@ export function figures(record, { T, W, t, locale }) {
   }
   if (binary && !grouped && new Set(fit.y).size === 2) {
     found.push({ id: 'roc', label: T('roc'), kind: 'roc', height: 420, options: {}, rows: fit.y.map((value, index) => ({ __outcome: value, __fitted: fit.fittedValues[index] })), x: madeColumn('__outcome', T('value')), y: madeColumn('__fitted', T('fittedValue')),
-      context: { aucInFigure: true, responseLevels: ['0', '1'], positiveLevel: '1', rocDirection: 'higher' }, note: T('rocNote') });
+      context: { aucInFigure: true, aucLevel: bandLevel, responseLevels: ['0', '1'], positiveLevel: '1', rocDirection: 'higher' }, note: T('rocNote') });
   }
   return found;
 }

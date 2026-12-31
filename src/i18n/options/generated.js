@@ -379,8 +379,6 @@ export default {
   'choice.gen.statistics.none': ['None', '求めない', '不计算', '구하지 않음', 'Ninguna', 'Keine', 'Aucune', 'Nenhuma'],
   'choice.gen.statistics.exact': ['Exact', '正確に計算', '精确', '정확', 'Exactas', 'Exakt', 'Exactes', 'Exatas'],
   'choice.gen.statistics.approximate': ['Approximate (as in R)', '近似 (R の指定名)', '近似 (R 的名称)', '근사(R 이름)', 'Aproximadas (nombre de R)', 'Näherung (Name in R)', 'Approchées (nom de R)', 'Aproximadas (nome do R)'],
-  'choice.gen.traceHat.exact': ['Exact', '正確に計算', '精确', '정확', 'Exacta', 'Exakt', 'Exacte', 'Exato'],
-  'choice.gen.traceHat.approximate': ['Approximate (as in R)', '近似 (R の指定名)', '近似 (R 的名称)', '근사(R 이름)', 'Aproximada (nombre de R)', 'Näherung (Name in R)', 'Approchée (nom de R)', 'Aproximado (nome do R)'],
   'choice.gen.style.fisher': ['Fisher (natural groups, exact)', 'Fisher (自然なまとまり、正確)', 'Fisher (自然分组，精确)', 'Fisher(자연 구간, 정확)', 'Fisher (grupos naturales, exacto)', 'Fisher (natürliche Gruppen, exakt)', 'Fisher (groupes naturels, exact)', 'Fisher (grupos naturais, exato)'],
   'choice.gen.style.jenks': ['Jenks (natural groups)', 'Jenks (自然なまとまり)', 'Jenks (自然分组)', 'Jenks(자연 구간)', 'Jenks (grupos naturales)', 'Jenks (natürliche Gruppen)', 'Jenks (groupes naturels)', 'Jenks (grupos naturais)'],
   'choice.gen.style.fixed': ['The limits given', '指定した境界', '给定边界', '지정한 경계', 'Los límites indicados', 'Vorgegebene Grenzen', 'Les bornes indiquées', 'Os limites informados'],

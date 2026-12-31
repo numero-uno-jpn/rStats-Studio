@@ -7,7 +7,7 @@ import SortableList from './SortableList.vue';
 import { reportCodeText } from '../i18n/report-code.js';
 import { reportOutlineText } from '../i18n/report-outline.js';
 import { chainRoots } from '../services/record-chains.js';
-import { downloadReportHtml, reportSectionId, serializeReportHtml } from '../services/report-export.js';
+import { downloadReportHtml, reportLabels, reportSectionId, serializeReportHtml } from '../services/report-export.js';
 import { commonParts, includeNewest, linkSections, moveChapter, movePart, newestIncluded, orderSections, REPORT_ORDERS, reportOutline, setIncluded, setPart, shownChapters } from '../services/report-outline.js';
 import { figureKey, isNoteOld, reportDataset, reportSection } from '../services/report-section.js';
 import { confirmDialog } from '../composables/useNotifications.js';
@@ -71,7 +71,7 @@ function createDraft() {
   const now = new Date().toISOString();
   return {
     id: crypto.randomUUID(),
-    title: props.dataset.name ? props.dataset.name + ' — Research report' : 'Research report',
+    title: [props.dataset.name, (reportLabels[props.locale] || reportLabels.en).report].filter(Boolean).join(' — '),
     subtitle: '',
     author: '',
     introduction: '',

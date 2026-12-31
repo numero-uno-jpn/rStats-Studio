@@ -24,6 +24,8 @@ export const ENGINE_SETTINGS = {
   // Tables
   frequencyTestProportion: 'binomTest.p', frequencyTestAlternative: 'binomTest.alternative', frequencyTestConfidence: 'binomTest.confLevel', frequencyCiMethod: 'binomCI.method',
   contingencyAlternative: 'fisherTest.alternative', contingencyConfidence: 'fisherTest.confLevel', contingencyPrevalence: 'diagnosticTests.prevalence',
+  contingencyOddsMethod: { of: 'oddsRatio.method', starts: 'the odds ratio of the table itself' }, contingencyRatioMethod: 'binomRatioCI.method', contingencyDifferenceMethod: { of: 'binomDiffCI.method', starts: 'good with few rows, too' },
+  descriptivesConfidence: 'tTest.confLevel',
   // Two columns
   correlationMethod: 'corTest.method', correlationAlternative: 'corTest.alternative', correlationConfidence: 'corTest.confLevel',
   correlationExact: { of: 'corTest.exact', own: ownWords, choices: ['auto', 'exact', 'approximate'] }, correlationContinuity: 'corTest.continuity',
@@ -31,10 +33,10 @@ export const ENGINE_SETTINGS = {
   // Regression
   regressionConfidence: 'confint.level', regressionNaAction: 'lm.naAction', regressionIntercept: 'lm.intercept', regressionWeights: 'lm.weights',
   regressionContrasts: 'lm.contrasts', regressionLevels: 'lm.levels',
-  regressionEmmLevel: 'emmSummary.level', regressionEmmType: { of: 'emmSummary.type', starts: 'the scale of the model, as the coefficients beside them' }, regressionEmmAdjust: { of: 'emmSummary.adjust', own: 'the usual corrections' },
+  regressionEmmType: { of: 'emmSummary.type', starts: 'the scale of the model, as the coefficients beside them' }, regressionEmmAdjust: { of: 'emmSummary.adjust', own: 'the usual corrections' },
   regressionEmmWeights: { of: 'emmeans.weights', own: 'the usual weights' }, regressionEmmAt: 'emmeans.at', regressionEmmByVariable: 'emmeans.by',
   ordinalMethod: 'polr.method', ordinalWeights: 'polr.weights', ordinalOffset: 'polr.offset', ordinalStart: 'polr.start', ordinalContrasts: 'polr.contrasts', ordinalLevels: 'polr.levels',
-  ordinalMaxit: 'polr.maxit', ordinalReltol: 'polr.reltol', ordinalConfidence: 'polrConfint.level', ordinalNaAction: 'polr.naAction',
+  ordinalMaxit: 'polr.maxit', ordinalReltol: 'polr.reltol', ordinalConfidence: 'polrConfint.level', ordinalCiMethod: { of: 'polrConfint.method', starts: 'the profile takes seconds' }, ordinalNaAction: 'polr.naAction',
   glmFamily: { of: 'glm.family', own: 'the families, with quasi as one of them' }, glmLink: { of: 'glm.link', own: 'the links of the family' }, glmWeights: 'glm.weights', glmOffset: 'glm.offset', glmNaAction: 'glm.naAction',
   glmStart: 'glm.start', glmEpsilon: 'glm.epsilon', glmMaxit: 'glm.maxit', glmFactorContrast: { of: 'glm.contrasts', own: 'one for all categories' }, glmLevels: 'glm.levels',
   glmConfidence: 'glmConfint.level', glmConfintTest: 'glmConfint.test',
@@ -44,7 +46,7 @@ export const ENGINE_SETTINGS = {
   survivalConfType: 'survfit.confType', survivalConfInt: 'survfit.confInt', survivalScale: 'survfit.scale', survivalRho: 'survdiff.rho',
   coxTies: 'coxph.ties', coxLevels: 'coxph.levels', coxWeights: 'coxph.weights', coxConfLevel: 'coxph.confLevel', coxRobust: 'coxph.robust', coxStrataVariable: 'coxph.strata',
   coxZphTransform: { of: 'coxZph.transform', own: 'the named ones' }, coxZphGlobal: 'coxZph.global',
-  coxSurvivalProfiles: 'survfitCoxph.newdata', coxSurvivalConfType: 'survfitCoxph.confType', coxSurvivalConfInt: 'survfitCoxph.confInt', coxSurvivalTimes: 'survfitCoxph.times',
+  coxSurvivalProfiles: 'survfitCoxph.newdata', coxSurvivalConfType: 'survfitCoxph.confType', coxSurvivalTimes: 'survfitCoxph.times',
   cumincGroupVariable: 'cuminc.group', cumincStrataVariable: 'cuminc.strata', cumincRho: 'cuminc.rho', cumincCencode: { of: 'cuminc.cencode', own: 'a category of the column' },
   // Meta-analysis
   metaTauMethod: 'metagen.methodTau', metaRandomCiMethod: 'metagen.methodRandomCi', metaTauCiMethod: 'metagen.methodTauCi', metaConfidence: 'metagen.level', metaPooledConfidence: 'metagen.levelMa', metaStudyVariable: 'metagen.studlab',
@@ -127,11 +129,12 @@ export const LEFT_OUT = {
   'fisherTest.confInt': 'Always given', 'fisherTest.or': 'Equality is what is tested', 'fisherTest.simulatePValue': 'Decided by the size of the table', 'fisherTest.B': 'Decided by the size of the table', 'fisherTest.midp': 'Part of the chosen test',
   'boschlooTest.alternative': 'The same field as for Fisher’s test', 'boschlooTest.tsmethod': TUNING, 'lblTest.alternative': 'The same field as for Fisher’s test', 'lblTest.rowScores': 'The order of the categories', 'lblTest.colScores': 'The order of the categories',
   'propTrendTest.score': 'The order of the categories', 'mcnemarTest.correct': 'Off: with it real changes are easily missed', 'mcnemarTest.levels': GIVEN, 'kappa2.weight': 'Part of the chosen test', 'kappa2.levels': GIVEN,
-  'diagnosticTests.method': TUNING, 'diagnosticTests.confLevel': 'The same field as for Fisher’s test', 'oddsRatio.method': 'Named below the table', 'oddsRatio.confLevel': 'The same field as for Fisher’s test',
+  'diagnosticTests.method': TUNING, 'diagnosticTests.confLevel': 'The same field as for Fisher’s test', 'oddsRatio.confLevel': 'The same field as for Fisher’s test', 'binomRatioCI.confLevel': 'The same field as for Fisher’s test', 'binomRatioCI.sides': 'Intervals with two ends', 'binomDiffCI.confLevel': 'The same field as for Fisher’s test', 'binomDiffCI.sides': 'Intervals with two ends',
   'emmeans.adjust': 'Asked for the intervals', 'emmeans.covReduce': 'The mean, or the values that are typed', 'emmeans.covKeep': TUNING, 'emmeans.nuisance': TUNING, 'emmeans.wtNuis': TUNING, 'emmeans.offset': 'A linear model of this screen has none',
   'emmeans.lmerDf': 'For mixed models', 'emmeans.df': TUNING, 'emmeans.type': 'Asked for the intervals', 'emmeans.regrid': TUNING, 'emmeans.multName': 'For models with several outcomes', 'emmeans.mode': 'For ordinal models', 'emmeans.rescale': 'For ordinal models',
   'emmeans.nesting': TUNING, 'emmeans.sigma': TUNING, 'emmeans.biasAdjust': TUNING, 'emmeans.multLevs': 'For models with several outcomes', 'emmeans.counterfactuals': TUNING,
-  'emmSummary.infer': 'Intervals; the comparisons are in the figure', 'emmSummary.by': 'Asked for the means', 'emmSummary.null': 'No test of a single mean', 'emmSummary.side': 'No test of a single mean', 'emmSummary.delta': 'No test of a single mean',
+  'survfitCoxph.confInt': 'The level of the hazard ratios',
+  'emmSummary.level': 'The level of the coefficients', 'emmSummary.infer': 'Intervals; the comparisons are in the figure', 'emmSummary.by': 'Asked for the means', 'emmSummary.null': 'No test of a single mean', 'emmSummary.side': 'No test of a single mean', 'emmSummary.delta': 'No test of a single mean',
   'emmSummary.df': TUNING, 'emmSummary.crossAdjust': TUNING, 'emmSummary.biasAdjust': TUNING, 'emmSummary.sigma': TUNING,
   'glm.intercept': FORMULA, 'glmConfint.parm': 'All coefficients',
   'survfit.levels': GIVEN, 'survfit.naAction': GIVEN, 'survfit.newdata': 'For the curves of a Cox model', 'survfit.times': 'The curve gives every time', 'survdiff.levels': GIVEN,
@@ -162,7 +165,7 @@ export const LEFT_OUT = {
 /** The functions behind each dedicated screen whose settings are compared with its fields. */
 export const FUNCTIONS_OF_SCREENS = {
   groups: ['tTest', 'onewayTest', 'gamesHowellTest', 'tukeyTest', 'brunnerMunzelTest', 'wilcoxTest', 'kruskalTest', 'kwAllPairsDunnTest', 'kwAllPairsConoverTest', 'kwAllPairsNemenyiTest'], 'one-sample': ['tTest'],
-  frequencies: ['binomTest', 'binomCI'], contingency: ['chisqTest', 'fisherTest', 'boschlooTest', 'lblTest', 'propTrendTest', 'mcnemarTest', 'kappa2', 'diagnosticTests', 'oddsRatio'],
+  frequencies: ['binomTest', 'binomCI'], contingency: ['chisqTest', 'fisherTest', 'boschlooTest', 'lblTest', 'propTrendTest', 'mcnemarTest', 'kappa2', 'diagnosticTests', 'oddsRatio', 'binomRatioCI', 'binomDiffCI'],
   correlation: ['corTest'], 'bland-altman': ['blandAltman'], regression: ['lm', 'confint', 'emmeans', 'emmSummary', 'polr'], glm: ['glm', 'glmConfint'],
   survival: ['survfit', 'survdiff'], coxph: ['coxph', 'coxZph', 'survfitCoxph'], cuminc: ['cuminc'], propensity: ['match', 'weightit', 'trimWeights', 'balTab', 'svyglm', 'vcovCL', 'coefci', 'clogit', 'survfit', 'mantelhaenTest'],
   meta: ['metagen', 'rmaMh'], 'publication-bias': ['metabias'], 'network-meta': ['netmeta', 'netrank'], 'quality-control': ['qcc', 'processCapability', 'cusum', 'ewma'],

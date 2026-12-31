@@ -1,3 +1,4 @@
+import { percentLevel } from '../../services/forecast-level.js';
 import { createAnalysisSeed, isValidAnalysisSeed } from '../../services/analysis-seed.js';
 import { loadRStatsPlot, loadRStatsTimeSeries } from '../../services/rstats.js';
 import { orderedByTime } from '../../services/time-order.js';
@@ -12,8 +13,8 @@ export async function run({ executionDataset, executionOptions, getOption, local
   if (rawValues.some((v) => v !== null && v !== undefined && v !== '' && !Number.isFinite(Number(v)))) throw new Error(t('etsNumericSeriesRequired'));
   const values = rawValues.map((v) => v === null || v === undefined || v === '' ? NaN : Number(v));
   if (values.filter(Number.isFinite).length < 2) throw new Error(t('etsNeedsTwoObservations'));
-  const frequency = Number(getOption('etsFrequency')), horizon = Number(getOption('etsHorizon')), level = Number(getOption('etsLevel'));
-  if (!Number.isInteger(frequency) || frequency < 1 || !Number.isInteger(horizon) || horizon < 1 || !(level > 0 && level < 100)) throw new Error(t('etsInvalidForecastOptions'));
+  const frequency = Number(getOption('etsFrequency')), horizon = Number(getOption('etsHorizon')), level = percentLevel(getOption('etsLevel'));
+  if (!Number.isInteger(frequency) || frequency < 1 || !Number.isInteger(horizon) || horizon < 1 || Number.isNaN(level)) throw new Error(t('etsInvalidForecastOptions'));
   const model = String(getOption('etsModel')).toUpperCase();
   if (!/^[AMZ][ANMZ][ANMZ]$/.test(model)) throw new Error(t('etsInvalidModel'));
   if (getOption('etsDamped') === 'yes' && model[1] === 'N') throw new Error(t('etsDampedTrendRequired'));
@@ -45,7 +46,7 @@ export async function run({ executionDataset, executionOptions, getOption, local
   const diagnosticLag = Math.min(24, values.length - 1);
   const diagnostics = {
     ljungBox:timeSeriesApi.checkresiduals(fit.residuals, { frequency, df:0 }),
-    acf:timeSeriesApi.acf(fit.residuals, { lagMax:diagnosticLag, naAction:'pass', ci:0.95 }),
+    acf:timeSeriesApi.acf(fit.residuals, { lagMax:diagnosticLag, naAction:'pass', ci:level / 100 }),
     pacf:timeSeriesApi.pacf(fit.residuals, { lagMax:diagnosticLag, naAction:'pass' }),
     accuracy:timeSeriesApi.accuracy({ y:fit.x, fitted:fit.fitted }, { frequency }),
   };

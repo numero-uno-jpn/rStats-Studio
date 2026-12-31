@@ -1,5 +1,6 @@
 <script setup>
 import { computed } from 'vue';
+import CheckField from '../../components/fields/CheckField.vue';
 import ChoiceField from '../../components/fields/ChoiceField.vue';
 import MoreOptions from '../../components/fields/MoreOptions.vue';
 import NumberField from '../../components/fields/NumberField.vue';
@@ -30,6 +31,7 @@ const controls = computed(() => [{ value: '', name: O.value('choice.controlGroup
     <MoreOptions v-else-if="['pairs', 'control'].includes(goal)">
       <ChoiceField v-if="by === 'rank' && goal === 'pairs'" id="repeated-posthoc" name="repeatedRankPostHoc" help="repeatedMeanPostHoc" :label-text="O('label.repeatedMeanPostHoc')" :values="['signed-rank', 'conover', 'nemenyi']" />
       <ChoiceField v-if="by === 'mean' || goal === 'control' || repeatedRankPostHoc !== 'nemenyi'" id="repeated-adjust" name="repeatedAdjust" label="nonparametricAdjust" help="nonparametricAdjust" set="nonparametricAdjust" :values="ADJUSTMENTS" />
+      <CheckField v-if="by === 'mean'" id="repeated-intervals" name="repeatedIntervals" :label-text="O('label.controlIntervals')" />
     </MoreOptions>
     <NumberField v-if="by === 'mean' && choices.count > 2" id="ttest-confidence" name="ttestConfidence" label="confidenceLevel" help="confidence" :min="0.5" :max="0.9999" :step="0.01" level />
   </template>

@@ -11,10 +11,9 @@ import OrderFields from './OrderFields.vue';
 import SearchFields from './SearchFields.vue';
 
 const {
-  arimaFrequency, arimaLambda, arimaMode, arimaOrderVariable, arimaValueVariable, dataset, locale,
+  arimaFrequency, arimaLambda, arimaMode, arimaOrderVariable, arimaValueVariable, dataset, locale, t,
 } = inject('analysisContext');
 const O = computed(() => optionText(locale.value));
-const LEVELS = [80, 90, 95, 99].map((value) => ({ value, name: `${value}%` }));
 const seasonal = computed(() => arimaFrequency.value > 1);
 const lambdaProblem = computed(() => arimaLambda.value === 'auto' && notPositive(seriesValues(dataset.value, arimaValueVariable.value)));
 </script>
@@ -32,7 +31,8 @@ const lambdaProblem = computed(() => arimaLambda.value === 'auto' && notPositive
     <p v-if="lambdaProblem" class="field-warning" role="status">{{ O('series.problem.positive') }}</p>
   </ChoiceField>
   <CheckField v-if="arimaLambda === 'auto'" id="arima-bias-adj" name="arimaBiasAdj" label="arimaBiasAdj" help="forecastBiasAdj" />
-  <ChoiceField id="arima-level" name="arimaLevel" label="arimaForecastLevel" help="forecastLevel" :values="LEVELS" />
+  <NumberField id="arima-level" name="arimaLevel" label="arimaForecastLevel" help="forecastLevel" :min="0.001" :max="0.999" level />
+  <p class="option-field-note">{{ O('forecastLevel.band') }}</p>
   <MoreOptions v-if="arimaMode === 'manual'">
     <ChoiceField id="arima-method" name="arimaMethod" label="arimaMethod" :values="['CSS-ML', 'ML', 'CSS']" code />
   </MoreOptions>

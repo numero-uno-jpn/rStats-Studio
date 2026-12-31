@@ -34,7 +34,7 @@ const glm = (options, extra) => execute('glm', glmRun, {
   glmResponseVariable: 'cured', glmFormula: 'cured ~ arm + dose', glmFamily: 'binomial', glmLink: 'logit', glmTheta: 1, glmPower: 1, glmEpsilon: 1e-8, glmMaxit: 25,
   glmNaAction: 'omit', glmConfidence: 0.95, glmConfintTest: 'LRT', glmShowConfint: true, glmAnovaTest: 'default', ...options }, extra);
 const cox = (options, extra) => execute('coxph', coxRun, {
-  coxFormula: 'Surv(time, status) ~ age + arm', coxTies: 'efron', coxConfLevel: 0.95, coxRobust: false, coxZphTransform: 'km', coxZphGlobal: true, coxSurvivalConfInt: 0.95, coxSurvivalConfType: 'log', ...options }, extra);
+  coxFormula: 'Surv(time, status) ~ age + arm', coxTies: 'efron', coxConfLevel: 0.95, coxRobust: false, coxZphTransform: 'km', coxZphGlobal: true, coxSurvivalConfType: 'log', ...options }, extra);
 /** Compares columns of a table with R's values: { key: [values by row] }. */
 const compare = (rows, expected, tolerance) => Object.entries(expected).forEach(([key, values]) => values.forEach((value, i) => (value === undefined ? assert.equal(rows[i][key], undefined) : near(rows[i][key], value, tolerance))));
 

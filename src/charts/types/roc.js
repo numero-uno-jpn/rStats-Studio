@@ -1,8 +1,9 @@
 // ROC curve of a predictor for an outcome of two levels (rStats.js roc and rocPlotData).
+import { percent } from '../../analyses/table-shared.js';
 import { resultTableText } from '../../i18n/result-tables.js';
 import { loadRStatsArea, loadRStatsPlot } from '../../services/rstats.js';
 
-export async function data({ data, xVariable, yVariable, t, rt, rocDirection, resultLocale, positiveLevel, responseLevels, aucInFigure }) {
+export async function data({ data, xVariable, yVariable, t, rt, rocDirection, resultLocale, positiveLevel, responseLevels, aucInFigure, aucLevel = 0.95 }) {
   let layers;
   let xLabel = xVariable?.label || xVariable?.name || '';
   let yLabel = yVariable?.label || yVariable?.name || '';
@@ -27,8 +28,8 @@ export async function data({ data, xVariable, yVariable, t, rt, rocDirection, re
   yScaleValues = rocData.layers.curve.map((point) => Number(point.y));
   summary = rt('auc') + ': ' + Number(rocData.meta.auc).toFixed(3);
   if (aucInFigure) {
-    const { confInt, confLevel } = rStatsTestModule.ciAuc(fit);
-    layers.auc = [summary, ...(confInt?.every(Number.isFinite) ? [`${resultTableText(resultLocale ?? 'en')('ci', { level: Math.round(100 * confLevel) })}: ${confInt.map((value) => value.toFixed(3)).join('–')}`] : [])];
+    const { confInt, confLevel } = rStatsTestModule.ciAuc(fit, { confLevel: aucLevel });
+    layers.auc = [summary, ...(confInt?.every(Number.isFinite) ? [`${resultTableText(resultLocale ?? 'en')('ci', { level: percent(confLevel, resultLocale ?? 'en') })}: ${confInt.map((value) => value.toFixed(3)).join('–')}`] : [])];
   }
   return { layers, xLabel, yLabel, xScaleValues, yScaleValues, summary };
 }

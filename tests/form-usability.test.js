@@ -3,9 +3,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { createUiLocalizationCatalog, createUiTranslator } from '@numero-uno-jpn/rstats-ui';
+import { createUiLocalizationCatalog, createUiTranslator, resolveUiDefinition } from '@numero-uno-jpn/rstats-ui';
 import { bindings } from '../src/generated/bindings/index.js';
 import { controlsInSight, formDefinition, withParts } from '../src/generated/definition.js';
+import { LEFT_OUT_FIELDS } from '../src/generated/left-out-fields.js';
 import { inOrder, tiersOf } from '../src/generated/field-tiers.js';
 import { controlKind, createFormState, overloadBinding, overloadKey, resolveCall } from '../src/generated/form-state.js';
 import { shownControl } from '../src/generated/typed-control.js';
@@ -30,6 +31,30 @@ const forms = (locale) => bindings.flatMap((binding) => binding.overloads.map((o
 }));
 const inEnglish = forms('en');
 const inJapanese = forms('ja');
+
+test('no two fields shown together have the same name, in any language', () => {
+  const same = ['en', 'ja', 'zh-Hans', 'ko', 'es', 'de', 'fr', 'pt-BR'].flatMap((locale) => forms(locale).flatMap(({ name, overload, definition, state }) => {
+    const names = controlsInSight(definition, state.values).filter((control) => control.widget !== 'group' && !overload.hidden?.includes(control.path)).map((control) => control.label);
+    return names.filter((label, i) => names.indexOf(label) !== i).map((label) => `${locale} ${name}: ${label}`);
+  }));
+  assert.deepEqual(same, []);
+});
+
+test('the names Studio gives to fields are in the language of the form', () => {
+  const nameIn = (locale) => forms(locale).find(({ binding }) => binding.fn === 'metabin').definition.controls.find((control) => control.path === 'options.methodRandomCi').label;
+  assert.deepEqual(['zh-Hans', 'ko', 'pt-BR'].map(nameIn), ['随机效应置信区间的计算方法', '랜덤효과 신뢰구간의 계산 방법', 'Método do intervalo de efeitos aleatórios']);
+});
+
+test('no field for what another says too, or for what changes nothing', () => {
+  for (const [fn, paths] of Object.entries(LEFT_OUT_FIELDS)) {
+    const own = inEnglish.filter(({ binding }) => binding.fn === fn);
+    for (const path of paths) {
+      assert.ok(own.some(({ binding, overload }) => resolveUiDefinition(manifestOf(binding.area), fn, overload.id).controls.some((control) => control.path === path)), `${fn} has no ${path}`);
+      assert.ok(!own.some(({ definition }) => definition.controls.some((control) => control.path === path)), `${fn}: ${path}`);
+    }
+  }
+  assert.ok(!inEnglish.some(({ definition }) => ['options.alpha', 'options.confLevel'].every((path) => definition.controls.some((control) => control.path === path))));
+});
 
 test('an example fills only fields the form has: nothing of it is left out without a word', () => {
   const lost = inEnglish.flatMap(({ name, overload, definition }) => {

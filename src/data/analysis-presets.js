@@ -183,7 +183,7 @@ export const analysisPresets = [
   { id: 'ets-builtin', section: 'ets', labelKey: 'etsLoadExample', data: { builtin: 'ets' },
     settings: {
       etsValueVariable: col('Value'), etsOrderVariable: col('Month'), etsModel: 'ZZN', etsDamped: 'no',
-      etsFrequency: 12, etsHorizon: 12, etsLevel: 95, etsIc: 'aicc', ...etsDefaults, etsOptCrit: 'lik', etsNmse: 3,
+      etsFrequency: 12, etsHorizon: 12, etsLevel: 0.95, etsIc: 'aicc', ...etsDefaults, etsOptCrit: 'lik', etsNmse: 3,
     } },
   { id: 'spectrum-builtin', section: 'spectral-analysis', labelKey: 'spectrumExample', data: { builtin: 'spectrum' },
     settings: {
@@ -198,7 +198,7 @@ export const analysisPresets = [
     settings: {
       arimaValueVariable: col('Value'), arimaOrderVariable: col('Month'),
       arimaP: 1, arimaD: 1, arimaQ: 0, arimaSeasonalP: 0, arimaSeasonalD: 1, arimaSeasonalQ: 1,
-      arimaFrequency: 12, arimaHorizon: 12, arimaLevel: 95, arimaMode: 'manual',
+      arimaFrequency: 12, arimaHorizon: 12, arimaLevel: 0.95, arimaMode: 'manual',
       arimaMethod: 'CSS-ML', arimaIncludeMean: false, arimaIncludeDrift: false,
       arimaIc: 'aicc', arimaStepwise: true, arimaNmodels: 94,
       arimaMaxP: 5, arimaMaxQ: 5, arimaMaxSeasonalP: 2, arimaMaxSeasonalQ: 2, arimaMaxOrder: 5,
@@ -207,7 +207,7 @@ export const analysisPresets = [
     } },
   { id: 'forecast-comparison-builtin', section: 'forecast-comparison', labelKey: 'forecastCompareLoadExample', data: { builtin: 'arima' },
     settings: {
-      ...forecastCompareCommon, forecastCompareHorizon: 3, forecastCompareInitialWindow: 30, forecastCompareLevel: 95,
+      ...forecastCompareCommon, forecastCompareHorizon: 3, forecastCompareInitialWindow: 30, forecastCompareLevel: 0.95,
       forecastCompareModels: ['meanf', 'rwf', 'naive', 'snaive', 'ses', 'holt', 'hw', 'thetaf', 'stlf', 'tslm'],
       forecastCompareDrift: false, forecastCompareSesInitial: 'optimal', forecastCompareSesAlpha: '',
       forecastCompareHoltInitial: 'optimal', forecastCompareHoltDamped: false, forecastCompareHoltExponential: false,
@@ -216,31 +216,31 @@ export const analysisPresets = [
     } },
   { id: 'forecast-comparison-arima', section: 'forecast-comparison', labelKey: 'forecastCompareArimaExample', data: { builtin: 'arima' },
     settings: {
-      ...forecastCompareCommon, forecastCompareHorizon: 6, forecastCompareInitialWindow: 36, forecastCompareLevel: 95,
+      ...forecastCompareCommon, forecastCompareHorizon: 6, forecastCompareInitialWindow: 36, forecastCompareLevel: 0.95,
       forecastCompareModels: ['naive', 'arima', 'auto-arima'], ...arimaComparisonSettings,
       forecastCompareXregVariables: [], forecastCompareFutureXreg: '',
     } },
   { id: 'forecast-comparison-arima-xreg', section: 'forecast-comparison', labelKey: 'forecastCompareArimaXregExample', data: { builtin: 'arima-xreg' },
     settings: {
-      ...forecastCompareCommon, forecastCompareHorizon: 6, forecastCompareInitialWindow: 36, forecastCompareLevel: 95,
+      ...forecastCompareCommon, forecastCompareHorizon: 6, forecastCompareInitialWindow: 36, forecastCompareLevel: 0.95,
       forecastCompareModels: ['naive', 'arima', 'auto-arima'], ...arimaComparisonSettings,
       forecastCompareXregVariables: [col('Marketing'), col('Price')], forecastCompareFutureXreg: createArimaXregFutureValues,
     } },
   { id: 'forecast-comparison-ets', section: 'forecast-comparison', labelKey: 'forecastCompareEtsExample', data: { builtin: 'ets' },
     settings: {
-      ...forecastCompareCommon, forecastCompareHorizon: 6, forecastCompareInitialWindow: 30, forecastCompareLevel: 95,
+      ...forecastCompareCommon, forecastCompareHorizon: 6, forecastCompareInitialWindow: 30, forecastCompareLevel: 0.95,
       forecastCompareModels: ['meanf', 'naive', 'ets'],
       etsModel: 'AAA', etsDamped: 'no', etsIc: 'aicc', etsOptCrit: 'lik', etsNmse: 3, ...etsDefaults,
     } },
   { id: 'forecast-comparison-tslm', section: 'forecast-comparison', labelKey: 'forecastCompareTslmExample', data: { builtin: 'tslm' },
     settings: {
-      ...forecastCompareCommon, forecastCompareHorizon: 6, forecastCompareInitialWindow: 30, forecastCompareLevel: 95,
+      ...forecastCompareCommon, forecastCompareHorizon: 6, forecastCompareInitialWindow: 30, forecastCompareLevel: 0.95,
       forecastCompareModels: ['meanf', 'naive', 'tslm'], forecastCompareTslmTrend: true, forecastCompareTslmSeason: true,
     } },
   { id: 'forecast-comparison-croston', section: 'forecast-comparison', labelKey: 'forecastCompareIntermittentExample', data: { builtin: 'croston' },
     settings: {
       forecastCompareValueVariable: col('Demand'), forecastCompareOrderVariable: col('Month'),
-      forecastCompareFrequency: 1, forecastCompareHorizon: 6, forecastCompareInitialWindow: 30, forecastCompareLevel: 95,
+      forecastCompareFrequency: 1, forecastCompareHorizon: 6, forecastCompareInitialWindow: 30, forecastCompareLevel: 0.95,
       forecastCompareModels: ['naive', 'croston', 'croston-sba', 'croston-sbj'], forecastCompareReference: 'naive',
       forecastCompareAlternative: 'two.sided', forecastComparePower: 2, forecastCompareCrostonAlpha: 0.1,
     } },

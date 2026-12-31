@@ -94,8 +94,8 @@ function chooseCut(value) {
       <NumberField id="multivariate-kmeans-nstart" name="multivariateKmeansNstart" label="multivariateKmeansNstart" :min="1" :step="1" />
     </div>
     <NumberField id="multivariate-seed" name="multivariateSeed" label="multivariateSeed" :min="0" :max="2147483647" :step="1" empty="automatic"><p class="option-field-note">{{ t('multivariateSeedHint') }}</p></NumberField>
-    <ColumnField id="multivariate-kmeans-x" name="multivariateKmeansX" label="xAxis" :variables="columnsOf(multivariateVariables)" :exclude="[multivariateKmeansY]" />
-    <ColumnField id="multivariate-kmeans-y" name="multivariateKmeansY" label="yAxis" :variables="columnsOf(multivariateVariables)" :exclude="[multivariateKmeansX]" />
+    <ColumnField id="multivariate-kmeans-x" name="multivariateKmeansX" :label-text="O('label.multivariateKmeansX')" :variables="columnsOf(multivariateVariables)" :exclude="[multivariateKmeansY]" />
+    <ColumnField id="multivariate-kmeans-y" name="multivariateKmeansY" :label-text="O('label.multivariateKmeansY')" :variables="columnsOf(multivariateVariables)" :exclude="[multivariateKmeansX]" />
     <ColumnField id="multivariate-label-variable" name="multivariateLabelVariable" label="multivariateLabelVariable" :variables="dataset.variables" :exclude="multivariateVariables" empty="automatic" with-id />
     <CheckField id="multivariate-silhouette" name="multivariateSilhouette" label="multivariateSilhouette" />
     <MoreOptions>

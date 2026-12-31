@@ -1,9 +1,10 @@
 // The three analyses of groups (docs/UI_SPECIFICATION.ja.md §86): separate groups, the same subjects measured twice or more, and
 // one group. The settings lead to one test (services/group-choices.js). The tests of two groups and those of three or more
 // without an order are the ones of ttests/ and group-comparison/; what is added is in services/group-tests.js.
-import { againstControl, againstMeasurement, completeRows, jonckheere, linearTrend, repeatedAnova, repeatedPairs, repeatedTrend } from '../../services/group-tests.js';
+import { againstControl, againstMeasurement, completeRows, dunnettIntervals, jonckheere, linearTrend, repeatedAnova, repeatedPairs, repeatedTrend, withPairIntervals } from '../../services/group-tests.js';
 import { groupChoices, pairMethod } from '../../services/group-choices.js';
 import { isOrderedWords, orderCodes, orderedLevels } from '../../services/data-definitions.js';
+import { loadRStatsArea } from '../../services/rstats.js';
 import { signedResults } from '../../services/signed-tests.js';
 import { run as groupComparisonRun } from '../group-comparison/run.js';
 import { optionText } from '../../i18n/options/index.js';
@@ -62,7 +63,9 @@ export async function runGroups(context) {
   if (control) {
     const method = by === 'mean' ? 'dunnett' : getOption('controlTest');
     const { engine, ...compared } = againstControl(samples, levels, control, method, api.tests);
-    return { ...base, test, control: { group: control, method, ...compared }, parts: [base.values, engine] };
+    const intervals = method === 'dunnett' && getOption('controlIntervals') ? dunnettIntervals(samples, levels, control, base.confLevel, api.tests, await loadRStatsArea('emmeans')) : null;
+    const pairs = intervals ? compared.pairs.map((pair) => ({ ...pair, confInt: intervals.get(pair.group2) })) : compared.pairs;
+    return { ...base, test, control: { group: control, method, ...compared, pairs, ...(intervals ? { confLevel: base.confLevel } : {}) }, parts: [base.values, engine] };
   }
   const { engine, ...trend } = by === 'mean' ? linearTrend(samples, { confLevel: base.confLevel }, api.tests) : jonckheere(samples, levels, api.tests);
   return { ...base, test, trend: { ...trend, levels }, parts: [engine, base.values] };
@@ -106,6 +109,7 @@ export async function runRepeated(context) {
   if (by === 'mean') {
     const confLevel = Number(getOption('ttestConfidence') ?? 0.95);
     if (!(confLevel > 0 && confLevel < 1)) throw new AnalysisInputError(t('metaConfidenceInvalid'));
+    if (comparisons && getOption('repeatedIntervals')) Object.assign(comparisons, { confLevel, pairs: withPairIntervals(comparisons.pairs, rows, own, { confLevel, ...adjust }, api.tests) });
     const { fit, ...anova } = repeatedAnova(rows, own, api.tests);
     const { engine, ...trend } = ordered ? repeatedTrend(rows, { confLevel }, api.tests) : {};
     return { kind: 'repeated', test, confLevel, values: fit, info, anova, trend: ordered ? trend : null, comparisons, parts: [engine, fit, compared].flat().filter(Boolean) };

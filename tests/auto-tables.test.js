@@ -135,3 +135,14 @@ test('a limit that is infinite does not make the interval one of 100%', async ()
   assert.ok(both.limits.includes(Infinity) && both.limits.some(Number.isFinite), JSON.stringify(both));
   assert.match(both.head, /^95%/);
 });
+
+test('equivalence, sample sizes and a network say in words how their numbers read', async () => {
+  const notes = async (fn, locale = 'en') => analysisTables((await generated(fn)).record, locale);
+  const tost = await notes('tost');
+  assert.match(tost[0].notes.join(' '), /^The 90% confidence interval of the difference (lies within|is not wholly within) ±1\.25/m);
+  assert.doesNotMatch(JSON.stringify(tost), /reject|epsilon/i);
+  const { result } = await generated('tost');
+  assert.equal(/lies within/.test(tost[0].notes.join(' ')), result.values.result === 'rejected');
+  for (const [fn, words] of [['twoSampleMeanEquality', /group 1/], ['twoSampleSurvivalEquality', /group 2/], ['coxEquality', /both groups/]]) assert.match((await notes(fn))[0].notes[0], words, fn);
+  assert.ok((await notes('netmeta')).some((table) => table.notes?.some((note) => /row ÷ column/.test(note))));
+});

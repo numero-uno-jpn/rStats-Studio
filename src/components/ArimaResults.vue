@@ -108,7 +108,7 @@ const forecastRows = computed(() => props.forecast.mean.map((mean, index) => ({
         </div>
         <div>
           <h4>{{ t('etsPacf') }}</h4>
-          <CorrelogramChart :height="height" v-if="diagnostics.pacf.value" :result="diagnostics.pacf.value" partial :title="t('etsPacf')" :locale="locale" filename="residual-pacf" />
+          <CorrelogramChart :height="height" v-if="diagnostics.pacf.value" :result="{ ...diagnostics.pacf.value, clim: diagnostics.acf.value?.clim ?? diagnostics.pacf.value.clim }" partial :title="t('etsPacf')" :locale="locale" filename="residual-pacf" />
           <p v-else class="arima-hint">{{ diagnostics.pacf.error || '—' }}</p>
         </div>
       </div>

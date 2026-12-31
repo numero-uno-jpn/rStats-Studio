@@ -100,7 +100,7 @@ export async function run({ api, executionDataset, executionLocale, executionSec
     const summary = ordinalApi.polrSummary(fit);
     // Wald: those from the likelihood take seconds.
     let confint = null;
-    try { confint = ordinalApi.polrConfint(fit, { method: 'wald', level: ordinalLevel }); } catch { /* the coefficients alone */ }
+    try { confint = ordinalApi.polrConfint(fit, { method: getOption('ordinalCiMethod') ?? 'wald', level: ordinalLevel }); } catch { /* the coefficients alone */ }
     const plotVariableId = getOption('ordinalPlotVariable') || predictors[0].id;
     const plotVariable = predictors.find((variable) => variable.id === plotVariableId);
     if (!plotVariable || !mentions(formula, keyFor(plotVariable.id))) throw new Error(t('ordinalPlotVariableRequired'));
@@ -120,11 +120,11 @@ export async function run({ api, executionDataset, executionLocale, executionSec
       ratio: logistic ? 'oddsRatio' : null, link: logistic ? null : polrOptions.method, line: 'against',
     }) : null;
     result = {
-      kind:'ordinal-regression', ...(effects ? { effects } : {}), fit, values:summary, summary, ...(confint ? { confint } : {}), formula, plotData:probabilityPlot,
+      kind:'ordinal-regression', ...(effects ? { effects } : {}), fit, values:summary, summary, ...(confint ? { confint, ciBy: getOption('ordinalCiMethod') === 'profile' ? 'LRT' : 'Wald' } : {}), formula, plotData:probabilityPlot,
       displayFormula:formula, plotVariableName:plotVariable.label || plotVariable.name, nObs:fit.nobs,
       options:{
         regressionModelType:'ordinal', ordinalResponseVariable:response.id, ordinalPredictorVariables:predictors.map((variable)=>variable.id),
-        ordinalMethod:polrOptions.method, ordinalConfidence:ordinalLevel, ordinalNaAction:polrOptions.naAction, ordinalWeights:weightId, ordinalOffset:offsetId,
+        ordinalMethod:polrOptions.method, ordinalConfidence:ordinalLevel, ordinalCiMethod:getOption('ordinalCiMethod') ?? 'wald', ordinalNaAction:polrOptions.naAction, ordinalWeights:weightId, ordinalOffset:offsetId,
         ordinalStart:startText, ordinalMaxit:maxit, ordinalReltol:reltol, ordinalContrasts:getOption('ordinalContrasts'),
         ordinalLevels:getOption('ordinalLevels'), ordinalFormula:customFormula, ordinalPlotVariable:plotVariable.id,
         ordinalPlotType:getOption('ordinalPlotType'), ordinalPlotN:plotN, ordinalPlotFrom:getOption('ordinalPlotFrom'), ordinalPlotTo:getOption('ordinalPlotTo'), ordinalPlotAt:getOption('ordinalPlotAt'),
@@ -235,10 +235,9 @@ export async function run({ api, executionDataset, executionLocale, executionSec
       if (byId && selectedIds.includes(byId)) throw new Error(t('regressionEmmByInvalid'));
       const byVariable = byId ? executionDataset.variables.find((variable) => variable.id === byId) : null;
       if (byId && (!byVariable || !(['nominal','ordinal'].includes(byVariable.role) || ['factor','text'].includes(byVariable.type)))) throw new Error(t('regressionEmmByInvalid'));
-      const emmLevel = Number(getOption('regressionEmmLevel'));
       // Shown with the comparisons only.
       const emmAlpha = getOption('regressionEmmComparisons') ? Number(getOption('regressionEmmAlpha')) : 0.05;
-      if (!(emmLevel > 0 && emmLevel < 1) || !(emmAlpha > 0 && emmAlpha < 1)) throw new Error(t('regressionEmmOptionsInvalid'));
+      if (!(emmAlpha > 0 && emmAlpha < 1)) throw new Error(t('regressionEmmOptionsInvalid'));
       let advancedEmmOptions;
       try { advancedEmmOptions = JSON.parse(String(getOption('regressionEmmAdvancedOptionsJson') || '{}')); } catch { throw new Error(t('regressionEmmOptionsInvalid')); }
       if (!advancedEmmOptions || typeof advancedEmmOptions !== 'object' || Array.isArray(advancedEmmOptions)) throw new Error(t('regressionEmmOptionsInvalid'));
@@ -260,9 +259,9 @@ export async function run({ api, executionDataset, executionLocale, executionSec
       const chosenAt = at.length || Object.keys(ordered).length ? { at:{ ...ordered, ...advancedEmmOptions.at, ...Object.fromEntries(at) } } : {};
       const emmOptions = { ...advancedEmmOptions, ...chosenAt, weights:getOption('regressionEmmWeights'), ...(byVariable ? { by:keyFor(byVariable.id) } : {}) };
       const grid = emmeansApi.emmeans(values, specs, emmOptions);
-      const summary = emmeansApi.emmSummary(grid, { level:emmLevel, type:getOption('regressionEmmType'), infer:[true,false], adjust:intervalAdjust });
+      const summary = emmeansApi.emmSummary(grid, { level:confidenceLevel, type:getOption('regressionEmmType'), infer:[true,false], adjust:intervalAdjust });
       const emmPlotData = plotApi.emmPlotData(grid, {
-        level:emmLevel, type:getOption('regressionEmmType'), adjust:intervalAdjust,
+        level:confidenceLevel, type:getOption('regressionEmmType'), adjust:intervalAdjust,
         comparisons:Boolean(getOption('regressionEmmComparisons')),
         comparisonAdjust:getOption('regressionEmmComparisonAdjust'), alpha:emmAlpha,
       });
@@ -270,11 +269,11 @@ export async function run({ api, executionDataset, executionLocale, executionSec
       const interactionOptions = { ...emmOptions };
       delete interactionOptions.adjust;
       const interactionData = plotApi.emmipData(values, interactionFormula, {
-        ...interactionOptions, CIs:true, level:emmLevel, type:getOption('regressionEmmType'),
+        ...interactionOptions, CIs:true, level:confidenceLevel, type:getOption('regressionEmmType'),
       });
       emm = { grid, summary, plotData:emmPlotData, interactionData,
         variableNames:selectedVariables.map((variable) => variable.label || variable.name),
-        options:{ variables:selectedIds, byVariable:byId, weights:getOption('regressionEmmWeights'), level:emmLevel,
+        options:{ variables:selectedIds, byVariable:byId, weights:getOption('regressionEmmWeights'), level:confidenceLevel,
           type:getOption('regressionEmmType'), adjust:intervalAdjust,
           comparisons:Boolean(getOption('regressionEmmComparisons')),
           comparisonAdjust:getOption('regressionEmmComparisonAdjust'), alpha:emmAlpha, advancedOptionsJson:getOption('regressionEmmAdvancedOptionsJson') } };

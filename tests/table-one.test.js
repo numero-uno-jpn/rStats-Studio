@@ -526,6 +526,11 @@ test('continuous columns: the correlation follows the summary of the row, or the
   assert.deepEqual(said([byMean, byMedian]).notes, ['tableOneNoteCorrelations']);
   assert.deepEqual(said([byMean, byMedian], { correlation: 'spearman' }).notes, ['tableOneNoteCorrelation Spearman']);
   assert.deepEqual(said([byMean], {}, []).notes, []);
+  // The rows of a categorical variable have means and SDs in the same columns.
+  const byLevel = target('v3', { type: 'categorical' });
+  assert.deepEqual(said([byMean, byLevel]).notes, ['tableOneNoteCorrelationLevels Pearson']);
+  assert.deepEqual(said([byMean, byMedian, byLevel]).notes, ['tableOneNoteCorrelationsLevels']);
+  assert.deepEqual(said([byLevel]).notes, []);
   assert.match(tableOneClipboard(said([byMean]), 'csv'), /tableOneNoteCorrelation Pearson$/);
 });
 

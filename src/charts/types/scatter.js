@@ -3,7 +3,7 @@ import { limitsOf } from '../../services/limits.js';
 import { loadRStats, loadRStatsArea, loadRStatsPlot } from '../../services/rstats.js';
 import { chartKindText } from '../../i18n/chart-kinds.js';
 import { namesOf, shownNumber } from '../chart-names.js';
-import { regionOf, regionRings } from '../spread.js';
+import { ellipseShare, regionOf, regionRings } from '../spread.js';
 import { nameLabels } from '../svg-mark.js';
 import { rawGroups, shaped } from '../chart-values.js';
 
@@ -51,7 +51,7 @@ export async function data({ data, xVariable, yVariable, groupVariable, sizeVari
     const { core } = await loadRStats();
     layers.regions = fitGroups.flatMap((group) => {
       const subset = subsetOf(group);
-      return regionRings(regionOf(core, [xField, yField].map((name) => subset.map((row) => Number(row[name]))), Number(settings.ellipseLevel)))
+      return regionRings(regionOf(core, [xField, yField].map((name) => subset.map((row) => Number(row[name]))), ellipseShare(settings)))
         .flat().map(([x, y]) => ({ x, y, ...(byGroup ? { group } : {}) }));
     });
     xScaleValues.push(...layers.regions.map(({ x }) => x));

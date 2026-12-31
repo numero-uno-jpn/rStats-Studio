@@ -36,6 +36,13 @@ const repeats = (table, earlier) => table.columns[0].key === 'name' && [table, e
 /** Results whose lists belong to the same rows, which the engine writes one below the other. */
 const LISTS = new Set(['predictRma', 'escalc']);
 
+// Which group the number of a sample size is for (Chow, Shao and Wang 2003, as in the documentation of the engine).
+const SIZE_OF = {
+  ...Object.fromEntries(['twoSampleMeanEquality', 'twoSampleMeanEquivalence', 'twoSampleMeanNis', 'twoSampleProportionEquality', 'twoSampleProportionEquivalence', 'twoSampleProportionNis'].map((fn) => [fn, 'size.group1'])),
+  ...Object.fromEntries(['twoSampleSurvivalEquality', 'twoSampleSurvivalEquivalence', 'twoSampleSurvivalNis'].map((fn) => [fn, 'size.group2'])),
+  ...Object.fromEntries(['coxEquality', 'coxEquivalence', 'coxNis'].map((fn) => [fn, 'size.total'])),
+};
+
 /** The blocks of several results of one fit as one: without what was said before, and with the plain values together. */
 function joined(lists) {
   const seen = new Set();
@@ -53,7 +60,7 @@ function joined(lists) {
   return [...fields, ...others];
 }
 
-function tablesIn(locale, { parts, lines, title, fn, inputs, columns, valuesOf, api }) {
+function tablesIn(locale, { parts, lines, title, fn, inputs, level, ciBy, columns, valuesOf, api }) {
   const [T, t, engine] = [resultTableText(locale), createTranslator(locale), (api.localeFactories[locale] ?? api.localeFactories.en)()];
   const words = engineLabel(locale);
   // A label without words comes back as it is.
@@ -66,7 +73,7 @@ function tablesIn(locale, { parts, lines, title, fn, inputs, columns, valuesOf, 
   const rename = (name) => (/^(\(Intercept\)|intrcpt)$/.test(name) ? T('intercept') : words(name) ?? name);
   const formula = parts.map(({ value }) => value?.formula ?? value?.model?.formula).find((item) => typeof item === 'string');
   const response = formula ? withNames(formula.split('~')[0].trim(), columns) : '';
-  const ctx = { T, t, text, locale, format: createResultFormatter(locale), title: own, fn, inputs, rename, columns, valuesOf, pnorm: api.core.pnorm };
+  const ctx = { T, t, text, locale, format: createResultFormatter(locale), title: own, fn, inputs, level, ciBy, rename, columns, valuesOf, pnorm: api.core.pnorm };
   const values = parts.map(({ value }) => value);
   const lists = parts.map(({ value, options }) => ({ value, blocks: api.formatApi.toBlocks(value, { ...options, locale: engine }).map((block) => (block.type === 'fields' ? { ...block, rows: block.rows.filter((row) => !isInternal(row)) } : block)).filter((block) => (block.type !== 'fields' || block.rows.length || block.title) && !(block.title && INTERNAL_PARTS.has(block.title.label))) }));
   const model = modelTables(values, { ...ctx, title: response && !/[(]/.test(response) ? response : own });
@@ -82,6 +89,7 @@ function tablesIn(locale, { parts, lines, title, fn, inputs, columns, valuesOf, 
     for (const { value, blocks } of lists) {
       if (!isObject(value)) {
         const plain = Array.isArray(value) && value.some(isObject) ? null : plainTable(value, ctx);
+        if (plain && SIZE_OF[fn] && Number.isFinite(value)) plain.notes.push(T(SIZE_OF[fn]));
         if (plain) tables.push(plain); else take(blockTables(blocks, value, ctx));
         continue;
       }
@@ -97,6 +105,12 @@ function tablesIn(locale, { parts, lines, title, fn, inputs, columns, valuesOf, 
     }
   }
   if (!tables.length) return [];
+  // The effects of a network: a square of treatments by treatments, which does not say which way it reads.
+  if (fn === 'netmeta') {
+    const { trts = [] } = values.find((value) => Array.isArray(value?.trts)) ?? {};
+    const squares = tables.filter(({ columns }) => trts.length && trts.every((name) => columns.some(({ label }) => label === name)));
+    if (squares[0]) (squares[0].notes ??= []).push(T('netmeta.direction'));
+  }
   // Two tables of the same name are told apart by a number.
   const named = new Map();
   for (const table of tables) {

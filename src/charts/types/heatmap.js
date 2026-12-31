@@ -1,5 +1,6 @@
 // Heat map of a value per pair of categories: counts, or the mean of a column (rStats.js); the figures of a result give
 // their own values (standardized residuals, agreement, correlations), with `diverging` for values around zero.
+import { namesWidth } from '../chart-names.js';
 import { loadRStats } from '../../services/rstats.js';
 import { asColumn, groupLevels } from '../chart-values.js';
 import { orderedColor, readable } from '../theme-colors.js';
@@ -63,7 +64,7 @@ export function draw({ Plot, context, data, layers, o }) {
       ...(roomy ? [Plot.text(drawn, { x: 'x', y: 'group', text: (d) => d.text ?? shown(d.value), className: 'figure-value', fill: (d) => readable(colour(d.value)), fontSize: o.fontSize + 1 })] : []),
     ],
     xAxis: { domain: order, type: 'band', grid: false, padding: 0.02 },
-    extra: { grid: false, marginLeft: Math.round(Math.min(200, Math.max(58, 24 + Math.max(0, ...groups.map((name) => String(name).length)) * 0.62 * o.fontSize))), color: { type: 'identity', legend: false } },
+    extra: { grid: false, marginLeft: Math.round(Math.max(58, 34 + namesWidth(groups.map(String), o.fontSize, 166))), color: { type: 'identity', legend: false } },
     yAxis: { domain: groups, type: 'band', nice: false, grid: false, padding: 0.02 },
   };
 }

@@ -139,8 +139,6 @@ export async function run({ api, executionDataset, executionLocale, executionOpt
       } else {
         profileLabels = [t('coxMeanCovariates')];
       }
-      const curveConfInt = Number(getOption('coxSurvivalConfInt'));
-      if (!(curveConfInt > 0 && curveConfInt < 1)) throw new Error(t('coxSurvivalConfIntInvalid'));
       const curveConfType = getOption('coxSurvivalConfType');
       const timesText = String(getOption('coxSurvivalTimes') || '').trim();
       let requestedTimes;
@@ -150,7 +148,7 @@ export async function run({ api, executionDataset, executionLocale, executionOpt
         if (!requestedTimes.length || requestedTimes.some((value) => !Number.isFinite(value) || value < 0)) throw new Error(t('coxSurvivalTimesInvalid'));
       }
       const curve = api.tests.survfitCoxph(fit, {
-        confInt: curveConfInt,
+        confInt: confLevel,
         confType: curveConfType,
         ...(newdata ? { newdata } : {}),
         ...(requestedTimes ? { times: requestedTimes } : {}),
@@ -177,7 +175,7 @@ export async function run({ api, executionDataset, executionLocale, executionOpt
         median: curve.median,
         warnings: curve.warnings,
       };
-      adjustedSurvival = { values: curve, profileLabels, confLevel: curveConfInt, fit: curveFit, plotData: plotApi.survPlotData(curveFit) };
+      adjustedSurvival = { values: curve, profileLabels, confLevel, fit: curveFit, plotData: plotApi.survPlotData(curveFit) };
     } catch (error) {
       adjustedSurvivalError = t('coxAdjustedSurvivalFailed') + ': ' + (error.message || String(error));
     }

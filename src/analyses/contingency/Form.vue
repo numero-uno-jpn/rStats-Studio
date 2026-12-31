@@ -2,11 +2,12 @@
 import { computed, inject } from 'vue';
 import ChoiceField from '../../components/fields/ChoiceField.vue';
 import ColumnField from '../../components/fields/ColumnField.vue';
+import MoreOptions from '../../components/fields/MoreOptions.vue';
 import NumberField from '../../components/fields/NumberField.vue';
 import { optionText } from '../../i18n/options/index.js';
 import { contingencyTestName } from '../../i18n/contingency-tests.js';
 import { directText } from '../../i18n/direct-entry.js';
-import { CONTINGENCY_TESTS, contingencyProblem, contingencySettings, crossTable, isPairedTest } from '../../services/contingency.js';
+import { CONTINGENCY_TESTS, EFFECT_METHODS, contingencyProblem, contingencySettings, crossTable, isPairedTest } from '../../services/contingency.js';
 import { orderedLevels } from '../../services/data-definitions.js';
 import { usedRows } from '../../services/used-rows.js';
 import { takesStrata } from './strata.js';
@@ -59,4 +60,9 @@ const settings = computed(() => (table.value && !isOne.value ? contingencySettin
   <ChoiceField v-if="settings.alternative" id="contingency-alternative" name="contingencyAlternative" label="ttestAlternative" set="alternative" :values="['two.sided', 'less', 'greater']" />
   <NumberField v-if="settings.confLevel" id="contingency-confidence" name="contingencyConfidence" label="confidenceLevel" help="confidence" :min="0.001" :max="0.999" level />
   <NumberField v-if="settings.prevalence" id="contingency-prevalence" name="contingencyPrevalence" :label-text="O('label.contingencyPrevalence')" :min="0" :max="1" empty="automatic" />
+  <MoreOptions v-if="settings.risks">
+    <ChoiceField v-if="settings.odds" id="contingency-odds-method" name="contingencyOddsMethod" :label-text="O('label.contingencyOddsMethod')" help="effectMethod" :values="EFFECT_METHODS.odds" />
+    <ChoiceField id="contingency-ratio-method" name="contingencyRatioMethod" :label-text="O('label.contingencyRatioMethod')" help="effectMethod" :values="EFFECT_METHODS.ratio" />
+    <ChoiceField id="contingency-difference-method" name="contingencyDifferenceMethod" :label-text="O('label.contingencyDifferenceMethod')" help="effectMethod" :values="EFFECT_METHODS.difference" />
+  </MoreOptions>
 </template>

@@ -3,6 +3,7 @@
 // boxplotData, predictionBandData) or the raw worksheet rows into Plot options. Colours come from
 // PlotChart; this file does not compute any statistics itself. The settings (charts/chart-options.js, in
 // `data.options`) choose colours, sizes, axes and labels.
+import { namesWidth } from './chart-names.js';
 import { axisDomain, defaultChartOptions } from './chart-options.js';
 import { paletteColors } from './palettes.js';
 import { isWithin, rangedPlot } from './axis-range.js';
@@ -108,8 +109,10 @@ export function chartBuilderSpec(FullPlot, context, data) {
   // The category names now sit on the left: room for the longest (within limits); a bar chart's categories of groups
   // side by side are the fy axis, put on the left too.
   const names = (layers.order ?? layers.categories ?? layers.groups ?? []).map((name) => String(name ?? ''));
-  const longest = Math.max(0, ...names.map((name) => name.length));
   const turned = swapAxes(spec);
   if (turned.fy) turned.fy = { ...turned.fy, axis: 'left' };
-  return { ...turned, marks: [...turned.marks, ...references], marginLeft: Math.round(Math.min(220, Math.max(58, 20 + longest * 0.6 * o.fontSize))) };
+  const marginLeft = Math.round(Math.max(58, 34 + namesWidth(names, o.fontSize, 186)));
+  // The name of the axis outside the names of the groups.
+  if (turned.y) turned.y = { ...turned.y, labelOffset: marginLeft - 14 };
+  return { ...turned, marks: [...turned.marks, ...references], marginLeft };
 }

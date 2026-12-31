@@ -66,3 +66,6 @@ export function longestLine(core, columns) {
   const at = (score) => means.map((mean, i) => mean + score * rotation[i][0]);
   return [at(scores.reduce((a, b) => Math.min(a, b))), at(scores.reduce((a, b) => Math.max(a, b)))];
 }
+
+/** The share of the points the region of a chart is to hold: one of the list, or one's own. */
+export const ellipseShare = ({ ellipseLevel, ellipseOwnLevel }) => Number(ellipseLevel === 'own' ? ellipseOwnLevel : ellipseLevel);

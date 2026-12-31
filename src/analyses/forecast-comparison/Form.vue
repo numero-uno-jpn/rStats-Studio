@@ -19,7 +19,6 @@ const {
   arimaIncludeConstant, arimaLambda, arimaMaxSeasonalD, arimaMaxSeasonalP, arimaMaxSeasonalQ, arimaSeasonal, arimaSeasonalD, arimaSeasonalP, arimaSeasonalQ, dataset, etsModel, forecastCompareFrequency, forecastCompareFutureXreg, forecastCompareHoltExponential, forecastCompareHorizon, forecastCompareHwSeasonal, forecastCompareInitialWindow, forecastCompareModels, forecastCompareOrderVariable, forecastCompareReference, forecastCompareSesInitial, forecastCompareTslmSeason, forecastCompareTslmTrend, forecastCompareValueVariable, forecastCompareXregVariables, locale, t,
 } = inject('analysisContext');
 const O = computed(() => optionText(locale.value));
-const LEVELS = [80, 90, 95, 99].map((value) => ({ value, name: `${value}%` }));
 const GROUPS = [
   ['simple', ['naive', 'snaive', 'meanf', 'rwf']],
   ['smoothing', ['ses', 'holt', 'hw', 'ets', 'thetaf']],
@@ -80,7 +79,7 @@ const xregReady = computed(() => {
     <p v-if="!forecastCompareModels.includes(forecastCompareReference)" class="field-warning" role="status">{{ O('forecast.problem.reference') }}</p>
   </ChoiceField>
   <ChoiceField id="fc-alternative" name="forecastCompareAlternative" label="forecastCompareAlternative" :values="['two.sided', 'less', 'greater']" />
-  <ChoiceField id="fc-level" name="forecastCompareLevel" label="arimaForecastLevel" help="forecastLevel" :values="LEVELS" />
+  <NumberField id="fc-level" name="forecastCompareLevel" label="arimaForecastLevel" help="forecastLevel" :min="0.001" :max="0.999" level />
 
   <MoreOptions v-if="uses('rwf')" :title="settingsOf('rwf')">
     <CheckField id="fc-rwf-drift" :label-text="O('label.forecastCompareDrift')" name="forecastCompareDrift" />

@@ -70,23 +70,26 @@ export function contingencyProblem(test, { rows, columns, counts, n }) {
  */
 export const approximationDoubtful = ({ test, expected, small }) => (test === 'n-1-chisq' ? Boolean(expected?.flat().some((value) => value < 1)) : Boolean(small) && test.includes('chisq'));
 
+/** How the interval of the odds ratio, the risk ratio and the risk difference can be calculated; the usual one is the first. */
+export const EFFECT_METHODS = { odds: ['wald', 'score', 'midp', 'fisher'], ratio: ['katz.log', 'koopman'], difference: ['score', 'mn', 'mee', 'ac', 'wald'] };
+
 /**
  * Ratios and difference of a 2 × 2 table (the outcome in the rows, the groups in the columns): the first outcome in the
- * first group against the second. The intervals: Wald (odds ratio), Katz (risk ratio), Newcombe (difference).
+ * first group against the second. `methods`: how the interval of each is calculated (EFFECT_METHODS).
  */
-function effectsOf({ rows, columns, counts }, rs, confLevel) {
+function effectsOf({ rows, columns, counts }, rs, confLevel, methods) {
   if (rows.length !== 2 || columns.length !== 2) return null;
   const groups = columns.map((_, j) => counts.map((row) => row[j]));
   const [[x1, y1], [x2, y2]] = groups;
   const t = rs.tests;
   // An empty cell leaves some intervals undefined; null then, as null inside one stands for an open end once saved.
   const kept = ({ estimate, confInt }) => ({ estimate, confInt: confInt.some(Number.isNaN) ? null : confInt });
-  const odds = t.oddsRatio(groups, { method: 'wald', confLevel });
+  const odds = t.oddsRatio(groups, { method: methods.odds, confLevel });
   return {
-    confLevel: odds.confLevel,
+    confLevel: odds.confLevel, methods,
     oddsRatio: kept(odds),
-    riskRatio: kept(t.binomRatioCI(x1, x1 + y1, x2, x2 + y2, { confLevel })),
-    riskDifference: kept(t.binomDiffCI(x1, x1 + y1, x2, x2 + y2, { method: 'score', confLevel })),
+    riskRatio: kept(t.binomRatioCI(x1, x1 + y1, x2, x2 + y2, { method: methods.ratio, confLevel })),
+    riskDifference: kept(t.binomDiffCI(x1, x1 + y1, x2, x2 + y2, { method: methods.difference, confLevel })),
   };
 }
 
@@ -107,6 +110,9 @@ export function contingencySettings(test, { rows, columns }) {
     // The intervals of the ratios and the difference beside every test of independence.
     confLevel: test === 'accuracy' || (twoByTwo && !isPairedTest(test)),
     prevalence: test === 'accuracy',
+    // Fisher's test has its own odds ratio with its own interval.
+    odds: twoByTwo && !isPairedTest(test) && !['accuracy', 'fisher', 'fisher-midp'].includes(test),
+    risks: twoByTwo && !isPairedTest(test) && test !== 'accuracy',
   };
 }
 
@@ -137,6 +143,7 @@ export function runContingency(table, test, rs, given = {}) {
   const alternative = applies.alternative ? given.alternative ?? 'two.sided' : 'two.sided';
   const confLevel = applies.confLevel ? given.confLevel ?? 0.95 : 0.95;
   const prevalence = applies.prevalence && Number.isFinite(given.prevalence) ? { prevalence: given.prevalence } : {};
+  const methods = Object.fromEntries(Object.entries(EFFECT_METHODS).map(([name, [usual]]) => [name, given.methods?.[name] ?? usual]));
   const exact = rows.length === 2 && columns.length === 2 ? { alternative, confLevel } : {};
   // Two answers of the same people are not independent: no expected counts of independence there.
   const expected = isPairedTest(test) || test === 'accuracy' ? null : expectedCounts(rs, counts);
@@ -163,5 +170,5 @@ export function runContingency(table, test, rs, given = {}) {
     ...Object.fromEntries(Object.entries(KAPPA_WEIGHTS).map(([name, weight]) => [name, () => kappaOf(table, weight, rs)])),
   }[used];
   if (!calculate) throw new RangeError(`Unknown test: ${used}`);
-  return { test: used, values: calculate(), expected, small: expectedTooSmall(expected), effects: expected ? effectsOf(table, rs, confLevel) : null, cramerV: expected ? cramerV(counts, rs) : null };
+  return { test: used, values: calculate(), expected, small: expectedTooSmall(expected), effects: expected ? effectsOf(table, rs, confLevel, methods) : null, cramerV: expected ? cramerV(counts, rs) : null };
 }

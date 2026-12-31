@@ -1,3 +1,4 @@
+import { percentLevel } from '../../services/forecast-level.js';
 import { loadRStatsPlot, loadRStatsTimeSeries } from '../../services/rstats.js';
 import { orderedByTime } from '../../services/time-order.js';
 
@@ -47,7 +48,9 @@ export async function run({ executionDataset, getOption, locale, t }) {
       ...(getOption('arimaLambda') === 'auto' ? { lambda: 'auto', biasadj: getOption('arimaBiasAdj') } : {}) };
     fit = timeSeriesApi.forecastArima(values, options);
   }
-  const forecast = timeSeriesApi.forecastFromArima(fit, { h: Number(getOption('arimaHorizon')), level: [Number(getOption('arimaLevel'))] });
+  const level = percentLevel(getOption('arimaLevel'));
+  if (Number.isNaN(level)) throw new Error(t('etsInvalidForecastOptions'));
+  const forecast = timeSeriesApi.forecastFromArima(fit, { h: Number(getOption('arimaHorizon')), level: [level] });
   const diagnosticResult = (calculate) => {
     try { return { value:calculate(), error:'' }; }
     catch (error) { return { value:null, error:error.message || String(error) }; }
@@ -56,7 +59,7 @@ export async function run({ executionDataset, getOption, locale, t }) {
   const diagnostics = {
     ljungBox:diagnosticResult(() => timeSeriesApi.checkresiduals(fit.residuals, { frequency, df:fit.arma[0]+fit.arma[1]+fit.arma[2]+fit.arma[3] })),
     accuracy:diagnosticResult(() => timeSeriesApi.accuracy({ y:fit.series, fitted:fit.fitted }, { frequency })),
-    acf:diagnosticResult(() => timeSeriesApi.acf(fit.residuals, { lagMax:residualLagMax, naAction:'pass', ci:0.95 })),
+    acf:diagnosticResult(() => timeSeriesApi.acf(fit.residuals, { lagMax:residualLagMax, naAction:'pass', ci:level / 100 })),
     pacf:diagnosticResult(() => timeSeriesApi.pacf(fit.residuals, { lagMax:residualLagMax, naAction:'pass' })),
   };
   const plotApi = await loadRStatsPlot();

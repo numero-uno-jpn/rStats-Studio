@@ -30,6 +30,9 @@ function trendTable(trend, test, name, names, { T, t, format }) {
   };
 }
 
+/** The column of the simultaneous intervals, when they were asked for. */
+const intervalColumn = ({ confLevel }, { T, locale }) => (confLevel ? [{ key: 'interval', label: T('ci', { level: percent(confLevel, locale) }), type: 'interval' }] : []);
+
 const beside = (T, table) => ({ ...table, title: T('forReference', { title: table.title }) });
 const secondTest = (tables, first, T) => { const [summary, test, ...rest] = tables; return [summary, first, beside(T, test), ...rest]; };
 
@@ -47,12 +50,12 @@ export function groupsTables(record, tools) {
   const mean = method === 'dunnett';
   return withCount([...tables, {
     id: 'control', title: T('againstControl', { name: outcome, group }),
-    columns: [{ key: 'pair', label: T('pair'), type: 'text' }, ...(mean ? [{ key: 'difference', label: T('meanDifference'), type: 'estimate' }] : []), { key: 'statistic', label: mean ? 't' : 'z', type: 'statistic' }, pColumn(t)],
-    rows: pairs.map(({ group1, group2, statistic, pValue }) => {
+    columns: [{ key: 'pair', label: T('pair'), type: 'text' }, ...(mean ? [{ key: 'difference', label: T('meanDifference'), type: 'estimate' }] : []), ...intervalColumn(result.control, { T, locale: tableLocale }), { key: 'statistic', label: mean ? 't' : 'z', type: 'statistic' }, pColumn(t)],
+    rows: pairs.map(({ group1, group2, statistic, pValue, confInt }) => {
       const difference = mean ? meanOf.get(group2) - meanOf.get(group1) : undefined;
-      return { pair: `${group2} − ${group1}`, difference, statistic, p: pValue, unit: Math.abs(difference / statistic) || undefined };
+      return { pair: `${group2} − ${group1}`, difference, interval: confInt, statistic, p: pValue, unit: Math.abs(difference / statistic) || undefined };
     }),
-    notes: [joinRemarks(tableLocale, [T('control.' + method), adjusted(T, pAdjustMethod)]), ...warnings.map(String)],
+    notes: [joinRemarks(tableLocale, [T('control.' + method), adjusted(T, pAdjustMethod)]), result.control.confLevel ? T('pairIntervals.simultaneous') : '', ...warnings.map(String)],
   }], T);
 }
 
@@ -106,9 +109,10 @@ export function repeatedTables(record, tools) {
   const statistic = { conover: 't', nemenyi: 'q' }[comparisons?.method];
   const pairs = comparisons && {
     id: 'pairs', title: comparisons.reference ? T('againstControl', { name, group: comparisons.reference }) : T('pairs', { name }),
-    columns: [{ key: 'pair', label: T('pair'), type: 'text' }, ...(byT ? [{ key: 'difference', label: T('meanDifference'), type: 'estimate' }] : []), ...(statistic ? [{ key: 'statistic', label: statistic, type: 'statistic' }] : []), p],
-    rows: comparisons.pairs.map(({ group1, group2, ...pair }) => ({ pair: byT ? `${group2} − ${group1}` : `${group1} / ${group2}`, difference: byT ? meanOf.get(group2) - meanOf.get(group1) : undefined, statistic: pair.statistic, p: pair.pValue, unit: smallestUnit(info.summary.map(({ sd }) => sd)) })),
-    notes: [joinRemarks(tableLocale, [T('repeatedPairs.' + comparisons.method), adjusted(T, comparisons.pAdjustMethod)]), ...comparisons.warnings.map(String)],
+    columns: [{ key: 'pair', label: T('pair'), type: 'text' }, ...(byT ? [{ key: 'difference', label: T('meanDifference'), type: 'estimate' }] : []), ...intervalColumn(comparisons, { T, locale: tableLocale }), ...(statistic ? [{ key: 'statistic', label: statistic, type: 'statistic' }] : []), p],
+    rows: comparisons.pairs.map(({ group1, group2, ...pair }) => ({ pair: byT ? `${group2} − ${group1}` : `${group1} / ${group2}`, difference: byT ? meanOf.get(group2) - meanOf.get(group1) : undefined, interval: pair.confInt, statistic: pair.statistic, p: pair.pValue, unit: smallestUnit(info.summary.map(({ sd }) => sd)) })),
+    notes: [joinRemarks(tableLocale, [T('repeatedPairs.' + comparisons.method), adjusted(T, comparisons.pAdjustMethod)]),
+      comparisons.confLevel ? T(comparisons.pAdjustMethod === 'none' ? 'pairIntervals.each' : 'pairIntervals.bonferroni') : '', ...comparisons.warnings.map(String)],
   };
   if (trend) return [summary, trendTable(trend, test, name, info.names, { T, t, format: { ...tools.format, locale: tableLocale } }), beside(T, main)];
   return withCount([summary, main, ...(pairs ? [pairs] : [])], T);

@@ -87,7 +87,6 @@ export function useAnalysisOptions(dataset) {
   const coxZphGlobal = ref(true);
   const coxSurvivalProfiles = ref([]);
   const coxSurvivalConfType = ref('log');
-  const coxSurvivalConfInt = ref(0.95);
   const coxSurvivalTimes = ref('');
   const coxSubgroupExposureVariable = ref('');
   const coxSubgroupVariables = ref([]);
@@ -226,7 +225,7 @@ export function useAnalysisOptions(dataset) {
   const forecastCompareAvailableMethods = [...forecastCompareDefaultMethods,'ets','arima','auto-arima','croston','croston-sba','croston-sbj'];
   const forecastCompareModels = ref([...forecastCompareDefaultMethods]);
   const forecastCompareValueVariable = ref(''), forecastCompareOrderVariable = ref('');
-  const forecastCompareFrequency = ref(12), forecastCompareHorizon = ref(3), forecastCompareInitialWindow = ref(30), forecastCompareLevel = ref(95);
+  const forecastCompareFrequency = ref(12), forecastCompareHorizon = ref(3), forecastCompareInitialWindow = ref(30), forecastCompareLevel = ref(0.95);
   const forecastCompareReference = ref('naive'), forecastCompareAlternative = ref('two.sided'), forecastComparePower = ref(2);
   const forecastCompareCrostonAlpha = ref(0.1);
   const forecastCompareXregVariables = ref([]), forecastCompareFutureXreg = ref('');
@@ -256,7 +255,7 @@ export function useAnalysisOptions(dataset) {
   const etsModel = ref('ZZN');
   const etsModelChoices = ['A','M','Z'].flatMap((error) => ['A','M','N','Z'].flatMap((trend) => ['A','M','N','Z'].map((season) => error + trend + season)));
   const etsDamped = ref('auto');
-  const etsFrequency = ref(12), etsHorizon = ref(12), etsLevel = ref(95);
+  const etsFrequency = ref(12), etsHorizon = ref(12), etsLevel = ref(0.95);
   const etsIc = ref('aicc'), etsLambda = ref('');
   const etsAlpha = ref(''), etsBeta = ref(''), etsGamma = ref(''), etsPhi = ref('');
   const etsAdditiveOnly = ref(false), etsAllowMultiplicativeTrend = ref(false), etsRestrict = ref(true);
@@ -266,7 +265,7 @@ export function useAnalysisOptions(dataset) {
   const arimaOrderVariable = ref('');
   const arimaP = ref(1), arimaD = ref(1), arimaQ = ref(0);
   const arimaSeasonalP = ref(0), arimaSeasonalD = ref(1), arimaSeasonalQ = ref(1);
-  const arimaFrequency = ref(12), arimaHorizon = ref(12), arimaLevel = ref(95);
+  const arimaFrequency = ref(12), arimaHorizon = ref(12), arimaLevel = ref(0.95);
   const arimaMethod = ref('CSS-ML'), arimaIncludeMean = ref(true), arimaIncludeDrift = ref(false);
   const arimaLambda = ref('none'), arimaBiasAdj = ref(false);
   const arimaMode = ref('manual');
@@ -327,6 +326,8 @@ export function useAnalysisOptions(dataset) {
   const frequencyTestLevel = ref(''), frequencyTestProportion = ref(0.5), frequencyTestAlternative = ref('two.sided'), frequencyTestConfidence = ref(0.95), frequencyCiMethod = ref('wilson');
   const contingencyRowVariable = ref(''), contingencyColumnVariable = ref(''), contingencyTest = ref('auto'), contingencyPositive = ref(''), contingencyDisease = ref('');
   const contingencyAlternative = ref('two.sided'), contingencyConfidence = ref(0.95), contingencyPrevalence = ref(''), contingencyStrataVariable = ref('');
+  const contingencyOddsMethod = ref('wald'), contingencyRatioMethod = ref('katz.log'), contingencyDifferenceMethod = ref('score');
+  const descriptivesConfidence = ref(0.95);
   // Two columns of the data ('data') or a table typed by hand ('direct', services/count-table.js).
   const contingencySource = ref('data'), directTable = ref(emptyTable());
   const multivariateMethod = ref('pca');
@@ -370,6 +371,8 @@ export function useAnalysisOptions(dataset) {
   const repeatedMeanPostHoc = ref('t');
   const repeatedRankPostHoc = ref('signed-rank');
   const repeatedAdjust = ref('holm');
+  // Simultaneous intervals of the comparisons: those of Dunnett's test take seconds with many groups.
+  const controlIntervals = ref(false), repeatedIntervals = ref(false);
   const anovaVarEqual = ref(false);
   const anovaPostHoc = ref('games-howell');
   const correlationMethod = ref('pearson');
@@ -383,7 +386,6 @@ export function useAnalysisOptions(dataset) {
   const regressionEmmVariables = ref([]);
   const regressionEmmByVariable = ref('');
   const regressionEmmWeights = ref('equal');
-  const regressionEmmLevel = ref(0.95);
   const regressionEmmType = ref('link');
   const regressionEmmAdjust = ref('none');
   const regressionEmmComparisons = ref(false);
@@ -403,7 +405,7 @@ export function useAnalysisOptions(dataset) {
   const ordinalStart = ref('');
   const ordinalMaxit = ref(2000);
   const ordinalReltol = ref(1e-15);
-  const ordinalConfidence = ref(0.95);
+  const ordinalConfidence = ref(0.95), ordinalCiMethod = ref('wald');
   const ordinalContrasts = ref('{}');
   const ordinalLevels = ref('{}');
   const ordinalFormula = ref('');
@@ -458,7 +460,6 @@ export function useAnalysisOptions(dataset) {
     regressionEmmVariables,
     regressionEmmByVariable,
     regressionEmmWeights,
-    regressionEmmLevel,
     regressionEmmType,
     regressionEmmAdjust,
     regressionEmmComparisons,
@@ -477,7 +478,7 @@ export function useAnalysisOptions(dataset) {
     ordinalStart,
     ordinalMaxit,
     ordinalReltol,
-    ordinalConfidence,
+    ordinalConfidence, ordinalCiMethod,
     ordinalContrasts,
     ordinalLevels,
     ordinalFormula,
@@ -556,7 +557,6 @@ export function useAnalysisOptions(dataset) {
     coxZphGlobal,
     coxSurvivalProfiles,
     coxSurvivalConfType,
-    coxSurvivalConfInt,
     coxSurvivalTimes,
     coxSubgroupExposureVariable,
     coxSubgroupVariables,
@@ -852,7 +852,8 @@ export function useAnalysisOptions(dataset) {
     networkSmallValues,
     networkExponentiate,
     frequencyVariable, frequencyGoodness, frequencyShares, frequencyTestLevel, frequencyTestProportion, frequencyTestAlternative, frequencyTestConfidence, frequencyCiMethod,
-    contingencyRowVariable, contingencyColumnVariable, contingencyTest, contingencyPositive, contingencyDisease, contingencyAlternative, contingencyConfidence, contingencyPrevalence, contingencyStrataVariable, contingencySource, directTable,
+    contingencyRowVariable, contingencyColumnVariable, contingencyTest, contingencyPositive, contingencyDisease, contingencyAlternative, contingencyConfidence, contingencyPrevalence, contingencyStrataVariable, contingencyOddsMethod, contingencyRatioMethod, contingencyDifferenceMethod, contingencySource, directTable,
+    descriptivesConfidence,
     multivariateMethod, multivariateVariables, multivariateCenter, multivariateScale, multivariateRank, multivariateTol,
     multivariatePC1, multivariatePC2, multivariatePlotScale, multivariatePcBiplot, multivariateDistance, multivariateMinkowskiP, multivariateLinkage,
     multivariateClusters, multivariateHeight, multivariateMembers, multivariateLabelVariable, multivariateHang, multivariateDiag, multivariateUpper, multivariateSilhouette,
@@ -877,7 +878,7 @@ export function useAnalysisOptions(dataset) {
     repeatedControl,
     repeatedMeanPostHoc,
     repeatedRankPostHoc,
-    repeatedAdjust,
+    repeatedAdjust, controlIntervals, repeatedIntervals,
     anovaVarEqual,
     anovaPostHoc,
     correlationMethod,

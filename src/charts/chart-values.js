@@ -1,14 +1,15 @@
 // What the chart types (charts/types/) share: the order of a column's groups, and the shape of points.
+import { orderedLevels } from '../services/data-definitions.js';
 import { categoryLevels } from '../services/frequencies.js';
 
 /**
- * Values (as text, without repeats) in the column's own order: an ordered column's levels, else natural order. Values the
+ * Values (as text, without repeats) in the column's own order: an ordered column's levels, else as in the tables
+ * (services/data-definitions.js), so that a figure and its table have their groups in one order. Values the
  * list of levels does not have (typed after it was made) come after it: no row is left out of a chart because of the list.
  */
 export function levelOrder(variable, values) {
-  const natural = [...values].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
   const listed = categoryLevels(variable, values)?.filter((level) => values.includes(level)) ?? [];
-  return [...listed, ...natural.filter((level) => !listed.includes(level))];
+  return [...listed, ...orderedLevels({ type: variable?.type }, values).filter((level) => !listed.includes(level))];
 }
 
 /** The groups' values (as text) in the column's own order (levelOrder); only those in the rows. */

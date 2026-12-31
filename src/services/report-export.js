@@ -5,7 +5,7 @@ import { resultTableText } from '../i18n/result-tables.js';
 import { reportStateText } from '../i18n/report-state.js';
 import { safeSvg } from './safe-svg.js';
 
-const reportLabels = {
+export const reportLabels = {
   en: { report:'Research report',analysis:'Analysis',noResult:'No saved result is available for this block.',contents:'Contents',dataset:'Dataset',name:'Name',revision:'Revision',rows:'Rows',variables:'Variables',introduction:'Introduction',result:'Result',comment:'Commentary',options:'Analysis settings',provenance:'Reproducibility information',datasetRevision:'Dataset revision',engine:'Engine',runAt:'Run timestamp',created:'Created',locale:'Locale',printHint:'To create a PDF, open the browser print dialog and choose “Save as PDF”.',plotNote:'Plot data is preserved in the report snapshot and remains available in the project Notebook; one or more plot shapes could not be rendered in this HTML export.',figuresSkipped:'Figures left out because they are too large for the report: {n}. They remain in the Notebook.' },
   ja: { report:'研究レポート',analysis:'解析',noResult:'このブロックに保存済みの結果はありません。',contents:'目次',dataset:'データセット',name:'名称',revision:'リビジョン',rows:'行数',variables:'変数数',introduction:'序文',result:'解析結果',comment:'コメント・考察',options:'解析設定',provenance:'再現性情報',datasetRevision:'データセットrevision',engine:'計算エンジン',runAt:'実行日時',created:'作成日時',locale:'言語',printHint:'PDFを作成するには、ブラウザーの印刷画面で「PDFに保存」を選択してください。',plotNote:'図表データはレポートスナップショットとプロジェクトNotebookに保存されています。HTMLで描画できない図表形式が含まれています。',figuresSkipped:'レポートには大きすぎるため入れなかった図: {n} 個。図は Notebook に残っています。' },
   zh: { report:'研究报告',analysis:'分析',noResult:'此区块没有可用的已保存结果。',contents:'目录',dataset:'数据集',name:'名称',revision:'版本',rows:'行数',variables:'变量数',introduction:'引言',result:'分析结果',comment:'说明与评论',options:'分析设置',provenance:'可复现性信息',datasetRevision:'数据集版本',engine:'计算引擎',runAt:'运行时间',created:'创建时间',locale:'语言',printHint:'要创建PDF，请打开浏览器打印对话框并选择“另存为PDF”。',plotNote:'图表数据保存在报告快照和项目Notebook中；此HTML导出包含无法绘制的图表格式。',figuresSkipped:'因过大而未放入报告的图: {n} 个。这些图仍保留在 Notebook 中。' },
@@ -26,6 +26,12 @@ const figuresFailed = {
   fr: 'Figures omises car elles n’ont pas pu être tracées : {n}.',
   'pt-BR': 'Figuras omitidas porque não puderam ser desenhadas: {n}.',
 };
+
+/** A time as the clock of the reader shows it. */
+function timeText(value, locale) {
+  const time = value ? new Date(value) : null;
+  return time && !Number.isNaN(time.getTime()) ? time.toLocaleString(locale, { dateStyle: 'medium', timeStyle: 'short' }) : '—';
+}
 
 function escapeHtml(value) {
   return String(value ?? '').replace(/[&<>"']/g, (character) => ({
@@ -160,7 +166,7 @@ function renderSection({ section, number, level }, locale, labels) {
     ? sub(escapeHtml(labels.provenance)) + '<dl>'
       + '<dt>' + escapeHtml(labels.datasetRevision) + '</dt><dd>' + escapeHtml(section.sourceDatasetRevision ?? '—') + '</dd>'
       + '<dt>' + escapeHtml(labels.engine) + '</dt><dd>' + escapeHtml(snapshot.engineName || 'rStats.js') + ' ' + escapeHtml(snapshot.engineVersion || '—') + '</dd>'
-      + '<dt>' + escapeHtml(labels.runAt) + '</dt><dd>' + escapeHtml(snapshot.runAt || snapshot.updatedAt || snapshot.createdAt || '—') + '</dd>'
+      + '<dt>' + escapeHtml(labels.runAt) + '</dt><dd>' + escapeHtml(timeText(snapshot.runAt || snapshot.updatedAt || snapshot.createdAt, locale)) + '</dd>'
       + '</dl>'
     : '';
   const open = `<section class="report-section${level > 1 ? ' report-part' : ''}" id="${escapeHtml(reportSectionId(section))}">`;
@@ -212,7 +218,7 @@ export function serializeReportHtml(report, locale = 'en') {
     + 'body{font:15px/1.6 system-ui,sans-serif;color:#182635;max-width:900px;margin:40px auto;padding:0 28px}h1{font-size:30px;line-height:1.2;margin:0 0 8px}h2{font-size:21px;margin:28px 0 10px;border-bottom:1px solid #d8e0e8;padding-bottom:6px}h3{font-size:14px;margin:18px 0 6px}p{white-space:pre-wrap}.subtitle{font-size:18px;color:#526477}.author,.source,.plot-note{font-size:12px;color:#64748b}.state-note{margin:0 0 14px;padding:8px 12px;border-left:4px solid #b45309;background:#fff7e6;color:#6b3d05}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f5f7fa;border:1px solid #dce3ea;border-radius:6px;padding:12px;font:12px/1.55 ui-monospace,monospace}dl{display:grid;grid-template-columns:160px 1fr;gap:4px 12px;font-size:12px}dt{font-weight:700;color:#526477}dd{margin:0;overflow-wrap:anywhere}.report-section{break-inside:avoid-page;margin:30px 0}.report-section+.report-section:not(.report-part){break-before:page}.toc{break-after:page}.toc ol{list-style:none;padding-left:0}.toc .part{padding-left:1.6em}.result{max-height:none}.comment{border-left:3px solid #8ba8c3;padding-left:12px}.print-hint{font-size:11px;color:#64748b;margin-top:40px}@media print{body{max-width:none;margin:0;padding:0 12mm}a{color:inherit;text-decoration:none}.report-section{break-inside:avoid-page}.report-section+.report-section:not(.report-part){break-before:page}}'
     + '.paper{margin:14px 0 22px;overflow-x:auto;break-inside:avoid-page}.paper table{border-collapse:collapse;border-block:2px solid;font-variant-numeric:tabular-nums}.paper caption{padding:0 0 6px;text-align:left;font-weight:650;white-space:nowrap}.paper th,.paper td{padding:6px 12px;text-align:right;vertical-align:bottom}.paper td,.paper tbody th{white-space:nowrap}.paper .text{text-align:left}.paper thead th{border-bottom:1px solid}.paper tbody th{font-weight:400}.paper .pad{visibility:hidden}.paper-note{margin:6px 0 0;font-size:13px}h4,h5{margin:18px 0 6px;font-size:14px}.report-part>h3:first-child{font-size:18px;border-bottom:1px solid #d8e0e8;padding-bottom:4px}'
     + '</style></head><body><header><h1>' + escapeHtml(report.title || labels.report) + '</h1>' + subtitle + author
-    + '<p class="source">' + escapeHtml(labels.created) + ': ' + escapeHtml(report.createdAt || '—') + ' · ' + escapeHtml(labels.locale) + ': ' + escapeHtml(locale) + '</p></header>'
+    + '<p class="source">' + escapeHtml(labels.created) + ': ' + escapeHtml(timeText(report.createdAt, locale)) + ' · ' + escapeHtml(labels.locale) + ': ' + escapeHtml(locale) + '</p></header>'
     + dataset + introduction + toc + contents
     + '<p class="print-hint">' + escapeHtml(labels.printHint) + '</p></body></html>';
 }
@@ -227,7 +233,7 @@ export function reportPlainText(report, locale = 'en') {
     if (state) parts.push(state);
     parts.push(getResultText(snapshot, locale));
     if (comment) parts.push(`${labels.comment}\n${comment}`);
-    parts.push(`${labels.engine}: ${snapshot.engineName || 'rStats.js'} ${snapshot.engineVersion || '—'}\n${labels.runAt}: ${snapshot.runAt || snapshot.updatedAt || snapshot.createdAt || '—'}`);
+    parts.push(`${labels.engine}: ${snapshot.engineName || 'rStats.js'} ${snapshot.engineVersion || '—'}\n${labels.runAt}: ${timeText(snapshot.runAt || snapshot.updatedAt || snapshot.createdAt, locale)}`);
   }
   return parts.join('\n\n') + '\n';
 }

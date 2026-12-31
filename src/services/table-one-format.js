@@ -138,7 +138,9 @@ export function createTableOneFormatter({ locale = 'en', label, options }) {
   function correlationNote(model) {
     const methods = new Set(model.rows.filter((row) => row.kind === 'continuous').flatMap((row) => Object.values(row.cells ?? {})).filter((cell) => Number.isFinite(cell?.correlation)).map((cell) => cell.method));
     if (!methods.size) return [];
-    return [methods.size > 1 ? label('tableOneNoteCorrelations') : label('tableOneNoteCorrelation', { method: methods.has('spearman') ? 'Spearman' : 'Pearson' })];
+    // In the same columns, the rows of the levels have means and SDs (cellText).
+    const levels = model.rows.some((row) => row.kind === 'level') ? 'Levels' : '';
+    return [methods.size > 1 ? label('tableOneNoteCorrelations' + levels) : label('tableOneNoteCorrelation' + levels, { method: methods.has('spearman') ? 'Spearman' : 'Pearson' })];
   }
   /** How the numbers were calculated, for the screen: the keys of the texts, only of what the table shows. */
   const methodNotes = (model, { showP, showSmd }) => [

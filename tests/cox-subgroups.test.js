@@ -36,7 +36,7 @@ const STRATA_TEST = [0.5414913905, 0.7628104581];
 async function cox(options = {}, change = {}) {
   const dataset = { variables: change.variables ?? variables, rows: change.rows ?? rows };
   const all = {
-    coxFormula: 'Surv(time, status) ~ arm + sex + age', coxEventValue: '1', coxTies: 'efron', coxConfLevel: 0.95, coxRobust: false, coxZphTransform: 'km', coxZphGlobal: true, coxSurvivalConfInt: 0.95, coxSurvivalConfType: 'log',
+    coxFormula: 'Surv(time, status) ~ arm + sex + age', coxEventValue: '1', coxTies: 'efron', coxConfLevel: 0.95, coxRobust: false, coxZphTransform: 'km', coxZphGlobal: true, coxSurvivalConfType: 'log',
     coxSubgroupExposureVariable: 'arm', coxSubgroupVariables: ['sex', 'stage'], ...options,
   };
   const result = await run({ api, rs, executionDataset: dataset, executionLocale: 'en', executionOptions: all, getOption: (key) => all[key], locale: { value: 'en' }, t });

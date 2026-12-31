@@ -35,7 +35,9 @@ function testTable(x, blocks, ctx) {
   let estimates = listOf(x.estimate).map((value, i) => ({ value, label: headOf(text(estimateBlock?.rows[i]?.label ?? { label: 'estimate' }), ctx) }));
   if (/^Kendall's coefficient of concordance/.test(x.method) && isNumber(x.value)) estimates = [{ value: x.value, label: 'W' }];
   if (own?.estimate) estimates = [{ value: x.value, label: own.estimate }];
-  const level = isNumber(x.confLevel) ? (isNumber(x.epsilon) && / TOST$/.test(x.method) ? 2 * x.confLevel - 1 : x.confLevel) : null;
+  // Equivalence of two means: the result says whether "different" was rejected, which reads as its opposite; said in words.
+  const isTost = isNumber(x.epsilon) && / TOST$/.test(x.method);
+  const level = isNumber(x.confLevel) ? (isTost ? 2 * x.confLevel - 1 : x.confLevel) : null;
   const ci = level === null ? T('confidenceInterval') : T('ci', { level: percent(level, locale) });
   const limits = listOf(x.confInt).length === 2 ? listOf(x.confInt) : null;
   const two = estimates.length === 2 && limits;
@@ -64,9 +66,9 @@ function testTable(x, blocks, ctx) {
     put(`df${i}`, label, /df$/.test(name ?? 'df') ? 'df' : 'measure', value);
   });
   put('p', t('p'), 'p', x.pValue);
-  const made = [{ kind: 'test', title: own ? ctx.title : text({ term: x.method.replace(/\s+/g, ' ').trim() }), columns, rows: [row], notes: [inside ? T('differenceIs', { a: estimates[0].label, b: estimates[1].label }) : ''].filter(Boolean) }];
+  const made = [{ kind: 'test', title: own ? ctx.title : text({ term: x.method.replace(/\s+/g, ' ').trim() }), columns, rows: [row], notes: [inside ? T('differenceIs', { a: estimates[0].label, b: estimates[1].label }) : '', isTost ? T(x.result === 'rejected' ? 'tostWithin' : 'tostOutside', { level: percent(level, locale), margin: new Intl.NumberFormat(locale, { maximumSignificantDigits: 6 }).format(x.epsilon) }) : ''].filter(Boolean) }];
   if (wide) made.push({ kind: 'estimates', title: T('estimatesOf'), columns: [{ key: 'name', label: '', type: 'text' }, { key: 'value', label: t('estimate'), type: 'estimate' }], rows: estimates.map(({ value, label }) => ({ name: label, value, unit })), notes: [] });
-  const used = new Set(['method', 'statistic', 'statisticName', 'pValue', 'stdErr', 'stdError', 'parameter', 'parameterName', ...(isNumber(x.parameter) || listOf(x.parameter).length ? [] : ['df', 'dfResidual']), ...(['W', 'κ'].includes(estimates[0]?.label) ? ['value'] : [])]);
+  const used = new Set([...(isTost ? ['result', 'epsilon'] : []), 'method', 'statistic', 'statisticName', 'pValue', 'stdErr', 'stdError', 'parameter', 'parameterName', ...(isNumber(x.parameter) || listOf(x.parameter).length ? [] : ['df', 'dfResidual']), ...(['W', 'κ'].includes(estimates[0]?.label) ? ['value'] : [])]);
   const isStatistic = (block) => block.type === 'line' && Array.isArray(block.text?.join) && block.text.join.some((part) => part?.join?.[0]?.label === 'pValue');
   return {
     tables: made,

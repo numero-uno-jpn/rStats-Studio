@@ -164,7 +164,7 @@ const analysisOptionState = useAnalysisOptions(dataset);
 const {
   analysisVariable, outcomeVariable, groupVariable, predictorVariable, regressionConfidence, regressionFormula,
   regressionWeights, regressionNaAction, regressionContrasts, regressionLevels, regressionEmmEnabled,
-  regressionEmmVariables, regressionEmmByVariable, regressionEmmWeights, regressionEmmLevel, regressionEmmType,
+  regressionEmmVariables, regressionEmmByVariable, regressionEmmWeights, regressionEmmType,
   regressionEmmAdjust, regressionEmmComparisons, regressionEmmComparisonAdjust, regressionEmmAlpha,
   regressionEmmAdvancedOptionsJson, regressionIntercept, regressionModelType, ordinalResponseVariable,
   ordinalPredictorVariables, ordinalMethod, ordinalNaAction, ordinalWeights, ordinalOffset, ordinalStart,
@@ -175,7 +175,7 @@ const {
   survivalStype, survivalRobust, survivalRmean, survivalRmeanLimit, survivalConfType, survivalConfInt,
   survivalScale, survivalStartVariable, survivalIdVariable, survivalWeightsVariable, coxTimeVariable,
   coxStatusVariable, coxPredictorVariables, coxStrataVariable, coxFormula, coxTies, coxConfLevel, coxRobust,
-  coxZphTransform, coxZphGlobal, coxSurvivalProfiles, coxSurvivalConfType, coxSurvivalConfInt,
+  coxZphTransform, coxZphGlobal, coxSurvivalProfiles, coxSurvivalConfType,
   coxSurvivalTimes, coxSubgroupExposureVariable, coxSubgroupVariables, glmResponseVariable, glmEventValue, glmPredictorVariables, glmFamily, glmLink, glmQuasiVariance, glmTheta,
   glmPower, glmFormula, glmWeights, glmOffset, glmNaAction, glmStart, glmEpsilon, glmMaxit, glmFactorContrast,
   glmLevels, glmShowConfint, glmConfidence, glmConfintTest, glmShowAnova, glmAnovaTest, glmDispersion,
@@ -649,7 +649,11 @@ function navigate(id) {
   interruptForegroundRun();
   section.value = id;
   closeMobileNavigation(false);
-  void nextTick(() => focusVisibleHeading(['.options-card .card-title h2', '#main-content h1', '#main-content h2']));
+  void nextTick(() => {
+    const heading = focusVisibleHeading(['.options-card .card-title h2', '#main-content h1', '#main-content h2']);
+    // The panes lie below each other here, the data first: without this nothing seems to happen.
+    if (window.matchMedia('(max-width: 1100px)').matches) heading?.scrollIntoView({ block: 'start' });
+  });
   clearActiveResult();
 }
 const viewHistory = useViewHistory({

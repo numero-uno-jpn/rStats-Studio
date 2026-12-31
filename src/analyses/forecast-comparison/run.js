@@ -1,3 +1,4 @@
+import { percentLevel } from '../../services/forecast-level.js';
 import { createAnalysisSeed, isValidAnalysisSeed } from '../../services/analysis-seed.js';
 import { createTranslator, supportedLocales } from '../../i18n/messages.js';
 import { optionText } from '../../i18n/options/index.js';
@@ -14,11 +15,11 @@ export async function run({ executionDataset, executionOptions, forecastCompareA
   if (rawValues.some((v) => v!==null && v!==undefined && v!=='' && !Number.isFinite(Number(v)))) throw new Error(t('etsNumericSeriesRequired'));
   const values = rawValues.map((v) => v===null || v===undefined || v==='' ? NaN : Number(v));
   const frequency=Number(getOption('forecastCompareFrequency')), horizon=Number(getOption('forecastCompareHorizon'));
-  const initialWindow=Number(getOption('forecastCompareInitialWindow')), level=Number(getOption('forecastCompareLevel'));
+  const initialWindow=Number(getOption('forecastCompareInitialWindow')), level=percentLevel(getOption('forecastCompareLevel'));
   const power=Number(getOption('forecastComparePower')), alternative=getOption('forecastCompareAlternative');
   const selectedMethods=[...new Set(getOption('forecastCompareModels'))];
   if (!Number.isInteger(frequency)||frequency<1||!Number.isInteger(horizon)||horizon<1||!Number.isInteger(initialWindow)||initialWindow<2||
-      initialWindow+horizon>values.length||values.filter(Number.isFinite).length<initialWindow+1||!(level>0&&level<100)||
+      initialWindow+horizon>values.length||values.filter(Number.isFinite).length<initialWindow+1||Number.isNaN(level)||
       !Number.isFinite(power)||power<=0||!['two.sided','less','greater'].includes(alternative)) throw new Error(t('forecastCompareInvalidOptions'));
   if (selectedMethods.length<2||selectedMethods.some((id)=>!forecastCompareAvailableMethods.includes(id))||!selectedMethods.includes(getOption('forecastCompareReference'))) throw new Error(t('forecastCompareNeedsTwoModels'));
   const usesCroston=selectedMethods.some((id)=>id.startsWith('croston'));

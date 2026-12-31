@@ -1,6 +1,7 @@
 import { joinRemarks } from '../../i18n/result-tables.js';
 import { contingencyTestName } from '../../i18n/contingency-tests.js';
-import { approximationDoubtful, isPairedTest } from '../../services/contingency.js';
+import { optionText } from '../../i18n/options/index.js';
+import { EFFECT_METHODS, approximationDoubtful, isPairedTest } from '../../services/contingency.js';
 import { fisherReplicates, simulatesFisher } from '../../services/fisher.js';
 import { ratioUnit } from '../table-shared.js';
 import { oneProportionTable } from './one-proportion.js';
@@ -35,6 +36,14 @@ function strataTables(record, { T, t }) {
       notes: [T('strataTestNote', { by: name }), homogeneity ? T('strataSameNote') : ''],
     },
   ];
+}
+
+/** Which methods the intervals of the ratios and the difference are from; results saved before there was a choice name none. */
+function intervalMethods(methods, ownOdds, locale, T) {
+  const shown = [...(ownOdds ? [] : [['odds', 'oddsRatio', 'contingencyOddsMethod']]), ['ratio', 'riskRatio', 'contingencyRatioMethod'], ['difference', 'riskDifference', 'contingencyDifferenceMethod']];
+  if (!methods || shown.every(([key]) => methods[key] === EFFECT_METHODS[key][0])) return T(ownOdds ? 'effectIntervals.risk' : 'effectIntervals.all');
+  const O = optionText(locale);
+  return T('intervalsBy', { methods: shown.map(([key, measure, setting]) => `${T(measure)} = ${O(`choice.${setting}.${methods[key]}`)}`).join(', ') });
 }
 
 const sum = (values) => values.reduce((total, value) => total + value, 0);
@@ -161,7 +170,7 @@ export function contingencyTables(record, tools) {
       title: T('effectsOf', { name }),
       columns: [{ key: 'name', label: T('measure'), type: 'text' }, { key: 'estimate', label: T('estimate'), type: 'estimate' }, { ...ci, label: T('ci', { level: Number((100 * effects.confLevel).toFixed(4)).toLocaleString(record.tableLocale) }) }],
       rows: effectRows,
-      notes: [T('effectsAre', between), T('ratiosDesign'), T(row.interval ? 'effectIntervals.risk' : 'effectIntervals.all')],
+      notes: [T('effectsAre', between), T('ratiosDesign'), intervalMethods(effects.methods, Boolean(row.interval), record.tableLocale, T)],
     }] : []),
     ...strataTables(record, tools),
     // The expected counts tell whether the chi-squared approximation holds.

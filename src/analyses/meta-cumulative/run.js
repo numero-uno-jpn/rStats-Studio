@@ -22,6 +22,6 @@ export async function run({ api, executionDataset, executionLocale, getOption, l
   const overall = api.tests.metagen(paired.map((item) => item.effect), paired.map((item) => item.se), metaOptions);
   const cumulative = api.tests.metacum(overall, { pooled: getOption('metaCumulativePooled') });
   const orderName = order ? (order.label || order.name) : '';
-  result = { kind: 'meta-cumulative', values: overall, cumulative, studyLabels, pooled: getOption('metaCumulativePooled'), exponentiate: getOption('metaCumulativeExponentiate'), orderName };
+  result = { kind: 'meta-cumulative', values: overall, levelMa: confidence, cumulative, studyLabels, pooled: getOption('metaCumulativePooled'), exponentiate: getOption('metaCumulativeExponentiate'), orderName };
   return result;
 }

@@ -37,7 +37,7 @@ export function defaultTableOneOptions() {
     ordinalAssociation: 'none', // 'spearman' | 'kendall' | 'linear-by-linear'
     useJonckheere: false,
     useLinearTrend: false,
-    marks: 'asterisks', // MARK_PRESETS in table-one-format.js
+    marks: 'letters', // MARK_PRESETS in table-one-format.js; not asterisks, which read as "significant" beside a p value
     digits: 3, // significant digits of the summaries
     pDigits: 3,
     percentDigits: 1,
