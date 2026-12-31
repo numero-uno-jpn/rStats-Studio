@@ -317,6 +317,8 @@ const headingOf = (index) => (index === 0 ? L('tableOneNameColumn') : screenKeys
               <template #default="{ item }"><ColumnRow v-slot="{ describedBy }" :variable="item.variable" :dataset="data" :locale="locale"><input type="checkbox" :checked="item.enabled" :aria-describedby="describedBy" @change="toggleContinuousColumn(item.variable.id)"></ColumnRow></template>
             </SortableList>
             <p class="table-one-hint">{{ L('tableOneContinuousColumnsHint') }}</p>
+            <div class="table-one-with-tip"><label class="table-one-field"><span>{{ L('tableOneCorrelation') }}</span>
+              <select id="table-one-correlation" v-model="settings.options.correlation"><option value="auto">{{ L('tableOneCorrelationAuto') }}</option><option value="pearson">Pearson</option><option value="spearman">Spearman</option></select></label><SettingTip name="table.correlation" :label="L('tableOneCorrelation')" :locale="locale" /></div>
           </fieldset>
         </details>
 

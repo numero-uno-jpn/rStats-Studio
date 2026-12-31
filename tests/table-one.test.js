@@ -482,6 +482,27 @@ test('the form of the table has the continuous columns of the table, and what st
   assert.ok(tableOneSkeleton(dataset, settings({ continuousColumns: ['v2'], targets: [target('v3')] }), (key) => key).columns.every(({ continuousColumn }) => !continuousColumn));
 });
 
+test('continuous columns: the correlation follows the summary of the row, or the choice', async () => {
+  const { tableOneSkeleton } = await import('../src/services/table-one-format.js');
+  // Not along a line, so that the two differ.
+  const curved = { variables: [...variables, { id: 'w1', name: 'weight', type: 'number', role: 'continuous' }], rows: rows.map((row) => ({ ...row, weight: Math.exp(row.age / 5) })) };
+  const x = curved.rows.map((row) => row.age);
+  const y = curved.rows.map((row) => row.weight);
+  const [pearson, spearman] = ['pearson', 'spearman'].map((method) => [tests.corTest(x, y, { method }).estimate].flat()[0]);
+  assert.ok(spearman - pearson > 0.05);
+  const table = (options) => {
+    const about = { ...defaultTableOneSettings(), grouping: { column: null, byContinuous: true }, continuousColumns: ['w1'], targets: [target('v2'), target('v2', { summary: 'median', dispersion: 'iqr' })], ...(options ? { options } : {}) };
+    const cells = buildTableOne(curved, about, rs).rows.filter((row) => row.kind === 'continuous').map((row) => row.cells['cor:w1']);
+    assert.deepEqual(tableOneSkeleton(curved, about, (key) => key).rows.filter((row) => row.kind === 'continuous').map(({ across }) => /Spearman/.test(across) ? 'spearman' : 'pearson'), cells.map(({ method }) => method));
+    return cells.map(({ correlation }) => correlation);
+  };
+  const same = (got, wanted) => got.forEach((value, i) => close(value, wanted[i]));
+  same(table(), [pearson, spearman]);
+  same(table({ digits: 3 }), [pearson, spearman]); // settings kept before there was a choice
+  same(table({ correlation: 'pearson' }), [pearson, pearson]);
+  same(table({ correlation: 'spearman' }), [spearman, spearman]);
+});
+
 test('continuous columns: only where "Group by" asks for them, in the order of the list and not of the choosing', async () => {
   const { continuousItems } = await import('../src/services/table-one.js');
   const { tableOneSkeleton } = await import('../src/services/table-one-format.js');

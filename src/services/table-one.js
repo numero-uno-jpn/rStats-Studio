@@ -33,6 +33,7 @@ export function defaultTableOneOptions() {
     twoGroupNonParametric: 'brunner-munzel', // or 'mann-whitney'
     useBinom: true,
     useCochranArmitage: true,
+    correlation: 'auto', // or 'pearson', 'spearman': with the continuous columns
     ordinalAssociation: 'none', // 'spearman' | 'kendall' | 'linear-by-linear'
     useJonckheere: false,
     useLinearTrend: false,
@@ -53,6 +54,9 @@ export function defaultTableOneSettings() {
     options: defaultTableOneOptions(),
   };
 }
+
+/** The correlation of a continuous row with the continuous columns: the chosen one, or by how the row is summarized. */
+export const correlationMethodOf = (target, options) => (['pearson', 'spearman'].includes(options?.correlation) ? options.correlation : target.summary === 'median' ? 'spearman' : 'pearson');
 
 const isMissing = (value) => value === null || value === undefined || value === '' || (typeof value === 'number' && Number.isNaN(value));
 export const isNumericVariable = (variable) => ['number', 'integer'].includes(variable?.type);
@@ -377,9 +381,9 @@ export function buildTableOne(dataset, settings, rs) {
             .filter((pair) => !pair.some(isMissing)).map((pair) => pair.map(Number)).filter((pair) => pair.every(Number.isFinite));
           let estimate = NaN;
           if (pairs.length >= 3) {
-            try { estimate = rs.tests.corTest(pairs.map((pair) => pair[0]), pairs.map((pair) => pair[1]), { method: target.summary === 'median' ? 'spearman' : 'pearson' }).estimate; } catch { /* left empty */ }
+            try { estimate = rs.tests.corTest(pairs.map((pair) => pair[0]), pairs.map((pair) => pair[1]), { method: correlationMethodOf(target, options) }).estimate; } catch { /* left empty */ }
           }
-          cells[column.key] = { correlation: Array.isArray(estimate) ? estimate[0] : estimate, method: target.summary === 'median' ? 'spearman' : 'pearson', n: pairs.length };
+          cells[column.key] = { correlation: Array.isArray(estimate) ? estimate[0] : estimate, method: correlationMethodOf(target, options), n: pairs.length };
           continue;
         }
         const data = numbers(column.rows, variable.name);

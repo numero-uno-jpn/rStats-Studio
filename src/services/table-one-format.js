@@ -1,6 +1,6 @@
 // The text of Table 1 (services/table-one.js): cells, headers and notes for the screen, and the same matrix for
 // copying (TSV, Markdown, HTML) and CSV. `label(key, params)` gives the translated words (i18n keys tableOne*).
-import { MISSING, OTHER, OVERALL, continuousColumnsOf, defaultTableOneOptions, mergeLevelItems, resolveTest } from './table-one.js';
+import { MISSING, OTHER, OVERALL, continuousColumnsOf, correlationMethodOf, defaultTableOneOptions, mergeLevelItems, resolveTest } from './table-one.js';
 
 export const NAME_COLUMN = '__name__';
 export const P_COLUMN = '__p__';
@@ -231,7 +231,7 @@ export function tableOneSkeleton(dataset, settings, label, testOf = (column, tes
     const name = variable.label || variable.name;
     if (target.type === 'continuous') {
       const test = showP ? resolveTest(target, { groupCount: groupLevels.length, groupOrdered: settings.grouping.ordered, levelCount: 0, options }) : null;
-      rows.push({ kind: 'continuous', column: target.column, label: `${name}, ${format.summaryName(target)}`, pattern: format.summaryName(target), across: target.summary === 'median' ? 'ρ (Spearman)' : 'r (Pearson)', test });
+      rows.push({ kind: 'continuous', column: target.column, label: `${name}, ${format.summaryName(target)}`, pattern: format.summaryName(target), across: correlationMethodOf(target, options) === 'spearman' ? 'ρ (Spearman)' : 'r (Pearson)', test });
       continue;
     }
     const levels = mergeLevelItems(target.levels, variable, valuesOf(variable)).filter((item) => item.enabled).map((item) => item.value);

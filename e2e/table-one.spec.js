@@ -650,10 +650,21 @@ test('continuous columns: the last choice of "Group by" opens their list; the ta
   await page.mouse.up();
   await expect(headings).toHaveText(['', 'Overall', 'Outcome score', 'Age (years)']);
 
+  // The correlation can be chosen.
+  const kind = page.locator('#table-one-correlation');
+  const cell = rowOf(page, 'Follow-up (months), mean (SD)').locator('td').last();
+  await expect(kind).toHaveValue('auto');
+  const automatic = await cell.textContent();
+  await kind.selectOption('spearman');
+  await expect(cell).not.toHaveText(automatic);
+  await kind.selectOption('pearson');
+  await expect(cell).toHaveText(automatic);
+
   // Kept by the browser, and by the wizard.
   await page.locator('.table-one-wizard-open').click();
   await page.keyboard.press('Escape');
   await expect(headings).toHaveText(['', 'Overall', 'Outcome score', 'Age (years)']);
+  await expect(kind).toHaveValue('pearson');
   await page.locator('#table-one-grouping').click();
   await page.locator('#table-one-grouping-listbox').getByRole('option').first().click();
   await expect(headings).toHaveText(['', 'Overall']);
