@@ -28,6 +28,8 @@ const intervalColumn = computed(() => {
   const words = resultTableText(props.locale)('ci', { level: '|' }).split('|');
   return props.table.columns.findIndex(({ type, label }) => type === 'interval' && words.every((word) => String(label).includes(word)));
 });
+// So has the first column of p-values.
+const tips = computed(() => ({ [intervalColumn.value]: 'interval', [props.table.columns.findIndex(({ type }) => type === 'p')]: 'pvalue' }));
 const matrix = computed(() => resultMatrix(props.table, props.locale));
 // A long table is folded on the screen; copies, files and the print have every row.
 const FOLDED_ROWS = 20;
@@ -42,7 +44,7 @@ const element = ref(null);
 const kept = ref({});
 const contentWidth = (index) => {
   const font = element.value ? getComputedStyle(element.value).fontFamily : undefined;
-  return Math.ceil(limitsOf([matrix.value.header[index], ...matrix.value.body.map((row, at) => row[index] + matrix.value.pads[at][index])].map((text) => measureText(text, { bold: true, font })))[1]) + (index === intervalColumn.value ? 52 : 26);
+  return Math.ceil(limitsOf([matrix.value.header[index], ...matrix.value.body.map((row, at) => row[index] + matrix.value.pads[at][index])].map((text) => measureText(text, { bold: true, font })))[1]) + (tips.value[index] ? 52 : 26);
 };
 const widths = computed(() => columnWidths(matrix.value.columnKeys, kept.value, contentWidth));
 function resize(key, width) {
@@ -70,7 +72,7 @@ async function save(kind) {
       <table ref="element" class="paper-table" :class="{ 'has-widths': widths }" :aria-labelledby="`result-table-${table.id}`" :style="widths ? { width: widths.reduce((sum, width) => sum + width, 0) + 'px' } : null">
         <colgroup v-if="widths"><col v-for="(width, index) in widths" :key="matrix.columnKeys[index]" :style="{ width: width + 'px' }"></colgroup>
         <thead><tr>
-          <th v-for="(column, index) in table.columns" :key="column.key" scope="col" :class="{ 'is-text': column.type === 'text' }">{{ matrix.header[index] }}<FigureTip v-if="index === intervalColumn" name="interval" :locale="uiLocale" /><ColumnResizer :label="L('tableOneColumnWidth', { name: matrix.header[index] })" :min="MIN_COLUMN_WIDTH" @resize="resize(column.key, $event)" @fit="resize(column.key, Math.max(MIN_COLUMN_WIDTH, contentWidth(index)))" /></th>
+          <th v-for="(column, index) in table.columns" :key="column.key" scope="col" :class="{ 'is-text': column.type === 'text' }">{{ matrix.header[index] }}<FigureTip v-if="tips[index]" :name="tips[index]" :locale="uiLocale" /><ColumnResizer :label="L('tableOneColumnWidth', { name: matrix.header[index] })" :min="MIN_COLUMN_WIDTH" @resize="resize(column.key, $event)" @fit="resize(column.key, Math.max(MIN_COLUMN_WIDTH, contentWidth(index)))" /></th>
         </tr></thead>
         <tbody>
           <tr v-for="(row, at) in shownRows" :key="at">

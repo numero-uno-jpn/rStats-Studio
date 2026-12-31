@@ -26,11 +26,29 @@ test('paired or separate: beside the heading of both analyses, and the interval 
     await expect(panel(page)).toHaveCount(0);
   }
   await page.locator('.run-button').click();
-  const tip = page.locator('.paper-table thead .figure-tip button').first();
-  await tip.click();
+  const headed = (text) => page.locator('.paper-table thead th').filter({ has: page.locator('.figure-tip'), hasText: text }).first();
+  await headed('95% CI').locator('.figure-tip button').click();
   await expect(panel(page)).toContainText('0 for a difference, 1 for a ratio');
   await page.keyboard.press('Escape');
-  await expect(page.locator('.paper-table thead th').filter({ has: page.locator('.figure-tip') }).first()).toContainText('95% CI');
+  await headed(/^\s*p\b/).locator('.figure-tip button').click();
+  await expect(panel(page).locator('.tip-figure[data-figure="pvalue"] svg')).toHaveCount(1);
+});
+
+test('the figure of a setting stands in its explanation', async ({ page }) => {
+  await page.goto('/');
+  await selectAnalysis(page, 'correlation');
+  const left = new Map([['correlation', 3], ['sides', 3], ['level', 1]]);
+  for (const button of await page.locator('.info-tip-button:visible').all()) {
+    await button.click();
+    await expect(panel(page)).toHaveCount(1);
+    const figure = panel(page).locator('.tip-figure');
+    const name = await figure.count() ? await figure.getAttribute('data-figure') : null;
+    if (left.has(name)) await expect(figure.locator('svg')).toHaveCount(left.get(name));
+    left.delete(name);
+    await page.keyboard.press('Escape');
+    if (!left.size) break;
+  }
+  expect([...left.keys()]).toEqual([]);
 });
 
 test('how to read a box plot: only with a box plot', async ({ page }) => {

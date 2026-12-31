@@ -1117,7 +1117,7 @@
       ],
       "cautions": [
         "A non-significant ordinary t-test does not show equivalence. Likewise, failing to show equivalence does not prove a meaningful difference.",
-        "With the minimal-effect option, a small p-value means that the effect lies outside the bounds, not inside them.",
+        "With the minimal-effect option, a small p-value is evidence that the effect lies outside the bounds, not inside them.",
         "Incomplete pairs are left out. A paired analysis from summary statistics also needs the correlation between the two measurements.",
         "The log-transformed version cannot use zero or negative values.",
         "Bootstrap p-values are approximate because they come from a limited number of resamples, 1999 by default."
@@ -1150,7 +1150,7 @@
       ],
       "cautions": [
         "The p-values use a normal approximation, which can be poor in small samples or with many ties.",
-        "With the minimal-effect option, a small p-value means that the shift lies outside the bounds, not inside them.",
+        "With the minimal-effect option, a small p-value is evidence that the shift lies outside the bounds, not inside them.",
         "Incomplete pairs are left out.",
         "The confidence interval is calculated to a precision of about 0.0001. If your values are that small, change the unit of measurement."
       ],
@@ -1481,7 +1481,7 @@
       ],
       "interpretation": [
         "A small p-value for a factor is evidence that some of its means differ; it does not show which ones.",
-        "A significant interaction means the effect of one factor depends on the level of another factor.",
+        "A small p-value for an interaction is evidence that the effect of one factor depends on the level of another factor.",
         "In unbalanced designs, the type of sums of squares matters. Type I tests terms in the order entered, and Type III tests each term after all others.",
         "Type II tests each term after the others, except the interactions that contain it."
       ],
@@ -2132,8 +2132,8 @@
       ],
       "interpretation": [
         "An interaction between two variables means that they are associated. A model with the A–B and A–C associations but without B–C says that B and C are independent within each level of A.",
-        "The likelihood-ratio statistic G² and Pearson's X² compare the fitted counts with the observed ones. A small p-value means that the model fits poorly.",
-        "When two nested models are compared, a small p-value means that the terms left out of the simpler model are needed.",
+        "The likelihood-ratio statistic G² and Pearson's X² compare the fitted counts with the observed ones. A small p-value is evidence that the model fits poorly.",
+        "When two nested models are compared, a small p-value is evidence that the terms left out of the simpler model improve the fit.",
         "Large residuals show which cells the model does not explain."
       ],
       "cautions": [

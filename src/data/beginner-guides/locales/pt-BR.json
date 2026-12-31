@@ -1117,7 +1117,7 @@
       ],
       "cautions": [
         "Um teste t comum não significativo não demonstra equivalência. Da mesma forma, não demonstrar equivalência não prova uma diferença relevante.",
-        "Com a opção de efeito mínimo, um valor p pequeno significa que o efeito está fora dos limites, e não dentro deles.",
+        "Com a opção de efeito mínimo, um valor p pequeno é evidência de que o efeito está fora dos limites, e não dentro deles.",
         "Os pares incompletos são excluídos. Uma análise pareada a partir de estatísticas resumidas precisa também da correlação entre as duas medidas.",
         "A versão com transformação logarítmica não pode usar zeros nem valores negativos.",
         "Os valores p por bootstrap são aproximados porque vêm de um número limitado de reamostras, 1999 por padrão."
@@ -1150,7 +1150,7 @@
       ],
       "cautions": [
         "Os valores p usam uma aproximação normal, que pode ser ruim em amostras pequenas ou com muitos empates.",
-        "Com a opção de efeito mínimo, um valor p pequeno significa que o deslocamento está fora dos limites, e não dentro deles.",
+        "Com a opção de efeito mínimo, um valor p pequeno é evidência de que o deslocamento está fora dos limites, e não dentro deles.",
         "Os pares incompletos são excluídos.",
         "O intervalo de confiança é calculado com uma precisão de cerca de 0,0001. Se seus valores forem tão pequenos assim, mude a unidade de medida."
       ],
@@ -1481,7 +1481,7 @@
       ],
       "interpretation": [
         "Um valor p pequeno para um fator é evidência de que algumas de suas médias diferem; ele não mostra quais.",
-        "Uma interação significativa significa que o efeito de um fator depende do nível de outro.",
+        "Um valor p pequeno para uma interação é evidência de que o efeito de um fator depende do nível de outro.",
         "Em delineamentos não balanceados, o tipo das somas de quadrados importa. O Tipo I testa os termos na ordem em que foram informados, e o Tipo III testa cada termo depois de todos os outros.",
         "O Tipo II testa cada termo depois dos outros, exceto as interações que o contêm."
       ],
@@ -2132,8 +2132,8 @@
       ],
       "interpretation": [
         "Uma interação entre duas variáveis significa que elas estão associadas. Um modelo com as associações A–B e A–C, mas sem B–C, diz que B e C são independentes dentro de cada nível de A.",
-        "A estatística da razão de verossimilhanças G² e o X² de Pearson comparam as contagens ajustadas com as observadas. Um valor p pequeno significa que o modelo se ajusta mal.",
-        "Na comparação de dois modelos aninhados, um valor p pequeno significa que os termos deixados de fora do modelo mais simples são necessários.",
+        "A estatística da razão de verossimilhanças G² e o X² de Pearson comparam as contagens ajustadas com as observadas. Um valor p pequeno é evidência de que o modelo se ajusta mal.",
+        "Na comparação de dois modelos aninhados, um valor p pequeno é evidência de que os termos deixados de fora do modelo mais simples melhoram o ajuste.",
         "Resíduos grandes mostram quais células o modelo não explica."
       ],
       "cautions": [

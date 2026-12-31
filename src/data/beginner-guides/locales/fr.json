@@ -1117,7 +1117,7 @@
       ],
       "cautions": [
         "Un test t ordinaire non significatif ne montre pas l’équivalence. De même, ne pas montrer l’équivalence ne prouve pas une différence importante.",
-        "Avec l’option d’effet minimal, une petite valeur p signifie que l’effet se situe en dehors des bornes, et non entre elles.",
+        "Avec l’option d’effet minimal, une petite valeur p est un indice que l’effet se situe en dehors des bornes, et non entre elles.",
         "Les paires incomplètes sont écartées. Une analyse appariée à partir de statistiques résumées exige aussi la corrélation entre les deux mesures.",
         "La version avec transformation logarithmique ne peut pas utiliser de valeurs nulles ou négatives.",
         "Les valeurs p bootstrap sont approchées, car elles proviennent d’un nombre limité de rééchantillonnages, 1999 par défaut."
@@ -1150,7 +1150,7 @@
       ],
       "cautions": [
         "Les valeurs p utilisent une approximation normale, qui peut être mauvaise dans de petits échantillons ou avec beaucoup d’ex æquo.",
-        "Avec l’option d’effet minimal, une petite valeur p signifie que le décalage se situe en dehors des bornes, et non entre elles.",
+        "Avec l’option d’effet minimal, une petite valeur p est un indice que le décalage se situe en dehors des bornes, et non entre elles.",
         "Les paires incomplètes sont écartées.",
         "L’intervalle de confiance est calculé avec une précision d’environ 0,0001. Si vos valeurs sont aussi petites, changez l’unité de mesure."
       ],
@@ -1481,7 +1481,7 @@
       ],
       "interpretation": [
         "Une petite valeur p pour un facteur indique que certaines de ses moyennes diffèrent ; elle ne montre pas lesquelles.",
-        "Une interaction significative signifie que l’effet d’un facteur dépend de la modalité d’un autre facteur.",
+        "Une petite valeur p pour une interaction est un indice que l’effet d’un facteur dépend de la modalité d’un autre facteur.",
         "Dans les plans déséquilibrés, le type de sommes des carrés compte. Le type I teste les termes dans l’ordre de saisie, et le type III teste chaque terme après tous les autres.",
         "Le type II teste chaque terme après les autres, sauf les interactions qui le contiennent."
       ],
@@ -2132,8 +2132,8 @@
       ],
       "interpretation": [
         "Une interaction entre deux variables signifie qu’elles sont associées. Un modèle avec les associations A–B et A–C mais sans B–C dit que B et C sont indépendantes au sein de chaque modalité de A.",
-        "La statistique du rapport de vraisemblance G² et le X² de Pearson comparent les effectifs ajustés aux effectifs observés. Une petite valeur p signifie que le modèle s’ajuste mal.",
-        "Lorsqu’on compare deux modèles emboîtés, une petite valeur p signifie que les termes absents du modèle plus simple sont nécessaires.",
+        "La statistique du rapport de vraisemblance G² et le X² de Pearson comparent les effectifs ajustés aux effectifs observés. Une petite valeur p est un indice que le modèle s’ajuste mal.",
+        "Lorsqu’on compare deux modèles emboîtés, une petite valeur p est un indice que les termes absents du modèle plus simple améliorent l’ajustement.",
         "De grands résidus montrent quelles cellules le modèle n’explique pas."
       ],
       "cautions": [

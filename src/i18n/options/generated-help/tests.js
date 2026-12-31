@@ -232,8 +232,8 @@ export default [
   {
     of: on('hypothesis', 'tTOST bootTTOST logTOST wilcoxTOST'), what: ['What the test tries to show.', '何を示そうとする検定かを決めます。'],
     choices: {
-      EQU: ['A small p-value says that the effect is too small to matter.', 'p 値が小さければ、「効果は、意味があるほど大きくない」といえます。'],
-      MET: ['A small p-value says that the effect is larger than the bounds, on one side or the other, and not just different from 0.', 'p 値が小さければ、「効果は 0 でないだけでなく、どちらかの限界を超えて大きい」といえます。'],
+      EQU: ['Whether the effect is too small to matter. The smaller the p-value, the less compatible the data are with an effect at or beyond the bounds.', '効果が、意味があるほど大きくないかを調べます。p 値が小さいほど、「効果が限界以上に大きい」という仮定とデータが合いにくくなります。'],
+      MET: ['Whether the effect is beyond the bounds, on one side or the other, and not just different from 0. The smaller the p-value, the less compatible the data are with an effect within the bounds.', '効果が 0 でないだけでなく、どちらかの限界を超えて大きいかを調べます。p 値が小さいほど、「効果が限界の内側にある」という仮定とデータが合いにくくなります。'],
     },
   },
   { of: on('mu', 'tTOST bootTTOST'), what: ['A value subtracted from the difference first minus second (or from the mean of one sample) before everything else. The ordinary two-sided test asks whether the rest is 0, and the bounds are counted from here too.', '「1 つ目 − 2 つ目」の差 (標本が 1 つなら平均) から、はじめに引く値です。ふつうの両側検定は残りが 0 かどうかを調べます。同等性の限界も、この値を中心に数えます。'], tip: ['0; for one sample, the reference value.', '0。標本が 1 つなら、比べたい基準の値。'] },

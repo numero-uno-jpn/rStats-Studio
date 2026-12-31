@@ -4,6 +4,10 @@
 import { computed, inject } from 'vue';
 import { optionText } from '../../i18n/options/index.js';
 import InfoTip from '../InfoTip.vue';
+import TipFigure from '../TipFigure.vue';
+
+// The settings whose (i) has a small figure, by the key of their help.
+const FIGURES = { confidence: 'level', alternative: 'sides', correlationMethod: 'correlation', survivalTime: 'time', survivalFun: 'curves' };
 
 const props = defineProps({
   id: { type: String, required: true },
@@ -33,6 +37,7 @@ const explained = computed(() => props.choices.filter((choice) => choice.note));
       <span v-else>{{ label }}<span v-if="required" aria-hidden="true"> *</span></span>
       <InfoTip v-if="what || advice || explained.length || $slots.tip" hover :label="O('about', { name: label })">
         <strong class="option-tip-title">{{ label }}</strong>
+        <TipFigure v-if="FIGURES[help]" :name="FIGURES[help]" :locale="locale" :choices="choices" />
         <p v-if="$slots.tip"><slot name="tip" /></p>
         <p v-if="what">{{ what }}</p>
         <dl v-if="explained.length" class="option-tip-choices">

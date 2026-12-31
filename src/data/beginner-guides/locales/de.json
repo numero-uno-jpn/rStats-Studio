@@ -1117,7 +1117,7 @@
       ],
       "cautions": [
         "Ein nicht signifikanter gewöhnlicher t-Test zeigt keine Äquivalenz. Ebenso beweist eine nicht gezeigte Äquivalenz keinen bedeutsamen Unterschied.",
-        "Bei der Option für Minimaleffekte bedeutet ein kleiner p-Wert, dass der Effekt außerhalb der Grenzen liegt, nicht innerhalb.",
+        "Bei der Option für Minimaleffekte spricht ein kleiner p-Wert dafür, dass der Effekt außerhalb der Grenzen liegt, nicht innerhalb.",
         "Unvollständige Paare werden ausgeschlossen. Eine gepaarte Analyse aus zusammengefassten Kennzahlen benötigt außerdem die Korrelation zwischen den beiden Messungen.",
         "Die logarithmierte Variante kann keine Nullen oder negativen Werte verwenden.",
         "Bootstrap-p-Werte sind approximativ, weil sie aus einer begrenzten Anzahl von Ziehungen stammen, standardmäßig 1999."
@@ -1150,7 +1150,7 @@
       ],
       "cautions": [
         "Die p-Werte beruhen auf einer Normalapproximation, die in kleinen Stichproben oder bei vielen Bindungen schlecht sein kann.",
-        "Bei der Option für Minimaleffekte bedeutet ein kleiner p-Wert, dass die Verschiebung außerhalb der Grenzen liegt, nicht innerhalb.",
+        "Bei der Option für Minimaleffekte spricht ein kleiner p-Wert dafür, dass die Verschiebung außerhalb der Grenzen liegt, nicht innerhalb.",
         "Unvollständige Paare werden ausgeschlossen.",
         "Das Konfidenzintervall wird auf etwa 0,0001 genau berechnet. Sind Ihre Werte so klein, ändern Sie die Maßeinheit."
       ],
@@ -1481,7 +1481,7 @@
       ],
       "interpretation": [
         "Ein kleiner p-Wert für einen Faktor spricht dafür, dass sich einige seiner Mittelwerte unterscheiden; er zeigt nicht, welche.",
-        "Eine signifikante Interaktion bedeutet, dass der Effekt eines Faktors von der Stufe eines anderen abhängt.",
+        "Ein kleiner p-Wert einer Interaktion spricht dafür, dass der Effekt eines Faktors von der Stufe eines anderen abhängt.",
         "In nicht balancierten Designs kommt es auf den Typ der Quadratsummen an. Typ I prüft die Terme in der eingegebenen Reihenfolge, Typ III prüft jeden Term nach allen anderen.",
         "Typ II prüft jeden Term nach den anderen, ausgenommen die Interaktionen, die ihn enthalten."
       ],
@@ -2132,8 +2132,8 @@
       ],
       "interpretation": [
         "Eine Interaktion zwischen zwei Variablen bedeutet, dass sie zusammenhängen. Ein Modell mit den Zusammenhängen A–B und A–C, aber ohne B–C besagt, dass B und C innerhalb jeder Stufe von A unabhängig sind.",
-        "Die Likelihood-Ratio-Statistik G² und Pearsons X² vergleichen die angepassten mit den beobachteten Häufigkeiten. Ein kleiner p-Wert bedeutet, dass das Modell schlecht passt.",
-        "Beim Vergleich zweier geschachtelter Modelle bedeutet ein kleiner p-Wert, dass die im einfacheren Modell weggelassenen Terme nötig sind.",
+        "Die Likelihood-Ratio-Statistik G² und Pearsons X² vergleichen die angepassten mit den beobachteten Häufigkeiten. Ein kleiner p-Wert spricht dafür, dass das Modell schlecht passt.",
+        "Beim Vergleich zweier geschachtelter Modelle spricht ein kleiner p-Wert dafür, dass die im einfacheren Modell weggelassenen Terme die Anpassung verbessern.",
         "Große Residuen zeigen, welche Zellen das Modell nicht erklärt."
       ],
       "cautions": [

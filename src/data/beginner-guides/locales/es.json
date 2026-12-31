@@ -1117,7 +1117,7 @@
       ],
       "cautions": [
         "Una prueba t ordinaria no significativa no demuestra equivalencia. Del mismo modo, no demostrar la equivalencia no prueba una diferencia relevante.",
-        "Con la opción de efecto mínimo, un valor p pequeño significa que el efecto está fuera de los límites, no dentro.",
+        "Con la opción de efecto mínimo, un valor p pequeño es evidencia de que el efecto está fuera de los límites, no dentro.",
         "Los pares incompletos se excluyen. Un análisis emparejado a partir de estadísticos resumidos necesita además la correlación entre las dos mediciones.",
         "La versión con transformación logarítmica no puede usar ceros ni valores negativos.",
         "Los valores p de bootstrap son aproximados porque proceden de un número limitado de remuestras, 1999 por defecto."
@@ -1150,7 +1150,7 @@
       ],
       "cautions": [
         "Los valores p usan una aproximación normal, que puede ser mala en muestras pequeñas o con muchos empates.",
-        "Con la opción de efecto mínimo, un valor p pequeño significa que el desplazamiento está fuera de los límites, no dentro.",
+        "Con la opción de efecto mínimo, un valor p pequeño es evidencia de que el desplazamiento está fuera de los límites, no dentro.",
         "Los pares incompletos se excluyen.",
         "El intervalo de confianza se calcula con una precisión de aproximadamente 0.0001. Si sus valores son así de pequeños, cambie la unidad de medida."
       ],
@@ -1481,7 +1481,7 @@
       ],
       "interpretation": [
         "Un valor p pequeño para un factor es evidencia de que algunas de sus medias difieren; no muestra cuáles.",
-        "Una interacción significativa significa que el efecto de un factor depende del nivel de otro factor.",
+        "Un valor p pequeño de una interacción es evidencia de que el efecto de un factor depende del nivel de otro factor.",
         "En los diseños no equilibrados importa el tipo de sumas de cuadrados. El tipo I contrasta los términos en el orden introducido, y el tipo III contrasta cada término después de todos los demás.",
         "El tipo II contrasta cada término después de los demás, excepto las interacciones que lo contienen."
       ],
@@ -2132,8 +2132,8 @@
       ],
       "interpretation": [
         "Una interacción entre dos variables significa que están asociadas. Un modelo con las asociaciones A–B y A–C, pero sin B–C, indica que B y C son independientes dentro de cada nivel de A.",
-        "El estadístico de razón de verosimilitudes G² y el X² de Pearson comparan las frecuencias ajustadas con las observadas. Un valor p pequeño significa que el modelo se ajusta mal.",
-        "Cuando se comparan dos modelos anidados, un valor p pequeño significa que los términos excluidos del modelo más sencillo son necesarios.",
+        "El estadístico de razón de verosimilitudes G² y el X² de Pearson comparan las frecuencias ajustadas con las observadas. Un valor p pequeño es evidencia de que el modelo se ajusta mal.",
+        "Cuando se comparan dos modelos anidados, un valor p pequeño es evidencia de que los términos excluidos del modelo más sencillo mejoran el ajuste.",
         "Los residuos grandes muestran qué celdas no explica el modelo."
       ],
       "cautions": [
