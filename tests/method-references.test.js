@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { LEFT_OUT_LINKS, readerNote, shownFunctions } from '../scripts/method-references.mjs';
+import { LEFT_OUT_LINKS, TAG, readerNote, shownFunctions } from '../scripts/method-references.mjs';
 import { analysisRegistry } from '../src/analyses/registry.js';
 import { methodReferenceMessages } from '../src/i18n/help/method-references.js';
 import { supportedLocales } from '../src/i18n/messages.js';
@@ -19,6 +19,12 @@ test('a note keeps its sentences about the work and loses those about the librar
   assert.equal(readerNote('It introduces a test. It is the source of rStats.js\'s `tTest`. It covers small samples.'), 'It introduces a test. It covers small samples.');
   assert.equal(readerNote('検定を導いた論文。rStats.jsの`tTest`の出典である。小標本を扱う。'), '検定を導いた論文。小標本を扱う。');
   assert.equal(readerNote('검정을 제안한 논문이다. rStats.js의 `tTest`의 출처이다.'), '검정을 제안한 논문이다.');
+});
+
+test('the bibliography is that of the version of rStats.js in use', () => {
+  assert.match(TAG, /^v\d+\.\d+\.\d+$/);
+  assert.equal(json('source.json').tag, TAG, 'run node scripts/method-references.mjs');
+  assert.ok(readFileSync(new URL('../THIRD_PARTY_NOTICES.md', import.meta.url), 'utf8').includes(`| ${TAG} | MIT | https://github.com/numero-uno-jpn/rStats.js/blob/${TAG}/LICENSE |`));
 });
 
 test('a link that is left out is not in the data, the work is', () => {

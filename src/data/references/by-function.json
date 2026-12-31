@@ -277,6 +277,14 @@
   [
    "jones1980_arma",
    "algorithm-or-method-source"
+  ],
+  [
+   "wheeler_ionides2025",
+   "theoretical-background"
+  ],
+  [
+   "oleary_rust2013",
+   "theoretical-background"
   ]
  ],
  "arima0": [
@@ -787,6 +795,14 @@
   [
    "christensen2019_ordinal",
    "software-lineage"
+  ],
+  [
+   "pena_yohai1999",
+   "algorithm-or-method-source"
+  ],
+  [
+   "wood2001",
+   "algorithm-or-method-source"
   ]
  ],
  "clmAnova": [
@@ -894,6 +910,14 @@
   ],
   [
    "pinheiro_bates1995",
+   "algorithm-or-method-source"
+  ],
+  [
+   "hartmann_vanhatalo2019",
+   "algorithm-or-method-source"
+  ],
+  [
+   "pena_yohai1999",
    "algorithm-or-method-source"
   ]
  ],
@@ -1393,6 +1417,10 @@
   [
    "simon_friedman_hastie_tibshirani2011",
    "algorithm-or-method-source"
+  ],
+  [
+   "jin_lorenz_schiffler2009",
+   "algorithm-or-method-source"
   ]
  ],
  "cvLm": [
@@ -1775,6 +1803,10 @@
   [
    "dunnett1955",
    "algorithm-or-method-source"
+  ],
+  [
+   "trefethen_weideman2014",
+   "theoretical-background"
   ]
  ],
  "dweibull": [
@@ -2159,6 +2191,10 @@
   [
    "hyndman2002_ets",
    "algorithm-or-method-source"
+  ],
+  [
+   "delivera_hyndman_snyder2011",
+   "algorithm-or-method-source"
   ]
  ],
  "ewma": [
@@ -2203,6 +2239,14 @@
   [
    "bartlett_mental_factors1937",
    "algorithm-or-method-source"
+  ],
+  [
+   "khamaru_mazumder2019",
+   "theoretical-background"
+  ],
+  [
+   "joreskog1967",
+   "theoretical-background"
   ]
  ],
  "fft": [
@@ -2483,6 +2527,10 @@
   [
    "bates_watts1988_book",
    "theoretical-background"
+  ],
+  [
+   "golub_pereyra1973",
+   "algorithm-or-method-source"
   ]
  ],
  "getRandomSeed": [
@@ -2499,6 +2547,10 @@
   [
    "dunnett1955",
    "algorithm-or-method-source"
+  ],
+  [
+   "trefethen_weideman2014",
+   "theoretical-background"
   ]
  ],
  "glm": [
@@ -2508,6 +2560,14 @@
   ],
   [
    "williams1987",
+   "algorithm-or-method-source"
+  ],
+  [
+   "pena_yohai1999",
+   "algorithm-or-method-source"
+  ],
+  [
+   "wood2001",
    "algorithm-or-method-source"
   ]
  ],
@@ -2781,6 +2841,10 @@
   [
    "simon_friedman_hastie_tibshirani2011",
    "algorithm-or-method-source"
+  ],
+  [
+   "jin_lorenz_schiffler2009",
+   "algorithm-or-method-source"
   ]
  ],
  "glmnetCoef": [
@@ -2953,6 +3017,10 @@
   [
    "gardner1985",
    "theoretical-background"
+  ],
+  [
+   "delivera_hyndman_snyder2011",
+   "algorithm-or-method-source"
   ]
  ],
  "holtWinters": [
@@ -2985,6 +3053,10 @@
   [
    "gardner1985",
    "theoretical-background"
+  ],
+  [
+   "delivera_hyndman_snyder2011",
+   "algorithm-or-method-source"
   ]
  ],
  "icc": [
@@ -4517,6 +4589,18 @@
   [
    "hoerl_kennard1970",
    "theoretical-background"
+  ],
+  [
+   "cox_higham1998",
+   "algorithm-or-method-source"
+  ],
+  [
+   "albert_anderson1984",
+   "algorithm-or-method-source"
+  ],
+  [
+   "lawson_hanson1995",
+   "algorithm-or-method-source"
   ]
  ],
  "multinomAnova": [
@@ -5296,6 +5380,14 @@
   ],
   [
    "agresti2002",
+   "algorithm-or-method-source"
+  ],
+  [
+   "pena_yohai1999",
+   "algorithm-or-method-source"
+  ],
+  [
+   "wood2001",
    "algorithm-or-method-source"
   ]
  ],
@@ -7243,6 +7335,10 @@
   [
    "gardner1985",
    "theoretical-background"
+  ],
+  [
+   "delivera_hyndman_snyder2011",
+   "algorithm-or-method-source"
   ]
  ],
  "setRandomSeed": [
@@ -7357,6 +7453,10 @@
   [
    "eilers_marx1996",
    "theoretical-background"
+  ],
+  [
+   "hutchinson_dehoog1985",
+   "algorithm-or-method-source"
   ]
  ],
  "snaive": [
@@ -7511,6 +7611,10 @@
   [
    "hyndman2002_ets",
    "algorithm-or-method-source"
+  ],
+  [
+   "delivera_hyndman_snyder2011",
+   "algorithm-or-method-source"
   ]
  ],
  "stlm": [
@@ -7531,6 +7635,18 @@
   [
    "durbin_koopman2001_book",
    "theoretical-background"
+  ],
+  [
+   "koopman_shephard1992",
+   "algorithm-or-method-source"
+  ],
+  [
+   "more_sorensen1983_trust_region",
+   "algorithm-or-method-source"
+  ],
+  [
+   "kaminski_bryson_schmidt1971",
+   "algorithm-or-method-source"
   ]
  ],
  "stuartMaxwellTest": [

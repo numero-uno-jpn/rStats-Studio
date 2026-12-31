@@ -1,13 +1,14 @@
 // Writes src/data/references/ from rStats.js's bibliography (docs/references in its repository; it is not in
 // the npm package): the works behind each function that has a generated form or that a dedicated analysis calls.
 //   node scripts/method-references.mjs [<git tag of rStats.js>]
-// Run it to take in a newer bibliography, or after a new binding. Do not edit the written files by hand.
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+// Run it after a new version of rStats.js (the tag is that of the version in use), or after a new binding. Do not edit the written files by hand.
+import { readFileSync } from 'node:fs';
+import { mkdir, writeFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { bindings } from '../src/generated/bindings/index.js';
 import { DEDICATED_FUNCTIONS } from '../src/services/method-references.js';
 
-export const TAG = 'v1.49.1';
+export const TAG = `v${JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).dependencies['@numero-uno-jpn/rstats']}`;
 // Links the app does not show: a whole book on a university page, whose permission is not known (claude-code-work #40).
 export const LEFT_OUT_LINKS = ['https://www.utstat.toronto.edu/~brunner/oldclass/378f16/readings/CohenPower.pdf'];
 const OUT = new URL('../src/data/references/', import.meta.url);

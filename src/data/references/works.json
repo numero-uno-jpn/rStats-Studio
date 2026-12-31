@@ -195,6 +195,21 @@
    }
   ]
  },
+ "albert_anderson1984": {
+  "type": "article",
+  "authors": [
+   "Albert A",
+   "Anderson JA"
+  ],
+  "year": 1984,
+  "title": "On the existence of maximum likelihood estimates in logistic regression models",
+  "journal": "Biometrika",
+  "volume": 71,
+  "issue": 1,
+  "pages": "1-10",
+  "doi": "10.1093/biomet/71.1.1",
+  "links": []
+ },
  "allen1974": {
   "type": "article",
   "authors": [
@@ -1891,6 +1906,30 @@
   "pmid": "4813380",
   "links": []
  },
+ "cox_higham1998": {
+  "type": "book_chapter",
+  "authors": [
+   "Cox AJ",
+   "Higham NJ"
+  ],
+  "year": 1998,
+  "title": "Stability of Householder QR Factorization for Weighted Least Squares Problems",
+  "containerTitle": "Numerical Analysis 1997: Proceedings of the 17th Dundee Biennial Conference",
+  "editors": [
+   "Griffiths DF",
+   "Higham DJ",
+   "Watson GA"
+  ],
+  "publisher": "Addison Wesley Longman",
+  "series": "Pitman Research Notes in Mathematics 380",
+  "pages": "57-73",
+  "links": [
+   {
+    "label": "Author's copy",
+    "url": "https://nhigham.com/wp-content/uploads/2023/08/cohi98.pdf"
+   }
+  ]
+ },
  "cox_snell1989_book": {
   "type": "book",
   "authors": [
@@ -2041,6 +2080,27 @@
    {
     "label": "Publisher",
     "url": "https://link.springer.com/book/9780387953663"
+   }
+  ]
+ },
+ "delivera_hyndman_snyder2011": {
+  "type": "article",
+  "authors": [
+   "De Livera AM",
+   "Hyndman RJ",
+   "Snyder RD"
+  ],
+  "year": 2011,
+  "title": "Forecasting Time Series With Complex Seasonal Patterns Using Exponential Smoothing",
+  "journal": "Journal of the American Statistical Association",
+  "volume": 106,
+  "issue": 496,
+  "pages": "1513-1527",
+  "doi": "10.1198/jasa.2011.tm09771",
+  "links": [
+   {
+    "label": "Working paper (2010)",
+    "url": "https://robjhyndman.com/papers/ComplexSeasonality.pdf"
    }
   ]
  },
@@ -3620,6 +3680,26 @@
    }
   ]
  },
+ "hartmann_vanhatalo2019": {
+  "type": "article",
+  "authors": [
+   "Hartmann M",
+   "Vanhatalo J"
+  ],
+  "year": 2019,
+  "title": "Laplace Approximation and Natural Gradient for Gaussian Process Regression with Heteroscedastic Student-t Model",
+  "journal": "Statistics and Computing",
+  "volume": 29,
+  "issue": 4,
+  "pages": "753-773",
+  "doi": "10.1007/s11222-018-9836-0",
+  "links": [
+   {
+    "label": "arXiv",
+    "url": "https://arxiv.org/abs/1712.07437"
+   }
+  ]
+ },
  "hartung_knapp2001": {
   "type": "article",
   "authors": [
@@ -4124,6 +4204,21 @@
    }
   ]
  },
+ "hutchinson_dehoog1985": {
+  "type": "article",
+  "authors": [
+   "Hutchinson MF",
+   "de Hoog FR"
+  ],
+  "year": 1985,
+  "title": "Smoothing Noisy Data with Spline Functions",
+  "journal": "Numerische Mathematik",
+  "volume": 47,
+  "issue": 1,
+  "pages": "99-106",
+  "doi": "10.1007/BF01389878",
+  "links": []
+ },
  "huynh1976": {
   "type": "article",
   "authors": [
@@ -4450,6 +4545,27 @@
   "doi": "10.1080/00330124.2012.700499",
   "links": []
  },
+ "jin_lorenz_schiffler2009": {
+  "type": "article",
+  "authors": [
+   "Jin B",
+   "Lorenz DA",
+   "Schiffler S"
+  ],
+  "year": 2009,
+  "title": "Elastic-net regularization: error estimates and active set methods",
+  "journal": "Inverse Problems",
+  "volume": 25,
+  "issue": 11,
+  "pages": "115022",
+  "doi": "10.1088/0266-5611/25/11/115022",
+  "links": [
+   {
+    "label": "arXiv",
+    "url": "https://arxiv.org/abs/0905.0796"
+   }
+  ]
+ },
  "jis_z9021_1998": {
   "type": "report",
   "authors": [
@@ -4587,6 +4703,20 @@
   "doi": "10.1080/00401706.1980.10486171",
   "links": []
  },
+ "joreskog1967": {
+  "type": "article",
+  "authors": [
+   "Jöreskog KG"
+  ],
+  "year": 1967,
+  "title": "Some Contributions to Maximum Likelihood Factor Analysis",
+  "journal": "Psychometrika",
+  "volume": 32,
+  "issue": 4,
+  "pages": "443-482",
+  "doi": "10.1007/BF02289658",
+  "links": []
+ },
  "juran1951_book": {
   "type": "book",
   "authors": [
@@ -4676,6 +4806,22 @@
   "edition": 2,
   "doi": "10.1002/9781118032985",
   "isbn": "978-0-471-36357-6",
+  "links": []
+ },
+ "kaminski_bryson_schmidt1971": {
+  "type": "article",
+  "authors": [
+   "Kaminski PG",
+   "Bryson AE",
+   "Schmidt SF"
+  ],
+  "year": 1971,
+  "title": "Discrete square root filtering: A survey of current techniques",
+  "journal": "IEEE Transactions on Automatic Control",
+  "volume": 16,
+  "issue": 6,
+  "pages": "727-736",
+  "doi": "10.1109/TAC.1971.1099816",
   "links": []
  },
  "kaplan1958": {
@@ -4806,6 +4952,26 @@
   "doi": "10.2307/2533558",
   "pmid": "9333350",
   "links": []
+ },
+ "khamaru_mazumder2019": {
+  "type": "article",
+  "authors": [
+   "Khamaru K",
+   "Mazumder R"
+  ],
+  "year": 2019,
+  "title": "Computation of the Maximum Likelihood Estimator in Low-Rank Factor Analysis",
+  "journal": "Mathematical Programming",
+  "volume": 176,
+  "issue": "1-2",
+  "pages": "279-310",
+  "doi": "10.1007/s10107-019-01370-7",
+  "links": [
+   {
+    "label": "arXiv",
+    "url": "https://arxiv.org/abs/1801.05935"
+   }
+  ]
  },
  "kinderman_ramage1976": {
   "type": "article",
@@ -4958,6 +5124,21 @@
   "issue": 2,
   "pages": "513-517",
   "doi": "10.2307/2531405",
+  "links": []
+ },
+ "koopman_shephard1992": {
+  "type": "article",
+  "authors": [
+   "Koopman SJ",
+   "Shephard N"
+  ],
+  "year": 1992,
+  "title": "Exact score for time series models in state space form",
+  "journal": "Biometrika",
+  "volume": 79,
+  "issue": 4,
+  "pages": "823-826",
+  "doi": "10.1093/biomet/79.4.823",
   "links": []
  },
  "kosmidis_firth2010": {
@@ -5184,6 +5365,18 @@
     "url": "https://era.ed.ac.uk/server/api/core/bitstreams/329ff026-355d-4018-92db-efd5cfacd978/content"
    }
   ]
+ },
+ "lawson_hanson1995": {
+  "type": "book",
+  "authors": [
+   "Lawson CL",
+   "Hanson RJ"
+  ],
+  "year": 1995,
+  "title": "Solving Least Squares Problems",
+  "publisher": "Society for Industrial and Applied Mathematics",
+  "doi": "10.1137/1.9781611971217",
+  "links": []
  },
  "lecuyer1999": {
   "type": "article",
@@ -6150,6 +6343,21 @@
    }
   ]
  },
+ "oleary_rust2013": {
+  "type": "article",
+  "authors": [
+   "O'Leary DP",
+   "Rust BW"
+  ],
+  "year": 2013,
+  "title": "Variable Projection for Nonlinear Least Squares Problems",
+  "journal": "Computational Optimization and Applications",
+  "volume": 54,
+  "issue": 3,
+  "pages": "579-593",
+  "doi": "10.1007/s10589-012-9492-9",
+  "links": []
+ },
  "olejnik_algina2003": {
   "type": "article",
   "authors": [
@@ -6410,6 +6618,21 @@
   "issue": 11,
   "pages": "559-572",
   "doi": "10.1080/14786440109462720",
+  "links": []
+ },
+ "pena_yohai1999": {
+  "type": "article",
+  "authors": [
+   "Peña D",
+   "Yohai VJ"
+  ],
+  "year": 1999,
+  "title": "A fast procedure for outlier diagnostics in large regression problems",
+  "journal": "Journal of the American Statistical Association",
+  "volume": 94,
+  "issue": 446,
+  "pages": "434-445",
+  "doi": "10.1080/01621459.1999.10474138",
   "links": []
  },
  "perkins_schisterman2006": {
@@ -8110,6 +8333,21 @@
   "doi": "10.1007/BF02288916",
   "links": []
  },
+ "trefethen_weideman2014": {
+  "type": "article",
+  "authors": [
+   "Trefethen LN",
+   "Weideman JAC"
+  ],
+  "year": 2014,
+  "title": "The Exponentially Convergent Trapezoidal Rule",
+  "journal": "SIAM Review",
+  "volume": 56,
+  "issue": 3,
+  "pages": "385-458",
+  "doi": "10.1137/130932132",
+  "links": []
+ },
  "tsiatis1981": {
   "type": "article",
   "authors": [
@@ -8614,6 +8852,26 @@
    }
   ]
  },
+ "wheeler_ionides2025": {
+  "type": "article",
+  "authors": [
+   "Wheeler J",
+   "Ionides EL"
+  ],
+  "year": 2025,
+  "title": "Revisiting Inference for ARMA Models: Improved Fits and Superior Confidence Intervals",
+  "journal": "PLOS ONE",
+  "volume": 20,
+  "issue": 10,
+  "pages": "e0333993",
+  "doi": "10.1371/journal.pone.0333993",
+  "links": [
+   {
+    "label": "arXiv",
+    "url": "https://arxiv.org/abs/2310.01198"
+   }
+  ]
+ },
  "white1980": {
   "type": "article",
   "authors": [
@@ -8821,6 +9079,20 @@
   "issue": 3,
   "pages": "324-342",
   "doi": "10.1287/mnsc.6.3.324",
+  "links": []
+ },
+ "wood2001": {
+  "type": "article",
+  "authors": [
+   "Wood SN"
+  ],
+  "year": 2001,
+  "title": "Minimizing Model Fitting Objectives That Contain Spurious Local Minima by Bootstrap Restarting",
+  "journal": "Biometrics",
+  "volume": 57,
+  "issue": 1,
+  "pages": "240-244",
+  "doi": "10.1111/j.0006-341X.2001.00240.x",
   "links": []
  },
  "woolf1955": {
