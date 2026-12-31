@@ -67,6 +67,28 @@ const longOf = (rows, names) => ({
   time: rows.flatMap((row) => row.map((_, j) => names[j])),
   value: rows.flat(),
 });
+const isConstant = (error) => /essentially constant/i.test(error.message);
+/** Pairs of measurements by t-tests of their own: a pair whose difference is the same for everyone cannot be tested; the adjustment is for the others. */
+function pairsByTTest(rows, names, places, tests, pAdjustMethod) {
+  const column = (j) => rows.map((row) => row[j]);
+  let constant;
+  const results = places.map(([first, second]) => {
+    try { return tests.tTest(column(second), column(first), { paired: true }); } catch (error) {
+      if (!isConstant(error)) throw error;
+      constant = error;
+      return null;
+    }
+  });
+  if (constant && !results.some(Boolean)) throw constant;
+  const adjusted = tests.pAdjust(results.map((result) => result?.pValue ?? NaN), { method: pAdjustMethod });
+  return {
+    engine: results.filter(Boolean), pAdjustMethod, warnings: [...new Set(results.flatMap((result) => result?.warnings ?? []).map(String))],
+    pairs: places.map(([first, second], i) => ({ group1: names[first], group2: names[second], statistic: results[i]?.statistic ?? null, pValue: results[i] ? adjusted[i] : null })),
+  };
+}
+/** How many of the comparisons were tested: the adjustments are for these. */
+export const testedPairs = (pairs) => pairs.filter(({ pValue }) => pValue !== null).length;
+
 /** The interval of a mean of differences, for one of `count` comparisons (Bonferroni); null when the differences do not vary. */
 function pairedInterval(second, first, confLevel, count, tests) {
   try {
@@ -77,7 +99,7 @@ function pairedInterval(second, first, confLevel, count, tests) {
 /** The pairs of t-tests with their intervals: for all of them together unless the p-values are not adjusted either. */
 export function withPairIntervals(pairs, rows, names, { confLevel, pAdjustMethod }, tests) {
   const column = (name) => rows.map((row) => row[names.indexOf(name)]);
-  const count = pAdjustMethod === 'none' ? 1 : pairs.length;
+  const count = pAdjustMethod === 'none' ? 1 : testedPairs(pairs);
   return pairs.map((pair) => ({ ...pair, confInt: pairedInterval(column(pair.group2), column(pair.group1), confLevel, count, tests) }));
 }
 
@@ -99,9 +121,19 @@ export function repeatedPairs(rows, names, method, tests, { pAdjustMethod = 'hol
   const columns = names.map((_, j) => rows.map((row) => row[j]));
   const [x, g] = [columns.flat(), columns.flatMap((values, j) => values.map(() => names[j]))];
   const options = { paired: true, pAdjustMethod, levels: { g: names } };
-  const result = method === 't' ? tests.pairwiseTTest(x, g, options)
-    : method === 'signed-rank' ? tests.pairwiseWilcoxTest(x, g, options)
-      : method === 'conover' ? tests.frdAllPairsConoverTest(rows, { pAdjustMethod }) : tests.frdAllPairsNemenyiTest(rows);
+  if (method === 't') {
+    const places = names.flatMap((_, second) => names.slice(0, second).map((__, first) => [first, second]));
+    try {
+      const result = tests.pairwiseTTest(x, g, options);
+      return { engine: result, pairs: lower(result), pAdjustMethod: result.pAdjustMethod ?? null, warnings: result.warnings ?? [] };
+    } catch (error) {
+      // One pair that cannot be tested stops the test of all of them at once.
+      if (!isConstant(error)) throw error;
+      return pairsByTTest(rows, names, places, tests, pAdjustMethod);
+    }
+  }
+  const result = method === 'signed-rank' ? tests.pairwiseWilcoxTest(x, g, options)
+    : method === 'conover' ? tests.frdAllPairsConoverTest(rows, { pAdjustMethod }) : tests.frdAllPairsNemenyiTest(rows);
   // Of a matrix the engine names the columns by their numbers.
   const named = ['conover', 'nemenyi'].includes(method) ? { ...result, rowNames: names.slice(1), colNames: names.slice(0, -1) } : result;
   return { engine: result, pairs: lower(named), pAdjustMethod: result.pAdjustMethod ?? null, warnings: result.warnings ?? [] };
@@ -114,11 +146,12 @@ export function repeatedPairs(rows, names, method, tests, { pAdjustMethod = 'hol
 export function againstMeasurement(rows, names, reference, method, tests, { pAdjustMethod = 'holm' } = {}) {
   const column = (j) => rows.map((row) => row[j]);
   const others = names.map((_, j) => j).filter((j) => j !== reference);
-  const engine = others.map((j) => (method === 't' ? tests.tTest : tests.wilcoxTest)(column(j), column(reference), { paired: true }));
+  if (method === 't') return pairsByTTest(rows, names, others.map((j) => [reference, j]), tests, pAdjustMethod);
+  const engine = others.map((j) => tests.wilcoxTest(column(j), column(reference), { paired: true }));
   const adjusted = tests.pAdjust(engine.map(({ pValue }) => pValue), { method: pAdjustMethod });
   return {
     engine, pAdjustMethod, warnings: [...new Set(engine.flatMap(({ warnings }) => warnings ?? []).map(String))],
-    pairs: others.map((j, i) => ({ group1: names[reference], group2: names[j], ...(method === 't' ? { statistic: engine[i].statistic } : {}), pValue: adjusted[i] })),
+    pairs: others.map((j, i) => ({ group1: names[reference], group2: names[j], pValue: adjusted[i] })),
   };
 }
 

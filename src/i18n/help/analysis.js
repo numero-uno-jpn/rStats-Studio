@@ -477,7 +477,7 @@ export const analysisHelp = {
    use: "使用 Pearson、Spearman 或 Kendall 方法衡量两个变量关系的方向和强度。",
    data: "同一批行上测得的两列数值数据。任一值缺失的行会被剔除。",
    assumptions: "Pearson 相关衡量直线关系，对异常值敏感。Spearman 和 Kendall 使用秩次，能够捕捉任何单调关系。",
-   reading: "阅读相关系数（范围从 −1 到 1）及其置信区间，以及配对数。p值检验相关系数是否为零。",
+   reading: "阅读相关系数（范围从 −1 到 1）及其置信区间，以及配对数。p 值检验相关系数是否为零。",
    cautions: "相关不等于因果。相关系数接近零，也不能排除曲线关系。依赖系数之前，请先绘制散点图。",
   },
   "regression": {
@@ -492,7 +492,7 @@ export const analysisHelp = {
    data: "一个结果变量和若干预测变量。分布族由结果变量决定：0/1 结果用二项分布，计数用泊松或负二项分布，连续值用正态或伽马分布。",
    assumptions: "所选分布族和连接函数与结果变量相符，观测值相互独立；对于计数模型，方差符合所选分布族的假定（若存在过度离散，请使用准泊松或负二项模型）。",
    reading: "系数位于连接函数尺度上：对 logistic 回归取指数得到优势比；对对数连接的计数模型取指数得到率比。请结合置信区间阅读，并使用偏差表比较各项。",
-   cautions: "请检查收敛性和分离问题（logistic 回归中系数和标准误极大）。当结果较为常见时，优势比与相对危险度并不相同。",
+   cautions: "请检查收敛性和分离问题（logistic 回归中系数和标准误极大）。当结果较为常见时，优势比与相对风险并不相同。",
   },
   "survival": {
    use: "在考虑右删失的情况下估计随访时间内的生存曲线，并可比较不同组。",
@@ -706,7 +706,7 @@ export const analysisHelp = {
    data: "결과변수와 설명변수. 분포족은 결과변수에 따라 고릅니다: 0/1이면 이항, 횟수이면 포아송 또는 음이항, 연속값이면 정규 또는 감마.",
    assumptions: "선택한 분포족과 연결함수가 결과변수에 맞아야 하며, 관측값이 독립이어야 합니다. 횟수 모형에서는 분산이 분포족의 가정대로여야 합니다(과분산이 있으면 준포아송이나 음이항을 사용).",
    reading: "계수는 연결함수의 척도로 나타납니다. 로지스틱 회귀에서는 지수를 취하면 오즈비가, 로그 연결의 횟수 모형에서는 율비가 됩니다. 신뢰구간과 함께 읽고, 항들을 비교할 때는 편차표를 사용하세요.",
-   cautions: "수렴과 분리(로지스틱 회귀에서 계수와 표준오차가 매우 크게 나타나는 현상)를 확인하세요. 결과가 흔하게 일어나면 오즈비는 위험비와 같지 않습니다.",
+   cautions: "수렴과 분리(로지스틱 회귀에서 계수와 표준오차가 매우 크게 나타나는 현상)를 확인하세요. 결과가 흔하게 일어나면 오즈비는 상대위험도와 같지 않습니다.",
   },
   "survival": {
    use: "우측 검열을 고려해 추적 시간에 따른 생존 곡선을 추정하고 집단을 비교할 수 있습니다.",
@@ -719,7 +719,7 @@ export const analysisHelp = {
    use: "Cox 모형으로 공변량과 사건 위험률의 관계를 추정하고 위험비와 비례위험 가정을 점검합니다.",
    data: "추적 시간, 명확히 지정한 사건 값을 가진 사건 상태 변수, 하나 이상의 수치형 또는 범주형 예측 변수가 필요합니다. 선택적 층화 변수는 층마다 기준 위험을 다르게 허용합니다.",
    assumptions: "모형에 조건부인 검열은 사건 위험과 독립이어야 하며 관측은 독립이어야 합니다. 확장 모형을 사용하지 않는 경우 예측 변수의 효과가 시간에 따라 비례한다고 가정합니다.",
-   reading: "각 위험비를 신뢰구간과 함께 읽습니다. 1보다 크면, 다른 항들을 고정했을 때 어느 시점에서든 사건 발생률이 높다는 뜻입니다. 비례 위험 검정과 그림을 확인하세요. 뚜렷한 추세가 있으면 위험비가 시간에 따라 변하고 있다는 뜻입니다.",
+   reading: "각 위험비를 신뢰구간과 함께 읽습니다. 1보다 크면, 다른 항들을 고정했을 때 어느 시점에서든 사건 위험률이 높다는 뜻입니다. 비례 위험 검정과 그림을 확인하세요. 뚜렷한 추세가 있으면 위험비가 시간에 따라 변하고 있다는 뜻입니다.",
    cautions: "Cox 모형은 위험률과의 연관성을 추정하며 누적발생률이나 절대 위험을 추정하지 않습니다. 경쟁 사건이 있으면 관심 사건을 명확히 하고 원인별 위험률로 해석하세요.",
   },
   "propensity": {
@@ -920,7 +920,7 @@ export const analysisHelp = {
    data: "Un resultado y predictores. La familia se elige según el resultado: binomial para resultados 0/1, Poisson o binomial negativa para conteos, Gaussiana o Gamma para valores continuos.",
    assumptions: "La familia y la función de enlace elegidas corresponden al resultado, las observaciones son independientes y, en los modelos de conteos, la varianza es la que supone la familia (use cuasi-Poisson o binomial negativa cuando haya sobredispersión en los conteos).",
    reading: "Los coeficientes están en la escala del enlace: en la regresión logística, al exponenciarlos se obtienen razones de momios; en modelos de conteo con enlace logarítmico, razones de tasas. Léalos con sus intervalos de confianza, y use la tabla de desviación para comparar términos.",
-   cautions: "Revise la convergencia y la separación (coeficientes y errores estándar muy grandes en la regresión logística). Las razones de momios no son razones de riesgo cuando el resultado es frecuente.",
+   cautions: "Revise la convergencia y la separación (coeficientes y errores estándar muy grandes en la regresión logística). Las razones de momios no son riesgos relativos cuando el resultado es frecuente.",
   },
   "survival": {
    use: "Estima curvas de supervivencia durante el seguimiento y permite comparar grupos teniendo en cuenta la censura por la derecha.",
@@ -1134,7 +1134,7 @@ export const analysisHelp = {
    data: "Eine Zielgröße und Prädiktoren. Die Verteilungsfamilie richtet sich nach der Zielgröße: Binomial für 0/1-Zielgrößen, Poisson oder negative Binomialverteilung für Zählungen, Gauß oder Gamma für stetige Werte.",
    assumptions: "Die gewählte Familie und Linkfunktion passen zur Zielgröße, die Beobachtungen sind unabhängig, und bei Zählmodellen entspricht die Varianz der Annahme der Familie (Quasi-Poisson oder negative Binomialverteilung verwenden, wenn Zählungen überdispers sind).",
    reading: "Die Koeffizienten beziehen sich auf die Linkskala: Bei logistischer Regression werden sie exponentiert, um Odds Ratios zu erhalten; bei Zählmodellen mit Log-Link erhält man so Rate Ratios. Lesen Sie sie mit ihren Konfidenzintervallen, und verwenden Sie die Deviance-Tabelle, um Terme zu vergleichen.",
-   cautions: "Prüfen Sie Konvergenz und Separation (sehr große Koeffizienten und Standardfehler in der logistischen Regression). Odds Ratios sind keine Risikoverhältnisse, wenn das Ereignis häufig ist.",
+   cautions: "Prüfen Sie Konvergenz und Separation (sehr große Koeffizienten und Standardfehler in der logistischen Regression). Odds Ratios sind keine relativen Risiken, wenn das Ereignis häufig ist.",
   },
   "survival": {
    use: "Schätzt Überlebenskurven über die Nachbeobachtungszeit und kann Gruppen unter Berücksichtigung rechtszensierter Beobachtungen vergleichen.",
@@ -1348,7 +1348,7 @@ export const analysisHelp = {
    data: "Une variable réponse et des variables explicatives. La famille est choisie selon la réponse : binomiale pour les réponses 0/1, Poisson ou binomiale négative pour les comptages, gaussienne ou gamma pour les valeurs continues.",
    assumptions: "La famille et la fonction de lien choisies correspondent à la réponse, les observations sont indépendantes, et, pour les modèles de comptage, la variance est celle que suppose la famille (utilisez quasi-Poisson ou binomiale négative si les comptages sont sur-dispersés).",
    reading: "Les coefficients sont sur l’échelle du lien : pour la régression logistique, prenez l’exponentielle pour obtenir des rapports des cotes ; pour les modèles de comptage à lien logarithmique, des rapports de taux. Lisez-les avec leurs intervalles de confiance, et utilisez le tableau des déviances pour comparer les termes.",
-   cautions: "Vérifiez la convergence et la séparation (coefficients et erreurs standard très grands en régression logistique). Les rapports des cotes ne sont pas des rapports de risques lorsque la réponse est fréquente.",
+   cautions: "Vérifiez la convergence et la séparation (coefficients et erreurs standard très grands en régression logistique). Les rapports des cotes ne sont pas des risques relatifs lorsque la réponse est fréquente.",
   },
   "survival": {
    use: "Estime des courbes de survie au cours du suivi et compare des groupes en tenant compte de la censure à droite.",
@@ -1562,7 +1562,7 @@ export const analysisHelp = {
    data: "Um desfecho e preditores. A família é escolhida pelo desfecho: binomial para desfechos 0/1, Poisson ou binomial negativa para contagens, Gaussiana ou Gama para valores contínuos.",
    assumptions: "A família e a função de ligação escolhidas são compatíveis com o desfecho, as observações são independentes e, nos modelos de contagem, a variância segue o que a família assume (use quasi-Poisson ou binomial negativa quando as contagens apresentarem superdispersão).",
    reading: "Os coeficientes estão na escala da função de ligação: na regressão logística, aplique a exponencial para obter razões de chances; nos modelos de contagem com ligação logarítmica, para obter razões de taxas. Leia-os com seus intervalos de confiança e use a tabela de desvio para comparar termos.",
-   cautions: "Verifique a convergência e a separação (coeficientes e erros padrão muito grandes na regressão logística). Razões de chances não são razões de risco quando o desfecho é comum.",
+   cautions: "Verifique a convergência e a separação (coeficientes e erros padrão muito grandes na regressão logística). Razões de chances não são riscos relativos quando o desfecho é comum.",
   },
   "survival": {
    use: "Estima curvas de sobrevida ao longo do acompanhamento e pode comparar grupos considerando observações censuradas à direita.",

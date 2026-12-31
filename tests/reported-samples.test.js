@@ -13,6 +13,7 @@ import { riskGroupsOf } from '../src/charts/survival.js';
 import { savedForm } from '../src/generated/saved-forms.js';
 import { RESULT_TABLE_LOCALES } from '../src/i18n/result-tables.js';
 import { loadRStats } from '../src/services/rstats.js';
+import { repeatedPairs } from '../src/services/group-tests.js';
 import { withSharesAsLevels } from '../src/services/forecast-level.js';
 
 const api = await loadRStats();
@@ -159,6 +160,45 @@ test('repeated measurements: the missing values of each time, and the model that
   const table = analysisTables(record, 'en').find(({ columns }) => columns.some(({ key }) => key === 'missing'));
   assert.deepEqual(table.rows.map(({ missing }) => missing), [2, 1, 0]);
   assert.match(table.notes.join(' '), /mixed model/);
+});
+
+test('repeated measurements: a pair with the same difference for everyone does not stop the others', async () => {
+  const data = structuredClone(await exampleData({ sample: 'student-performance' }));
+  const names = ['G1', 'G2', 'G3'];
+  const ids = names.map((name) => data.variables.find((variable) => variable.name === name).id);
+  data.variables.forEach((variable) => { if (names.includes(variable.name)) variable.type = 'number'; });
+  data.rows.forEach((row, i) => { Object.assign(row, { G1: (i % 7) / 10, G2: (i % 7) / 10 + 0.2, G3: i % 5 }); });
+  const column = (name) => data.rows.map((row) => row[name]);
+  for (const settings of [{ groupsGoal: 'pairs' }, { groupsGoal: 'control', repeatedControl: ids[0] }]) {
+    const app = notebookApp(structuredClone(data));
+    const record = await app.run('repeated', { compareBy: 'mean', repeatedVariables: ids, repeatedIntervals: true, ...settings });
+    assert.ok(record?.result, app.error());
+    const { pairs } = record.result.comparisons;
+    const table = tableOf(record, 'pairs');
+    const tested = pairs.filter(({ pValue }) => pValue !== null);
+    assert.deepEqual([pairs.length, tested.length], settings.groupsGoal === 'pairs' ? [3, 2] : [2, 1]);
+    const raw = tested.map(({ group1, group2 }) => api.tests.tTest(column(group2), column(group1), { paired: true, confLevel: 1 - 0.05 / tested.length }));
+    const adjusted = api.tests.pAdjust(raw.map(({ pValue }) => pValue), { method: record.result.comparisons.pAdjustMethod });
+    tested.forEach((pair, i) => { close(pair.pValue, adjusted[i]); pair.confInt.forEach((limit, side) => close(limit, raw[i].confInt[side])); });
+    assert.equal(table.rows.filter(({ p }) => p === '—').length, 1);
+    assert.match(table.notes.join(' '), /same for everyone/);
+    readable(record, 'pairs');
+  }
+  // When no pair varies, the message is the translated one.
+  data.rows.forEach((row) => { row.G3 = row.G1 + 0.5; });
+  for (const settings of [{ groupsGoal: 'pairs' }, { groupsGoal: 'control', repeatedControl: ids[0] }]) {
+    const app = notebookApp(structuredClone(data));
+    await app.run('repeated', { compareBy: 'mean', repeatedVariables: ids, ...settings });
+    assert.match(app.error(), /The values do not vary/);
+  }
+  // Without such a pair the test of all of them at once is used as before, with no other call for the code of the report.
+  const rows = data.rows.map((row, i) => [i % 5, (i * 3) % 7, (i * 5) % 11]);
+  const called = [];
+  const tests = new Proxy({}, { get: (_, name) => (...values) => { called.push(name); return api.tests[name](...values); } });
+  const { pairs } = repeatedPairs(rows, names, 't', tests);
+  assert.deepEqual(called, ['pairwiseTTest']);
+  const one = api.tests.pAdjust([[0, 1], [0, 2], [1, 2]].map(([a, b]) => api.tests.tTest(rows.map((row) => row[b]), rows.map((row) => row[a]), { paired: true }).pValue), { method: 'holm' });
+  pairs.forEach(({ pValue }, i) => close(pValue, one[i]));
 });
 
 test('mixed model and GEE: the clusters of the rows that were used', async () => {

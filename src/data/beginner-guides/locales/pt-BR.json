@@ -493,7 +493,7 @@
       "id": "test.brunner-munzel",
       "title": "Teste de Brunner–Munzel",
       "summary": "Compara duas amostras independentes por meio da probabilidade de um valor de um grupo ser menor do que um valor do outro, com os empates contando metade.",
-      "question": "O efeito relativo P(X < Y) + 0.5 P(X = Y) é diferente de um meio?",
+      "question": "O efeito relativo P(X < Y) + 0,5 P(X = Y) é diferente de um meio?",
       "whenToUse": [
         "Use para dois grupos independentes quando a pergunta for quão provável é que um valor de um grupo seja menor ou maior do que um valor do outro.",
         "É útil quando não se deve supor que as variâncias são iguais nem que as distribuições têm formas idênticas."
@@ -503,7 +503,7 @@
         "Cada amostra precisa conter pelo menos duas observações depois de excluídos os valores ausentes."
       ],
       "interpretation": [
-        "A estimativa é o efeito relativo P(X < Y) + 0.5 P(X = Y), em que X é um valor do primeiro grupo e Y, um valor do segundo. Em 0,5, nenhum dos grupos tende a ter valores maiores.",
+        "A estimativa é o efeito relativo P(X < Y) + 0,5 P(X = Y), em que X é um valor do primeiro grupo e Y, um valor do segundo. Em 0,5, nenhum dos grupos tende a ter valores maiores.",
         "Abaixo de 0,5, o primeiro grupo tende a ter valores maiores; acima de 0,5, é o segundo grupo que tende.",
         "O teste padrão é bilateral. A alternativa unilateral \"maior\" significa que o primeiro grupo tende a ter valores maiores, o que corresponde a um efeito relativo abaixo de 0,5."
       ],

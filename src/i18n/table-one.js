@@ -10,8 +10,8 @@ const smallExpected = {
   zh: ['⚠ 期望频数较小，卡方近似不可靠: {names}。请考虑 Fisher 精确检验 (变量设置中的“{test}”)。', '期望频数较小，请考虑 Fisher 精确检验。'],
   ko: ['⚠ 기대 도수가 작아 카이제곱 근사를 믿기 어렵습니다: {names}. Fisher 정확 검정을 고려하세요 (변수 설정의 “{test}”).', '기대 도수가 작습니다. Fisher 정확 검정을 고려하세요.'],
   es: ['⚠ Frecuencias esperadas pequeñas; la aproximación chi cuadrado es dudosa: {names}. Considere la prueba exacta de Fisher (ajuste «{test}» de la variable).', 'Frecuencias esperadas pequeñas: considere la prueba exacta de Fisher.'],
-  de: ['⚠ Kleine erwartete Häufigkeiten, die Chi-Quadrat-Näherung ist zweifelhaft: {names}. Erwägen Sie den exakten Test nach Fisher (Einstellung „{test}“ der Variablen).', 'Kleine erwartete Häufigkeiten: Erwägen Sie den exakten Test nach Fisher.'],
-  fr: ["⚠ Effectifs attendus petits, l'approximation du khi-deux est douteuse : {names}. Envisagez le test exact de Fisher (réglage « {test} » de la variable).", 'Effectifs attendus petits : envisagez le test exact de Fisher.'],
+  de: ['⚠ Die erwarteten Häufigkeiten sind klein, die Chi-Quadrat-Näherung ist daher zweifelhaft: {names}. Erwägen Sie den exakten Test nach Fisher (Einstellung „{test}“ der Variablen).', 'Kleine erwartete Häufigkeiten: Erwägen Sie den exakten Test nach Fisher.'],
+  fr: ["⚠ Les effectifs attendus sont petits ; l’approximation du khi-deux est donc douteuse : {names}. Envisagez le test exact de Fisher (réglage « {test} » de la variable).", 'Effectifs attendus petits : envisagez le test exact de Fisher.'],
   'pt-BR': ['⚠ Contagens esperadas pequenas; a aproximação qui-quadrado é duvidosa: {names}. Considere o teste exato de Fisher (opção “{test}” da variável).', 'Contagens esperadas pequenas: considere o teste exato de Fisher.'],
 };
 

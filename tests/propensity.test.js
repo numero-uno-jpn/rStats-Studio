@@ -235,7 +235,7 @@ test('where the uncertainty of the weights cannot be included, the estimate stay
     const estimated = await notes(outcome);
     assert.match(estimated.notes, /include the uncertainty of the estimated weights/);
     assert.doesNotMatch(estimated.notes, /do not include/);
-    for (const [options, reason] of [[{ psTrim: '0.05' }, /only when the weights have no limit/], [{ psWeightLink: 'probit' }, /only with the logit link/]]) {
+    for (const [options, reason] of [[{ psTrim: '0.05' }, /only when no upper limit is set on the weights/], [{ psWeightLink: 'probit' }, /only with the logit link/]]) {
       const fixed = await notes({ ...options, ...outcome });
       assert.match(fixed.notes, /do not include the uncertainty/);
       assert.match(fixed.notes, reason);
@@ -431,7 +431,7 @@ test('a matched record made before its curves had limits says so', async () => {
   Object.assign(after, { bounded: false, steps: after.steps.map(({ ymin, ymax, ...step }) => step), medians: after.medians.map(([median]) => [median]) });
   const read = (record) => [analysisTables(record, 'en').find(({ id }) => id === 'survival').notes.join(' '), analysisFigures(record, 'en').at(-1)];
   const [[notes, figure], [oldNotes, oldFigure]] = [now, old].map(read);
-  assert.match(notes, /belonging together/);
+  assert.match(notes, /dependence within matched sets/);
   assert.doesNotMatch(`${notes} ${figure.note}`, /No confidence bands|no confidence interval/);
   assert.equal(figure.payload.layers.band, true);
   assert.match(oldNotes, /no confidence interval/);

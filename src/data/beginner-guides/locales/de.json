@@ -112,11 +112,11 @@
         "Die Kurve schätzt die Wahrscheinlichkeit, über die Zeit ereignisfrei zu bleiben. Sie fällt stufenweise zu den Ereigniszeitpunkten, nicht zu den Zensierungszeitpunkten.",
         "Die Anzahl unter Risiko, die Ereignisse und die zensierten Beobachtungen helfen zu erkennen, wie viel Information jeden Teil der Kurve stützt.",
         "Die mediane Überlebenszeit ist der Zeitpunkt, an dem die Kurve einhalb erreicht oder darunter fällt. Bleibt die Kurve bis zur nächsten Stufe genau bei einhalb, wird die Mitte dieses Zeitraums angegeben. Fällt sie nie so tief, ist der Median nicht definiert.",
-        "Die kumulative Hazard ist standardmäßig die Nelson–Aalen-Schätzung."
+        "Die kumulative Hazardrate ist standardmäßig die Nelson–Aalen-Schätzung."
       ],
       "cautions": [
         "Zensierte Einheiten gelten nicht als für immer ereignisfrei; sie liefern nur Information, solange sie beobachtet werden und unter Risiko stehen.",
-        "Verwechseln Sie die Überlebenswahrscheinlichkeit nicht mit der Hazard oder, bei konkurrierenden Ereignissen, mit der kumulativen Inzidenz.",
+        "Verwechseln Sie die Überlebenswahrscheinlichkeit nicht mit der Hazardrate oder, bei konkurrierenden Ereignissen, mit der kumulativen Inzidenz.",
         "Ist die Nachbeobachtung einer Person auf mehrere Zeilen verteilt, geben Sie eine Personenkennung an. Ohne sie zählt jede Zeile, die ohne Ereignis endet, als Zensierung.",
         "Zeilen, in denen Zeit, Ereignisstatus, Gruppe, Personenkennung oder Gewicht fehlt, werden ausgeschlossen."
       ],
@@ -1170,7 +1170,7 @@
       ],
       "assumptions": [
         "Die Gruppen sind unabhängig, und Erfolg ist in beiden gleich definiert.",
-        "Die Grenze ist eine absolute Differenz von Anteilen, etwa 0,10 für 10 Prozentpunkte. Sie ist kein Risikoverhältnis und keine Odds Ratio.",
+        "Die Grenze ist eine absolute Differenz von Anteilen, etwa 0,10 für 10 Prozentpunkte. Sie ist kein relatives Risiko und keine Odds Ratio.",
         "Die Grenze spiegelt die praktische Bedeutung wider und steht fest, bevor die Daten betrachtet werden."
       ],
       "interpretation": [
@@ -1245,7 +1245,7 @@
         "Grenzwerte für klein, mittel und groß sind grobe Konventionen, keine allgemeingültigen wissenschaftlichen Schwellen."
       ],
       "alternatives": [
-        "Berichten Sie eine Mittelwertdifferenz in Originaleinheiten, eine Risikodifferenz, ein Risikoverhältnis oder eine Odds Ratio, wenn diese Skala die Fragestellung direkt beantwortet."
+        "Berichten Sie eine Mittelwertdifferenz in Originaleinheiten, eine Risikodifferenz, ein relatives Risiko oder eine Odds Ratio, wenn diese Skala die Fragestellung direkt beantwortet."
       ]
     },
     {
@@ -1332,17 +1332,17 @@
       ],
       "alternatives": [
         "Berichten Sie die einfache Differenz der Anteile für einen Vergleich auf der Originalskala.",
-        "Verwenden Sie ein Risikoverhältnis oder eine Odds Ratio, wenn ein relativer Vergleich einer binären Zielgröße gewünscht ist.",
+        "Verwenden Sie ein relatives Risiko oder eine Odds Ratio, wenn ein relativer Vergleich einer binären Zielgröße gewünscht ist.",
         "Verwenden Sie ein Maß für ordinale Variablen, wenn die Reihenfolge der Kategorien wichtig ist."
       ]
     },
     {
       "id": "effect.odds-risk-rate",
-      "title": "Risikodifferenzen, Risikoverhältnisse und Odds Ratios",
+      "title": "Risikodifferenzen, relative Risiken und Odds Ratios",
       "summary": "Misst absolute und relative Unterschiede im Auftreten binärer Ereignisse zwischen Gruppen anhand von Anteilen oder einer 2 × 2-Tafel.",
       "question": "Wie stark unterscheidet sich die Ereigniswahrscheinlichkeit zwischen Gruppen auf einer absoluten oder relativen Skala?",
       "whenToUse": [
-        "Verwenden Sie die Risikodifferenz, um Ereigniswahrscheinlichkeiten auf einer absoluten Skala zu vergleichen, das Risikoverhältnis für den Vergleich auf einer relativen Skala und die Odds Ratio für den Vergleich von Odds.",
+        "Verwenden Sie die Risikodifferenz, um Ereigniswahrscheinlichkeiten auf einer absoluten Skala zu vergleichen, das relative Risiko für den Vergleich auf einer relativen Skala und die Odds Ratio für den Vergleich von Odds.",
         "Auch ein Intervall für eine einzelne Wahrscheinlichkeit ist verfügbar."
       ],
       "assumptions": [
@@ -1351,20 +1351,20 @@
         "Das Studiendesign muss es erlauben, das Risiko in jeder Gruppe zu schätzen. Eine Fall-Kontroll-Studie erlaubt dies nicht; dort ist nur die Odds Ratio aussagekräftig."
       ],
       "interpretation": [
-        "Die Risikodifferenz ist die Wahrscheinlichkeit der ersten Gruppe minus die der zweiten, das Risikoverhältnis die erste geteilt durch die zweite. Kein Unterschied entspricht 0 bzw. 1.",
-        "Odds sind p/(1−p). Die Odds Ratio teilt die Odds des Ereignisses in der zweiten Zeile durch die Odds in der ersten; 1 bedeutet gleiche Odds. Beachten Sie, dass das Risikoverhältnis umgekehrt gebildet wird: erste Gruppe geteilt durch zweite.",
+        "Die Risikodifferenz ist die Wahrscheinlichkeit der ersten Gruppe minus die der zweiten, das relative Risiko die erste geteilt durch die zweite. Kein Unterschied entspricht 0 bzw. 1.",
+        "Odds sind p/(1−p). Die Odds Ratio teilt die Odds des Ereignisses in der zweiten Zeile durch die Odds in der ersten; 1 bedeutet gleiche Odds. Beachten Sie, dass das relative Risiko umgekehrt gebildet wird: erste Gruppe geteilt durch zweite.",
         "Standardmäßig ist die Odds Ratio eine medianunverzerrte Schätzung mit einem Mid-p-Intervall. Sie weicht leicht von dem direkt aus den vier Häufigkeiten berechneten Verhältnis ab, das die Wald-Methode liefert.",
         "Die Odds Ratio wird mit drei p-Werten ausgegeben. Der Chi-Quadrat-p-Wert ist eine Approximation, die weniger zuverlässig ist, wenn eine erwartete Häufigkeit unter 5 liegt."
       ],
       "cautions": [
-        "Eine Odds Ratio ist kein Risikoverhältnis; beide unterscheiden sich am stärksten, wenn das Ereignis häufig ist.",
+        "Eine Odds Ratio ist kein relatives Risiko; beide unterscheiden sich am stärksten, wenn das Ereignis häufig ist.",
         "Bei einer Zelle mit null kann ein Verhältnis null oder unendlich und eine Konfidenzgrenze undefiniert sein.",
         "Die Intervallmethoden unterscheiden sich, besonders bei kleinen Häufigkeiten; berichten Sie daher, welche verwendet wurde.",
         "Diese Maße sind nicht für Confounder adjustiert."
       ],
       "alternatives": [
         "Verwenden Sie die logistische Regression für adjustierte Odds Ratios.",
-        "Verwenden Sie, sofern geeignet, ein log-binomiales oder modifiziertes Poisson-Modell für adjustierte Risikoverhältnisse.",
+        "Verwenden Sie, sofern geeignet, ein log-binomiales oder modifiziertes Poisson-Modell für adjustierte relative Risiken.",
         "Verwenden Sie bei gepaarten Daten Verfahren für zugeordnete Paare oder die bedingte logistische Regression."
       ]
     },
@@ -1603,14 +1603,14 @@
         "Vorhergesagte Wahrscheinlichkeiten sind oft leichter zu vermitteln, hängen aber von den Werten der übrigen Prädiktoren ab."
       ],
       "cautions": [
-        "Eine Odds Ratio ist im Allgemeinen kein Risikoverhältnis, besonders bei häufigen Ergebnissen.",
+        "Eine Odds Ratio ist im Allgemeinen kein relatives Risiko, besonders bei häufigen Ergebnissen.",
         "Die Codierung des Ereignisses und die Referenzstufen der Faktoren bestimmen die Richtung der Koeffizienten.",
         "Die gewöhnliche logistische Regression berücksichtigt Cluster oder wiederholt erhobene Zielgrößen nicht automatisch."
       ],
       "alternatives": [
         "Verwenden Sie ein binomiales gemischtes Modell für geclusterte Daten, wenn Effekte innerhalb einer Person oder eines Clusters von Interesse sind.",
         "Verwenden Sie generalisierte Schätzgleichungen (GEE) für wiederholt erhobene binäre Daten, wenn durchschnittliche Effekte in der Population von Interesse sind.",
-        "Verwenden Sie einen Poisson- oder log-binomialen Ansatz, wenn ein Risikoverhältnis gewünscht ist."
+        "Verwenden Sie einen Poisson- oder log-binomialen Ansatz, wenn ein relatives Risiko gewünscht ist."
       ]
     },
     {
@@ -2345,7 +2345,7 @@
     {
       "id": "model.survival.cox",
       "title": "Cox-Regression (proportionale Hazards)",
-      "summary": "Setzt Prädiktoren in Beziehung zur Hazard, also zur Rate, mit der Ereignisse bei den noch unter Risiko stehenden Personen eintreten. Wie sich diese Rate über die Zeit ändert, wird nicht vorausgesetzt.",
+      "summary": "Setzt Prädiktoren in Beziehung zur Hazardrate, also zur Rate, mit der Ereignisse bei den noch unter Risiko stehenden Personen eintreten. Wie sich diese Rate über die Zeit ändert, wird nicht vorausgesetzt.",
       "question": "Wie hängen die Prädiktoren mit der Ereignisrate der Personen zusammen, die noch unter Risiko stehen?",
       "whenToUse": [
         "Geeignet für Zeiten bis zu einem Ereignis mit Zensierung, wenn Hazard Ratios gesucht sind.",
@@ -2358,7 +2358,7 @@
       ],
       "interpretation": [
         "Der exponentierte Koeffizient ist die Hazard Ratio für einen Anstieg des Prädiktors um eine Einheit bei konstant gehaltenen übrigen Prädiktoren. Werte über 1 bedeuten eine höhere Ereignisrate.",
-        "Eine Hazard Ratio ist kein Risikoverhältnis, kein Verhältnis von Überlebenswahrscheinlichkeiten und kein Verhältnis medianer Überlebenszeiten.",
+        "Eine Hazard Ratio ist kein relatives Risiko, kein Verhältnis von Überlebenswahrscheinlichkeiten und kein Verhältnis medianer Überlebenszeiten.",
         "Bei Stratifizierung wird für den Stratifizierungsfaktor keine Hazard Ratio ausgegeben."
       ],
       "cautions": [
@@ -2552,7 +2552,7 @@
       "id": "test.survival.ph",
       "title": "Prüfung der Annahme proportionaler Hazards",
       "summary": "Prüft, ob sich die Hazard Ratios eines angepassten Cox-Modells über die Zeit ändern.",
-      "question": "Gibt es Hinweise darauf, dass sich der Effekt eines Prädiktors auf die Hazard während der Nachbeobachtungszeit ändert?",
+      "question": "Gibt es Hinweise darauf, dass sich der Effekt eines Prädiktors auf die Hazardrate während der Nachbeobachtungszeit ändert?",
       "whenToUse": [
         "Geeignet nach der Anpassung eines Cox-Modells, das über die Zeit konstante Hazard Ratios voraussetzt (proportionale Hazards).",
         "Betrachten Sie den Test für jeden Prädiktor, den globalen Test und den Residuenplot gemeinsam."
@@ -2585,7 +2585,7 @@
       "question": "Welche Effektgröße lässt sich für jede Studie berechnen, und wie präzise ist sie?",
       "whenToUse": [
         "Geeignet als erster Schritt einer Metaanalyse, wenn die Studien Anzahlen, Mittelwerte mit Standardabweichungen, Personenzeiten oder Korrelationen berichten.",
-        "Wählen Sie ein zur Zielgröße passendes Maß: Odds Ratio, Risikoverhältnis oder Risikodifferenz für binäre Daten; Mittelwertdifferenz oder standardisierte Mittelwertdifferenz für quantitative Daten; Rate Ratio oder Ratendifferenz für Personenzeiten; Fishers z für Korrelationen."
+        "Wählen Sie ein zur Zielgröße passendes Maß: Odds Ratio, relatives Risiko oder Risikodifferenz für binäre Daten; Mittelwertdifferenz oder standardisierte Mittelwertdifferenz für quantitative Daten; Rate Ratio oder Ratendifferenz für Personenzeiten; Fishers z für Korrelationen."
       ],
       "assumptions": [
         "Gruppe 1 und Gruppe 2 bedeuten in jeder Studie dasselbe. Werden sie vertauscht, kehrt sich das Vorzeichen einer Differenz um, und ein Verhältnis wird zu seinem Kehrwert.",
@@ -2594,7 +2594,7 @@
       ],
       "interpretation": [
         "Jede Zeile gibt den Effekt einer Studie und seine Stichprobenvarianz an: Je kleiner die Varianz, desto präziser die Studie. Gepoolt wird hier noch nichts.",
-        "Odds Ratios, Risikoverhältnisse und Rate Ratios werden als Logarithmen angegeben. Null bedeutet keinen Unterschied; durch Exponentieren erhalten Sie das Verhältnis.",
+        "Odds Ratios, relative Risiken und Rate Ratios werden als Logarithmen angegeben. Null bedeutet keinen Unterschied; durch Exponentieren erhalten Sie das Verhältnis.",
         "Die standardisierte Mittelwertdifferenz ist Hedges’ g, das eine Korrektur für kleine Stichproben enthält.",
         "Korrelationen werden als Fishers z angegeben, nicht als die Korrelation selbst."
       ],
@@ -2765,7 +2765,7 @@
       "question": "Wie groß ist der gepoolte Behandlungseffekt, wenn viele Studien sehr wenige oder keine Ereignisse haben?",
       "whenToUse": [
         "Geeignet, wenn Ereignisse selten sind oder manche Studien in einer Gruppe keine Ereignisse haben.",
-        "Verwenden Sie die Mantel–Haenszel-Methode für Odds Ratios, Risikoverhältnisse, Risikodifferenzen oder Raten, wenn ein einziger gemeinsamer Effekt plausibel ist.",
+        "Verwenden Sie die Mantel–Haenszel-Methode für Odds Ratios, relative Risiken, Risikodifferenzen oder Raten, wenn ein einziger gemeinsamer Effekt plausibel ist.",
         "Verwenden Sie ein gemischtes Modell, wenn der wahre Effekt zwischen Studien variieren kann oder Sie Moderatoren hinzufügen möchten."
       ],
       "assumptions": [
@@ -2775,9 +2775,9 @@
         "Das gemischte Modell nimmt an, dass die wahren Effekte auf der logarithmischen oder der Logit-Skala normalverteilt sind."
       ],
       "interpretation": [
-        "Bei Verhältnissen wird der gepoolte Wert als Logarithmus berechnet. Exponentieren Sie ihn, um Odds Ratio, Risikoverhältnis oder Rate Ratio zu erhalten.",
+        "Bei Verhältnissen wird der gepoolte Wert als Logarithmus berechnet. Exponentieren Sie ihn, um Odds Ratio, relatives Risiko oder Rate Ratio zu erhalten.",
         "Nur das gemischte Modell schätzt, wie stark der wahre Effekt zwischen Studien variiert (τ²).",
-        "Bei Odds Ratios, Risikoverhältnissen und Rate Ratios tragen Studien ganz ohne Ereignisse keine Information zur Mantel–Haenszel- oder Peto-Schätzung bei."
+        "Bei Odds Ratios, relativen Risiken und Rate Ratios tragen Studien ganz ohne Ereignisse keine Information zur Mantel–Haenszel- oder Peto-Schätzung bei."
       ],
       "cautions": [
         "Die Peto-Odds-Ratio kann verzerrt sein, wenn der Effekt groß ist oder sich die Gruppen in ihrer Größe stark unterscheiden.",
@@ -4578,22 +4578,22 @@
       "question": "Wie groß ist der durchschnittliche Effekt auf ein Ja/Nein-Ergebnis über die Studien?",
       "whenToUse": [
         "Geeignet, wenn jede Studie die Anzahl der Ereignisse und der Teilnehmenden in zwei Gruppen berichtet.",
-        "Wählen Sie das Risikoverhältnis oder die Odds Ratio für relative Effekte oder die Risikodifferenz für absolute Effekte."
+        "Wählen Sie das relative Risiko oder die Odds Ratio für relative Effekte oder die Risikodifferenz für absolute Effekte."
       ],
       "assumptions": [
         "Die Studien sind unabhängig und behandeln dieselbe Fragestellung.",
         "Die Gruppen sind in jeder Studie in derselben Reihenfolge eingegeben."
       ],
       "interpretation": [
-        "Ein Risikoverhältnis oder eine Odds Ratio über 1 oder eine Risikodifferenz über 0 bedeutet mehr Ereignisse in der ersten Gruppe.",
+        "Ein relatives Risiko oder eine Odds Ratio über 1 oder eine Risikodifferenz über 0 bedeutet mehr Ereignisse in der ersten Gruppe.",
         "Das Ergebnis mit gemeinsamem Effekt nimmt einen einzigen wahren Effekt an; das Ergebnis mit zufälligen Effekten lässt zu, dass der wahre Effekt zwischen Studien variiert.",
         "Das Prognoseintervall zeigt, wo der wahre Effekt einer neuen Studie liegen kann. I² und τ² beschreiben, wie stark sich die Studien unterscheiden.",
         "Die Studien werden standardmäßig nach der Mantel–Haenszel-Methode gepoolt."
       ],
       "cautions": [
-        "Eine Odds Ratio ist kein Risikoverhältnis; sie liegt weiter von 1 entfernt, außer wenn Ereignisse selten sind.",
+        "Eine Odds Ratio ist kein relatives Risiko; sie liegt weiter von 1 entfernt, außer wenn Ereignisse selten sind.",
         "Hat eine Gruppe in einer Studie keine Ereignisse oder nur Ereignisse, wird standardmäßig zu den Anzahlen dieser Studie 0,5 addiert. Bei vielen solchen Studien hängen die Ergebnisse von dieser Wahl ab.",
-        "Standardmäßig werden Studien ohne Ereignisse in beiden Gruppen bei Risikoverhältnissen und Odds Ratios ausgeschlossen. Bei Odds Ratios werden auch Studien ausgeschlossen, in denen alle das Ereignis hatten. Die Risikodifferenz behält alle.",
+        "Standardmäßig werden Studien ohne Ereignisse in beiden Gruppen bei relativen Risiken und Odds Ratios ausgeschlossen. Bei Odds Ratios werden auch Studien ausgeschlossen, in denen alle das Ereignis hatten. Die Risikodifferenz behält alle.",
         "Die Peto-Methode, die nur für Odds Ratios verfügbar ist, kann verzerrt sein, wenn die Effekte groß oder die Gruppengrößen sehr ungleich sind."
       ],
       "alternatives": [

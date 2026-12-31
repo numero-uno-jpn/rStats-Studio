@@ -464,7 +464,7 @@ export const tableOneWizardWords = {
   },
   de: {
     tableOneWizardSetupTitle: 'Gruppen und Zeilen',
-    tableOneWizardSetupHint: 'Wählen Sie die Gruppierungsspalte und die Variablen der Zeilen. Die nächsten Schritte gehen sie einzeln durch.',
+    tableOneWizardSetupHint: 'Wählen Sie die Gruppierungsspalte und die Variablen der Zeilen. In den nächsten Schritten gehen Sie die Variablen einzeln durch.',
     tableOneWizardSetupRows: 'Zeilen der Tabelle',
     tableOneWizardSelectAll: 'Alle wählen',
     tableOneWizardSelectNone: 'Alle abwählen',
@@ -556,7 +556,7 @@ export const tableOneWizardWords = {
   },
   fr: {
     tableOneWizardSetupTitle: 'Groupes et lignes',
-    tableOneWizardSetupHint: 'Choisissez la colonne de groupe et les variables des lignes. Les étapes suivantes les passent une à une.',
+    tableOneWizardSetupHint: 'Choisissez la colonne de groupe et les variables des lignes. Vous les passerez en revue une à une aux étapes suivantes.',
     tableOneWizardSetupRows: 'Lignes du tableau',
     tableOneWizardSelectAll: 'Tout sélectionner',
     tableOneWizardSelectNone: 'Tout retirer',
@@ -587,7 +587,7 @@ export const tableOneWizardWords = {
     tableOneWizardPurposeNoHelp: 'Pour un tableau des caractéristiques initiales. Dans un essai randomisé, les différences initiales sont dues au hasard et les tester n’a pas de sens (CONSORT). Pour les études observationnelles aussi, le guide STROBE conseille d’éviter les tests dans les tableaux descriptifs.',
     tableOneWizardPurposeYes: 'Avec valeurs p',
     tableOneWizardPurposeYesHelp: 'Pour un tableau de résultats qui compare les critères de jugement entre les groupes. La valeur p dépend de la taille de l’échantillon et n’indique pas l’ampleur d’une différence. S’il y a plusieurs critères, choisissez d’avance le principal : plus il y a de valeurs p, plus l’une d’elles risque d’être petite par hasard.',
-    tableOneWizardSmd: 'Ajouter la SMD (différence de moyennes standardisée)',
+    tableOneWizardSmd: 'Ajouter la DMS (différence moyenne standardisée)',
     tableOneWizardSmdHelp: "Elle montre l'ampleur d'une différence quelle que soit la taille de l'échantillon. Recommandée pour le tableau initial des études observationnelles ; moins de 0,1 est souvent considéré comme équilibré. Pour les variables numériques, elle est calculée à partir des moyennes et des ET.",
     tableOneWizardShowQuestion: 'Comment présenter cette variable ?',
     tableOneWizardShowMean: 'Moyenne (ET)',

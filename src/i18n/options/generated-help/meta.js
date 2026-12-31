@@ -3,6 +3,8 @@ import { on } from './on.js';
 
 const LEAVE = ['leave it as it is.', '変えずにそのまま使います。'];
 const HALF = ['0.5.', '0.5。'];
+// Typed as text, where only the point is a decimal sign: its translations keep the point.
+const HALF_EACH = ['0.5 for each count.', 'それぞれの人数に 0.5。'];
 const POOLING = 'metabin metacont metacor metagen metainc metamean metaprop metapropGlmm metarate';
 const STEPS = 'metacum metainf';
 const TO = {
@@ -107,8 +109,8 @@ export default [
 
   // Zeros in the tables
   { of: ['escalc.add'], what: ['A ratio cannot be calculated from a zero, so this is added to each count of the studies chosen in “Tables receiving the addition”. A smaller number moves the ratio of a study with a zero further from 1 and makes it less precise.', '0 があると比を計算できないので、「加算の対象となる表」で選んだ研究の人数のそれぞれに、この数を足します。小さくすると、0 がある研究の比は 1 から遠ざかり、精度は低くなります。'], tip: HALF },
-  { of: ['rmaMh.add'], what: ['Added to each count of the studies with a zero, for the results of the single studies and the test of heterogeneity. The combined result uses the counts as they are.', '0 がある研究の人数のそれぞれに足す数です。研究ごとの結果と、異質性の検定に使います。まとめた結果は、元の人数のまま計算します。'], tip: HALF },
-  { of: ['rmaPeto.add'], what: ['Added to each count of the studies with a zero, only for the results of the single studies. The combined result and the test of heterogeneity use the counts as they are.', '0 がある研究の人数のそれぞれに足す数で、研究ごとの結果だけに使います。まとめた結果と異質性の検定は、元の人数のまま計算します。'], tip: HALF },
+  { of: ['rmaMh.add'], what: ['Added to each count of the studies with a zero, for the results of the single studies and the test of heterogeneity. The combined result uses the counts as they are.', '0 がある研究の人数のそれぞれに足す数です。研究ごとの結果と、異質性の検定に使います。まとめた結果は、元の人数のまま計算します。'], tip: HALF_EACH },
+  { of: ['rmaPeto.add'], what: ['Added to each count of the studies with a zero, only for the results of the single studies. The combined result and the test of heterogeneity use the counts as they are.', '0 がある研究の人数のそれぞれに足す数で、研究ごとの結果だけに使います。まとめた結果と異質性の検定は、元の人数のまま計算します。'], tip: HALF_EACH },
   { of: ['rmaGlmm.add'], what: ['Added to the counts of the studies with a zero, only for the values of the single studies, which are used in figures and for I². The model itself uses the counts as they are.', '0 がある研究の人数や回数に足す数です。図と I² に使う、研究ごとの値だけに使います。モデルは元の数のまま計算します。'], tip: HALF },
   { of: ['escalc.to'], what: ['Which studies get the number added to their counts. The added number shifts the result of a study, so small studies are affected most.', 'どの研究の人数に数を足すかを決めます。足すと研究の結果が動き、小さい研究ほど大きく変わります。'], tip: ONLY0_TIP },
   { of: ['rmaMh.to'], what: ['Which studies get the number added to their counts. It affects the results of the single studies and the test of heterogeneity, not the combined result.', 'どの研究の人数に数を足すかを決めます。研究ごとの結果と異質性の検定が変わり、まとめた結果は変わりません。'], tip: ONLY0_TIP },

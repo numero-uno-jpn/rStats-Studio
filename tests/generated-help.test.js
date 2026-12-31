@@ -152,3 +152,30 @@ test('a setting inside a group is not explained as another setting of the same n
   assert.notEqual(type.what, helpOf({ path: 'options.type' }, 'structTS', 'en').what);
   assert.notEqual(helpOf({ path: 'options.controlSpar.tol' }, 'smoothSpline', 'en').what, helpOf({ path: 'options.tol' }, 'smoothSpline', 'en').what);
 });
+
+test('the numbers in the help: with the point where they are typed as text, with the sign of the language elsewhere', () => {
+  // What is typed as text is read with the point only: "0,5" would be the two numbers 0 and 5.
+  const isTyped = ({ widget }) => !['number-input', 'integer-input', 'select', 'checkbox'].includes(widget);
+  const typed = new Map();
+  for (const [field, { control }] of forms.en) {
+    const entry = generatedHelpOf(field);
+    for (const texts of [entry?.what, entry?.tip]) if (texts) typed.set(texts[0], (typed.get(texts[0]) ?? false) || isTyped(control));
+  }
+  const numbersOf = (text) => new Set(text.match(/(?<![\w.,])\d+[.,]\d+(?![.,]?\d|\w)/g) ?? []);
+  // A number field that quotes what is typed into the text field beside it.
+  typed.set(generatedHelpOf('spectrum.m').what[0], true);
+  const wrong = [];
+  let checked = 0;
+  for (const [english, asTyped] of typed) for (const locale of ['es', 'de', 'fr', 'pt-BR']) {
+    const text = helpText([english], locale) ?? '';
+    const written = numbersOf(text);
+    for (const number of numbersOf(english)) {
+      if (!number.includes('.')) continue;
+      const [point, comma] = [number, number.replace('.', ',')].map((form) => written.has(form));
+      if (point || comma) checked += 1;
+      if (asTyped ? comma : point) wrong.push(`${locale}${asTyped ? ' (typed)' : ''}: ${text}`);
+    }
+  }
+  assert.ok(checked > 400, String(checked));
+  assert.deepEqual([...new Set(wrong)], []);
+});

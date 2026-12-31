@@ -138,7 +138,7 @@
         "La diferencia de medias y la desviación estándar previstas son realistas para la población objetivo.",
         "La razón entre los tamaños de los grupos, las varianzas y la prueba unilateral o bilateral supuestas corresponden al plan de análisis.",
         "Las fórmulas básicas para dos grupos no tienen en cuenta automáticamente los conglomerados, las medidas repetidas, los abandonos ni la existencia de varios resultados principales.",
-        "Si no lo cambia, el cálculo para la prueba t usa una desviación estándar de 1, un nivel de significancia de 0.05 y una prueba bilateral. Con una desviación estándar de 1, la diferencia se mide en desviaciones estándar."
+        "Si no lo cambia, el cálculo para la prueba t usa una desviación estándar de 1, un nivel de significancia de 0,05 y una prueba bilateral. Con una desviación estándar de 1, la diferencia se mide en desviaciones estándar."
       ],
       "interpretation": [
         "La potencia es la probabilidad de rechazar la hipótesis nula si la diferencia y el modelo supuestos son verdaderos.",
@@ -235,7 +235,7 @@
         "La desviación estándar describe la distancia típica de los valores a la media; la varianza es su cuadrado. Ambas necesitan al menos dos valores.",
         "El rango intercuartílico es la diferencia entre los percentiles 75 y 25.",
         "Una media ponderada da a las observaciones contribuciones distintas según sus ponderaciones; explique qué representan estas.",
-        "La desviación absoluta mediana (MAD) es la mediana de las distancias de los valores a su mediana. Por defecto se multiplica por 1.4826 para que coincida con la desviación estándar en datos normales."
+        "La desviación absoluta mediana (MAD) es la mediana de las distancias de los valores a su mediana. Por defecto se multiplica por 1,4826 para que coincida con la desviación estándar en datos normales."
       ],
       "cautions": [
         "Una sola medida no puede describir por sí misma la asimetría, la multimodalidad o los valores atípicos.",
@@ -331,7 +331,7 @@
         "Indique siempre si los porcentajes son sobre toda la muestra, dentro de las filas, dentro de las columnas o dentro de otro subgrupo.",
         "Un recuento de cero significa que la categoría era posible, pero no se observó; en cambio, que falte una categoría puede significar que no estaba representada en los datos.",
         "Los valores ausentes se excluyen por defecto. En una tabulación cruzada se excluye toda fila a la que le falte alguna de las variables.",
-        "El recuento por números enteros descarta los decimales, de modo que 2.7 cuenta como 2, e ignora los valores inferiores a 1."
+        "El recuento por números enteros descarta los decimales, de modo que 2,7 cuenta como 2, e ignora los valores inferiores a 1."
       ],
       "alternatives": [
         "Para contrastar la asociación entre dos variables categóricas, use una prueba adecuada para tablas de contingencia.",
@@ -348,7 +348,7 @@
         "Use las señales para orientar la revisión de los datos y la investigación posterior, no como una regla de eliminación automática."
       ],
       "assumptions": [
-        "La regla predeterminada señala los valores situados a más de 1.5 veces el rango intercuartílico (IQR) de la caja. Es una convención, no una prueba basada en probabilidades.",
+        "La regla predeterminada señala los valores situados a más de 1,5 veces el rango intercuartílico (IQR) de la caja. Es una convención, no una prueba basada en probabilidades.",
         "El número de observaciones señaladas depende de la forma de la distribución, del tamaño muestral y de la regla usada."
       ],
       "interpretation": [
@@ -493,7 +493,7 @@
       "id": "test.brunner-munzel",
       "title": "Prueba de Brunner–Munzel",
       "summary": "Compara dos muestras independientes mediante la probabilidad de que un valor de un grupo sea menor que un valor del otro; los empates cuentan la mitad.",
-      "question": "¿Difiere de un medio el efecto relativo P(X < Y) + 0.5 P(X = Y)?",
+      "question": "¿Difiere de un medio el efecto relativo P(X < Y) + 0,5 P(X = Y)?",
       "whenToUse": [
         "Úsela con dos grupos independientes cuando la pregunta sea lo probable que es que un valor de un grupo sea menor o mayor que un valor del otro.",
         "Es útil cuando no deba suponerse que las varianzas son iguales ni que las distribuciones tienen la misma forma."
@@ -503,9 +503,9 @@
         "Cada muestra debe contener al menos dos observaciones después de excluir los valores ausentes."
       ],
       "interpretation": [
-        "La estimación es el efecto relativo P(X < Y) + 0.5 P(X = Y), donde X es un valor del primer grupo e Y un valor del segundo. Con 0.5, ninguno de los grupos tiende a tener valores mayores.",
-        "Por debajo de 0.5, el primer grupo tiende a tener valores mayores; por encima de 0.5, el segundo.",
-        "La prueba predeterminada es bilateral. La alternativa unilateral «mayor» significa que el primer grupo tiende a tener valores mayores, lo que corresponde a un efecto relativo inferior a 0.5."
+        "La estimación es el efecto relativo P(X < Y) + 0,5 P(X = Y), donde X es un valor del primer grupo e Y un valor del segundo. Con 0,5, ninguno de los grupos tiende a tener valores mayores.",
+        "Por debajo de 0,5, el primer grupo tiende a tener valores mayores; por encima de 0,5, el segundo.",
+        "La prueba predeterminada es bilateral. La alternativa unilateral «mayor» significa que el primer grupo tiende a tener valores mayores, lo que corresponde a un efecto relativo inferior a 0,5."
       ],
       "cautions": [
         "No es la misma hipótesis nula que la igualdad de medianas ni que la igualdad de las distribuciones completas.",
@@ -822,7 +822,7 @@
       "cautions": [
         "Informe el número de éxitos y el número total de ensayos, no solo la proporción.",
         "Un resultado no significativo no demuestra que la proporción poblacional sea igual al valor de la hipótesis nula.",
-        "Si no la cambia, la proporción de referencia es 0.5; fije el valor que corresponda a su pregunta."
+        "Si no la cambia, la proporción de referencia es 0,5; fije el valor que corresponda a su pregunta."
       ],
       "alternatives": [
         "Use un procedimiento para dos o más grupos cuando compare proporciones independientes.",
@@ -1102,7 +1102,7 @@
       "whenToUse": [
         "Úselo cuando la pregunta sea si un efecto sobre la media es lo bastante pequeño para ser despreciable en la práctica, no si difiere de cero.",
         "Hay procedimientos para una muestra, dos grupos independientes y pares, y también para cuando solo se dispone de estadísticos resumidos.",
-        "Para datos positivos, la versión con transformación logarítmica compara dos grupos mediante la razón de sus medias geométricas. Sus límites predeterminados son 0.8 y 1.25.",
+        "Para datos positivos, la versión con transformación logarítmica compara dos grupos mediante la razón de sus medias geométricas. Sus límites predeterminados son 0,8 y 1,25.",
         "La versión bootstrap remuestrea los datos en lugar de basarse en la distribución t."
       ],
       "assumptions": [
@@ -1152,7 +1152,7 @@
         "Los valores p usan una aproximación normal, que puede ser mala en muestras pequeñas o con muchos empates.",
         "Con la opción de efecto mínimo, un valor p pequeño es evidencia de que el desplazamiento está fuera de los límites, no dentro.",
         "Los pares incompletos se excluyen.",
-        "El intervalo de confianza se calcula con una precisión de aproximadamente 0.0001. Si sus valores son así de pequeños, cambie la unidad de medida."
+        "El intervalo de confianza se calcula con una precisión de aproximadamente 0,0001. Si sus valores son así de pequeños, cambie la unidad de medida."
       ],
       "alternatives": [
         "Use una prueba de equivalencia basada en la t cuando la pregunta se refiera a medias.",
@@ -1170,7 +1170,7 @@
       ],
       "assumptions": [
         "Los grupos son independientes, y el éxito se define de la misma manera en ambos.",
-        "El margen es una diferencia absoluta de proporciones, como 0.10 para 10 puntos porcentuales. No es un riesgo relativo ni una razón de momios.",
+        "El margen es una diferencia absoluta de proporciones, como 0,10 para 10 puntos porcentuales. No es un riesgo relativo ni una razón de momios.",
         "El margen refleja la importancia práctica y se fija antes de ver los datos."
       ],
       "interpretation": [
@@ -1416,7 +1416,7 @@
         "El estado del evento está correctamente codificado. El procedimiento para un único momento lee los códigos 1/2 con el 2 como evento."
       ],
       "interpretation": [
-        "El área bajo la curva (AUC) en un momento dado es la probabilidad de que un sujeto con el evento antes de ese momento tenga un valor del marcador mayor que un sujeto sin él. Un valor de 0.5 significa que no hay discriminación, y 1 significa discriminación perfecta.",
+        "El área bajo la curva (AUC) en un momento dado es la probabilidad de que un sujeto con el evento antes de ese momento tenga un valor del marcador mayor que un sujeto sin él. Un valor de 0,5 significa que no hay discriminación, y 1 significa discriminación perfecta.",
         "Con eventos competitivos se informan dos AUC. El primero compara con los sujetos libres de cualquier evento; el segundo incluye también a los sujetos que tuvieron un evento competitivo.",
         "La comparación de dos marcadores contrasta, en cada momento, si sus AUC difieren. Ambos marcadores deben medirse en los mismos sujetos.",
         "Con un punto de corte fijo, un valor del marcador por encima de él cuenta como positivo. Los valores predictivos cambian con el tiempo a medida que ocurren más eventos."
@@ -1955,7 +1955,7 @@
       ],
       "assumptions": [
         "Todas las respuestas están estrictamente entre 0 y 1. Los datos que contienen ceros o unos exactos se rechazan.",
-        "Para una media dada, los valores varían como en una distribución beta: la dispersión es máxima cerca de 0.5 y disminuye hacia 0 y 1.",
+        "Para una media dada, los valores varían como en una distribución beta: la dispersión es máxima cerca de 0,5 y disminuye hacia 0 y 1.",
         "Las observaciones son independientes."
       ],
       "interpretation": [
@@ -2011,7 +2011,7 @@
       ],
       "assumptions": [
         "La respuesta es cuantitativa y el cuantil elegido depende linealmente de los predictores.",
-        "Cada cuantil, que se escribe τ (tau), está entre 0 y 1. El valor predeterminado, 0.5, es la mediana.",
+        "Cada cuantil, que se escribe τ (tau), está entre 0 y 1. El valor predeterminado, 0,5, es la mediana.",
         "Ningún predictor es una combinación exacta de los demás.",
         "Las observaciones son independientes."
       ],
@@ -2599,7 +2599,7 @@
         "Las correlaciones se dan como z de Fisher, no como la correlación misma."
       ],
       "cautions": [
-        "Si un recuento es cero, por defecto se suma 0.5 a todos los recuentos de ese estudio. Infórmelo y compruebe cuánto depende de ello el resultado, sobre todo con eventos raros.",
+        "Si un recuento es cero, por defecto se suma 0,5 a todos los recuentos de ese estudio. Infórmelo y compruebe cuánto depende de ello el resultado, sobre todo con eventos raros.",
         "Para las medidas de razón, un estudio sin eventos en ninguno de los grupos no aporta información sobre el efecto. Decida si excluye esos estudios e infórmelo.",
         "Una correlación requiere un estudio con más de tres observaciones, y una media, más de una observación por grupo."
       ],
@@ -2781,7 +2781,7 @@
       ],
       "cautions": [
         "La razón de momios de Peto puede estar sesgada cuando el efecto es grande o los grupos difieren mucho en tamaño.",
-        "Por defecto, se suma 0.5 a los estudios con un cero solo al calcular sus efectos individuales, no en la estimación combinada.",
+        "Por defecto, se suma 0,5 a los estudios con un cero solo al calcular sus efectos individuales, no en la estimación combinada.",
         "El modelo mixto puede ser inestable con pocos estudios o muy pocos eventos. Revise si hay advertencias y compárelo con otro método."
       ],
       "alternatives": [
@@ -3074,12 +3074,12 @@
       ],
       "interpretation": [
         "El AUC es la probabilidad de que un caso elegido al azar tenga un valor más propio de un caso que un control elegido al azar; los empates cuentan como la mitad.",
-        "Un AUC de 0.5 significa que no hay separación, y 1 significa separación perfecta.",
+        "Un AUC de 0,5 significa que no hay separación, y 1 significa separación perfecta.",
         "Cada punto de la curva es un posible punto de corte, con su sensibilidad y su tasa de falsos positivos (1 − especificidad)."
       ],
       "cautions": [
         "Compruebe qué categoría se trata como caso. Por defecto es la segunda al ordenar las categorías.",
-        "Compruebe la dirección. Por defecto se toma de las medianas de los casos y los controles. Un AUC inferior a 0.5 sugiere que la dirección es incorrecta.",
+        "Compruebe la dirección. Por defecto se toma de las medianas de los casos y los controles. Un AUC inferior a 0,5 sugiere que la dirección es incorrecta.",
         "El AUC no da un punto de corte útil ni muestra si las probabilidades predichas son exactas.",
         "Un punto de corte elegido como el mejor en estos datos suele funcionar peor en sujetos nuevos.",
         "Suavizar la curva la modifica y puede cambiar el AUC; si lo hace, infórmelo."
@@ -3574,7 +3574,7 @@
       "interpretation": [
         "CUSUM suma las desviaciones respecto del objetivo que superan un pequeño margen de tolerancia. Da una señal cuando la suma superior o la inferior rebasa el intervalo de decisión, que por defecto es de 5 errores estándar.",
         "El CUSUM predeterminado está ajustado para detectar un desplazamiento de un error estándar.",
-        "EWMA promedia la observación actual con las anteriores. Un peso menor (0.2 por defecto) da más influencia a la historia. Los límites de control se ensanchan en los primeros puntos y después se estabilizan.",
+        "EWMA promedia la observación actual con las anteriores. Un peso menor (0,2 por defecto) da más influencia a la historia. Los límites de control se ensanchan en los primeros puntos y después se estabilizan.",
         "Los datos nuevos continúan desde el final de los datos de referencia; el gráfico no vuelve a empezar.",
         "En una curva característica de operación, beta es la probabilidad de que un subgrupo no dé señal después del desplazamiento."
       ],
@@ -3607,7 +3607,7 @@
       "interpretation": [
         "T² mide a qué distancia del centro de referencia están las variables en conjunto, teniendo en cuenta sus correlaciones. Los puntos por encima del límite superior señalan una combinación inusual.",
         "El límite de control se aplica a los datos de referencia; el límite de predicción, a las observaciones nuevas. Se calculan de forma distinta y no son intercambiables.",
-        "El nivel de confianza predeterminado depende del número de variables: es 0.9973 elevado a ese número. Indique el nivel cuando compare gráficos."
+        "El nivel de confianza predeterminado depende del número de variables: es 0,9973 elevado a ese número. Indique el nivel cuando compare gráficos."
       ],
       "cautions": [
         "Una señal no identifica la variable responsable. Complete el análisis con gráficos de las variables individuales o de sus contribuciones.",
@@ -3703,7 +3703,7 @@
       "cautions": [
         "Los límites de control describen lo que hace el proceso; los límites de especificación, lo que debe cumplir el producto. No son intercambiables.",
         "Las fracciones esperadas fuera de los límites proceden de un modelo normal y pueden diferir de las fracciones observadas.",
-        "Las fracciones esperadas inferiores a 0.0001 se muestran como cero. Esto significa muy pequeñas, no imposibles."
+        "Las fracciones esperadas inferiores a 0,0001 se muestran como cero. Esto significa muy pequeñas, no imposibles."
       ],
       "alternatives": [
         "Use gráficos de control para evaluar si el proceso es estable en el tiempo.",
@@ -3832,7 +3832,7 @@
       "cautions": [
         "Los ajustes locales pueden ser inestables donde hay pocas observaciones y cerca de los extremos, donde los vecinos están necesariamente a un solo lado.",
         "Los valores ajustados no van acompañados automáticamente de intervalos de confianza válidos, y una curva de buen aspecto no garantiza predicciones exactas.",
-        "El ancho de banda del kernel está en las unidades del predictor. El valor predeterminado, 0.5, puede ser excesivamente pequeño o grande para sus datos.",
+        "El ancho de banda del kernel está en las unidades del predictor. El valor predeterminado, 0,5, puede ser excesivamente pequeño o grande para sus datos.",
         "La curva tiene huecos donde ninguna observación cae dentro del ancho de banda del kernel.",
         "Los métodos tratan los valores ausentes de forma distinta. Compruebe antes si hay valores ausentes en los datos."
       ],
@@ -4123,7 +4123,7 @@
       ],
       "cautions": [
         "No rechazar una hipótesis nula no la demuestra. Si ni ADF ni KPSS rechazan la suya, los datos no son concluyentes.",
-        "Los valores p proceden de tablas con límites: de 0.01 a 0.99 para ADF y PP, y de 0.01 a 0.10 para KPSS. Un valor en un límite significa que está en él o más allá.",
+        "Los valores p proceden de tablas con límites: de 0,01 a 0,99 para ADF y PP, y de 0,01 a 0,10 para KPSS. Un valor en un límite significa que está en él o más allá.",
         "El número de retardos afecta al resultado; infórmelo."
       ],
       "alternatives": [
@@ -4150,7 +4150,7 @@
         "La hipótesis nula es que no hay cointegración. Un valor p pequeño es evidencia de una relación a largo plazo."
       ],
       "cautions": [
-        "El valor p procede de una tabla limitada al rango de 0.01 a 0.15. Un valor de 0.15 significa 0.15 o mayor.",
+        "El valor p procede de una tabla limitada al rango de 0,01 a 0,15. Un valor de 0,15 significa 0,15 o mayor.",
         "El resultado puede depender de qué serie va primero.",
         "Por defecto se incluye un intercepto; excluirlo cambia la prueba.",
         "La cointegración no es una correlación ordinaria y no demuestra que una serie cause otra."
@@ -4321,7 +4321,7 @@
       "cautions": [
         "Un resultado significativo no es automáticamente una diferencia de medianas.",
         "Cada comparación asigna rangos solo a sus dos grupos, por lo que los resultados no tienen por qué coincidir con una prueba de Kruskal–Wallis.",
-        "Con grupos muy pequeños, es posible que ningún valor p ajustado pueda quedar por debajo de 0.05.",
+        "Con grupos muy pequeños, es posible que ningún valor p ajustado pueda quedar por debajo de 0,05.",
         "El método que se nombra en el resultado es solo el del último par; en otros pares puede haberse usado otro cálculo."
       ],
       "alternatives": [
@@ -4344,7 +4344,7 @@
       ],
       "interpretation": [
         "Para cada par de clases, el AUC es la probabilidad de que el marcador sitúe a un miembro al azar de una clase por encima de un miembro al azar de la otra; los empates cuentan como la mitad. El resultado es la media de todos los pares.",
-        "Un AUC de 0.5 significa que no hay separación, y 1 significa separación perfecta. Examine también los pares uno por uno, porque una buena media puede ocultar un par mal separado.",
+        "Un AUC de 0,5 significa que no hay separación, y 1 significa separación perfecta. Examine también los pares uno por uno, porque una buena media puede ocultar un par mal separado.",
         "Con una puntuación por clase, cada par se evalúa con las puntuaciones de ambas clases y se promedian los dos valores."
       ],
       "cautions": [
@@ -4374,7 +4374,7 @@
       ],
       "interpretation": [
         "El resultado es el número de observaciones con el que se espera que el intervalo de confianza se extienda aproximadamente el margen de error a cada lado de la media. Por defecto se redondea hacia arriba.",
-        "El margen de error es relativo por defecto: 0.1 significa el 10% de la media esperada. Elija la forma absoluta para introducirlo en las unidades del resultado.",
+        "El margen de error es relativo por defecto: 0,1 significa el 10% de la media esperada. Elija la forma absoluta para introducirlo en las unidades del resultado.",
         "El nivel de confianza predeterminado es del 95%."
       ],
       "cautions": [
@@ -4403,7 +4403,7 @@
       ],
       "interpretation": [
         "El resultado es el número de observaciones necesario para el margen de error elegido. Por defecto se redondea hacia arriba.",
-        "El margen de error es relativo por defecto: 0.2 con una proporción esperada de 0.15 significa más o menos 0.03. Elija la forma absoluta para introducirlo directamente.",
+        "El margen de error es relativo por defecto: 0,2 con una proporción esperada de 0,15 significa más o menos 0,03. Elija la forma absoluta para introducirlo directamente.",
         "Una prueba imperfecta aumenta el tamaño muestral necesario.",
         "Si introduce un tamaño de población, la muestra necesaria es menor."
       ],
@@ -4528,7 +4528,7 @@
       "interpretation": [
         "El pronóstico es el tamaño de demanda suavizado dividido entre el intervalo suavizado entre demandas. Es una demanda media por período.",
         "El pronóstico es el mismo para todos los períodos futuros. No predice cuándo se producirá la próxima demanda.",
-        "El peso de suavizado (0.1 por defecto) fija con qué rapidez reacciona el pronóstico a las demandas recientes."
+        "El peso de suavizado (0,1 por defecto) fija con qué rapidez reacciona el pronóstico a las demandas recientes."
       ],
       "cautions": [
         "No se dan intervalos de predicción.",
@@ -4592,7 +4592,7 @@
       ],
       "cautions": [
         "Una razón de momios no es un riesgo relativo; está más lejos de 1, salvo que los eventos sean raros.",
-        "Si un grupo de un estudio no tiene eventos, o solo tiene eventos, por defecto se suma 0.5 a los recuentos de ese estudio. Con muchos estudios así, los resultados dependen de esta elección.",
+        "Si un grupo de un estudio no tiene eventos, o solo tiene eventos, por defecto se suma 0,5 a los recuentos de ese estudio. Con muchos estudios así, los resultados dependen de esta elección.",
         "Por defecto, los estudios sin eventos en ninguno de los grupos se excluyen para los riesgos relativos y las razones de momios. Para las razones de momios se excluyen también los estudios en que todos tuvieron el evento. La diferencia de riesgos los conserva todos.",
         "El método de Peto, disponible solo para razones de momios, puede estar sesgado cuando los efectos son grandes o los tamaños de los grupos son muy desiguales."
       ],
@@ -4680,7 +4680,7 @@
       ],
       "cautions": [
         "Una tasa no es un riesgo: divide los eventos entre el tiempo-persona, no entre el número de participantes.",
-        "En un estudio sin eventos en un grupo, se suma 0.5 a los recuentos de eventos para los resultados de ese estudio. La estimación predeterminada de efecto común de Mantel–Haenszel no usa esta suma."
+        "En un estudio sin eventos en un grupo, se suma 0,5 a los recuentos de eventos para los resultados de ese estudio. La estimación predeterminada de efecto común de Mantel–Haenszel no usa esta suma."
       ],
       "alternatives": [
         "Use un metaanálisis de resultados sí/no cuando los estudios informen los participantes con un evento durante un período fijo.",
@@ -4709,7 +4709,7 @@
       "cautions": [
         "Este análisis no compara grupos.",
         "Los resultados pueden depender de la transformación, sobre todo cuando las proporciones están cerca de 0 o de 1.",
-        "Con la transformación logit, se suma 0.5 cuando un estudio no tiene eventos o solo tiene eventos."
+        "Con la transformación logit, se suma 0,5 cuando un estudio no tiene eventos o solo tiene eventos."
       ],
       "alternatives": [
         "Use el modelo logístico mixto para proporciones de un solo grupo cuando los eventos sean raros o los estudios pequeños.",
@@ -4739,7 +4739,7 @@
       ],
       "cautions": [
         "No use los valores suavizados para juzgar lo bien que habría predicho el modelo, porque usan observaciones posteriores.",
-        "Los pronósticos se dan con varianzas, no con intervalos ya preparados. Un intervalo aproximado del 95% es el pronóstico más o menos 1.96 veces la raíz cuadrada de la varianza.",
+        "Los pronósticos se dan con varianzas, no con intervalos ya preparados. Un intervalo aproximado del 95% es el pronóstico más o menos 1,96 veces la raíz cuadrada de la varianza.",
         "Un componente oculto forma parte del modelo; no prueba que exista un mecanismo real."
       ],
       "alternatives": [
@@ -4796,7 +4796,7 @@
       "cautions": [
         "Este análisis no compara grupos.",
         "Introduzca el tiempo-persona, no el número de participantes.",
-        "En las escalas logarítmica y sin transformar, se suma 0.5 cuando un estudio no tiene eventos. Con muchos estudios así, compare los resultados en otra escala."
+        "En las escalas logarítmica y sin transformar, se suma 0,5 cuando un estudio no tiene eventos. Con muchos estudios así, compare los resultados en otra escala."
       ],
       "alternatives": [
         "Use el metaanálisis comparativo de tasas cuando los estudios tengan dos grupos.",

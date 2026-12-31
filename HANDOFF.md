@@ -23,7 +23,6 @@ Working branch: `work/vue3-dashboard-foundation` (and `work/rstats-ui` for the r
 3. (済) `claude-code-work` の #51 の図の相談への返事
 4. ChatGPT の 2 回目のレビュー (9 つの立場) のまとめ (10 番) は Claude が書いた。リポジトリには入れていない (`~/.claude/handoff/rstats-studio/10-summary.ja.md`)
 5. 10 番の「最初に直すもの」の残り。始める前に聞く
-   - リスク比とハザード比の訳語: `src/i18n/result-tables.js` の `riskRatio` (zh・ko・es・pt-BR)、`src/i18n/options/meta.js` の `choice.metaBinaryMeasure.RR` (zh・es・pt-BR、ko の揺れ)、`docs/GLOSSARY.md`
    - どの分析を R とどこまで照合したかを示すページ
    - 小さな直し: 図の信頼区間が平均の印に隠れる、Cohen の d の向きの説明、相関の p 値の説明 (`src/i18n/help/analysis.js`)、Table 1 の説明文 (`tableOneIntro`)、README の検証状況と `DEVELOPMENT_PLAN.md` の基準エンジンが古い
 

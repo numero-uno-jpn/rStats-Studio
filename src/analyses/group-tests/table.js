@@ -13,7 +13,7 @@ const adjusted = (T, method) => (method === 'none' ? T('notAdjusted') : `${T('ad
 
 /** Under the comparisons that follow a test of all: how many there are, and what their adjustment covers. */
 const withCount = (tables, T) => tables.map((table) => (['pairs', 'control'].includes(table.id)
-  ? { ...table, notes: [...table.notes, T('comparisonsCount', { n: table.rows.length }), T('comparisonsDiffer')] } : table));
+  ? { ...table, notes: [...table.notes, T('comparisonsCount', { n: table.rows.filter(({ p }) => p !== '—').length }), T('comparisonsDiffer')] } : table));
 
 /** The slope of the means over the numbers of the groups, or the statistic of a rank test of the order. */
 function trendTable(trend, test, name, names, { T, t, format }) {
@@ -111,9 +111,9 @@ export function repeatedTables(record, tools) {
   const pairs = comparisons && {
     id: 'pairs', title: comparisons.reference ? T('againstControl', { name, group: comparisons.reference }) : T('pairs', { name }),
     columns: [{ key: 'pair', label: T('pair'), type: 'text' }, ...(byT ? [{ key: 'difference', label: T('meanDifference'), type: 'estimate' }] : []), ...intervalColumn(comparisons, { T, locale: tableLocale }), ...(statistic ? [{ key: 'statistic', label: statistic, type: 'statistic' }] : []), p],
-    rows: comparisons.pairs.map(({ group1, group2, ...pair }) => ({ pair: byT ? `${group2} − ${group1}` : `${group1} / ${group2}`, difference: byT ? meanOf.get(group2) - meanOf.get(group1) : undefined, interval: pair.confInt, statistic: pair.statistic, p: pair.pValue, unit: smallestUnit(info.summary.map(({ sd }) => sd)) })),
+    rows: comparisons.pairs.map(({ group1, group2, ...pair }) => ({ pair: byT ? `${group2} − ${group1}` : `${group1} / ${group2}`, difference: byT ? meanOf.get(group2) - meanOf.get(group1) : undefined, interval: pair.confInt, statistic: pair.statistic, p: pair.pValue ?? '—', unit: smallestUnit(info.summary.map(({ sd }) => sd)) })),
     notes: [joinRemarks(tableLocale, [T('repeatedPairs.' + comparisons.method), adjusted(T, comparisons.pAdjustMethod)]),
-      comparisons.confLevel ? T(comparisons.pAdjustMethod === 'none' ? 'pairIntervals.each' : 'pairIntervals.bonferroni') : '', ...comparisons.warnings.map(String)],
+      comparisons.confLevel ? T(comparisons.pAdjustMethod === 'none' ? 'pairIntervals.each' : 'pairIntervals.bonferroni') : '', comparisons.pairs.some(({ pValue }) => pValue === null) ? T('pairUntested') : '', ...comparisons.warnings.map(String)],
   };
   if (trend) return [summary, trendTable(trend, test, name, info.names, { T, t, format: { ...tools.format, locale: tableLocale } }), beside(T, main)];
   return withCount([summary, main, ...(pairs ? [pairs] : [])], T);
