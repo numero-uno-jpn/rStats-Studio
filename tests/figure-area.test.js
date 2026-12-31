@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as Plot from '@observablehq/plot';
 import { FIGURE_SHAPES, figureHeight, figuresPerRow, figureWidth, shapeOfKind } from '../src/charts/figure-shape.js';
-import { FIGURE_OPTION_KEYS, GROUP_LOOK, SINGLE_LOOK, figureDefaults, figureSections, lookColors, withLook } from '../src/charts/figure-look.js';
+import { FIGURE_OPTION_KEYS, GROUP_LOOK, SINGLE_LOOK, figureDefaults, figureSections, lookColors, withLook, figureOptionKeys } from '../src/charts/figure-look.js';
 import { CHART_OPTIONS } from '../src/charts/chart-options.js';
 import { paperStyle } from '../src/charts/paper.js';
 import { changedOptions, validOptions, withFigureLook } from '../src/composables/useResultFigure.js';
@@ -32,8 +32,8 @@ test('the height follows the ratio; a figure with a line per row keeps the heigh
   assert.equal(figuresPerRow(400, 300, 3), 1);
 });
 
-test('no setting of a figure changes what its numbers mean', () => {
-  const statistics = ['summaryStat', 'summaryInterval', 'ciLevel', 'barValue', 'errorBar', 'breaks', 'binCount', 'binWidth', 'binStart', 'yValue', 'whisker', 'trend', 'trendMethod', 'smooth', 'xScale', 'yScale', 'facetBy', 'sizeBy', 'colorBy'];
+test('no setting of a figure changes the numbers of the tables; the level is asked only where the analysis has none', () => {
+  const statistics = ['summaryStat', 'ciLevel', 'bandLevel', 'barValue', 'errorBar', 'yValue', 'trend', 'trendMethod', 'smooth', 'xScale', 'yScale', 'facetBy', 'sizeBy', 'colorBy'];
   assert.deepEqual(statistics.filter((key) => FIGURE_OPTION_KEYS.includes(key)), []);
   const known = CHART_OPTIONS.map(({ key }) => key);
   assert.deepEqual([...FIGURE_OPTION_KEYS, ...SINGLE_LOOK, ...GROUP_LOOK].filter((key) => !known.includes(key)), []);
@@ -41,6 +41,15 @@ test('no setting of a figure changes what its numbers mean', () => {
   const keys = (drawn) => figureSections({ drawn })(context, figureDefaults()).flatMap(({ fields }) => fields.map(({ key }) => key));
   assert.ok(keys(true).includes('summaryElement') && !keys(true).includes('ciLevel'));
   assert.ok(!keys(false).includes('summaryElement') && keys(false).includes('yLabel'));
+  const fields = (options, more = {}) => figureSections({ drawn: true, keys: figureOptionKeys({ options }) })({ ...context, ...more }, figureDefaults(options)).flatMap((section) => section.fields.map(({ key }) => key));
+  assert.ok(fields({ ciLevel: '0.8' }).includes('summaryInterval') && !fields({ ciLevel: '0.8' }).includes('ciLevel'));
+  assert.ok(fields({}).includes('ciLevel'));
+  assert.ok(fields({ trend: true, bandLevel: '0.9' }, { kind: 'scatter' }).includes('band') && !fields({ trend: true, bandLevel: '0.9' }, { kind: 'scatter' }).includes('bandLevel'));
+  assert.ok(fields({}, { kind: 'box' }).includes('whisker') && fields({}, { kind: 'histogram' }).includes('breaks'));
+  // Numbers that are given: only whether the interval is shown.
+  const given = (intervals) => figureSections({ drawn: false })({ kind: 'estimates', intervals }, figureDefaults()).filter(({ id }) => id === 'drawing').flatMap((section) => section.fields.map(({ key }) => key));
+  assert.deepEqual(given(true), ['showInterval']);
+  assert.deepEqual(given(false), []);
 });
 
 test('only the settings that differ are kept, and those saved earlier are still read', () => {

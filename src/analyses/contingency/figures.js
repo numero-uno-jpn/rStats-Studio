@@ -1,4 +1,5 @@
 import { mosaicLayers } from '../../charts/types/mosaic.js';
+import { percent } from '../table-shared.js';
 import { predictiveFigure } from '../predictive-values.js';
 import { oneProportionFigure } from './one-proportion.js';
 import { isPairedTest } from '../../services/contingency.js';
@@ -10,7 +11,7 @@ export const estimateText = ({ estimate, lower, upper }, unit = '') => `${short(
 
 /** The figures of a contingency table. The table itself is in the result, so a typed one has them too. */
 export function figures(record, tools) {
-  const { T, W, t } = tools;
+  const { T, W, t, locale } = tools;
   const { values, contingency: table } = record.result;
   const { rows, columns, counts, test, rowName, columnName, expected, effects } = table;
   const byRow = table.groups === 'rows';
@@ -20,7 +21,7 @@ export function figures(record, tools) {
       .filter(({ estimate }) => Number.isFinite(estimate))
       .map(({ name, estimate, interval }) => ({ name, estimate: 100 * estimate, lower: 100 * interval?.[0], upper: 100 * interval?.[1] }));
     return [
-      { id: 'accuracy', label: T('accuracy'), kind: 'estimates', options: { xMin: 0, xMax: 100 }, payload: { layers: { rows: shares.map((row) => ({ ...row, text: estimateText(row, '%') })) }, xLabel: `% (${W('ci', { level: Math.round(100 * values.confLevel) })})`, yLabel: '', numeric: true } },
+      { id: 'accuracy', label: T('accuracy'), kind: 'estimates', options: { xMin: 0, xMax: 100 }, payload: { layers: { rows: shares.map((row) => ({ ...row, text: estimateText(row, '%') })) }, xLabel: `% (${W('ci', { level: percent(values.confLevel, locale) })})`, bareLabels: { xLabel: '%' }, yLabel: '', numeric: true } },
       predictiveFigure(counts, { T, W }),
       agreement(),
     ];
@@ -62,9 +63,9 @@ export function figures(record, tools) {
     const odds = test.startsWith('fisher') && values.confInt ? { estimate: values.estimate, confInt: values.confInt } : effects.oddsRatio;
     const ratios = [row(W('oddsRatio'), odds), row(W('riskRatio'), effects.riskRatio)].filter(({ estimate }) => Number.isFinite(estimate) && estimate > 0);
     const note = W('effectsAre', { level: outcome[0], a: groups[0], b: groups[1] });
-    const interval = W('ci', { level: Math.round(100 * effects.confLevel) });
-    if (ratios.length) figuresOf.push({ id: 'ratios', label: T('ratios'), kind: 'estimates', options: {}, note, payload: { layers: { rows: ratios, reference: 1, log: true }, xLabel: `${T('ratios')} (${interval})`, yLabel: '', numeric: true } });
-    figuresOf.push({ id: 'riskDifference', label: W('riskDifference'), kind: 'estimates', options: {}, note, payload: { layers: { rows: [row(W('riskDifference'), effects.riskDifference, 100, '%')], reference: 0 }, xLabel: `${W('riskDifference')} (%, ${interval})`, yLabel: '', numeric: true } });
+    const interval = W('ci', { level: percent(effects.confLevel, locale) });
+    if (ratios.length) figuresOf.push({ id: 'ratios', label: T('ratios'), kind: 'estimates', options: {}, note, payload: { layers: { rows: ratios, reference: 1, log: true }, xLabel: `${T('ratios')} (${interval})`, bareLabels: { xLabel: T('ratios') }, yLabel: '', numeric: true } });
+    figuresOf.push({ id: 'riskDifference', label: W('riskDifference'), kind: 'estimates', options: {}, note, payload: { layers: { rows: [row(W('riskDifference'), effects.riskDifference, 100, '%')], reference: 0 }, xLabel: `${W('riskDifference')} (%, ${interval})`, bareLabels: { xLabel: `${W('riskDifference')} (%)` }, yLabel: '', numeric: true } });
   }
   return figuresOf;
 }

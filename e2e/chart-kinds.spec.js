@@ -148,3 +148,24 @@ test('the type picker: pictures, the search reads the descriptions, and missing 
   await expect(panel).toHaveCount(0);
   await expect(page.locator('.chart-type-picker-button')).toContainText('pyramid');
 });
+
+test('the confidence level of a chart is any number; what is not a level stays in the field and is said', async ({ page }) => {
+  await openCharts(page);
+  await choose(page, 'summary');
+  const svg = page.locator('.chart-plot svg[role="img"]');
+  const level = page.locator('#chart-option-ciLevel');
+  await page.locator('#chart-option-summaryInterval').selectOption('ci');
+  await expect(svg).toContainText('95%');
+  await level.fill('0.999');
+  await level.press('Tab');
+  await expect(svg).toContainText('99.9%');
+  await level.fill('95');
+  await level.press('Tab');
+  await expect(level).toHaveValue('95');
+  await expect(level).toHaveAttribute('aria-invalid', 'true');
+  await expect(svg).toContainText('99.9%');
+  await page.locator('.level-input').getByRole('button', { name: '90%' }).click();
+  await expect(level).toHaveValue('0.9');
+  await expect(level).not.toHaveAttribute('aria-invalid');
+  await expect(svg).toContainText('90%');
+});

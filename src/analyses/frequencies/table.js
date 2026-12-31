@@ -1,16 +1,23 @@
-/** How often each category occurs. */
-function countsTable({ values, variable }, { t, format }) {
+import { optionText } from '../../i18n/options/index.js';
+import { percent as levelText } from '../table-shared.js';
+
+/** How often each category occurs, with the confidence interval of its share (results saved before had none). */
+function countsTable({ values, variable }, { T, t, format }, locale) {
+  const { confLevel, method } = values;
+  const separator = format.point === ',' ? '; ' : ', ';
+  const limits = ({ lower, upper }) => `[${format.number(lower, 1)}${separator}${format.number(upper, 1)}]`;
   return {
     id: 'frequencies', title: `${variable}: ${t('frequencies')}`,
-    columns: [{ key: 'name', label: t('category'), type: 'text' }, { key: 'count', label: t('count'), type: 'integer' }, { key: 'percent', label: t('percent'), type: 'number' }],
-    rows: values.rows.map(({ level, count, percent }) => ({ name: String(level), count, percent: `${format.number(percent, 1)}%` })),
-    notes: [`${t('validObservations')}: ${values.n}`, `${t('missing')}: ${values.missing}`],
+    columns: [{ key: 'name', label: t('category'), type: 'text' }, { key: 'count', label: t('count'), type: 'integer' }, { key: 'percent', label: t('percent'), type: 'number' },
+      ...(confLevel ? [{ key: 'interval', label: `${T('ci', { level: levelText(confLevel, locale) })} (%)`, type: 'interval' }] : [])],
+    rows: values.rows.map(({ level, count, percent, ...row }) => ({ name: String(level), count, percent: `${format.number(percent, 1)}%`, ...(confLevel ? { interval: limits(row) } : {}) })),
+    notes: [`${t('validObservations')}: ${values.n}`, `${t('missing')}: ${values.missing}`, confLevel ? T('shareIntervals', { method: optionText(locale)(`choice.frequencyCiMethod.${method}`) }) : ''],
   };
 }
 
-export function tables({ result }, texts) {
+export function tables({ result, tableLocale }, texts) {
   if (!result.values.rows) return [];
-  return [...(result.goodness ? [goodnessTable(result, texts)] : []), countsTable(result, texts)];
+  return [...(result.goodness ? [goodnessTable(result, texts)] : []), countsTable(result, texts, tableLocale)];
 }
 
 /** The observed and the expected counts of the categories, with the test of all of them together. */

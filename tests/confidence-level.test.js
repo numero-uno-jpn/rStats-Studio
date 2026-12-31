@@ -10,6 +10,9 @@ import { useAnalysisOptions } from '../src/composables/useAnalysisOptions.js';
 import { analysisPresets, applyPresetColumns, resolvePresetSettings } from '../src/data/analysis-presets.js';
 import { bindings } from '../src/generated/bindings/index.js';
 import { generatedPresets } from '../src/generated/examples.js';
+import { chartDataTable } from '../src/charts/chart-data.js';
+import { figureDefaults } from '../src/charts/figure-look.js';
+import { hasIntervals, withoutIntervals } from '../src/charts/intervals.js';
 import { levelOf } from '../src/generated/level.js';
 import { readable } from '../src/generated/outcomes.js';
 import { asksLevel, atLevel, furtherResults } from '../src/generated/run.js';
@@ -38,18 +41,46 @@ const at = (value) => Object.fromEntries(Object.entries(state.analysisOptionDefa
 // The range that holds 95 % of the differences, and levels that belong to one plan of several.
 const OTHERS = new Set(['bland-altman', 'forecast-comparison']);
 
+// What is left of the interval in a figure that is to be shown without it: its limits, the names of its axes, its note.
+const HIDDEN = { showInterval: false, summaryInterval: 'none', band: false, predictionBand: false };
+async function leftOfIntervals(record) {
+  const left = [];
+  let shown = 0;
+  for (const figure of analysisFigures(record, 'en')) {
+    const note = figure.noteFor ? figure.noteFor(figureDefaults({ ...figure.options, ...HIDDEN })) : figure.note;
+    if (/confidence|80 ?%/i.test(note ?? '')) left.push(`${figure.id}: ${note}`);
+    if (!figure.payload) continue;
+    const data = { kind: figure.kind, ...(typeof figure.payload === 'function' ? await figure.payload(api) : figure.payload) };
+    const names = ({ xLabel, yLabel }) => `${figure.id}: ${xLabel} | ${yLabel}`;
+    if (!hasIntervals(data)) { if (/ CI\b/.test(names(data))) left.push(names(data)); continue; }
+    shown += 1;
+    const bare = withoutIntervals(data);
+    if (hasIntervals({ ...bare, intervals: false })) left.push(`${figure.id}: limits`);
+    if (/ CI\b/.test(names(bare))) left.push(names(bare));
+    for (const { text } of bare.layers.rows ?? []) if (/\[/.test(text ?? '')) left.push(`${figure.id}: ${text}`);
+    chartDataTable(bare);
+  }
+  return { left, shown };
+}
+
 test('no table of the analyses with a form of their own keeps 95 % when every level is another', async () => {
   const kept = [];
   let count = 0;
+  let intervals = 0;
   for (const preset of analysisPresets) {
     // The forms of glm and coxph write their formula.
     if (['glm', 'coxph'].includes(preset.section) || OTHERS.has(preset.section)) continue;
-    const found = fixed(analysisTables(await dedicated(preset, at(0.8)), 'en'));
+    const record = await dedicated(preset, at(0.8));
+    const found = fixed(analysisTables(record, 'en'));
+    const { left, shown } = await leftOfIntervals(record);
+    found.push(...left.map((text) => `without the interval, ${text}`));
+    intervals += shown;
     if (found.length) kept.push(`${preset.id}: ${found.join('; ')}`);
     count += 1;
   }
   assert.deepEqual(kept, []);
   assert.ok(count > 60, String(count));
+  assert.ok(intervals > 10, String(intervals));
 });
 
 test('no table of the generated analyses that ask for the level keeps 95 %', async () => {
@@ -87,6 +118,25 @@ test('every generated analysis whose tables have a 95 % interval has a setting f
     if (!paths.some((path) => /level|conf|ci$|ciWidth|alpha/i.test(path))) without.push(`${fn}: ${fixed(tables).join('; ')}`);
   }
   assert.deepEqual(without, []);
+});
+
+test('the figures of a generated analysis have the level of the test; without one, the figure asks for it', async () => {
+  const figureAt = async (fn, confLevel) => {
+    const { generated, data: named } = generatedPresets(`rs:${fn}`).find(({ generated: { example } }) => !example.models);
+    const data = await exampleData(named);
+    const made = {};
+    const value = await runExample(generated, data, 0, made);
+    const section = `rs:${fn}`;
+    const record = { section, options: { generatedForms: { [section]: made.state } }, result: { kind: 'generated', fn, values: { ...value, confLevel } }, inputSnapshot: { dataset: data } };
+    return analysisFigures(record, 'en');
+  };
+  const scatter = (await figureAt('corTest', 0.8)).find(({ kind }) => kind === 'scatter');
+  assert.equal(scatter.options.bandLevel, '0.8');
+  assert.match(scatter.note, /80%/);
+  const levelsOf = (figures) => figures.filter(({ kind }) => kind === 'summary').map(({ options }) => options.ciLevel);
+  const [asked, none] = [levelsOf(await figureAt('onewayTest', 0.8)), levelsOf(await figureAt('onewayTest', undefined))];
+  assert.ok(asked.length && asked.every((level) => level === '0.8'), String(asked));
+  assert.ok(none.length && none.every((level) => level === undefined), String(none));
 });
 
 test('a model of another level gets the level of the field, the usual one as well', () => {

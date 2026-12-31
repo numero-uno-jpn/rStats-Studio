@@ -37,11 +37,11 @@ export function oneProportionTable(record, { T, t }) {
   };
 }
 
-export function oneProportionFigure(record, { W }) {
+export function oneProportionFigure(record, { W, locale }) {
   const { values, contingency: { rows, columns, proportion } } = record.result;
   const [lower, upper] = values.confInt.map((limit) => 100 * limit);
   const estimate = 100 * values.estimate;
   const row = { name: rows[0], estimate, lower, upper, text: `${estimate.toFixed(1)}% [${lower.toFixed(1)}, ${upper.toFixed(1)}]` };
   const label = W('proportionOf', { level: columns[0] });
-  return { id: 'proportion', label, kind: 'estimates', options: { xMin: 0, xMax: 100 }, payload: { layers: { rows: [row], reference: 100 * proportion }, xLabel: `${label} (%, ${W('ci', { level: Math.round(100 * values.confLevel) })})`, yLabel: '', numeric: true } };
+  return { id: 'proportion', label, kind: 'estimates', options: { xMin: 0, xMax: 100 }, payload: { layers: { rows: [row], reference: 100 * proportion }, xLabel: `${label} (%, ${W('ci', { level: levelOf(values.confLevel, locale) })})`, bareLabels: { xLabel: `${label} (%)` }, yLabel: '', numeric: true } };
 }

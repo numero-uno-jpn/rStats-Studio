@@ -22,7 +22,7 @@ export function figures(record, { T, W, t, locale }) {
     const label = ratio ? W(ratio) : t('estimate');
     const interval = result95(options, W);
     found.push({ id: 'coefficients', label: ratio ? label : T('coefficients'), kind: 'estimates', height: Math.max(220, 90 + 52 * lines.length), options: {},
-      payload: { layers: { rows: lines, reference: ratio ? 1 : 0, log: Boolean(ratio) }, xLabel: lines.some(({ lower }) => Number.isFinite(lower)) ? `${label} (${interval})` : label, yLabel: '', numeric: true } });
+      payload: { layers: { rows: lines, reference: ratio ? 1 : 0, log: Boolean(ratio) }, xLabel: lines.some(({ lower }) => Number.isFinite(lower)) ? `${label} (${interval})` : label, bareLabels: { xLabel: label }, yLabel: '', numeric: true } });
   }
   if (ratio) found.push(...subgroupFigure(record, { T, W, locale, ratio: W(ratio), confLevel: Number(options.glmConfidence ?? 0.95) }));
   const { grouped } = record.result;
@@ -45,9 +45,9 @@ export function figures(record, { T, W, t, locale }) {
         const { fit: line, seFit } = core.glmPredict(fit, { newdata: { [simple[2]]: grid } });
         const mean = { logit: (value) => core.plogis(value), log: Math.exp, identity: (value) => value }[fit.link];
         const z = core.qnorm((1 + bandLevel) / 2);
-        return { needsNumericX: true, xLabel: nameOf(x), yLabel: binary ? T('probability') : nameOf(y), xField: 'x', yField: 'y',
+        return { needsNumericX: true, intervals: true, xLabel: nameOf(x), yLabel: binary ? T('probability') : nameOf(y), xField: 'x', yField: 'y',
           layers: { valid: xs.map((value, index) => ({ x: value, y: fit.y[index] })), bands: grid.map((value, index) => ({ x: value, fit: mean(line[index]), confLower: mean(line[index] - z * seFit[index]), confUpper: mean(line[index] + z * seFit[index]) })) } };
-      }, note: T('curveNote', { level: percent(bandLevel, locale) }) });
+      }, note: T('curveNote', { level: percent(bandLevel, locale) }), noteFor: ({ showInterval }) => (showInterval ? T('curveNote', { level: percent(bandLevel, locale) }) : '') });
   }
   if (binary && !grouped && new Set(fit.y).size === 2) {
     found.push({ id: 'roc', label: T('roc'), kind: 'roc', height: 420, options: {}, rows: fit.y.map((value, index) => ({ __outcome: value, __fitted: fit.fittedValues[index] })), x: madeColumn('__outcome', T('value')), y: madeColumn('__fitted', T('fittedValue')),

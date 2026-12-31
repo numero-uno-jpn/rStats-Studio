@@ -2,7 +2,7 @@
 // (components/ChartOptionsPanel.vue): "how to draw" for each chart type and "appearance" common to every type.
 // Each field: key, type ('text' | 'number' | 'range' | 'select' | 'checkbox' | 'column': a numeric column of the data,
 // from context.numericColumns | 'categoryColumn': from context.categoryColumns | 'anyColumn': any column | 'groupLevel':
-// a value of the group column, from context.groupLevels | 'columnLevel': a value of the listed column `column`), default, choices or min/max/step,
+// a value of the group column, from context.groupLevels | 'level': a confidence level between 0 and 1, kept as text | 'columnLevel': a value of the listed column `column`), default, choices or min/max/step,
 // `label` (a key of chartOptionMessages, i18n/app-copy.js; or of the app messages with `appLabel`), and `when`
 // ({ kind, hasGroup, numericX, numericY }, settings) => whether it applies (numericY is false only for a horizontal
 // chart, whose vertical axis holds the categories). Statistics never come from here: the values only choose what
@@ -38,7 +38,9 @@ export const DRAWING_OPTIONS = [
   { key: 'summaryStat', type: 'select', default: 'mean', choices: ['mean', 'median'], label: 'summaryStat', when: summary },
   { key: 'summaryElement', type: 'select', default: 'point', choices: ['point', 'line', 'bar'], label: 'summaryElement', when: summary },
   { key: 'summaryInterval', type: 'select', default: 'ci', choices: ['none', 'sd', 'se', 'ci', 'iqr'], choicesFor: (options) => (options?.summaryStat === 'median' ? MEDIAN_INTERVALS : null), label: 'summaryInterval', when: summary },
-  { key: 'ciLevel', type: 'select', default: '0.95', choices: ['0.9', '0.95', '0.99'], label: 'ciLevel', when: (context, options) => (summary(context) && options?.summaryInterval === 'ci') || (bar(context) && options?.errorBar === 'ci') },
+  // For a figure of a result whose numbers are given (charts/intervals.js).
+  { key: 'showInterval', type: 'checkbox', default: true, label: 'showInterval', when: ({ intervals }) => Boolean(intervals) },
+  { key: 'ciLevel', type: 'level', default: '0.95', label: 'ciLevel', when: (context, options) => (summary(context) && options?.summaryInterval === 'ci') || (bar(context) && options?.errorBar === 'ci') },
   { key: 'summaryPoints', type: 'checkbox', default: false, label: 'summaryPoints', when: summary },
   { key: 'dodge', type: 'range', default: 0.15, min: 0, max: 0.4, step: 0.05, label: 'dodge', when: (context) => summary(context) && context.hasGroup },
   { key: 'barValue', type: 'select', default: 'count', choices: ['count', 'mean', 'sum'], label: 'barValue', when: bar },
@@ -68,7 +70,7 @@ export const DRAWING_OPTIONS = [
   { key: 'trendEquation', type: 'checkbox', default: false, label: 'trendEquation', when: ({ kind }, options) => kind === 'scatter' && options?.trend },
   { key: 'band', type: 'checkbox', default: true, label: 'band', when: ({ kind }, options) => kind === 'scatter' && options?.trend && options.trendMethod === 'ols' },
   { key: 'predictionBand', type: 'checkbox', default: false, label: 'predictionBand', when: ({ kind }, options) => kind === 'scatter' && options?.trend && options.trendMethod === 'ols' },
-  { key: 'bandLevel', type: 'select', default: '0.95', choices: ['0.9', '0.95', '0.99'], label: 'ciLevel', when: ({ kind }, options) => kind === 'scatter' && options?.trend && options.trendMethod === 'ols' && (options.band || options.predictionBand) },
+  { key: 'bandLevel', type: 'level', default: '0.95', label: 'ciLevel', when: ({ kind }, options) => kind === 'scatter' && options?.trend && options.trendMethod === 'ols' && (options.band || options.predictionBand) },
   { key: 'smooth', type: 'checkbox', default: false, label: 'smooth', when: ({ kind }) => kind === 'scatter' },
   { key: 'smoothSpan', type: 'range', default: 0.65, min: 0.1, max: 1, step: 0.05, label: 'smoothSpan', when: ({ kind }, options) => kind === 'scatter' && options?.smooth },
   { key: 'fitByGroup', type: 'checkbox', default: true, label: 'fitByGroup', when: ({ kind, hasGroup }, options) => hasGroup && ((kind === 'scatter' && (options?.trend || options?.smooth)) || (kind === 'scatter3d' && options?.cubeLine) || (['scatter', 'scatter3d'].includes(kind) && options && options.ellipseLevel !== 'none')) },
@@ -155,6 +157,7 @@ export function normalizeChartOptions(saved) {
     const value = saved?.[field.key];
     if (value === undefined) continue;
     if ((field.type === 'select' || field.type === 'palette') && !field.choices.includes(value)) continue;
+    if (field.type === 'level' && !(typeof value === 'string' && Number(value) > 0 && Number(value) < 1)) continue;
     if (field.key === 'columns' && !(Array.isArray(value) && value.every((id) => typeof id === 'string'))) continue;
     if (field.key === 'consort' && (typeof value !== 'object' || value === null)) continue;
     if (field.key === 'paletteOrder' && value !== null && !(Array.isArray(value) && value.every(Number.isInteger))) continue;

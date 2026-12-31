@@ -5,6 +5,7 @@ import { computed, inject, ref, watch } from 'vue';
 import AnalysisVariablePicker from './AnalysisVariablePicker.vue';
 import ColumnRow from './ColumnRow.vue';
 import SettingTip from './SettingTip.vue';
+import LevelInput from './fields/LevelInput.vue';
 import { loadRStatsAreas } from '../services/rstats.js';
 import { buildAnalysisDataset } from '../services/data-definitions.js';
 import {
@@ -392,8 +393,8 @@ const headingOf = (index) => (index === 0 ? L('tableOneNameColumn') : screenKeys
           <div class="table-one-with-tip"><label class="table-one-check"><input v-model="settings.options.showSMD" type="checkbox"> {{ L('tableOneShowSmd') }}</label><SettingTip name="table.smd" :label="L('tableOneShowSmd')" :locale="locale" /></div>
           <label class="table-one-field"><span>{{ L('tableOneCategoryFormat') }}</span>
             <select v-model="settings.options.categoryFormat"><option value="n-percent">{{ L('tableOneSummaryNPercent') }}</option><option value="percent-n-total">{{ L('tableOneSummaryPercentN') }}</option></select></label>
-          <div class="table-one-with-tip"><label class="table-one-field"><span>{{ L('tableOneConfidenceLevel') }}</span>
-            <select v-model.number="settings.options.confidenceLevel"><option :value="0.9">90%</option><option :value="0.95">95%</option><option :value="0.99">99%</option></select></label><SettingTip name="table.confidence" :label="L('tableOneConfidenceLevel')" :locale="locale" /></div>
+          <div class="table-one-with-tip"><div class="table-one-field"><label for="table-one-confidence">{{ L('tableOneConfidenceLevel') }}</label>
+            <LevelInput id="table-one-confidence" v-model="settings.options.confidenceLevel" :locale="locale" /></div><SettingTip name="table.confidence" :label="L('tableOneConfidenceLevel')" :locale="locale" /></div>
           <label class="table-one-field"><span>{{ L('tableOneDigits') }}</span><input v-model.number="settings.options.digits" type="number" min="1" max="6"></label>
           <label class="table-one-field"><span>{{ L('tableOnePDigits') }}</span><input v-model.number="settings.options.pDigits" type="number" min="2" max="4"></label>
           <label class="table-one-field"><span>{{ L('tableOnePercentDigits') }}</span><input v-model.number="settings.options.percentDigits" type="number" min="0" max="2"></label>

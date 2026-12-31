@@ -12,6 +12,7 @@ export const ENGINE_DEFINITIONS = {
   frequencyTestProportion: {"usual":0.5},
   frequencyTestAlternative: {"choices":["two.sided","less","greater"],"usual":"two.sided"},
   frequencyTestConfidence: {"usual":0.95},
+  frequencyCiMethod: {"choices":["wilson","wald","wilsoncc","agresti-coull","jeffreys","clopper-pearson","midp"],"usual":"wilson"},
   contingencyAlternative: {"choices":["two.sided","less","greater"],"usual":"two.sided"},
   contingencyConfidence: {"usual":0.95},
   contingencyPrevalence: {"min":0,"max":1},

@@ -1,7 +1,7 @@
 // The figures the generated analyses make from their result: power curves, distributions, ROC curves, fitted curves,
 // forecasts, intervals, trees, … One family of functions shares one figure; figures.js adds those that compare groups.
 import { loadRStatsPlot } from '../services/rstats.js';
-import { isNumber, madeColumn, nameOf, pointSizeFor } from '../analyses/figures-shared.js';
+import { isNumber, levelGiven, lineNote, madeColumn, nameOf, pointSizeFor } from '../analyses/figures-shared.js';
 import { percent } from '../analyses/table-shared.js';
 import { estimateText } from '../analyses/contingency/figures.js';
 import { predictiveFigure } from '../analyses/predictive-values.js';
@@ -185,10 +185,10 @@ function rocLines({ T, W, t, value, fn }) {
 }
 
 // ---- Intervals, one per line.
-function estimatesFigure({ T, id = 'intervals', rows, reference, log = false, xLabel, note }) {
+function estimatesFigure({ T, id = 'intervals', rows, reference, log = false, xLabel, bare = xLabel, note }) {
   const lines = rows.filter(({ estimate }) => Number.isFinite(estimate)).map((row) => ({ ...row, text: estimateText(row) }));
   if (!lines.length || lines.length > 60) return [];
-  return [{ id, label: T(id), kind: 'estimates', height: Math.max(220, 90 + 52 * lines.length), options: {}, ...(note ? { note } : {}), payload: { layers: { rows: lines, reference, log }, xLabel, yLabel: '', numeric: true } }];
+  return [{ id, label: T(id), kind: 'estimates', height: Math.max(220, 90 + 52 * lines.length), options: {}, ...(note ? { note } : {}), payload: { layers: { rows: lines, reference, log }, xLabel, bareLabels: { xLabel: bare }, yLabel: '', numeric: true } }];
 }
 /** The rows of a table of estimated marginal means, trends or contrasts ({ columns, data }). */
 function marginalRows({ columns, data }) {
@@ -199,11 +199,11 @@ function marginalRows({ columns, data }) {
 }
 function marginalFigure({ T, fn, value, record }) {
   const contrasts = value.estType === 'pairs' || value.estType === 'contrast' || value.columns?.[0] === 'contrast';
-  const xLabel = T(contrasts ? 'difference' : 'estimateCi');
+  const [xLabel, bare] = (contrasts ? ['difference', 'differenceOnly'] : ['estimateCi', 'estimateOnly']).map((key) => T(key));
   // A grid comes with the table of its intervals (generated/run.js); the other results are such a table.
   const table = value.columns ? value : record.result.intervals;
   const made = table ? marginalRows(table) : null;
-  return made ? estimatesFigure({ T, rows: made.rows, reference: contrasts || (!value.columns && fn === 'emtrends') ? 0 : undefined, xLabel }) : [];
+  return made ? estimatesFigure({ T, rows: made.rows, reference: contrasts || (!value.columns && fn === 'emtrends') ? 0 : undefined, xLabel, bare }) : [];
 }
 
 // ---- Time series.
@@ -268,13 +268,14 @@ function slopeFigures({ T, record, column }) {
   const nameAt = (at) => `${nameOf(modx)} = ${shownNumber(at)}`;
   const groups = [...new Set(slopes.lines.map(({ at }) => nameAt(at)))];
   const [low, high] = [slopes.along[0], slopes.along.at(-1)];
+  const slopeNotes = () => [T('slopeAlongNote', { level: Number((100 * slopes.level).toFixed(4)) }), ...(slopes.bounds.length ? [T('slopeBounds', { values: slopes.bounds.map(shownNumber).join(', ') })] : [])];
   const ends = range(slopes.along.flatMap(({ lower, upper }) => [lower, upper]).filter(Number.isFinite));
   return [
     ...(groups.length ? [{ id: 'simpleSlopes', label: T('simpleSlopes'), kind: 'curve', options: {}, note: T('simpleSlopesNote'),
       payload: curve({ xLabel: nameOf(pred), yLabel: slopes.family === 'binomial' ? `${outcomeName} (${T('probabilityOf')})` : outcomeName, ...named(groups), layers: { groups: groups.length > 1 ? groups : [], lines: slopes.lines.map(({ at, x, y }) => ({ x, y, name: nameAt(at) })) } }) }] : []),
     ...(high.at > low.at ? [{ id: 'slopeAlong', label: T('slopeAlong'), kind: 'curve', options: { refY: 0 },
-      note: [T('slopeAlongNote', { level: Number((100 * slopes.level).toFixed(4)) }), ...(slopes.bounds.length ? [T('slopeBounds', { values: slopes.bounds.map(shownNumber).join(', ') })] : [])].join(' '),
-      payload: curve({ xLabel: nameOf(modx), yLabel: `${T('slopeOf', { name: nameOf(pred) })}${slopes.link === 'identity' ? '' : ` (${slopes.link})`}`, layers: {
+      note: slopeNotes().join(' '), noteFor: ({ showInterval }) => slopeNotes().slice(showInterval ? 0 : 1).join(' '),
+      payload: curve({ xLabel: nameOf(modx), yLabel: `${T('slopeOf', { name: nameOf(pred) })}${slopes.link === 'identity' ? '' : ` (${slopes.link})`}`, intervals: true, layers: {
         lines: slopes.along.map(({ at, slope }) => ({ x: at, y: slope })), bands: [slopes.along.map(({ at, lower, upper }) => ({ x: at, lower, upper }))],
         segments: slopes.bounds.map((x) => ({ x1: x, x2: x, y1: ends[0], y2: ends[1], dashed: true })),
       } }) }] : []),
@@ -315,7 +316,7 @@ const MADE = {
   },
   roc: rocFigures, survivalROC: rocLines, timeROC: rocLines, smoothRoc: rocLines,
   timeROCAucCurve: ({ T, value }) => [{ id: 'aucOverTime', label: T('aucOverTime'), kind: 'curve', options: { refY: 0.5 },
-    payload: curve({ xLabel: T('time'), yLabel: 'AUC', layers: { lines: value.times.map((x, i) => ({ x, y: value.auc[i] })).filter(({ y }) => Number.isFinite(y)), bands: [value.times.map((x, i) => ({ x, lower: value.lower[i], upper: value.upper[i] })).filter(({ lower, upper }) => Number.isFinite(lower) && Number.isFinite(upper))] } }) }],
+    payload: curve({ xLabel: T('time'), yLabel: 'AUC', intervals: true, layers: { lines: value.times.map((x, i) => ({ x, y: value.auc[i] })).filter(({ y }) => Number.isFinite(y)), bands: [value.times.map((x, i) => ({ x, lower: value.lower[i], upper: value.upper[i] })).filter(({ lower, upper }) => Number.isFinite(lower) && Number.isFinite(upper))] } }) }],
   mcreg({ T, rows, value, column }) {
     const [x, y] = [column('x'), column('y')];
     if (!x || !y || !rows) return [];
@@ -338,10 +339,11 @@ const MADE = {
     return [{ id: 'propensity', label: T('propensity'), kind: 'histogram', rows: value.ps.map((score, i) => ({ __score: score, __group: String(value.treat[i]) })), x: madeColumn('__score', T('propensity')),
       group: madeColumn('__group', T('group'), { type: 'text', role: 'nominal', levels: [...new Set(value.treat.map(String))].sort() }), options: {}, note: T('propensityNote') }];
   },
-  TukeyHSD: ({ T, value }) => estimatesFigure({ T, xLabel: T('difference'), reference: 0, rows: value.names.map((name, i) => ({ name, estimate: value.diff[i], lower: value.lwr[i], upper: value.upr[i] })) }),
+  TukeyHSD: ({ T, value }) => estimatesFigure({ T, xLabel: T('difference'), bare: T('differenceOnly'), reference: 0, rows: value.names.map((name, i) => ({ name, estimate: value.diff[i], lower: value.lwr[i], upper: value.upr[i] })) }),
   coxph: ({ T, value }) => estimatesFigure({ T, xLabel: T('hazard'), reference: 1, log: true, rows: (value.names ?? value.coefNames ?? []).map((name, i) => ({ name, estimate: Math.exp(value.coefficients[i]), lower: value.lower[i], upper: value.upper[i] })) }),
   crr: ({ T, value, columns }) => estimatesFigure({ T, xLabel: T('subHazard'), reference: 1, log: true, rows: value.names.map((name, i) => ({ name: crrName(name, i, value, columns), estimate: value.expCoef[i], lower: value.lower[i], upper: value.upper[i] })) }),
   btAbilities: ({ T, value, state, locale }) => [{ id: 'abilities', label: T('abilities'), kind: 'estimates', height: Math.max(220, 90 + 52 * value.levels.length), options: {}, note: T('abilitiesNote', { level: percent(levelOf(state), locale) }),
+    noteFor: ({ showInterval }) => T(showInterval ? 'abilitiesNote' : 'abilitiesPlain', { level: percent(levelOf(state), locale) }),
     payload: ({ core }) => {
       const z = core.qnorm((1 + levelOf(state)) / 2);
       const rows = value.levels.map((name, i) => ({ name: String(name), estimate: value.ability[i], ...(value.se[i] > 0 ? { lower: value.ability[i] - z * value.se[i], upper: value.ability[i] + z * value.se[i] } : {}) }))
@@ -423,11 +425,11 @@ add(['qqnorm', 'qqline'], alone(['qq']));
 add(['hist', 'bwNrd', 'bwNrd0', 'skewness', 'kurtosis', 'mean', 'sd', 'median', 'variance'], alone(['histogram', 'box']));
 add(['boxplotStats', 'fivenum', 'quantile', 'IQR', 'mad', 'grubbsTest'], alone(['box', 'histogram']));
 
-MADE.corTest = ({ T, slot, column, rows }) => {
+MADE.corTest = ({ T, slot, column, rows, value, locale }) => {
   const [x, y] = [slot('x')[0] ?? column('x'), slot('y')[0] ?? column('y')];
   if (!x || !y || !rows || x.id === y.id) return [];
   const used = rows.filter((row) => isNumber(row[x.name]) && isNumber(row[y.name]));
-  return [{ id: 'scatter', label: T('scatter'), kind: 'scatter', rows: used, x, y, source: true, options: { trend: true, band: true, marginal: true, pointSize: pointSizeFor(used.length) }, note: T('lineNote') }];
+  return [{ id: 'scatter', label: T('scatter'), kind: 'scatter', rows: used, x, y, source: true, options: { trend: true, band: true, ...levelGiven('bandLevel', value.confLevel), marginal: true, pointSize: pointSizeFor(used.length) }, note: T('lineNote', { level: percent(value.confLevel > 0 ? value.confLevel : 0.95, locale) }), noteFor: lineNote({ T, locale }) }];
 };
 
 export const RESULT_FIGURE_FUNCTIONS = Object.keys(MADE);

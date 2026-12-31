@@ -6,7 +6,8 @@ import PlotChart from './PlotChart.vue';
 import ResultFigure from './ResultFigure.vue';
 import { CHART_KINDS, CHART_KIND_AXES } from '../charts/chart-kinds.js';
 import { shapeOfKind } from '../charts/figure-shape.js';
-import { DRAWINGS, FIGURE_OPTION_KEYS, figureDefaults, figureSections } from '../charts/figure-look.js';
+import { DRAWINGS, LEVELS, figureDefaults, figureOptionKeys, figureSections } from '../charts/figure-look.js';
+import { hasIntervals, withoutIntervals } from '../charts/intervals.js';
 import { useResultFigure } from '../composables/useResultFigure.js';
 import { chartBuilderSpec } from '../charts/chart-builder.js';
 import { chartData, chartDataTable } from '../charts/chart-data.js';
@@ -32,7 +33,7 @@ const openChart = inject('openResultFigure', null);
 const L = computed(() => resultFigureText(props.uiLocale));
 const T = computed(() => resultFigureText(props.locale));
 // The settings on the right: those of the figure, then the user's. Only how it is drawn can change (charts/figure-look.js).
-const look = useResultFigure(() => props.record, { id: () => figure.value.id, keys: () => FIGURE_OPTION_KEYS, base: () => figureDefaults(figure.value.options) });
+const look = useResultFigure(() => props.record, { id: () => figure.value.id, keys: () => figureOptionKeys(figure.value), base: () => figureDefaults(figure.value.options) });
 const { figure: choice, keep: choose } = look;
 
 const figure = computed(() => props.figures.find((item) => item.id === choice.value.id) ?? props.figures[0]);
@@ -41,7 +42,7 @@ const pairs = computed(() => (figure.value.pairs ?? []).filter(({ pValue }) => N
 const significance = computed(() => (pairs.value.length ? choice.value.significance ?? 'none' : 'none'));
 const options = computed(() => ({ ...look.options.value, significance: significance.value }));
 // The settings that change what is prepared for the chart, not only how it looks.
-const prepared = computed(() => JSON.stringify(DRAWINGS.map((key) => options.value[key])));
+const prepared = computed(() => JSON.stringify([...DRAWINGS, ...LEVELS].map((key) => options.value[key])));
 
 const payload = ref(null);
 const error = ref('');
@@ -74,19 +75,30 @@ const optionContext = computed(() => {
   const { kind, group, payload: given } = figure.value;
   const flags = Object.fromEntries(['plain', 'turns', 'manual', 'named'].map((name) => [name, Boolean(CHART_KINDS[kind]?.[name])]));
   return {
-    kind, ...flags,
+    kind, ...flags, intervals: limits.value,
     hasGroup: Boolean(group || payload.value?.groupField),
     numericX: given ? Boolean(payload.value?.needsNumericX) : CHART_KIND_AXES[kind]?.x ?? (horizontal.value || !['bar', 'box', 'summary'].includes(kind)),
     numericY: CHART_KIND_AXES[kind]?.y ?? !horizontal.value,
   };
 });
-const tool = computed(() => ({ look, sections: figureSections({ drawn: !figure.value.payload }), context: optionContext.value }));
+const tool = computed(() => ({ look, sections: figureSections({ drawn: !figure.value.payload, keys: figureOptionKeys(figure.value) }), context: optionContext.value }));
+
+const limits = computed(() => hasIntervals(payload.value));
+const drawing = computed(() => (limits.value && !options.value.showInterval ? withoutIntervals(payload.value) : payload.value));
+// The level of the intervals in sight is that of the analysis: said where one would look for it.
+const levelElsewhere = computed(() => {
+  const { summaryInterval, band, predictionBand, trend, showInterval } = options.value;
+  if (figure.value.payload) return limits.value && showInterval;
+  const given = (key) => figure.value.options?.[key] !== undefined;
+  return (figure.value.kind === 'summary' && given('ciLevel') && summaryInterval === 'ci') || (figure.value.kind === 'scatter' && given('bandLevel') && trend && (band || predictionBand));
+});
+const note = computed(() => (figure.value.noteFor ? figure.value.noteFor(options.value) : figure.value.note));
 
 const spec = computed(() => {
-  const data = { ...payload.value, options: options.value, pairs: pairs.value, locale: props.locale };
+  const data = { ...drawing.value, options: options.value, pairs: pairs.value, locale: props.locale };
   return (Plot, context) => ({ ...chartBuilderSpec(Plot, context, data), showGrid: data.options.grid });
 });
-const table = computed(() => chartDataTable(payload.value, payload.value?.groupLabel || figure.value.group?.label || figure.value.group?.name));
+const table = computed(() => chartDataTable(drawing.value, payload.value?.groupLabel || figure.value.group?.label || figure.value.group?.name));
 const title = computed(() => {
   const about = [figure.value.y, figure.value.x].find((column) => column && !column.id.startsWith('figure:'));
   return (about ? `${about.label || about.name}: ` : '') + figure.value.label;
@@ -118,18 +130,19 @@ const names = computed(() => props.figures.map((item) => ({ id: item.id, label: 
     </div>
     <ResultFigure v-if="!error" :figure-id="figure.id" :tool="tool" :shape="shape" :rows-height="figure.height ?? 340" :locale="uiLocale">
       <template #default="{ height }">
-        <PlotChart v-if="payload" :spec="spec" :title="title" :summary="payload.summary" :caption="[figure.note, ...notes].filter(Boolean).join(' ')" :table="table" :height="height" :locale="locale" :filename="`rstats-studio-${record.section.replace(/[^\w-]+/g, '-')}-${figure.id}`" host-class="result-figure-chart" />
+        <PlotChart v-if="payload" :spec="spec" :title="title" :summary="payload.summary" :caption="[note, ...notes].filter(Boolean).join(' ')" :table="table" :height="height" :locale="locale" :filename="`rstats-studio-${record.section.replace(/[^\w-]+/g, '-')}-${figure.id}`" host-class="result-figure-chart" />
       </template>
-      <template v-if="pairs.length" #settings>
-        <label class="figure-setting"><span>{{ L('significance') }}</span>
+      <template v-if="pairs.length || levelElsewhere" #settings>
+        <label v-if="pairs.length" class="figure-setting"><span>{{ L('significance') }}</span>
           <select :value="significance" data-figure-significance @change="choose({ significance: $event.target.value })">
             <option v-for="mode in ['none', 'p', 'stars']" :key="mode" :value="mode">{{ L(`significance.${mode}`) }}</option>
           </select></label>
+        <small v-if="levelElsewhere" class="figure-level-note">{{ L('levelInAnalysis') }}</small>
       </template>
     </ResultFigure>
     <p v-else class="result-figures-note" role="status">{{ L('notDrawn', { reason: error }) }}</p>
-    <p v-if="figure.note" class="result-figures-note">{{ figure.note }}</p>
-    <p v-for="note in notes" :key="note" class="result-figures-note">{{ note }}</p>
+    <p v-if="note" class="result-figures-note">{{ note }}</p>
+    <p v-for="text in notes" :key="text" class="result-figures-note">{{ text }}</p>
     <p v-if="figure.needsPostHoc" class="result-figures-note is-hint">{{ L('needsPostHoc') }}</p>
     <button v-if="canOpen" type="button" class="ui-button ui-button--text result-figures-open" @click="open">{{ L('openInChart') }}</button>
     <div v-if="related.length" class="result-figures-related" role="group" :aria-label="L('related')">
@@ -148,6 +161,7 @@ const names = computed(() => props.figures.map((item) => ({ id: item.id, label: 
 .result-figures-choice button[aria-pressed="true"] { border-color: var(--theme-btn-primary-bg); background: var(--theme-btn-primary-bg); color: var(--theme-btn-primary-text); font-weight: 700; }
 .result-figures-choice button:focus-visible { outline: 3px solid var(--dads-focus); outline-offset: 2px; }
 .result-figures-related { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-top: 4px; color: var(--theme-text-secondary); font-size: 14px; }
+.figure-level-note { color: var(--theme-text-secondary); font-size: 14px; line-height: 1.5; }
 .result-figures-note { margin: 6px 0 0; color: var(--theme-text-secondary); font-size: 14px; line-height: 1.6; }
 @media print { .result-figures-bar, .result-figures-open, .result-figures-related, .is-hint { display: none; } .result-figures { break-inside: avoid; } }
 </style>

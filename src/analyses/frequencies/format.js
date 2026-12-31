@@ -1,4 +1,5 @@
-// With the exact test of a proportion: rStats.js's text of the test (the table is shown beside it either way).
+// The counts with the intervals of the shares, after the exact test of a proportion when there is one.
 export function format(result, code, { api, options }) {
-  return api.formatResult(result.proportionTest?.values ?? result.values, code, options);
+  const texts = [result.proportionTest?.values, result.values].filter(Boolean).map((values) => api.formatResult(values, code, options));
+  return texts.join('\n\n');
 }

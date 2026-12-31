@@ -4,7 +4,7 @@ import { savedForms } from '../generated/saved-forms.js';
 // written here, so it is opened and calculated again with that, whatever the form happens to show.
 const ADDED = {
   analysisRowFilters: {},
-  frequencyGoodness: 'none', frequencyShares: '', frequencyTestAlternative: 'two.sided', frequencyTestConfidence: 0.95,
+  frequencyGoodness: 'none', frequencyShares: '', frequencyTestAlternative: 'two.sided', frequencyTestConfidence: 0.95, frequencyCiMethod: 'wilson',
   contingencyAlternative: 'two.sided', contingencyConfidence: 0.95, contingencyPrevalence: '',
   contingencyStrataVariable: '', ttestSignedTests: false, survivalTrend: false,
   correlationAdjustVariables: [],

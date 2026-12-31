@@ -22,7 +22,7 @@ export const ENGINE_SETTINGS = {
   nonparametricConfInt: 'wilcoxTest.confInt', nonparametricExact: { of: 'wilcoxTest.exact', own: ownWords }, nonparametricCorrect: { of: 'wilcoxTest.correct', own: 'automatic, too' },
   nonparametricTolRoot: 'wilcoxTest.tolRoot', nonparametricAdjust: { of: 'kwAllPairsDunnTest.pAdjustMethod', own: 'automatic, too, and what each comparison allows' }, nonparametricNemenyiDist: { of: 'kwAllPairsNemenyiTest.dist', own: 'the two distributions' },
   // Tables
-  frequencyTestProportion: 'binomTest.p', frequencyTestAlternative: 'binomTest.alternative', frequencyTestConfidence: 'binomTest.confLevel',
+  frequencyTestProportion: 'binomTest.p', frequencyTestAlternative: 'binomTest.alternative', frequencyTestConfidence: 'binomTest.confLevel', frequencyCiMethod: 'binomCI.method',
   contingencyAlternative: 'fisherTest.alternative', contingencyConfidence: 'fisherTest.confLevel', contingencyPrevalence: 'diagnosticTests.prevalence',
   // Two columns
   correlationMethod: 'corTest.method', correlationAlternative: 'corTest.alternative', correlationConfidence: 'corTest.confLevel',
@@ -117,6 +117,7 @@ const GIVEN = 'Filled in from the data and the other fields';
 const TUNING = 'For the calculation itself: “Open with all settings” has it';
 /** Settings of the functions behind the dedicated screens that have no field, and why. */
 export const LEFT_OUT = {
+  'binomCI.confLevel': 'The same field as for the exact test', 'binomCI.sides': 'Intervals with two ends',
   'tTest.paired': 'The first question of the screen', 'tTest.naAction': GIVEN, 'onewayTest.naAction': GIVEN, 'kruskalTest.naAction': GIVEN, 'corTest.naAction': GIVEN, 'wilcoxTest.naAction': GIVEN, 'wilcoxTest.digitsRank': TUNING,
   'gamesHowellTest.levels': GIVEN, 'tukeyTest.levels': GIVEN, 'wilcoxTest.levels': GIVEN, 'wilcoxTest.paired': 'The screen compares separate groups', 'tTest.levels': GIVEN,
   'brunnerMunzelTest.alternative': 'The same field as for the Wilcoxon test', 'brunnerMunzelTest.confLevel': 'The same field as for the Wilcoxon test',
@@ -161,7 +162,7 @@ export const LEFT_OUT = {
 /** The functions behind each dedicated screen whose settings are compared with its fields. */
 export const FUNCTIONS_OF_SCREENS = {
   groups: ['tTest', 'onewayTest', 'gamesHowellTest', 'tukeyTest', 'brunnerMunzelTest', 'wilcoxTest', 'kruskalTest', 'kwAllPairsDunnTest', 'kwAllPairsConoverTest', 'kwAllPairsNemenyiTest'], 'one-sample': ['tTest'],
-  frequencies: ['binomTest'], contingency: ['chisqTest', 'fisherTest', 'boschlooTest', 'lblTest', 'propTrendTest', 'mcnemarTest', 'kappa2', 'diagnosticTests', 'oddsRatio'],
+  frequencies: ['binomTest', 'binomCI'], contingency: ['chisqTest', 'fisherTest', 'boschlooTest', 'lblTest', 'propTrendTest', 'mcnemarTest', 'kappa2', 'diagnosticTests', 'oddsRatio'],
   correlation: ['corTest'], 'bland-altman': ['blandAltman'], regression: ['lm', 'confint', 'emmeans', 'emmSummary', 'polr'], glm: ['glm', 'glmConfint'],
   survival: ['survfit', 'survdiff'], coxph: ['coxph', 'coxZph', 'survfitCoxph'], cuminc: ['cuminc'], propensity: ['match', 'weightit', 'trimWeights', 'balTab', 'svyglm', 'vcovCL', 'coefci', 'clogit', 'survfit', 'mantelhaenTest'],
   meta: ['metagen', 'rmaMh'], 'publication-bias': ['metabias'], 'network-meta': ['netmeta', 'netrank'], 'quality-control': ['qcc', 'processCapability', 'cusum', 'ewma'],

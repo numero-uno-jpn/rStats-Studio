@@ -1,7 +1,7 @@
 import { percent } from '../table-shared.js';
 import { estimateText } from '../contingency/figures.js';
 import { regressionTables } from './table.js';
-import { columnOf, isNumber, pointSizeFor, rowsOf } from '../figures-shared.js';
+import { columnOf, isNumber, lineNote, pointSizeFor, rowsOf } from '../figures-shared.js';
 
 /** The points of the two columns, with their distributions: a line for Pearson's r, a smooth curve for the rank correlations. */
 export function correlationFigures(record, { T, locale }) {
@@ -12,7 +12,7 @@ export function correlationFigures(record, { T, locale }) {
   const used = rows.filter((row) => isNumber(row[x.name]) && isNumber(row[y.name]));
   const pearson = result.correlationInfo.method === 'pearson';
   const level = result.correlationInfo.confLevel ?? 0.95;
-  return [{ id: 'scatter', label: T('scatter'), kind: 'scatter', rows: used, x, y, source: true, note: T(pearson ? 'lineNote' : 'smoothNote', { level: percent(level, locale) }),
+  return [{ id: 'scatter', label: T('scatter'), kind: 'scatter', rows: used, x, y, source: true, note: T(pearson ? 'lineNote' : 'smoothNote', { level: percent(level, locale) }), ...(pearson ? { noteFor: lineNote({ T, locale }) } : {}),
     options: { ...(pearson ? { trend: true, band: true, bandLevel: String(level) } : { smooth: true }), marginal: true, pointSize: pointSizeFor(used.length) } }];
 }
 
@@ -25,7 +25,7 @@ function coefficientFigure(record, { T, W, t }) {
   });
   const level = Number((100 * record.result.confidenceLevel).toFixed(2));
   return lines.length ? [{ id: 'coefficients', label: T('coefficients'), kind: 'estimates', height: Math.max(180, 80 + 40 * lines.length), options: {},
-    payload: { layers: { rows: lines, reference: 0, log: false }, xLabel: `${t('estimate')} (${W('ci', { level })})`, yLabel: '', numeric: true } }] : [];
+    payload: { layers: { rows: lines, reference: 0, log: false }, xLabel: `${t('estimate')} (${W('ci', { level })})`, bareLabels: { xLabel: t('estimate') }, yLabel: '', numeric: true } }] : [];
 }
 
 /** The coefficients; for a regression on one numeric column also the points with the line, its confidence band and the prediction band. */
@@ -41,6 +41,6 @@ function scatterFigure(record, { T, locale }) {
   const [y, x] = [columnOf(record, options.outcomeVariable), columnOf(record, options.predictorVariable)];
   if (!rows || !x || !y) return [];
   const used = rows.filter((row) => isNumber(row[x.name]) && isNumber(row[y.name]));
-  return [{ id: 'scatter', label: T('scatter'), kind: 'scatter', rows: used, x, y, source: true, note: T('predictionNote', { level: percent(result.confidenceLevel, locale) }),
+  return [{ id: 'scatter', label: T('scatter'), kind: 'scatter', rows: used, x, y, source: true, note: T('predictionNote', { level: percent(result.confidenceLevel, locale) }), noteFor: lineNote({ T, locale }),
     options: { trend: true, band: true, predictionBand: true, bandLevel: String(result.confidenceLevel), pointSize: pointSizeFor(used.length) } }];
 }

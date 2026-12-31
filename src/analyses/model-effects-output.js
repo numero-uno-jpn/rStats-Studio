@@ -117,16 +117,21 @@ export function effectFigures(record, { W, locale }) {
     if (against) return E('against', { y: ratio || (link ? E('onLink', { what: E('difference'), link }) : E('difference')), a: x, value: shown(reference, locale) });
     return probability ? E('probability', { y: outcome }) : outcome;
   };
-  const curve = (id, label, x, lines, groups, reference) => ({
-    id, ...label, kind: 'curve', options: {},
-    note: [
-      E(against ? (groups.length ? 'bandAgainstGroups' : 'bandAgainst') : 'band', { level, a: x, value: against ? shown(reference, locale) : '' }),
+  const curveNote = ({ x, groups, reference }, band = true) => {
+    const what = against ? (groups.length ? 'bandAgainstGroups' : 'bandAgainst') : 'band';
+    return [
+      E(band ? what : what.replace('band', 'line'), { level, a: x, value: against ? shown(reference, locale) : '' }),
       ratio && !against && groups.length ? E('notParallel') : '',
       ratio && !against && effects.repeated ? E('typical') : '',
-    ].filter(Boolean).join(' '),
-    payload: { xLabel: x, yLabel: yLabelOf(x, reference), numeric: true, ...(groups.length ? { groupField: 'name', groupLabel: '' } : {}),
+    ].filter(Boolean).join(' ');
+  };
+  const curve = (id, label, x, lines, groups, reference) => ({
+    id, ...label, kind: 'curve', options: {},
+    note: curveNote({ x, groups, reference }), noteFor: ({ showInterval }) => curveNote({ x, groups, reference }, showInterval),
+    payload: { xLabel: x, yLabel: yLabelOf(x, reference), numeric: true, intervals: true, ...(groups.length ? { groupField: 'name', groupLabel: '' } : {}),
       layers: { ...(against ? { level: ratio ? 1 : 0, log: Boolean(ratio) } : {}), groups, lines, bands: (groups.length ? groups.map((name) => lines.filter((point) => point.name === name)) : [lines]).filter((band) => band.every(({ lower, upper }) => Number.isFinite(lower) && Number.isFinite(upper))) } },
   });
+  const effectLabel = (item) => (ratio ? measure(item, words, locale) : E('effect', { y: outcome, measure: measure(item, words, locale) }));
   return [
     ...effects.products.filter((item) => !item.failed).flatMap((item, index) => {
       const several = severalContrasts(item);
@@ -136,7 +141,7 @@ export function effectFigures(record, { W, locale }) {
       const lines = item.lines?.map((point) => ({ ...point, name: nameOfLine(point.name) }));
       return [
         { id: `effect-${index + 1}`, ...named('effectFigure', { a: nameOf(item.a), b: nameOf(item.b) }), kind: 'estimates', height: Math.max(180, 80 + 40 * rows.length), options: {},
-          payload: { layers: { rows, reference: ratio ? 1 : 0, log: Boolean(ratio) }, xLabel: `${ratio ? measure(item, words, locale) : E('effect', { y: outcome, measure: measure(item, words, locale) })} (${ci})`, yLabel: '', numeric: true } },
+          payload: { layers: { rows, reference: ratio ? 1 : 0, log: Boolean(ratio) }, xLabel: `${effectLabel(item)} (${ci})`, bareLabels: { xLabel: effectLabel(item) }, yLabel: '', numeric: true } },
         ...(lines?.length ? [curve(`lines-${index + 1}`, named('linesFigure', { a: nameOf(x), b: nameOf(by) }), nameOf(x), lines, [...new Set(lines.map(({ name }) => name))], item.reference)] : []),
       ];
     }),

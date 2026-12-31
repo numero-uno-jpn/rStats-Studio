@@ -24,10 +24,18 @@ test('every chart setting has a label (and labelled choices) in the eight langua
     }
   }
   for (const field of CHART_OPTIONS) {
-    if (!['text', 'number', 'range', 'select', 'checkbox', 'column', 'categoryColumn', 'anyColumn', 'groupLevel', 'columnLevel', 'palette', 'internal'].includes(field.type)) problems.push(`${field.key}: type`);
+    if (!['text', 'number', 'range', 'select', 'checkbox', 'column', 'categoryColumn', 'anyColumn', 'groupLevel', 'columnLevel', 'level', 'palette', 'internal'].includes(field.type)) problems.push(`${field.key}: type`);
     if (!('default' in field)) problems.push(`${field.key}: default`);
   }
   assert.deepEqual(problems, []);
+});
+
+test('a confidence level is any number between 0 and 1, as text; the three of before are still read', () => {
+  for (const level of ['0.9', '0.95', '0.99', '0.8', '0.975', '0.999']) {
+    assert.equal(normalizeChartOptions({ ciLevel: level }).ciLevel, level);
+    assert.equal(normalizeChartOptions({ bandLevel: level }).bandLevel, level);
+  }
+  for (const level of ['', 'x', '0', '1', '95', 0.9, null]) assert.equal(normalizeChartOptions({ ciLevel: level }).ciLevel, '0.95', String(level));
 });
 
 test('saved settings keep only valid values; sections show only the fields that apply', () => {

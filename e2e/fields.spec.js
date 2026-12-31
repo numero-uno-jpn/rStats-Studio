@@ -41,7 +41,7 @@ test('a number outside its range is said at the field; the usual levels are one 
   await level.fill('95');
   await expect(level).toHaveAttribute('aria-invalid', 'true');
   await expect(page.locator(`#${id}-error`)).toHaveText(/^Enter a number from 0\.\d+ to 0\.\d+\.$/);
-  await page.locator('.number-field-levels button', { hasText: '99%' }).first().click();
+  await page.locator('.level-buttons button', { hasText: '99%' }).first().click();
   await expect(level).toHaveValue('0.99');
   await expect(page.locator(`#${id}-error`)).toHaveCount(0);
 });

@@ -1,6 +1,7 @@
 // The figures of the generated analyses that compare groups or repeated measurements (analyses/figures-shared.js), read
 // from the form state kept in the options: options.generatedForms[section] { overloadId, values, slots }.
 import { categoryColumn, columnOf, groupFigures, isNumber, isPresent, madeColumn, nameOf, pointSizeFor, rowsOf } from '../analyses/figures-shared.js';
+import { percent } from '../analyses/table-shared.js';
 import { columnNames } from '../charts/chart-names.js';
 import { orderedLevels } from '../services/data-definitions.js';
 import { pairedFigures } from '../analyses/ttests/figures.js';
@@ -13,10 +14,11 @@ const isCategory = (variable) => ['nominal', 'ordinal'].includes(variable.role) 
 const MEDIANS = { summaryStat: 'median', summaryInterval: 'iqr' };
 
 /** Subjects measured at several times (or under several conditions): one value for each subject at each time. */
-function repeatedFigure({ T, rows, subject, outcome, x, group, options = {} }) {
+function repeatedFigure({ T, locale, rows, subject, outcome, x, group, options = {} }) {
   const used = rows.filter((row) => isNumber(row[outcome.name]) && [subject, x, group].filter(Boolean).every((column) => isPresent(row[column.name])));
   return {
     id: 'repeated', label: T('repeated'), kind: 'summary', x, y: outcome, group, xCategorical: true, note: T('repeatedNote'),
+    noteFor: ({ summaryInterval, ciLevel }) => (summaryInterval === 'ci' ? T('repeatedNote', { level: percent(Number(ciLevel), locale) }) : T('repeatedPlain')),
     // Several values of a subject in one cell (another factor crosses them) count once, by their mean.
     rows: ({ core }) => {
       const cells = new Map();
@@ -56,13 +58,13 @@ function rowsInModel(rows, { dataUsage } = {}) {
 }
 
 const MADE = {
-  aovEz({ T, record, rows: given, column, columns }) {
+  aovEz({ T, locale, record, rows: given, column, columns }) {
     const rows = rowsInModel(given, record.result.values);
     const [subject, outcome] = [column('options.id'), column('options.dv')];
     const [within, between] = [columns('options.within'), columns('options.between')];
     if (!subject || !outcome) return [];
     if (!within.length) return between.length ? factorialFigures({ T, record: { result: { values: {} } }, rows, outcome, factors: between }) : [];
-    return [repeatedFigure({ T, rows, subject, outcome, x: within[0], group: between[0] ?? within[1] })];
+    return [repeatedFigure({ T, locale, rows, subject, outcome, x: within[0], group: between[0] ?? within[1] })];
   },
   aov({ T, record, rows, slot }) {
     const [outcome] = slot('response');
@@ -75,7 +77,7 @@ const MADE = {
       return [{ ...lines, options: { ...lines.options, ...MEDIANS } }];
     }
     const [[outcome], [x], [subject]] = [slot('response'), slot('group'), slot('block')];
-    return outcome && x && subject ? [{ ...repeatedFigure({ T, rows, subject, outcome, x, options: MEDIANS }), note: undefined }] : [];
+    return outcome && x && subject ? [{ ...repeatedFigure({ T, rows, subject, outcome, x, options: MEDIANS }), note: undefined, noteFor: undefined }] : [];
   },
   wilcoxTest({ T, record, rows, state, column, slot }) {
     const { pValue } = record.result.values;
@@ -94,18 +96,20 @@ MADE.quadeTest = MADE.friedmanTest;
 
 /** An outcome by groups, or two columns of values: means first, or the box plot for tests of ranks. */
 function compared(ranks) {
-  return ({ T, rows, state, column, slot }) => {
+  return ({ T, fn, rows, state, column, slot, value }) => {
+    // The level of an equivalence test is that of the interval of the difference (90 %), not of the means.
+    const confLevel = /tost$/i.test(fn) ? undefined : value?.confLevel;
     const outcome = slot('response')[0] ?? column('x') ?? column('y');
     const grouping = slot('group')[0] ?? column('g') ?? column('group');
     const order = ({ means, box, histogram, qq }) => (ranks ? [box, histogram] : [means, box, histogram, qq]);
-    if (outcome && grouping) return order(groupFigures({ T, rows, outcome, grouping }));
+    if (outcome && grouping) return order(groupFigures({ T, rows, outcome, grouping, confLevel }));
     const [x, y] = [column('x'), column('y')];
     if (!x) return [];
-    if (y && state.values?.['options.paired']) return pairedFigures({ T, rows, columns: [x, y] });
+    if (y && state.values?.['options.paired']) return pairedFigures({ T, rows, columns: [x, y], confLevel });
     const columns = [x, y].filter(Boolean);
     const names = columnNames(columns);
     const long = columns.flatMap((item, i) => rows.filter((row) => isNumber(row[item.name])).map((row) => ({ __value: Number(row[item.name]), __column: names[i] })));
-    const made = groupFigures({ T, rows: long, outcome: madeColumn('__value', columns.length > 1 ? T('value') : nameOf(x)), grouping: categoryColumn('__column', T('measurement'), names) });
+    const made = groupFigures({ T, confLevel, rows: long, outcome: madeColumn('__value', columns.length > 1 ? T('value') : nameOf(x)), grouping: categoryColumn('__column', T('measurement'), names) });
     return order(made).map((figure) => ({ ...figure, source: false }));
   };
 }

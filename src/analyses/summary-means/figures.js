@@ -11,7 +11,7 @@ export function figures(record, { T, W, t, locale }) {
     options: { summaryPoints: false, ...(testInfo?.mode === 'oneSample' ? { refY: Number(values.nullValue ?? 0) } : {}) },
     payload: {
       layers: { cells, points: [], categories: names, groups: [null] }, yExtent: [Math.min(...all), Math.max(...all)],
-      xLabel: directText(locale)('axis.group'), yLabel: `${t('mean')} (${W('ci', { level: Number((100 * level).toFixed(4)).toLocaleString(locale) })})`,
+      xLabel: directText(locale)('axis.group'), yLabel: `${t('mean')} (${W('ci', { level: Number((100 * level).toFixed(4)).toLocaleString(locale) })})`, bareLabels: { yLabel: t('mean') },
     },
     pairs: pairwise ?? (names.length === 2 ? [{ group1: names[0], group2: names[1], pValue: values.pValue }] : []),
     adjusted: Boolean(pairwise?.length),

@@ -31,8 +31,9 @@ watch([() => levels.value.join('\u0000'), settingsRestored], ([, restored], [, b
     <template v-if="frequencyTestLevel">
       <NumberField id="frequency-test-proportion" name="frequencyTestProportion" label="frequencyTestProportion" :min="0.000001" :max="0.999999" />
       <ChoiceField id="frequency-test-alternative" name="frequencyTestAlternative" label="ttestAlternative" help="alternative" set="alternative" :values="['two.sided', 'less', 'greater']" />
-      <NumberField id="frequency-test-confidence" name="frequencyTestConfidence" label="confidenceLevel" help="confidence" :min="0.001" :max="0.999" level />
     </template>
+    <NumberField id="frequency-test-confidence" name="frequencyTestConfidence" label="confidenceLevel" help="confidence" :min="0.001" :max="0.999" level />
+    <ChoiceField id="frequency-ci-method" name="frequencyCiMethod" :label-text="O('label.frequencyCiMethod')" :values="['wilson', 'wilsoncc', 'agresti-coull', 'jeffreys', 'clopper-pearson', 'midp', 'wald']" />
     <template v-if="levels.length > 1 && levels.length <= 20">
       <ChoiceField id="frequency-goodness" name="frequencyGoodness" :label-text="O('label.frequencyGoodness')" :values="['none', 'equal', 'given']" />
       <NumberListField v-if="frequencyGoodness === 'given'" id="frequency-shares" name="frequencyShares" :label-text="O('label.frequencyShares')" :items="levels" required />

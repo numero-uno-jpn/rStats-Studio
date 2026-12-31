@@ -52,6 +52,6 @@ export function subgroupFigure(record, { T, W, locale, ratio, confLevel }) {
   return [{
     id: 'subgroups', label: T('subgroups'), kind: 'estimates', height: Math.max(220, 90 + 46 * rows.length), options: {},
     note: [contrastText(record, W, ratio), ...(tests.length ? [`${W('pInteraction')}: ${tests.join('; ')}`] : [])].join(' / '),
-    payload: { layers: { rows, reference: 1, log: true }, xLabel: `${ratio} (${W('ci', { level: Number((100 * confLevel).toFixed(4)) })})`, yLabel: '', numeric: true },
+    payload: { layers: { rows, reference: 1, log: true }, xLabel: `${ratio} (${W('ci', { level: Number((100 * confLevel).toFixed(4)) })})`, bareLabels: { xLabel: ratio }, yLabel: '', numeric: true },
   }];
 }

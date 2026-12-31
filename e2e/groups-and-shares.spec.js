@@ -79,3 +79,27 @@ test('effect sizes of the rank tests and of a table', async ({ page }) => {
   await shot(page, 'rank-effect');
   expect(errors).toEqual([]);
 });
+
+test('frequencies: the level and the method of the intervals are chosen; the figure can do without them', async ({ page }) => {
+  await page.setViewportSize({ width: 1600, height: 1000 });
+  const { errors, pick } = await open(page, 'frequencies');
+  await pick('frequency-variable', 'job');
+  await page.locator('#frequency-test-confidence').fill('0.8');
+  await page.locator('#frequency-ci-method').selectOption('clopper-pearson');
+  await page.getByRole('button', { name: 'Run analysis' }).click();
+  const table = page.locator('[data-table="frequencies"]');
+  await expect(table.locator('thead')).toContainText('80% CI');
+  await expect(table).toContainText('Clopper–Pearson');
+  const figures = page.locator('.result-figures');
+  const svg = figures.locator('.plot-chart-host svg[role="img"]');
+  await expect(svg).toContainText('80% CI');
+  const lines = () => svg.locator('[aria-label="rule"] line').count();
+  const before = await lines();
+  await page.locator('#figure-option-showInterval').uncheck();
+  await expect(svg).not.toContainText('CI');
+  await expect.poll(lines).toBeLessThan(before);
+  await expect(table.locator('thead')).toContainText('80% CI');
+  await page.locator('#figure-option-showInterval').check();
+  await expect(svg).toContainText('80% CI');
+  expect(errors).toEqual([]);
+});

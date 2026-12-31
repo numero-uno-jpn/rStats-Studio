@@ -1,5 +1,5 @@
 import { columnNames } from '../../charts/chart-names.js';
-import { columnOf, groupFigures, isNumber, madeColumn, categoryColumn, nameOf, pointSizeFor, rowsOf } from '../figures-shared.js';
+import { columnOf, groupFigures, levelGiven, isNumber, madeColumn, categoryColumn, nameOf, pointSizeFor, rowsOf } from '../figures-shared.js';
 
 /** The figures of a t-test. */
 export function figures(record, { T }) {
@@ -31,14 +31,14 @@ export function figures(record, { T }) {
 }
 
 /** The same subjects measured twice or more: their lines, and for two measurements the differences (first − second). */
-export function pairedFigures({ T, rows, columns, confLevel = 0.95, nullValue = 0, pValue, kind = 'summary' }) {
+export function pairedFigures({ T, rows, columns, confLevel, nullValue = 0, pValue, kind = 'summary' }) {
   const complete = rows.filter((row) => columns.every((column) => isNumber(row[column.name])));
   const names = columnNames(columns);
   const time = categoryColumn('__time', T('measurement'), names);
   const value = madeColumn('__value', T('value'));
   const long = complete.flatMap((row, index) => columns.map((column, at) => ({ __rowId: row.__rowId, __time: names[at], __value: Number(row[column.name]), __subject: String(index) })));
   const lines = { id: 'paired', label: T('paired'), kind, rows: long, x: time, y: value, xCategorical: true,
-    options: { subjectBy: '__subject', ciLevel: String(confLevel), pointSize: 4 },
+    options: { subjectBy: '__subject', ...levelGiven('ciLevel', confLevel), pointSize: 4 },
     ...(columns.length === 2 && Number.isFinite(pValue) ? { pairs: [{ group1: names[0], group2: names[1], pValue }] } : {}) };
   if (columns.length !== 2) return [lines];
   const difference = madeColumn('__difference', `${names[0]} − ${names[1]}`);

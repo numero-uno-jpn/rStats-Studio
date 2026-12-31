@@ -692,3 +692,17 @@ test('continuous columns: the last choice of "Group by" opens their list; the ta
   await expect(headings).toHaveText(['', 'Overall']);
   await expect(list).toHaveCount(0);
 });
+
+test('Table 1: the confidence level is any number between 0 and 1', async ({ page }) => {
+  await openTableOne(page, { pValues: false });
+  await page.locator('.table-one-settings > details > summary', { hasText: 'Display' }).click();
+  const level = page.locator('#table-one-confidence');
+  await level.fill('0.999');
+  await level.press('Tab');
+  await level.fill('1');
+  await level.press('Tab');
+  await expect(level).toHaveAttribute('aria-invalid', 'true');
+  await page.locator('.level-input').getByRole('button', { name: '99%' }).click();
+  await expect(level).toHaveValue('0.99');
+  await expect(level).not.toHaveAttribute('aria-invalid');
+});

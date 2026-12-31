@@ -11,11 +11,11 @@ export function figures({ result }, { T, W }) {
       id: 'courses', label: T('courses'), kind: 'summary', rows, xCategorical: true,
       x: madeColumn('__time', time, { type: 'text', role: 'ordinal', levels: times }), y: madeColumn('__value', outcome),
       group: madeColumn('__group', T('group'), { type: 'text', role: 'nominal', levels }),
-      options: { summaryElement: 'line', ciLevel: String(confLevel) }, note: T('coursesNote', { start }),
+      options: { summaryElement: 'line', ciLevel: String(confLevel) }, note: T('coursesNote', { start }), noteFor: ({ summaryInterval }) => T(['ci', 'se'].includes(summaryInterval) ? 'coursesNote' : 'coursesStart', { start }),
     },
     ...(usable.length ? [{
       id: 'eventStudy', label: T('eventStudy'), kind: 'estimates', height: Math.max(220, 90 + 40 * usable.length), options: {}, note: T('eventStudyNote', { base: events.base, start }),
-      payload: { layers: { rows: usable, reference: 0, log: false }, xLabel: `${W('did')} (${W('ci', { level: Number((100 * confLevel).toFixed(4)) })})`, yLabel: '', numeric: true },
+      payload: { layers: { rows: usable, reference: 0, log: false }, xLabel: `${W('did')} (${W('ci', { level: Number((100 * confLevel).toFixed(4)) })})`, bareLabels: { xLabel: W('did') }, yLabel: '', numeric: true },
     }] : []),
   ];
 }

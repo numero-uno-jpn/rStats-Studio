@@ -70,7 +70,7 @@ test('the settings change the figure without a new analysis, and stay with the r
   const svg = page.locator('.result-figures .plot-chart-host svg[role="img"]');
   const field = (key) => page.locator(`#figure-option-${key}`);
   // What would make the numbers differ from the tables is chosen in the analysis.
-  for (const key of ['ciLevel', 'summaryStat', 'summaryInterval', 'facetBy', 'yScale']) await expect(field(key)).toHaveCount(0);
+  for (const key of ['ciLevel', 'summaryStat', 'facetBy', 'yScale']) await expect(field(key)).toHaveCount(0);
   const revision = await page.evaluate(() => window.__rStatsStudioTest.project().notebook[0].resultRevision);
   await field('yLabel').fill('Score (points)');
   await field('yLabel').press('Enter');
@@ -88,6 +88,23 @@ test('the settings change the figure without a new analysis, and stay with the r
   await page.keyboard.press('Escape');
   await page.locator('.result-figures .chart-options-reset').click();
   await expect(svg).not.toContainText('Score (points)');
+});
+
+test('the interval of the means can be the SD or none, without a new analysis; the level is said to belong to the analysis', async ({ page }) => {
+  await page.setViewportSize({ width: 1600, height: 1000 });
+  await run(page, 'groups');
+  const figures = page.locator('.result-figures');
+  const svg = figures.locator('.plot-chart-host svg[role="img"]');
+  await expect(svg).toContainText('95%');
+  await expect(figures.locator('.figure-level-note')).toBeVisible();
+  const revision = await page.evaluate(() => window.__rStatsStudioTest.project().notebook[0].resultRevision);
+  await page.locator('#figure-option-summaryInterval').selectOption('sd');
+  await expect(svg).toContainText('SD');
+  await expect(figures.locator('.figure-level-note')).toHaveCount(0);
+  await page.locator('#figure-option-summaryInterval').selectOption('none');
+  await expect(svg).not.toContainText(/SD|95%/);
+  await expect.poll(() => saved(page)).toMatchObject({ looks: { means: { options: { summaryInterval: 'none' } } } });
+  expect(await page.evaluate(() => window.__rStatsStudioTest.project().notebook[0].resultRevision)).toBe(revision);
 });
 
 test('the survival curves take the palette, the range of an axis and the size of the text', async ({ page }) => {

@@ -1,6 +1,7 @@
 // Means or medians with an interval per category (and group), as points, lines or bars.
 import { loadRStats } from '../../services/rstats.js';
 import { chartOptionMessages } from '../../i18n/app-copy.js';
+import { percent } from '../../analyses/table-shared.js';
 import { jitterOffsets } from '../chart-layout.js';
 import { asColumn, hasMissing, groupLevels, shaped } from '../chart-values.js';
 
@@ -59,7 +60,7 @@ export async function data({ data, xVariable, yVariable, groupVariable, options,
     : null;
   layers = { cells, points, categories, groups, ...(quietPoints ? { quietPoints } : {}), ...(subjects ? { subjects } : {}) };
   const optionCopy = chartOptionMessages[resultLocale] || chartOptionMessages.en;
-  const intervalName = settings.summaryInterval === 'ci' ? Math.round(level * 100) + '% ' + optionCopy['summaryInterval.ci'] : optionCopy['summaryInterval.' + settings.summaryInterval];
+  const intervalName = settings.summaryInterval === 'ci' ? percent(level, resultLocale) + '% ' + optionCopy['summaryInterval.ci'] : optionCopy['summaryInterval.' + settings.summaryInterval];
   yLabel = optionCopy['summaryStat.' + settings.summaryStat] + ': ' + (yVariable.label || yVariable.name) + (settings.summaryInterval === 'none' ? '' : ' (' + intervalName + ')');
   xLabel = xVariable.label || xVariable.name;
   yScaleValues = cells.flatMap((cell) => [cell.y, cell.lower, cell.upper]).concat(points.map((point) => point.y), subjects?.map((point) => point.y) ?? []).filter(Number.isFinite);
