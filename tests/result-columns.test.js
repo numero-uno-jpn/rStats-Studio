@@ -48,6 +48,19 @@ test('the cluster of each row stands beside its row; rows not used have none', a
   assert.equal(app.state(card), 'latest');
 });
 
+test('k-means starts from 25 points; a card made with another number keeps it when it is run again', async () => {
+  const app = notebookApp(data());
+  const card = await app.run('multivariate', settings('kmeans', { multivariateKmeansCenters: '2', multivariateSeed: '7' }));
+  assert.ok(card, app.error());
+  assert.equal(Number(card.options.multivariateKmeansNstart), 25);
+  // As the cards made before 25 was the first value.
+  const before = await app.run('multivariate', settings('kmeans', { multivariateKmeansCenters: '2', multivariateSeed: '7', multivariateKmeansNstart: 1 }));
+  assert.ok(before, app.error());
+  app.options.multivariateKmeansNstart.value = 25;
+  const again = await app.rerun(before);
+  assert.equal(Number(again.options.multivariateKmeansNstart), 1);
+});
+
 test('hierarchical clusters and component scores are those of the engine, also after the rows were sorted', async () => {
   const app = notebookApp(data());
   const cluster = await app.run('multivariate', settings('cluster', { multivariateClusters: '2', multivariateHeight: '' }));

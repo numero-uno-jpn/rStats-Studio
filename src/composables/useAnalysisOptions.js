@@ -340,7 +340,7 @@ export function useAnalysisOptions(dataset) {
   const multivariateDiag = ref(false), multivariateUpper = ref(false);
   const multivariateSilhouette = ref(true);
   const multivariateKmeansCenters = ref(3), multivariateKmeansAlgorithm = ref('Hartigan-Wong');
-  const multivariateKmeansIterMax = ref(10), multivariateKmeansNstart = ref(1), multivariateSeed = ref('');
+  const multivariateKmeansIterMax = ref(10), multivariateKmeansNstart = ref(25), multivariateSeed = ref('');
   const multivariateKmeansX = ref('age'), multivariateKmeansY = ref('score');
   const multivariateResponses = ref(['age', 'score']), multivariatePredictors = ref(['group']);
   const multivariateManovaTol = ref('1e-7'), multivariateManovaNaAction = ref('omit'), multivariateManovaIntercept = ref(false);
