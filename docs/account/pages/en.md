@@ -71,7 +71,7 @@ If the Japanese and English versions of this page differ, the Japanese version t
 
 # Terms of use (subscription for commercial use)
 
-Effective date: 【Effective date】
+Effective date: January 1, 2027
 
 These are the terms of the subscription for commercial use of rStats Studio (the “Product”), provided by EMUYN LLC (Emuyn Godo Kaisha; “we”, “us”). Commercial use means using the Product for profit-making work, such as at a company or in a business of your own. By buying a subscription, you agree to these terms.
 
@@ -132,7 +132,7 @@ Copyright and other rights in the Product belong to us or to those who have lice
 
 The Product is a tool that helps with statistical calculations. Choosing methods, preparing data, and interpreting results are up to you.
 
-The Product is a beta version, and its features may change. rStats.js, which does the calculations, is tested by comparing its results with R, but we cannot guarantee that it is entirely free of errors. For important decisions, please also check the results by other means.
+rStats.js, which does the calculations, is tested by comparing its results with R, but we cannot guarantee that it is entirely free of errors. For important decisions, please also check the results by other means.
 
 The Product is not a medical device. It is not intended for deciding the diagnosis or treatment of individual patients.
 
@@ -223,7 +223,7 @@ This page provides the information required by Japan’s Act on Specified Commer
 
 # Privacy policy
 
-Effective date: 【Effective date】
+Effective date: January 1, 2027
 
 rStats Studio does not send the data you load or your results to EMUYN LLC or to any other company. All calculations are done inside your own browser. Unless you sign in, we do not receive your name or email address. It contains no advertising and no usage tracking.
 

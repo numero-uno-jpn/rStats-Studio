@@ -1,7 +1,5 @@
 # rStats Studio
 
-> **Beta.** Results are still being validated, and features may change.
-
 A statistics app for researchers that runs entirely in the browser: from the data to the analysis, the tables and the report, in eight languages. The calculations are done by [rStats.js](https://github.com/numero-uno-jpn/rStats.js).
 
 **Live application:** https://rstats-studio.emuyn.net/
@@ -17,13 +15,11 @@ The common analyses have their own screens; the other methods of rStats.js have 
 
 
 
-## Current development direction
+## The screen
 
-The application is being migrated from a single-file prototype to Vue 3 + Vite. The target interface is a three-pane research dashboard:
-
-- Left: project navigation and a hierarchical, searchable analysis catalogue grouped by research task.
-- Center: spreadsheet workspace or analysis results.
-- Right: variable inspector and contextual options.
+- Left: the data, as a spreadsheet, with the menu for reshaping it.
+- Centre: the overview of the data, charts, Table 1 and the analyses with their results.
+- Right: the analysis log, from which the report is made.
 
 The worksheet uses **Jspreadsheet CE 5.0.4**, the MIT-licensed Community Edition. The application integrates the vanilla CE API directly from a Vue lifecycle component. It deliberately does not depend on the separately published `@jspreadsheet-ce/vue` wrapper because its npm package metadata does not declare a license. The upstream CE core license must not be conflated with the wrapper's separate license status.
 
@@ -66,12 +62,14 @@ The core application is static and processes the working dataset in the browser.
 
 Data import is being expanded through the pinned rStats.js 1.52.1 `/io` readers: CSV/CSV2, TSV/TSV2, general delimited text, XLSX, SAS7BDAT, XPT, SPSS SAV/ZSAV/POR, and Stata DTA, besides JSON and YAML. A table can have up to 5,000 columns. Imported files are reviewed in a preview before replacing the active dataset; source warnings and available file/variable metadata are retained. The data can be saved as CSV, TSV, JSON or YAML. Type inference and metadata mapping are under active development. Variables can be renamed, reordered, deleted, and assigned explicit data types and measurement levels. An in-session analysis history records dataset revision and options, and results can be copied or downloaded as JSON. A canonical schema validator checks row identities, variable metadata, and cell types before analysis or local save.
 
-## Statistical validation status
+## Checking the results
 
-The current work branch includes descriptive statistics, independent Student/Welch t-tests, one-way ANOVA, Wilcoxon rank-sum and Kruskal–Wallis tests, Pearson correlation, simple linear regression, and frequency tables. Hand-checkable numerical fixtures cover the main statistical adapters. GitHub Actions runs about 1,570 Node tests, about 550 Playwright browser tests, and a Vite production build. Deeper browser interaction coverage, broader edge-case review, and independent clinical/research validation are still required before production use. No statistical result should be used for clinical decision-making without appropriate independent validation.
+The calculations are those of rStats.js, whose results are tested against R. In this repository, GitHub Actions runs about 1,590 Node tests, about 550 Playwright browser tests and a production build. That does not guarantee that every result is free of errors: for a paper or an important decision, check the results with other statistical software too; the app can show the same analysis as R code. The app is not a medical device, and is not meant for deciding the diagnosis or treatment of individual patients.
 
 ## License
 
-rStats Studio 0.3.0 and later: [PolyForm Noncommercial License 1.0.0](LICENSE). Free for personal use and for noncommercial organizations (education, research, public bodies, charities). Use by or for a company needs a commercial license from EMUYN LLC (<emuyn.llc@emuyn.net>). Versions up to and including 0.2.0 were released under the MIT License.
+Free for noncommercial use. Commercial use, such as work for a company or a business of one's own, needs a license from EMUYN LLC: US$10 per person and year plus tax, bought in the app (at the bottom of "Analysis log"). For several people at once, write to <emuyn.llc@emuyn.net>.
+
+The terms are those of the [PolyForm Noncommercial License 1.0.0](LICENSE), for rStats Studio 0.3.0 and later. Versions up to and including 0.2.0 were released under the MIT License.
 
 The third-party software keeps its own licenses: see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The statistics engine rStats.js and rstats-ui remain MIT.

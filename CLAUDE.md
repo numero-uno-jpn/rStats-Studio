@@ -14,7 +14,7 @@
 - rStats Studio は 0.3.0 から PolyForm Noncommercial 1.0.0 (`LICENSE`)。個人と非営利の組織 (教育・研究・公的機関・慈善団体) は無料、企業の利用は有料の商用ライセンス。0.2.0 までは MIT (タグ `v0.2.0`)
 - 商品としての管理は EMUYN LLC に委託。商用ライセンスの窓口は emuyn.llc@emuyn.net。著作権者は numero-uno-jpn のまま
 - rStats.js と rstats-ui は MIT のまま。依存するもの (MIT・ISC) の表示は `THIRD_PARTY_NOTICES.md` に残す
-- β 版。アプリの名前の横と、設定の「このアプリについて」、README に表示する
+- 1.0.0 からベータ版の表示はない (2026-12-31)。「論文や重要な判断に使うときは、ほかの統計ソフトでも確かめる」の文は、設定の「このアプリについて」と README に残す
 
 ## 製品方針
 - rStats.js の公開 API・locale オブジェクト・`format()` 出力・/plot のデータ関数を直接使う。統計手法、出力の整形、プロット用データの計算を Studio 側で作り直さない
@@ -28,7 +28,7 @@
 - カタログに載っていることは「検証済みワークフローがある」ことを意味しない。実装状況は正確に表示する
 
 ## 技術スタック
-Vue 3.5 / Vite 8 / Jspreadsheet CE 5.0.4 / jSuites 5.12.0 / @numero-uno-jpn/rstats 1.52.1 / @numero-uno-jpn/rstats-ui 0.6.1 / Observable Plot 0.6.19 / d3-shape・d3-hierarchy・d3-chord・d3-sankey (円・ツリーマップ・流れの図だけ) / js-yaml 5.6.1 / @svgdotjs/svg.js 3.2.12 (図の編集だけ) / @firebase/app 0.16.8・@firebase/auth 1.13.13 (企業利用のログインだけ。本番ではまだ隠している) / Playwright 1.66。ビルド後に静的ファイルとして Cloudflare Pages で配信する。
+Vue 3.5 / Vite 8 / Jspreadsheet CE 5.0.4 / jSuites 5.12.0 / @numero-uno-jpn/rstats 1.52.1 / @numero-uno-jpn/rstats-ui 0.6.1 / Observable Plot 0.6.19 / d3-shape・d3-hierarchy・d3-chord・d3-sankey (円・ツリーマップ・流れの図だけ) / js-yaml 5.6.1 / @svgdotjs/svg.js 3.2.12 (図の編集だけ) / @firebase/app 0.16.8・@firebase/auth 1.13.13 (商用利用の契約のログインだけ。1.0.0 から本番に出す) / Playwright 1.66。ビルド後に静的ファイルとして Cloudflare Pages で配信する。
 
 ## コマンド
 - `npm ci` 依存のインストール (lockfile どおり)

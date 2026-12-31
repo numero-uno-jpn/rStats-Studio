@@ -97,7 +97,7 @@
 - 確認のメールの言語はサーバー側が日本語と英語だけなので、日本語以外の人には英語で送る
 - `?lang=` で戻ってきたら、URL から消すだけで、画面の言語は変えない
 
-## 5. 公開まで隠しておく
+## 5. 公開まで隠しておく (1.0.0 で `VITE_ACCOUNT=1` にし、本番に出す)
 
 Stripe はまだテスト環境で、今出すと、企業の人が購入できたと思い込むおそれがある。一方で、ほかの修正は今までどおり公開したい。
 
@@ -128,9 +128,9 @@ Stripe はまだテスト環境で、今出すと、企業の人が購入でき�
 1. (済み、2026-12-30) Firebase の「承認済みドメイン」に `rstats-studio.emuyn.net` を足す
 2. (済み、2026-12-30) Stripe を本番に切り替える (ユーザーと Sheets 側)。手元の開発サーバーからの購入も本物の請求になる
 3. プライバシーポリシーと利用規約を、だれでも読めるようにする。製品サイト `rstats-sheets.emuyn.net` は、2026-12-30 の時点で 403 を返す。Studio の企業利用も対象に書かれているかを確かめる
-4. (済み、段階 6) 販売者の表示 (特定商取引法など) と規約のページ。`pages/ja.md`・`pages/en.md` から `/ja/*.html`・`/en/*.html` を作る。残りは、施行日 (【 】) を入れること
+4. (済み、段階 6) 販売者の表示 (特定商取引法など) と規約のページ。`pages/ja.md`・`pages/en.md` から `/ja/*.html`・`/en/*.html` を作る。施行日は 2027 年 1 月 1 日 (ユーザーの決定、2026-12-31)
 5. (決定、2026-12-30) `LICENSE` は変えない
-6. 公開と同時に、README の License の文を差し替える (ユーザーが了承した案。画面の名前に合わせ、「Research Notebook」は「Analysis log」とした)
+6. (済み、2026-12-31) 公開と同時に、README の License の文を差し替える (ユーザーが了承した案。画面の名前に合わせ、「Research Notebook」は「Analysis log」とした)
 
    > Free for noncommercial use. Commercial use, such as work for a company or a business of one's own, needs a license from EMUYN LLC: US$10 per person and year plus tax, bought in the app (at the bottom of "Analysis log"). For several people at once, write to <emuyn.llc@emuyn.net>.
 
@@ -138,4 +138,5 @@ Stripe はまだテスト環境で、今出すと、企業の人が購入でき�
 
 - 公開までは本番で隠しておく (5 章) でよいか
 - 段階 1 の画面を見てから、下端の文とボタンの並び
-- 施行日 (公開の日が決まったら)
+- (決定) 施行日は 2027 年 1 月 1 日
+- (決定、2026-12-31) Stripe に依頼中の、対象国の税務処理が済んでいなくても、公開を遅らせない

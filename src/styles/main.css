@@ -317,11 +317,7 @@
 .topbar-home{display:inline-flex;align-items:center;gap:8px;padding:0;border:0;background:transparent;color:var(--navy);white-space:nowrap;text-align:left}
 .topbar-home:hover strong{text-decoration:underline}
 .topbar-home strong{font-size:14px;letter-spacing:-.01em}
-/* The beta mark next to the app's name (and in Settings > About). */
-.beta-badge{display:inline-flex;align-items:center;margin-left:6px;padding:1px 7px;border:1px solid var(--theme-brand-primary);border-radius:999px;color:var(--theme-brand-primary);font-size:11px;font-weight:700;line-height:1.5;white-space:nowrap;cursor:help}
-.beta-badge:focus-visible{outline:3px solid var(--dads-focus);outline-offset:2px}
-.settings-about-beta{margin:0 0 8px;font-size:14px}
-.settings-about-beta .beta-badge{margin:0 6px 0 0}
+.settings-about-check{margin:0 0 8px;font-size:14px}
 .topbar-brand-mark{display:grid;place-items:center;width:29px;height:29px;border-radius:8px;background:var(--navy);color:var(--dads-on-brand);font-size:20px;font-weight:750}
 /* The icon image in place of the letter: no tile behind it (the image is its own rounded square). */
 img.brand-logo{display:block;padding:0;background:none;object-fit:contain}

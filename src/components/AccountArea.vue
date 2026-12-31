@@ -1,6 +1,6 @@
 <script setup>
 // The sign-in and the licence for companies at the bottom of the Research Notebook: the panel, its dialog and what they do.
-// Loaded only where VITE_ACCOUNT is 1 (.env): not in the published app yet.
+// Loaded only where VITE_ACCOUNT is 1 (.env).
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import AccountDialog from './AccountDialog.vue';
 import AccountPanel from './AccountPanel.vue';

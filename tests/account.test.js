@@ -39,8 +39,8 @@ test('"manage" is only offered to someone who has bought before', () => {
   for (const state of ['none', 'paid', 'expired']) assert.ok(!view({ state, hasBilling: false }).actions.includes('manage'), state);
 });
 
-test('the account area is not in the published app yet', () => {
-  assert.match(readFileSync(new URL('../.env', import.meta.url), 'utf8'), /^VITE_ACCOUNT=0$/m);
+test('the account area is in the published app', () => {
+  assert.match(readFileSync(new URL('../.env', import.meta.url), 'utf8'), /^VITE_ACCOUNT=1$/m);
 });
 
 test('while it is not known who is signed in, nobody is asked to sign in', () => {

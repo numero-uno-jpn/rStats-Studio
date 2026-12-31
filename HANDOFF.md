@@ -10,7 +10,7 @@ Working branch: `work/vue3-dashboard-foundation` (and `work/rstats-ui` for the r
 - `claude-code-work` の #49・#50 の指摘はすべて対応して公開し、#49・#50・#51 に返信した
 - `claude-code-work` の新着は、セッションの中で 1 分ごとに見張る (ユーザーの指示)。`INBOX_INTERVAL_MS=60000 node C:/Users/numer/dev/claude-code-work/tools/inbox.mjs wait` をバックグラウンドで動かし、新着で終わったら動かし直す
 
-- 作業ブランチは rStats.js 1.52.1 (2026-12-31 に手元で取り込み。記録は `PROGRESS.md` の末尾)。本番はまだ 1.52.0。次は 1.0.0 と販売開始の準備で、どちらもユーザーに確認してから
+- 作業ブランチは rStats.js 1.52.1 (2026-12-31 に手元で取り込み。記録は `PROGRESS.md` の末尾)。本番はまだ 1.52.0。1.0.0 と販売開始の準備は手元で済み (規約の施行日 2027-01-01、`VITE_ACCOUNT=1`)。`main` への公開はユーザーに確認してから
 - 上げるときの例の前後比較は、控えの `tools/snap2.mjs` と `tools/diff.mjs`。文書の版は `git grep` で探し、関数の数は `docs/RSTATS_API_INVENTORY.md` も直す
 
 **ChatGPT のコードレビューは終了 (2026-12-29、ユーザーの決定)**
