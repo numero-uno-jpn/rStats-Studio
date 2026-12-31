@@ -114,6 +114,11 @@ test('Cox regression: strata, robust errors with the Wald test, and a coefficien
   }
 });
 
+test('a generalized linear model says that its p values are from Wald tests, where its intervals are not', async () => {
+  const said = async (settings) => analysisTables(await glm(settings), 'en').some(({ notes }) => notes?.some((note) => /p values are from Wald tests/.test(note)));
+  assert.deepEqual([await said({}), await said({ glmConfintTest: 'Rao' }), await said({ glmShowConfint: false })], [true, true, false]);
+});
+
 test('both have their tables in the 8 languages, also from a saved result', async () => {
   for (const record of [await glm(), await glm({ glmConfintTest: 'Rao' }), await cox(), await cox({ coxRobust: true })]) {
     const texts = analysisTableTexts(saved(record));

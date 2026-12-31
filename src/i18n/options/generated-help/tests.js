@@ -201,7 +201,7 @@ export default [
     of: ['free1wayConfint.what'], what: ['In which form the difference between the groups is given.', '群の差を、どの形で示すかを決めます。'],
     choices: {
       shift: ['The estimate itself, on the scale of the link. With the logit link, exp(shift) is an odds ratio.', 'リンクの尺度の推定値そのものです。リンクがロジットなら、exp(ずれ) がオッズ比です。'],
-      PI: ['The chance that a value of the second group exceeds one of the first. 0.5 means no difference.', '2 番目の群の値が、最初の群の値より大きい確率です。0.5 なら差がありません。'],
+      PI: ['The chance that a value of the second group exceeds one of the first. At 0.5 neither tends to be larger.', '2 番目の群の値が、最初の群の値より大きい確率です。0.5 なら、どちらかが大きいという傾向はありません。'],
       OVL: ['How much the two distributions overlap: 1 for identical groups, 0 for groups fully apart.', '2 つの分布がどのくらい重なるかです。1 ならまったく同じ、0 なら完全に離れています。'],
     },
   },
@@ -271,7 +271,7 @@ export default [
       rb: ['From −1 to 1. 0 means no difference, above 0 that the first sample tends to be larger.', '−1 から 1 の値です。0 なら差がなく、0 より大きければ 1 つ目の方が大きい傾向です。'],
       odds: ['How many times likelier it is that the first is larger than that the second is. 1 means no difference.', '「1 つ目の方が大きい」ことが、「2 つ目の方が大きい」ことの何倍起こりやすいかです。1 なら差がありません。'],
       logodds: ['The natural log of the odds. 0 means no difference.', 'オッズの自然対数です。0 なら差がありません。'],
-      cstat: ['The chance that the first is larger, equal values counted as half. 0.5 means no difference. Easy to explain.', '1 つ目の方が大きい確率です (同じ値は半分と数えます)。0.5 なら差がありません。説明しやすい形です。'],
+      cstat: ['The chance that the first is larger, equal values counted as half. At 0.5 neither tends to be larger. Easy to explain.', '1 つ目の方が大きい確率です (同じ値は半分と数えます)。0.5 なら、どちらかが大きいという傾向はありません。説明しやすい形です。'],
     },
   },
 

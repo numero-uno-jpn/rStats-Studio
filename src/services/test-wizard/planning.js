@@ -51,7 +51,7 @@ const DESIGNS = {
     solve: ({ groupCount, difference, sd, power }, t) => {
       // Cohen's f when only the highest and the lowest mean differ and the others lie in the middle.
       const f = difference / sd / Math.sqrt(2 * groupCount);
-      return { test: 'anova', n: t.pwrAnovaTest({ k: groupCount, f, power }).n, groups: groupCount, shown: 'perGroup', fn: 'pwrAnovaTest', values: { 'options.k': groupCount, 'options.f': f, 'options.power': power }, lines: [T('planningLineAnova', { f })], limits: ['planningLimitAnova'] };
+      return { test: 'anova', n: t.pwrAnovaTest({ k: groupCount, f, power }).n, groups: groupCount, shown: 'perGroup', fn: 'pwrAnovaTest', values: { 'options.k': groupCount, 'options.f': f, 'options.power': power }, lines: [T('planningLineAnova', { f })], limits: ['planningLimitAnovaEqual', 'planningLimitAnova'] };
     },
   },
   'paired-mean': {

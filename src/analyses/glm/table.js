@@ -62,6 +62,7 @@ export function glmTables(record, { T, t, format = createResultFormatter(record.
         result.event ? T('modelledValue', { name: outcome, ...result.event }) : '',
         robustNote(robust, T, robust?.kind === 'cluster' ? nameOfColumn(record, options.glmClusterVariable) : ''),
         confint && !robust ? T(`ciBy.${options.glmConfintTest === 'Rao' ? 'Rao' : 'LRT'}`) : '',
+        confint && !robust ? T('glmWaldP') : '',
         confintError ? `⚠ ${t('glmConfintUnavailable')} ${confintError}` : '',
         weights ? T('weights', { name: weights }) : '',
         offset ? T('offset', { name: offset }) : '',
