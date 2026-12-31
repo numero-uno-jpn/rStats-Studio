@@ -94,11 +94,12 @@ const MADE = {
 };
 MADE.quadeTest = MADE.friedmanTest;
 
+const LEVEL_OF_MEANS = new Set(['tTest', 'zTest']);
 /** An outcome by groups, or two columns of values: means first, or the box plot for tests of ranks. */
 function compared(ranks) {
   return ({ T, fn, rows, state, column, slot, value }) => {
-    // The level of an equivalence test is that of the interval of the difference (90 %), not of the means.
-    const confLevel = /tost$/i.test(fn) ? undefined : value?.confLevel;
+    // Of the other tests the level is not that of a mean: of all comparisons together, of a ratio of variances, of equivalence.
+    const confLevel = LEVEL_OF_MEANS.has(fn) ? value?.confLevel : undefined;
     const outcome = slot('response')[0] ?? column('x') ?? column('y');
     const grouping = slot('group')[0] ?? column('g') ?? column('group');
     const order = ({ means, box, histogram, qq }) => (ranks ? [box, histogram] : [means, box, histogram, qq]);

@@ -33,7 +33,7 @@ import { format as etsFormat } from './ets/format.js';
 import { run as forecastComparisonRun } from './forecast-comparison/run.js';
 import { forecastComparisonTables } from './forecast-comparison/table.js';
 import { format as frequenciesFormat } from './frequencies/format.js';
-import { run as frequenciesRun } from './frequencies/run.js';
+import { codeNotes as frequenciesNotes, run as frequenciesRun } from './frequencies/run.js';
 import { run as glmRun } from './glm/run.js';
 import { figures as glmFigures } from './glm/figures.js';
 import { glmTables } from './glm/table.js';
@@ -113,7 +113,7 @@ export const analysisRegistry = {
   'descriptives': { run: descriptivesRun, figures: descriptivesFigures },
   'ets': { run: etsRun, format: etsFormat },
   'forecast-comparison': { run: forecastComparisonRun, tables: forecastComparisonTables },
-  'frequencies': { run: frequenciesRun, format: frequenciesFormat, figures: frequenciesFigures, tables: frequenciesTables, auto: ({ proportionTest }) => Boolean(proportionTest) },
+  'frequencies': { run: frequenciesRun, format: frequenciesFormat, figures: frequenciesFigures, tables: frequenciesTables, auto: ({ proportionTest }) => Boolean(proportionTest), parts: ({ proportionTest }) => [proportionTest.values], codeNotes: frequenciesNotes },
   'glm': { run: glmRun, ...withEffects(glmTables, glmFigures) },
   'groups': { run: runGroups, format: groupTestsFormat, tables: groupsTables, figures: groupsFigures },
   'meta': { run: metaRun },

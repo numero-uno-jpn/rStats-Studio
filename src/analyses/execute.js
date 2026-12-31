@@ -13,14 +13,14 @@ import { handedOn } from './handed-on.js';
 import { analysisModuleFor, autoTablesOf, formatAnalysisResult } from './registry.js';
 
 /** The code of the run, for reports. An analysis never fails for want of it. */
-function codeOf(calls, { section, dataset, options, records, main, drew, r }) {
+function codeOf(calls, { section, dataset, options, records, main, drew, r, notes }) {
   if (!calls) return null;
   try {
     // The columns in the settings, by their ids or in a formula.
     const settings = JSON.stringify(ownSettings(section, options));
     const chosen = new Set(dataset.variables.filter(({ id, name }) => settings.includes(`"${id}"`) || mentions(settings, formulaName(name))).map(({ id }) => id));
     const models = (records ?? []).map(({ result, code }) => ({ values: result?.values, code: code ?? result?.code }));
-    return analysisCode(calls, { dataset, chosen, engine: RSTATS_ENGINE_VERSION, models, main, drew, r });
+    return analysisCode(calls, { dataset, chosen, engine: RSTATS_ENGINE_VERSION, models, main, drew, r, notes });
   } catch (error) {
     console.warn('The code of the analysis could not be written.', error);
     return null;
@@ -43,7 +43,7 @@ export async function execute({ section, dataset, options, sourceRows, locale, e
     if (typeof error?.message === 'string') error.message = plainText(error.message);
     throw error;
   }).finally(notedCalls);
-  const code = codeOf(notedCalls(), { section, dataset, options, records, main: result.kind === 'generated' ? result.fn : handedOn({ section, result })?.fn ?? null, drew: String(api.core.getRandomSeed()) !== random, r });
+  const code = codeOf(notedCalls(), { section, dataset, options, records, main: result.kind === 'generated' ? result.fn : handedOn({ section, result })?.fn ?? null, drew: String(api.core.getRandomSeed()) !== random, r, notes: analysisModule.codeNotes?.(result) });
   // Cox regressions have names of their own for the changes, which are escaped as well.
   const named = section === 'coxph' || hasEscapedNames(dataset.allVariables ?? dataset.variables) ? withPlainNames(result) : result;
   result.formattedByLocale = Object.fromEntries(supportedLocales.map(({ code }) => [code, formatAnalysisResult(section, named, code, api)]));

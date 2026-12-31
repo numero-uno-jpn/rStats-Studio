@@ -1,6 +1,17 @@
 // Fields that results saved by earlier versions do not have.
 const ADDED_LATER = new Set(['result.test', 'result.testInfo.summary', 'result.nonparametricInfo.summary', 'result.nonparametricInfo.outcomeLevels']);
 
+/**
+ * Frequencies from before the shares had intervals: the numbers of then are compared, and not the text and the code, which now
+ * have the intervals as well.
+ */
+function asBefore(saved, current) {
+  if (saved?.kind !== 'frequencies' || current?.kind !== 'frequencies' || saved.values?.confLevel !== undefined || current.values?.confLevel === undefined) return [saved, current];
+  const { confLevel, method, rows, ...values } = current.values;
+  const numbers = ({ formatted, formattedByLocale, code, autoTables, ...result }) => result;
+  return [numbers(saved), numbers({ ...current, values: { ...values, rows: rows.map(({ lower, upper, ...row }) => row) } })];
+}
+
 export function compareAnalysisResults(savedResult, currentResult, {
   maxDifferences = 100,
   comparedAt = new Date().toISOString(),
@@ -65,7 +76,7 @@ export function compareAnalysisResults(savedResult, currentResult, {
     record(path, before, after, 'value');
   };
 
-  visit(savedResult, currentResult, 'result');
+  visit(...asBefore(savedResult, currentResult), 'result');
   return {
     equivalent: differenceCount === 0,
     differenceCount,

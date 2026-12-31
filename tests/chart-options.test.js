@@ -120,6 +120,8 @@ test('histogram cells: a rule, a number of cells, or break points from a width a
   assert.equal(histogramBreaks(values, { breaks: 'Scott' }), 'Scott');
   assert.equal(histogramBreaks(values, { breaks: 'count', binCount: 5 }), 5);
   assert.equal(histogramBreaks(values, { breaks: 'count', binCount: 0 }), 'Sturges');
+  assert.equal(histogramBreaks(values, { breaks: 'count', binCount: 1000 }), 1000);
+  assert.equal(histogramBreaks(values, { breaks: 'count', binCount: 1e9 }), 'Sturges');
   assert.deepEqual(histogramBreaks(values, { breaks: 'width', binWidth: 2.5 }), [0, 2.5, 5, 7.5, 10]);
   assert.deepEqual(histogramBreaks(values, { breaks: 'width', binWidth: 5, binStart: -1 }), [-1, 4, 9, 14]);
   assert.deepEqual(histogramBreaks(values, { breaks: 'width', binWidth: 5, binStart: 3 }), [0, 5, 10], 'a start above the smallest value is ignored');

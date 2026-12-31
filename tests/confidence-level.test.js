@@ -133,10 +133,14 @@ test('the figures of a generated analysis have the level of the test; without on
   const scatter = (await figureAt('corTest', 0.8)).find(({ kind }) => kind === 'scatter');
   assert.equal(scatter.options.bandLevel, '0.8');
   assert.match(scatter.note, /80%/);
-  const levelsOf = (figures) => figures.filter(({ kind }) => kind === 'summary').map(({ options }) => options.ciLevel);
-  const [asked, none] = [levelsOf(await figureAt('onewayTest', 0.8)), levelsOf(await figureAt('onewayTest', undefined))];
+  const levelsOf = async (fn) => (await figureAt(fn, 0.8)).filter(({ kind }) => kind === 'summary').map(({ options }) => options.ciLevel);
+  const asked = await levelsOf('tTest');
   assert.ok(asked.length && asked.every((level) => level === '0.8'), String(asked));
-  assert.ok(none.length && none.every((level) => level === undefined), String(none));
+  // The level of these is not that of the interval of one mean.
+  for (const fn of ['varTest', 'scheffePostHoc', 'TukeyHSD', 'tTOST']) {
+    const levels = await levelsOf(fn);
+    assert.ok(levels.length && levels.every((level) => level === undefined), `${fn}: ${levels}`);
+  }
 });
 
 test('a model of another level gets the level of the field, the usual one as well', () => {

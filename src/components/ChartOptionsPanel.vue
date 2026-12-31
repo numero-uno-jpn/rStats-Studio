@@ -1,7 +1,7 @@
 <script setup>
 // The chart builder's settings, drawn from their definitions (charts/chart-options.js): "how to draw" for the chart
 // type and "appearance" for every type, each a section that folds. Fields that do not apply are not shown.
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import AnalysisVariablePicker from './AnalysisVariablePicker.vue';
 import LevelInput from './fields/LevelInput.vue';
 import SortableList from './SortableList.vue';
@@ -69,7 +69,9 @@ const swatchName = (colour, index) => copy.value.paletteSwatch.replace('{n}', in
 function setGradientBase(value) {
   emit('update:modelValue', { ...props.modelValue, gradientBase: value, paletteOrder: null });
 }
+const resets = ref(0); // a value that was refused stands in its field only
 function reset() {
+  resets.value += 1;
   emit('update:modelValue', (props.defaults ?? defaultChartOptions)());
 }
 </script>
@@ -114,7 +116,7 @@ function reset() {
               <option value="">{{ copy.auto }}</option>
               <option v-for="level in levelsFor(field)" :key="level" :value="level">{{ level }}</option>
             </select>
-            <LevelInput v-else-if="field.type === 'level'" :id="id(field)" :model-value="modelValue[field.key]" :locale="locale" @update:model-value="set(field, String($event))" />
+            <LevelInput v-else-if="field.type === 'level'" :key="resets" :id="id(field)" :model-value="modelValue[field.key]" :locale="locale" @update:model-value="set(field, String($event))" />
             <input v-else-if="field.type === 'range'" :id="id(field)" :aria-describedby="note(field) ? id(field) + '-note' : undefined" type="range" :min="field.min" :max="field.max" :step="field.step" :value="modelValue[field.key]" @input="set(field, $event.target.value)">
             <input v-else-if="field.type === 'number'" :id="id(field)" :aria-describedby="note(field) ? id(field) + '-note' : undefined" type="number" step="any" :placeholder="copy[field.placeholder ?? 'auto']" :value="unlessTyping(id(field), modelValue[field.key] ?? '')" @change="set(field, $event.target.value)">
             <input v-else :id="id(field)" type="text" :placeholder="copy[field.placeholder ?? 'auto']" :value="unlessTyping(id(field), modelValue[field.key] ?? '')" @change="set(field, $event.target.value)">

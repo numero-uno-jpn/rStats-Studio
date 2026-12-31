@@ -17,6 +17,15 @@ function withIntervals({ n, missing, rows }, binomCI, { confLevel, method }) {
   };
 }
 
+const MOST_NAMES = 10;
+/** In the code of a run: the categories with the count that an interval was calculated from. */
+export const codeNotes = ({ values }) => ({
+  binomCI: ({ args: [count] }) => {
+    const names = values.rows.filter((row) => row.count === count).map(({ level }) => JSON.stringify(String(level)));
+    return names.slice(0, MOST_NAMES).join(', ') + (names.length > MOST_NAMES ? `, and ${names.length - MOST_NAMES} more` : '');
+  },
+});
+
 export async function run({ executionDataset, executionLocale, getOption, t }) {
   let result;
   const variable = variableChecks({ executionDataset, getOption, t, executionLocale }).variable('frequencyVariable', 'variable');

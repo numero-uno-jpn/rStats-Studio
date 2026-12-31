@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { analysisFigures, analysisTables, formatAnalysisResult } from '../src/analyses/registry.js';
 import { loadRStats } from '../src/services/rstats.js';
 import { RESULT_TABLE_LOCALES } from '../src/i18n/result-tables.js';
+import { compareAnalysisResults } from '../src/services/analysis-comparison.js';
 import { notebookApp } from './helpers/notebook-app.js';
 
 const R = { equal: { statistic: 2.5, p: 0.28650479686019, stdres: [0, -1.36930639376292, 1.36930639376292] },
@@ -56,6 +57,38 @@ test('the shares have intervals: the level and the method are chosen, and the ta
   before.result.values = { n, missing, rows: rows.map(({ level, count, percent }) => ({ level, count, percent })) };
   assert.deepEqual(analysisTables(before, 'en')[0].columns.map(({ key }) => key), ['name', 'count', 'percent']);
   assert.ok((await analysisFigures(before, 'en')[0].payload(api)).layers.bars.every(({ lower, upper }) => lower < upper));
+});
+
+test('the exact test adds one table, and results from before the intervals are the same when their numbers are', async () => {
+  const run = (settings) => notebookApp(dataset()).run('frequencies', { frequencyVariable: 'v', ...settings });
+  for (const [settings, count] of [[{}, 1], [{ frequencyTestLevel: 'a' }, 2]]) {
+    const { result } = await run(settings);
+    const card = await run(settings);
+    assert.equal(analysisTables(card, 'en').length, count);
+    const before = structuredClone(JSON.parse(JSON.stringify(result)));
+    before.values = { n: result.values.n, missing: result.values.missing, rows: result.values.rows.map(({ level, count: n, percent }) => ({ level, count: n, percent })) };
+    before.formattedByLocale = { en: 'without intervals' };
+    before.code = { js: '' };
+    assert.equal(compareAnalysisResults(before, result).equivalent, true);
+    before.values.rows[0].count += 1;
+    assert.deepEqual(compareAnalysisResults(before, result).differences.map(({ path }) => path), ['result.values.rows[0].count']);
+    // Between two results with intervals another method is a difference.
+    const other = await run({ ...settings, frequencyCiMethod: 'wald' });
+    assert.equal(compareAnalysisResults(result, other.result).equivalent, false);
+  }
+});
+
+test('the code names the categories of each interval, and leaves none out', async () => {
+  const names = Array.from({ length: 11 }, (_, i) => `k${i + 1}`);
+  const values = [...names.flatMap((name, i) => Array.from({ length: i + 1 }, () => name)), 'same\nas k1'];
+  const data = { id: 'k', name: 'k', variables: [{ id: 'v', name: 'v', type: 'text', role: 'nominal' }], rows: values.map((v, i) => ({ __rowId: `r${i}`, v })) };
+  const { result } = await notebookApp(data).run('frequencies', { frequencyVariable: 'v' });
+  for (const code of [result.code.js, result.code.r.code]) {
+    for (const name of names) assert.ok(code.includes(`"${name}"`), name);
+    assert.ok(code.includes('"k1", "same\\nas k1"'));
+    assert.doesNotMatch(code, /not shown/);
+  }
+  assert.equal(result.code.js.match(/= binomCI\(/g).length, 11);
 });
 
 test('shares that are missing or not positive are asked for; without the test the result is as before', async () => {

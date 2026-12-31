@@ -475,7 +475,8 @@ function wholeText({ frames, lines, drew }, engine) {
     const { fn, name, text, problem } = line;
     if (problem) return [`// ${fn}(): not shown, it was given ${problem}.`];
     const shared = tables.find((table) => table.lines.includes(line));
-    if (!shared) return [`const ${name} = ${text};`];
+    const about = line.note ? [`// ${line.note}`] : [];
+    if (!shared) return [...about, `const ${name} = ${text};`];
     if (shared.lines.length === 1) return [`const ${name} = ${text.replace(TABLE, () => writeTable(line.table))};`];
     const first = !shared.name;
     if (first) {
@@ -508,9 +509,10 @@ const RESULT_NAMES = { lm: 'fit', glm: 'fit', coxph: 'fit', lmer: 'fit', glmer: 
  * its model is made of. `dataset`: as it was calculated with; `chosen`: the ids of the columns in the settings, tried first;
  * `r`: { rCode, ref } of the engine, to have the R code too: { code, complete } in `r` of the result,
  * and in `check` { r, reasons, columns, key }: the code beside the values of the app (services/code-check.js).
+ * `notes`: function → (call) => a comment on what it is for; the calls of such a function are all shown.
  * `drew`: random numbers were drawn; `models`: [{ values, code }] of the cards whose models it used; `main`: the function whose result other analyses may use.
  */
-export function analysisCode(noted, { dataset, chosen = new Set(), engine = '', models = [], main = null, drew = false, r = null }) {
+export function analysisCode(noted, { dataset, chosen = new Set(), engine = '', models = [], main = null, drew = false, r = null, notes = {} }) {
   const own = noted.filter(({ area }) => !LEFT_OUT.has(area));
   const helped = own.some(({ name }) => !HELPERS.has(name));
   const taken = new Set(['data', 'column', 'columns', 'known', 'row', 'value', ...own.map(({ name }) => name), ...models.flatMap(({ code }) => code?.parts?.lines.map(({ fn }) => fn) ?? [])]);
@@ -540,7 +542,7 @@ export function analysisCode(noted, { dataset, chosen = new Set(), engine = '', 
     if (seen.has(key)) continue;
     seen.add(key);
     times[call.name] = (times[call.name] ?? 0) + 1;
-    if (times[call.name] > MOST_CALLS) continue;
+    if (times[call.name] > MOST_CALLS && !notes[call.name]) continue;
     const base = RESULT_NAMES[call.name];
     const name = problem && !inR ? '' : base ? freeName(base, taken) : freeName('result', taken, 1);
     calls.push({ call, name, args, problem, inR });
@@ -548,8 +550,9 @@ export function analysisCode(noted, { dataset, chosen = new Set(), engine = '', 
     if (!problem) results.push({ name, value: call.value });
   }
   if (!calls.some(({ problem }) => !problem)) return null;
-  const more = Object.entries(times).filter(([, count]) => count > MOST_CALLS).map(([name, count]) => `// ${name}: ${count - MOST_CALLS} more calls of the same kind are not shown.`);
+  const more = Object.entries(times).filter(([name, count]) => count > MOST_CALLS && !notes[name]).map(([name, count]) => `// ${name}: ${count - MOST_CALLS} more calls of the same kind are not shown.`);
   const written = writeParts({ calls, frames: trace.frames });
+  for (const [i, line] of written.lines.entries()) { const note = notes[line.fn]?.(calls[i].call); if (note) line.note = note; }
   if (r) {
     // The results that have no R code: name → function.
     const without = new Map(before.lines.filter((line) => !line.r || line.r.problem).map(({ name, fn }) => [name, fn]));

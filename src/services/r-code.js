@@ -279,6 +279,7 @@ export function wholeR({ frames, lines: given, drew }, { engine, file, more = []
       ...(first ? [writeTable(table.name, [...table.entries]), ...[...table.setup].map(here)] : []),
       ...r.before,
       ...(table ? [] : r.setup),
+      ...(line.note ? comment(line.note) : []),
       ...(check && line.app?.length ? ['', ...line.app.flatMap((text) => comment(`App: ${text}`))] : []),
       `${name} <- ${here(r.call)}`,
       // A result that nothing else is made of is what the reader looks for.

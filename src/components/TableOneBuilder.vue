@@ -394,7 +394,7 @@ const headingOf = (index) => (index === 0 ? L('tableOneNameColumn') : screenKeys
           <label class="table-one-field"><span>{{ L('tableOneCategoryFormat') }}</span>
             <select v-model="settings.options.categoryFormat"><option value="n-percent">{{ L('tableOneSummaryNPercent') }}</option><option value="percent-n-total">{{ L('tableOneSummaryPercentN') }}</option></select></label>
           <div class="table-one-with-tip"><div class="table-one-field"><label for="table-one-confidence">{{ L('tableOneConfidenceLevel') }}</label>
-            <LevelInput id="table-one-confidence" v-model="settings.options.confidenceLevel" :locale="locale" /></div><SettingTip name="table.confidence" :label="L('tableOneConfidenceLevel')" :locale="locale" /></div>
+            <LevelInput id="table-one-confidence" :key="dataset.id" v-model="settings.options.confidenceLevel" :locale="locale" /></div><SettingTip name="table.confidence" :label="L('tableOneConfidenceLevel')" :locale="locale" /></div>
           <label class="table-one-field"><span>{{ L('tableOneDigits') }}</span><input v-model.number="settings.options.digits" type="number" min="1" max="6"></label>
           <label class="table-one-field"><span>{{ L('tableOnePDigits') }}</span><input v-model.number="settings.options.pDigits" type="number" min="2" max="4"></label>
           <label class="table-one-field"><span>{{ L('tableOnePercentDigits') }}</span><input v-model.number="settings.options.percentDigits" type="number" min="0" max="2"></label>

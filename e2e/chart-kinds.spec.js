@@ -168,4 +168,14 @@ test('the confidence level of a chart is any number; what is not a level stays i
   await expect(level).toHaveValue('0.9');
   await expect(level).not.toHaveAttribute('aria-invalid');
   await expect(svg).toContainText('90%');
+  // What was refused goes with the settings that are put back, also when the level itself was the usual one.
+  await level.fill('0.95');
+  await level.press('Tab');
+  await level.fill('95');
+  await level.press('Tab');
+  await expect(level).toHaveAttribute('aria-invalid', 'true');
+  await page.locator('.chart-options-reset').click();
+  await page.locator('#chart-option-summaryInterval').selectOption('ci');
+  await expect(level).toHaveValue('0.95');
+  await expect(level).not.toHaveAttribute('aria-invalid');
 });

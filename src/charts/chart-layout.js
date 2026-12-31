@@ -40,7 +40,7 @@ export function beeswarmOffsets(values, width, bins = 16) {
  * start and how wide they are is a choice of presentation; rStats.js counts the values.
  */
 export function histogramBreaks(values, { breaks, binCount, binWidth, binStart }) {
-  if (breaks === 'count') return Number.isInteger(binCount) && binCount > 0 ? binCount : 'Sturges';
+  if (breaks === 'count') return Number.isInteger(binCount) && binCount > 0 && binCount <= 1000 ? binCount : 'Sturges';
   if (breaks !== 'width') return breaks;
   const finite = values.filter(Number.isFinite);
   if (!(binWidth > 0) || !finite.length) return 'Sturges';
