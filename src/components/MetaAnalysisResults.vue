@@ -23,7 +23,7 @@ const studies = computed(() => props.forestData.layers.studies || []);
 const pooled = computed(() => props.forestData.layers.pooled || []);
 const pooledLabel = (type) => type === 'common' ? t.value('metaCommon') : type === 'random' ? t.value('metaRandom') : t.value('metaPrediction');
 const displayed = (value) => value;
-// Where Hartung–Knapp is the advice (its explanation says so): three or more studies whose results differ. With two its interval is too wide to be useful.
+// Where Hartung–Knapp is the advice (its explanation says so): three or more studies whose results differ. With two its interval can be very wide.
 const intervalMayBeNarrow = computed(() => props.fit.methodRandomCi !== 'HK' && props.fit.k >= 3 && props.fit.tau2 > 0);
 
 const forestHeight = computed(() => Math.max(220, 100 + (studies.value.length + pooled.value.length) * 28));
