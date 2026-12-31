@@ -15,7 +15,10 @@ function followUpOf(tests, times, events, options, [other, event]) {
     const { confInt, confType, group, weights, scale } = options;
     const fit = tests.survfit(times, events, { ...(group ? { group } : {}), ...(weights ? { weights } : {}), scale, confInt, confType, levels: { status: [event, other] } });
     // Without groups there is one curve.
-    return fit.records.map((n, i) => ({ name: group ? String(fit.medianRows[i]).replace(/^group=/, '') : '', n, censored: fit.events[i], median: fit.median[i].map((value) => (Number.isFinite(value) ? value : null)) }));
+    // People are counted in the rows: with weights, the events of the curve are sums of weights.
+    const censored = (name) => events.filter((value, i) => String(value) === String(other) && (!group || String(group[i]) === name)).length;
+    const names = fit.records.map((_, i) => (group ? String(fit.medianRows[i]).replace(/^group=/, '') : ''));
+    return fit.records.map((n, i) => ({ name: names[i], n, censored: censored(names[i]), median: fit.median[i].map((value) => (Number.isFinite(value) ? value : null)) }));
   } catch { return null; }
 }
 

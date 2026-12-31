@@ -70,7 +70,7 @@ function summaryTable(info, name, byRank, { T, t }) {
       ...(info.left && info.missing ? [{ key: 'missing', label: T('missingHere'), type: 'integer' }] : [])],
     rows: info.summary.map(({ q1, q3, ...item }, i) => ({ name: info.names[i], ...item, missing: info.missing?.[i], quartiles: [q1, q3], unit: halves ? 10 : spread })),
     notes: [info.outcomeLevels ? T('codes', { codes: info.outcomeLevels.map((level, i) => `${i + 1} = ${level}`).join(', ') }) : '',
-      info.left ? T('subjectsLeftOut', { n: info.left }) : '', info.left && info.missing ? T('repeatedMixed') : ''],
+      info.left ? T('subjectsLeftOut', { n: info.left }) : '', info.left && info.missing ? T(info.outcomeLevels ? 'repeatedMixedOrdered' : 'repeatedMixed') : ''],
   };
 }
 

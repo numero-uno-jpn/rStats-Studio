@@ -9,6 +9,7 @@ import { analysisTables } from '../src/analyses/registry.js';
 import { bindings } from '../src/generated/bindings/index.js';
 import { formDefinition } from '../src/generated/definition.js';
 import { exampleFormState } from '../src/generated/examples.js';
+import { riskGroupsOf } from '../src/charts/survival.js';
 import { savedForm } from '../src/generated/saved-forms.js';
 import { RESULT_TABLE_LOCALES } from '../src/i18n/result-tables.js';
 import { loadRStats } from '../src/services/rstats.js';
@@ -51,6 +52,29 @@ test('survival: the median follow-up of each group is that with the censoring tu
   assert.deepEqual(table.rows.map(({ name }) => name), ['0', '1']);
   table.rows.forEach((row, i) => { close(row.median, fit.median[i][0]); assert.equal(row.censored, data.rows.filter((one) => String(one.treatment) === row.name && !Number(one.event)).length); });
   readable(record, 'followUp');
+});
+
+test('survival: the follow-up counts people with weights too, and gives no interval without a lower limit', async () => {
+  const { data: { rows, variables }, record: plain } = await preset('survival-cohort');
+  const people = tableOf(plain, 'followUp').rows.map(({ censored }) => censored);
+  const data = { rows: rows.map((row, i) => ({ ...row, w: 1 + (i % 3) / 2 })), variables: [...variables, { ...variables.find(({ name }) => name === 'follow_up_time'), id: 'w', name: 'w', label: 'w' }] };
+  const { options } = plain;
+  const weighted = await notebookApp(data).run('survival', { ...options, survivalWeightsVariable: 'w' });
+  assert.deepEqual(tableOf(weighted, 'followUp').rows.map(({ censored }) => censored), people);
+  const { record } = await preset('survival-cohort', { settings: { survivalConfType: 'none' } });
+  const table = tableOf(record, 'followUp');
+  assert.equal(table.columns.some(({ key }) => key === 'limits'), false);
+  assert.ok(table.rows.every(({ limits }) => limits === ''));
+  // One group with an interval and one without.
+  const [first, second] = plain.result.followUp;
+  const mixed = { ...plain, result: { ...plain.result, followUp: [{ ...first, median: [14, null, null] }, { ...second, median: [14, 10, null] }] } };
+  assert.deepEqual(tableOf(mixed, 'followUp').rows.map(({ limits }) => limits), ['', [10, Infinity]]);
+});
+
+test('competing risks: the groups of the numbers at risk stand in the order of the curves', () => {
+  const steps = ['2', '2', '3', '10'].map((stratum) => ({ stratum }));
+  assert.deepEqual(riskGroupsOf(['10', '2', '3', '10'].map((group) => ({ group })), steps), ['2', '3', '10']);
+  assert.deepEqual(riskGroupsOf([{ group: 'Overall' }], [{ stratum: '1' }]), ['Overall']);
 });
 
 test('competing risks: the people still observed at the start are all of them, by group', async () => {
@@ -97,6 +121,35 @@ test('difference in differences: missing values by group, and a warning with few
   assert.match(tableOf(record, 'effect').notes.join(' '), /only 16 clusters/);
   const alone = await preset('did-programme', { settings: { didClusterVariable: '' } });
   assert.doesNotMatch(tableOf(alone.record, 'effect').notes.join(' '), /clusters\. With fewer/);
+});
+
+test('difference in differences: a cluster with people of both groups counts once', async () => {
+  const { record } = await preset('did-programme');
+  const { did } = record.result;
+  const shared = { ...record, result: { ...record.result, did: { ...did, cluster: { ...did.cluster, counts: [24, 24], df: 23 } } } };
+  assert.match(tableOf(shared, 'effect').notes.join(' '), /only 24 clusters/);
+});
+
+test('only the group is missing: a note below the first table, and no empty table', async () => {
+  for (const [id, column] of [['did-programme', 'didGroupVariable'], ['propensity-older', 'psTreatmentVariable']]) {
+    const { data, record: full } = await preset(id);
+    const { name } = data.variables.find((variable) => variable.id === full.options[column]);
+    const { record } = await preset(id, { empty: { [name]: [0, 1] } });
+    assert.equal(tableOf(record, 'missing'), undefined, id);
+    assert.match(JSON.stringify(analysisTables(record, 'en').map(({ notes }) => notes)), /Rows without a value in .{1,40}: 2/, id);
+  }
+});
+
+test('repeated measurements in ordered categories: a mixed model for them, not a linear one', async () => {
+  const { data } = await preset('repeated-grades');
+  const words = ['low', 'middle', 'high'];
+  const names = ['G1', 'G2', 'G3'];
+  const ordered = { variables: data.variables.map((variable) => (names.includes(variable.name) ? { ...variable, type: 'text', role: 'ordinal', levels: words } : variable)),
+    rows: data.rows.map((row, i) => ({ ...row, ...Object.fromEntries(names.map((name) => [name, i === 0 && name === 'G1' ? null : words[Math.min(2, Math.floor(Number(row[name]) / 7))]])) })) };
+  const ranked = await notebookApp(ordered).run('repeated', { compareBy: 'rank', repeatedVariables: names.map((name) => data.variables.find((variable) => variable.name === name).id) });
+  const notes = JSON.stringify(analysisTables(ranked, 'en').map((table) => table.notes));
+  assert.match(notes, /mixed model for ordered categories/);
+  assert.doesNotMatch(notes, /linear mixed model/);
 });
 
 test('repeated measurements: the missing values of each time, and the model that uses the others', async () => {

@@ -170,7 +170,12 @@ test('not inferior: expected slightly worse, two to one, and the values used', a
   await type(page, 'ratio', 50);
   await expect(card(page, 'conduct').getByRole('alert')).toBeVisible();
   await expect(card(page, 'result')).toHaveCount(0);
+  // The message stays while another answer changes: it is why there is no result.
+  await type(page, 'dropout', 10);
+  await expect(card(page, 'conduct').getByRole('alert')).toBeVisible();
+  await type(page, 'dropout', 0);
   await type(page, 'ratio', 2);
+  await expect(card(page, 'conduct').getByRole('alert')).toHaveCount(0);
   await expect(needed).toContainText('in the new group');
   await expect(card(page, 'result').locator('.test-wizard-used li')).toHaveCount(7);
   await run(page, 'planning-means-not-worse', /control/i, errors);

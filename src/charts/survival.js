@@ -9,6 +9,13 @@ const LINE = 17; // for text of 12 px, as the other lengths below
 /** Height of the numbers at risk: a title and a line per group. */
 export const riskHeight = (groups, scale = 1) => Math.round((groups.length + 1) * LINE * scale + 8);
 
+/** The groups of the numbers at risk, in the order of the curves (their strata). */
+export function riskGroupsOf(riskTable, steps) {
+  const strata = [...new Set(steps.map(({ stratum }) => String(stratum)))];
+  const place = (group) => (strata.includes(String(group)) ? strata.indexOf(String(group)) : strata.length);
+  return [...new Set(riskTable.map(({ group }) => group))].sort((a, b) => place(a) - place(b));
+}
+
 // About as wide as the text is drawn at 12 px; East Asian characters are twice as wide.
 const textWidth = (text) => [...text].reduce((sum, char) => sum + (/[\u1100-\u11ff\u2e80-\u9fff\uac00-\ud7af\uff00-\uff60]/u.test(char) ? 12 : 6.8), 0);
 

@@ -13,14 +13,18 @@ export function missingByGroup(rows, grouping, levels, columns) {
   return lines.length || group ? { grouping: grouping.label || grouping.name, rows: lines, totals: own.map((members) => members.length), group } : null;
 }
 
-/** The table of it: [] when nothing is missing, or for a record of an earlier version. `named(i)`: the name of group i; the second group stands first, as in the other tables. */
+/** The rows without a group, as a note: below the table of the missing values, or below another one when only the group is missing. */
+const groupNote = (missing, T) => (missing?.group ? T('missingGroup', { name: missing.grouping, n: missing.group }) : '');
+export const missingGroupAlone = (missing, T) => (missing?.rows.length ? '' : groupNote(missing, T));
+
+/** The table of it: [] when no column has missing values, or for a record of an earlier version. `named(i)`: the name of group i; the second group stands first, as in the other tables. */
 export function missingTable(missing, { T, format, named }) {
-  if (!missing) return [];
+  if (!missing?.rows.length) return [];
   const cell = (n, total) => (total ? `${format.number(n, 0)} (${format.number((100 * n) / total, 1)}%)` : '');
   return [{
     id: 'missing', title: T('missingByGroup'),
     columns: [{ key: 'name', label: T('variable'), type: 'text' }, ...[1, 0].map((i) => ({ key: `group${i}`, label: `${named(i)} (n = ${missing.totals[i]})`, type: 'estimate' }))],
     rows: missing.rows.map(({ name, counts }) => ({ name, group1: cell(counts[1], missing.totals[1]), group0: cell(counts[0], missing.totals[0]) })),
-    notes: [missing.group ? T('missingGroup', { name: missing.grouping, n: missing.group }) : '', missing.rows.length ? T('missingNote') : ''],
+    notes: [groupNote(missing, T), T('missingNote')],
   }];
 }

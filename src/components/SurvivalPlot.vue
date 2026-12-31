@@ -2,7 +2,7 @@
 import { computed, ref } from 'vue';
 import { createTranslator } from '../i18n/messages.js';
 import ResultFigure from './ResultFigure.vue';
-import { RISK_PLACES, legendRoom, riskHeight, survivalSpec } from '../charts/survival.js';
+import { RISK_PLACES, legendRoom, riskGroupsOf, riskHeight, survivalSpec } from '../charts/survival.js';
 import { chartOptionMessages } from '../i18n/app-copy.js';
 import { figureWords } from '../i18n/figure-words.js';
 
@@ -47,7 +47,7 @@ const named = (rows) => (rows ?? []).map((row) => ({ ...row, group: curveNames.v
 const layers = computed(() => ({ steps: named(props.plotData.layers.steps), censor: named(props.plotData.layers.censor), riskTable: props.riskByGroup ? (props.plotData.layers.riskTable ?? []).map((row) => ({ ...row, group: row.group || t.value('overall') })) : named(props.plotData.layers.riskTable) }));
 const groups = computed(() => (props.plotData.meta?.groups ?? [...curveNames.value.keys()]).map((group) => curveNames.value.get(group) ?? plainName(group)));
 const riskTimes = computed(() => [...new Set(layers.value.riskTable.map((row) => row.x))]);
-const riskGroups = computed(() => (props.riskByGroup ? [...new Set(layers.value.riskTable.map(({ group }) => group))] : groups.value));
+const riskGroups = computed(() => (props.riskByGroup ? riskGroupsOf(layers.value.riskTable, layers.value.steps) : groups.value));
 const riskRows = computed(() => riskGroups.value.map((group) => ({ group, values: riskTimes.value.map((time) => riskValue(group, time)) })));
 const detailedRows = computed(() => Array.isArray(props.tableData?.layers?.rows) ? named(props.tableData.layers.rows) : []);
 const hasRestrictedMean = computed(() => Array.isArray(props.fit.rmean) && props.fit.rmean.some(Number.isFinite));

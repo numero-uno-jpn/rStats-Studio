@@ -1,5 +1,5 @@
 import { FEW_CLUSTERS } from '../table-shared.js';
-import { missingTable } from '../missing-by-group.js';
+import { missingGroupAlone, missingTable } from '../missing-by-group.js';
 
 /** The tables of a difference in differences: the effect, the means behind it, the course over time and the groups at the start. */
 export function didTables({ result, tableLocale }, { T, t, format }) {
@@ -8,6 +8,8 @@ export function didTables({ result, tableLocale }, { T, t, format }) {
   const named = (group) => (group ? T('didTreated', { name: levels[1] }) : T('psControl', { name: levels[0] }));
   const limits = { key: 'limits', label: T('ci', { level }), type: 'interval' };
   const numbers = ({ estimate, stdError, lower, upper, p }) => ({ estimate, stdError, limits: [lower, upper], p, unit: stdError });
+  // A cluster can have people of both groups: the degrees of freedom count each one once.
+  const clusters = cluster ? cluster.df + 1 : null;
   const errors = cluster ? T('didClustered', { name: cluster.name, treated: cluster.counts[1], control: cluster.counts[0] }) : T('didRobust');
   const cell = ({ mean, sd }) => `${format.cell(mean, 'estimate', sd)} (${format.cell(sd, 'estimate', sd)})`;
   const spread = Math.min(...means.flat().map(({ sd }) => sd).filter((sd) => sd > 0));
@@ -25,8 +27,8 @@ export function didTables({ result, tableLocale }, { T, t, format }) {
       notes: [
         T('didMeaning', { treated: levels[1], control: levels[0], time, start }),
         covariates.length ? T('didAdjusted', { names: covariates.join(', ') }) : '', errors,
-        cluster && cluster.counts[0] + cluster.counts[1] < FEW_CLUSTERS ? T('fewClusters', { n: cluster.counts[0] + cluster.counts[1] }) : '',
-        `n = ${n}`, left ? T('rowsLeftOut', { n: left }) : '', T('didParallel'), ...warnings,
+        cluster && clusters < FEW_CLUSTERS ? T('fewClusters', { n: clusters }) : '',
+        `n = ${n}`, left ? T('rowsLeftOut', { n: left }) : '', missingGroupAlone(missing, T), T('didParallel'), ...warnings,
       ],
     },
     ...missingTable(missing, { T, format, named }),

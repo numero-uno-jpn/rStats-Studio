@@ -1,5 +1,5 @@
 import { limitsOf } from '../../services/limits.js';
-import { missingTable } from '../missing-by-group.js';
+import { missingGroupAlone, missingTable } from '../missing-by-group.js';
 import { ratioUnit } from '../table-shared.js';
 
 const LARGE = 0.1;
@@ -41,7 +41,7 @@ export function propensityTables({ result, tableLocale }, { T, t, format }) {
       matching ? T('psMatching', { ratio: design.ratio, caliper: design.caliper ? T('psCaliper', { value: String(design.caliper).replace('.', format.point) }) : T('psNoCaliper') }) : '',
       matching ? T('psInOrder') : '',
       matching && asked.n > asked.kept ? T('psLeft', { n: asked.n - asked.kept, total: asked.n, level: asked.level }) : '',
-      leftOut > 0 ? T('rowsLeftOut', { n: leftOut }) : '',
+      leftOut > 0 ? T('rowsLeftOut', { n: leftOut }) : '', missingGroupAlone(design.missing, T),
       ...design.warnings,
     ],
   };

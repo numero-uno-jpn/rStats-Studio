@@ -100,6 +100,8 @@ function toggle(item, id) {
   const ids = item.options.map((variable) => variable.id).filter((other) => chosenIds.has(other));
   answer(item.key, ids.length ? ids : undefined);
 }
+// An impossible number (null) stays marked while other answers change: it is why there is no result.
+const isInvalid = (item) => Boolean(invalid.value[item.key]) || answers.value[item.key] === null;
 function setNumber(item, event) {
   const text = event.target.value.trim();
   const value = Number(text);
@@ -262,8 +264,8 @@ watch(names, async (now, before) => {
                 <label :for="'test-wizard-' + item.key">{{ write(item.label) }}</label>
                 <small v-if="item.help" :id="'test-wizard-help-' + item.key" class="test-wizard-counts">{{ write(item.help) }}</small>
                 <div class="test-wizard-number">
-                  <input :id="'test-wizard-' + item.key" type="number" step="any" inputmode="decimal" :value="answers[item.key] === undefined ? item.initial : answers[item.key]" :aria-describedby="item.help ? 'test-wizard-help-' + item.key : undefined" :aria-invalid="invalid[item.key] ? 'true' : undefined" @change="setNumber(item, $event)">
-                  <span v-if="invalid[item.key]" class="test-wizard-number-error" role="alert">{{ L('testWizardNumberInvalid') }}</span>
+                  <input :id="'test-wizard-' + item.key" type="number" step="any" inputmode="decimal" :value="answers[item.key] === undefined ? item.initial : answers[item.key]" :aria-describedby="item.help ? 'test-wizard-help-' + item.key : undefined" :aria-invalid="isInvalid(item) ? 'true' : undefined" @change="setNumber(item, $event)">
+                  <span v-if="isInvalid(item)" class="test-wizard-number-error" role="alert">{{ L('testWizardNumberInvalid') }}</span>
                   <span v-else-if="answers[item.key] === undefined && item.initial === undefined" class="test-wizard-counts">{{ L('testWizardNumberNext') }}</span>
                 </div>
               </div>
