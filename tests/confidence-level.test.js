@@ -89,6 +89,13 @@ test('every generated analysis whose tables have a 95 % interval has a setting f
   assert.deepEqual(without, []);
 });
 
+test('a model of another level gets the level of the field, the usual one as well', () => {
+  const fit = rsTests.metagen([0.1, 0.3, 0.5, 0.2, 0.6], [0.1, 0.12, 0.2, 0.15, 0.1], { levelMa: 0.8 });
+  const levelAt = (level) => rsTests.metareg(...atLevel('metareg', [fit, [1, 2, 3, 4, 5]], level)).level;
+  assert.deepEqual([0.8, 0.9, 0.95].map(levelAt), [80, 90, 95]);
+  assert.equal(fit.levelMa, 0.8);
+});
+
 const groups = (settings) => analysisPresets.find((preset) => preset.section === 'groups' && Object.entries(settings).every(([key, value]) => preset.settings[key] === value) && !preset.settings.method);
 
 test('three or more groups: the effects, the pairs of Tukey, the trend and the figure follow the level', async () => {

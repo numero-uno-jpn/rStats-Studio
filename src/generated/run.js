@@ -111,7 +111,7 @@ const GRIDS = ['emmeans', 'pairs', 'contrast'];
 // These take the level from the model they are given: { the name it has there, its value }.
 const LEVEL_OF_MODEL = { metareg: (level) => ({ levelMa: level }), robustRma: (level) => ({ level: 100 * level }) };
 /** The arguments of a call, with the level in the model that brings it. */
-export const atLevel = (fn, given, level) => (level !== USUAL_LEVEL && Object.hasOwn(LEVEL_OF_MODEL, fn) ? [{ ...given[0], ...LEVEL_OF_MODEL[fn](level) }, ...given.slice(1)] : given);
+export const atLevel = (fn, given, level) => (Object.hasOwn(LEVEL_OF_MODEL, fn) ? [{ ...given[0], ...LEVEL_OF_MODEL[fn](level) }, ...given.slice(1)] : given);
 /**
  * Whether the form asks for the confidence level of the intervals beside the result: the function itself has no setting for it.
  * A figure of its own counts too (btAbilities); of other models the effects of what was added to the chosen columns have intervals.
