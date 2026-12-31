@@ -4,7 +4,7 @@
 import { orderedLevels } from '../data-definitions.js';
 import { quoteColumnName, quoteText as quoted } from '../row-filter.js';
 import { MAX_GROUPS } from '../test-wizard.js';
-import { T, choice, columnOf, distinct, isBlank, isNumeric, levelsKey, nameOf, orderStep, unitStep, valuesOf } from './flow.js';
+import { T, choice, columnOf, distinct, isBlank, isNumeric, levelsKey, nameOf, orderStep, leftOut, unitStep, valuesOf } from './flow.js';
 
 // Whole numbers with up to this many different values may be codes, steps or amounts: that is asked.
 const FEW_VALUES = 10;
@@ -115,7 +115,7 @@ export const agreementFlow = {
 
     if (what === 'items') {
       if (!numeric) return stop(T('agreementStopItemWords', { expression: coding }));
-      steps.push(unitStep(dataset, rows));
+      steps.push(unitStep(dataset, rows, leftOut(dataset, rows)));
       if (!answers.unit) return steps;
       if (answers.unit === 'many') return stop(T('agreementStopMany'));
       const opposite = oppositeItems(rs, rows, columns);
@@ -157,7 +157,7 @@ export const agreementFlow = {
       steps.push({ ...orderStep(dataset, holder), items: [{ type: 'note', text: T('testWizardOrderHelp') }, { type: 'order', key: levelsKey(holder), legend: nameOf(holder), levels }] });
       if (!answers[levelsKey(holder)]) return steps;
     }
-    steps.push(unitStep(dataset, rows));
+    steps.push(unitStep(dataset, rows, leftOut(dataset, rows)));
     if (!answers.unit) return steps;
     const two = columns.length === 2;
     const amounts = what === 'methods' && scale === 'amount';

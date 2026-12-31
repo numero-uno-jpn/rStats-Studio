@@ -288,7 +288,7 @@ const headingOf = (index) => (index === 0 ? L('tableOneNameColumn') : screenKeys
           </div>
           <button v-if="widths" type="button" class="table-one-reset-widths ui-button ui-button--text" @click="resetWidths">{{ L('tableOneResetWidths') }}</button>
           <div v-if="matrix.notes.length" class="table-one-notes-area">
-            <p class="table-one-notes"><span v-for="note in matrix.marked.notes" :key="note.mark"><component :is="matrix.marked.raised ? 'sup' : 'span'">{{ note.mark }}</component> {{ note.text }}</span></p>
+            <p class="table-one-notes"><span v-for="note in matrix.marked.notes" :key="note.mark"><component :is="matrix.marked.raised ? 'sup' : 'span'" v-if="note.mark">{{ note.mark }}</component> {{ note.text }}</span></p>
             <label class="table-one-marks"><span>{{ L('tableOneMarks') }}</span>
               <select id="table-one-marks" v-model="settings.options.marks"><option v-for="preset in MARK_PRESETS" :key="preset.id" :value="preset.id">{{ preset.name }}</option></select></label>
           </div>

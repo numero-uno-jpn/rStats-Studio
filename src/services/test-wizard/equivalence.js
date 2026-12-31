@@ -6,7 +6,7 @@ import { crossTable } from '../contingency.js';
 import { orderedLevels } from '../data-definitions.js';
 import { meansOf } from '../group-choices.js';
 import { constant, groupChoices, repeatedChoices } from '../test-wizard.js';
-import { T, centreFrom, choice, columnOf, columnsOf, describeShape, distinct, isBlank, isNumeric, kindOf, nameOf, natureStep, sampleOf, scaleKey, unitStep, unsureReason, valuesOf } from './flow.js';
+import { T, centreFrom, choice, columnOf, columnsOf, describeShape, distinct, isBlank, isNumeric, kindOf, nameOf, natureStep, sampleOf, scaleKey, leftOut, missingByGroup, unitStep, unsureReason, valuesOf } from './flow.js';
 
 // Steps are offered so that the card can say what to do with them.
 const KINDS = ['continuous', 'binary', 'ordinal'];
@@ -225,7 +225,7 @@ export const equivalenceFlow = {
     const pair = pairOf(dataset, answers, rs, outcome, kind);
     if (!pair) return steps;
     if (pair.problem) return [...steps, stop(T(pair.problem))];
-    steps.push(unitStep(dataset, pair.rows));
+    steps.push(unitStep(dataset, pair.rows, leftOut(dataset, pair.rows), pair.group ? missingByGroup(dataset, outcome, pair.group, pair.sides.map(({ value }) => value)) : []));
     if (!answers.unit) return steps;
     if (answers.unit === 'many') return [...steps, stop(T('testWizardStopManyOne'))];
     steps.push(goalStep(answers, pair, outcome, kind));

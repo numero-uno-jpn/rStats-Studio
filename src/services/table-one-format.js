@@ -131,8 +131,13 @@ export function createTableOneFormatter({ locale = 'en', label, options }) {
 
   const smdText = (row) => (row.smd ? number(row.smd.value, 3) : '');
 
-  const noteParts = (model) => model.tests.map((test, index) => ({ mark: markFor(options.marks, index), text: label('tableOneTest.' + test) }));
-  const notes = (model) => noteParts(model).map(({ mark, text }) => `${plainMark(mark)} ${text}`);
+  // The tests by mark; with several p-values also, without a mark, that they are not adjusted for each other.
+  const severalP = (model) => model.rows.filter((row) => Number.isFinite(row.result?.pValue)).length > 1;
+  const noteParts = (model) => [
+    ...model.tests.map((test, index) => ({ mark: markFor(options.marks, index), text: label('tableOneTest.' + test) })),
+    ...(severalP(model) ? [{ mark: '', text: label('tableOneUnadjusted') }] : []),
+  ];
+  const notes = (model) => noteParts(model).map(({ mark, text }) => `${plainMark(mark)} ${text}`.trim());
 
   /** The table as rows of text: the header first, then a row per model row, then the notes in the first column. */
   function matrix(model) {
@@ -179,7 +184,7 @@ export function tableOneClipboard({ header, body, notes, marked }, kind) {
       const parts = i === marked?.column ? marked.cells[at] : null;
       return parts ? escapeHtml(parts.value) + sup(parts.mark) : escapeHtml(cell);
     }), 'td');
-    const noteLines = marked ? marked.notes.map(({ mark, text }) => `${sup(mark)} ${escapeHtml(text)}`) : notes.map(escapeHtml);
+    const noteLines = marked ? marked.notes.map(({ mark, text }) => `${sup(mark)} ${escapeHtml(text)}`.trim()) : notes.map(escapeHtml);
     return `<table><thead>${cellHtml(header.map(escapeHtml), 'th')}</thead><tbody>${body.map(bodyRow).join('')}</tbody></table>` + (noteLines.length ? `<p>${noteLines.join('<br>')}</p>` : '');
   }
   return [header, ...body, ...notes.map((note) => [note])].map((cells) => cells.map(oneLine).join('\t')).join('\n');

@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue';
 import { createTranslator } from '../i18n/messages.js';
+import { resultTableText } from '../i18n/result-tables.js';
 import ResultFigure from './ResultFigure.vue';
 import { COLOURS, Y_AXIS, X_AXIS } from '../charts/figure-look.js';
 import { networkGraphSpec } from '../charts/network-meta.js';
@@ -16,6 +17,7 @@ const props = defineProps({
   locale: { type: String, default: 'en' },
 });
 const t = computed(() => createTranslator(props.locale));
+const T = computed(() => resultTableText(props.locale));
 const nf = computed(() => new Intl.NumberFormat(props.locale, { maximumFractionDigits: 3 }));
 const fmt = (value) => Number.isFinite(value) ? nf.value.format(props.exponentiate ? Math.exp(value) : value) : '—';
 const fmtRaw = (value) => Number.isFinite(value) ? nf.value.format(value) : '—';
@@ -82,6 +84,7 @@ const graphChartTable = computed(() => ({
         </tbody>
       </table>
     </div>
+    <p class="network-meta-hint">{{ T('networkTransitivity') }}</p>
     <h3 class="network-meta-diagnostics-title">{{ t('networkRankingTitle') }}</h3>
     <p class="network-meta-hint">{{ t('networkRankingHint') }} {{ t(props.smallValues === 'desirable' ? 'networkLowerDesirable' : 'networkHigherDesirable') }}</p>
     <div class="network-meta-table-wrap">

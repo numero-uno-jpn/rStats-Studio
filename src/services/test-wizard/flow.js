@@ -102,15 +102,24 @@ export const columnsOf = (dataset, kinds) => outcomeChoices(dataset).filter((ite
 /** The line on the rows left out for an empty cell: [] for none. */
 export const missingLine = (count) => (count > 0 ? [T('regressionSeeMissing', { count })] : []);
 
-/** The card asking whether each row is another person. `rows`: the rows that are used. The answer: 'one' | 'many'. */
-export function unitStep(dataset, rows, missing = 0) {
+/** The line on the empty cells of the outcome in each group: [] for none. */
+export function missingByGroup(dataset, outcome, group, levels) {
+  const counts = levels.map((level) => dataset.rows.filter((row) => !isBlank(row[group.name]) && String(row[group.name]) === level && isBlank(row[outcome.name])).length);
+  return counts.some(Boolean) ? [T('testWizardMissingByGroup', { name: nameOf(outcome), groups: levels.map((level, i) => `${level}: ${counts[i]}`).join(' · ') })] : [];
+}
+
+/** How many rows are left out besides the `used` ones; wholly empty rows are nobody. */
+export const leftOut = (dataset, used) => dataset.rows.filter((row) => dataset.variables.some((variable) => !isBlank(row[variable.name]))).length - used.length;
+
+/** The card asking whether each row is another person. `rows`: the rows that are used; `details`: lines on the rows left out. The answer: 'one' | 'many'. */
+export function unitStep(dataset, rows, missing = 0, details = []) {
   const ids = repeatedIds(dataset, rows);
   // Without a column of identifiers: the columns that could be one, to be named here.
   const people = dataset.variables.filter((variable) => variable.asPeople || (!ids && variable.type !== 'number' && distinct(rows.map((row) => row[variable.name])) >= Math.max(5, rows.length / 20)));
   return {
     id: 'unit', title: T('testWizardUnitTitle'),
     items: [
-      { type: 'seen', warning: Boolean(ids?.people), lines: [T('testWizardRowsUsed', { count: rows.length }), ...missingLine(missing), !ids ? T('testWizardIdsNone') : ids.people ? T('testWizardIdsRepeated', { name: nameOf(ids.column), people: ids.people, rows: ids.rows }) : T('testWizardIdsUnique', { name: nameOf(ids.column) })] },
+      { type: 'seen', warning: Boolean(ids?.people), lines: [T('testWizardRowsUsed', { count: rows.length }), ...missingLine(missing), ...details, !ids ? T('testWizardIdsNone') : ids.people ? T('testWizardIdsRepeated', { name: nameOf(ids.column), people: ids.people, rows: ids.rows }) : T('testWizardIdsUnique', { name: nameOf(ids.column) })] },
       ...(people.length ? [{ type: 'select', key: PEOPLE, optional: true, label: T('testWizardPeopleColumn'), options: people.map((variable) => ({ value: variable.id, label: nameOf(variable) })) }] : []),
       choice('unit', T('testWizardUnitQuestion'), [{ value: 'one', label: T('testWizardUnitOne') }, { value: 'many', label: T('testWizardUnitMany') }]),
     ],

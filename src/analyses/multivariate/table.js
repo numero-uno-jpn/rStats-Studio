@@ -156,7 +156,7 @@ function manovaTables({ summary, ...result }, { T, t }) {
     id: 'manova', title: T('manovaTests', { name: result.responseNames.join(', ') }),
     columns: [text('name', T('term')), text('test', T('testStatistic')), { key: 'value', label: T('value'), type: 'ratio' }, { key: 'f', label: T('approximateF'), type: 'statistic' }, { key: 'df1', label: `${T('df')} 1`, type: 'df' }, { key: 'df2', label: `${T('df')} 2`, type: 'df' }, { key: 'p', label: t('p'), type: 'p' }],
     rows: summary.Pillai.rows.slice(0, -1).flatMap((name, i) => tests.map((test) => { const [, value, f, df1, df2, p] = summary[test].values[i]; return { name, test, value, f, df1, df2, p }; })),
-    notes: [summary.royFIsUpperBound ? T('royBound') : '', ...usedRows(result, T), ...(summary.warnings ?? []).map(String)],
+    notes: [T('manovaAssumes'), summary.royFIsUpperBound ? T('royBound') : '', ...usedRows(result, T), ...(summary.warnings ?? []).map(String)],
   }];
 }
 

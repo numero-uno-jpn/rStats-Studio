@@ -5,6 +5,7 @@ import { changeAnswer, T } from '../src/services/test-wizard/flow.js';
 import { flowOf, flows, flowSteps, OTHER_ANALYSES, wizardSteps } from '../src/services/test-wizard/index.js';
 import { analysisModuleFor } from '../src/analyses/registry.js';
 import { groupsFlow } from '../src/services/test-wizard/groups.js';
+import { equivalenceFlow } from '../src/services/test-wizard/equivalence.js';
 import { oneSampleFlow } from '../src/services/test-wizard/one-sample.js';
 import { explore, flowAreas, runOpened, variable } from './helpers/wizard-harness.js';
 
@@ -25,6 +26,21 @@ test('the words: 8 languages each, no key in two files, every purpose named', ()
   for (const item of purposes) for (const text of [item.label, item.help]) assert.ok(testWizardTexts[text.key], text.key);
   for (const [section, key] of OTHER_ANALYSES) { assert.ok(analysisModuleFor(section), section); assert.ok(testWizardTexts[key], key); }
   assert.equal(wizardTextWriter('de')(T('tableOneWizardSeeSmall', { n: 1234.5678 })).includes('1.235'), true);
+});
+
+test('the rows left out for an empty cell are counted, by group too; empty rows are nobody', async () => {
+  const rs = await flowAreas(oneSampleFlow);
+  const some = { ...dataset, rows: [...rows.map((row, i) => ({ ...row, x: i % 3 === 0 && i < 9 ? null : row.x, arm: i === 1 ? '' : row.arm })), {}] };
+  const seen = (flow, answers) => flow.steps({ dataset: some, rs, answers }).find((step) => step.id === 'unit').items[0].lines;
+  const counts = (lines) => [lines[0].params.count, lines.find(({ key }) => key === 'regressionSeeMissing')?.params.count];
+  assert.deepEqual(counts(seen(oneSampleFlow, { outcome: 'v-x' })), [45, 3]);
+  const groups = seen(groupsFlow, { outcome: 'v-x', design: 'groups', group: 'v-arm' });
+  assert.deepEqual(counts(groups), [44, 4]);
+  assert.equal(groups.find(({ key }) => key === 'testWizardMissingByGroup').params.groups, 'a: 3 · b: 0 · c: 0');
+  assert.deepEqual(counts(seen(groupsFlow, { outcome: 'v-x', design: 'repeated', repeated: ['v-y'] })), [45, 3]);
+  assert.deepEqual(counts(seen(equivalenceFlow, { outcome: 'v-x', design: 'groups', group: 'v-sex' })), [45, 3]);
+  // Nothing missing: no line.
+  assert.equal(oneSampleFlow.steps({ dataset, rs, answers: { outcome: 'v-x' } }).find((step) => step.id === 'unit').items[0].lines.some(({ key }) => key === 'regressionSeeMissing'), false);
 });
 
 test('changing an answer takes back the later ones', () => {

@@ -1,7 +1,7 @@
 // Purpose "compare one group with a fixed value": a one-sample t-test, the signed-rank test, or the exact binomial test.
 import { orderedLevels } from '../data-definitions.js';
 import { meansOf } from '../group-choices.js';
-import { T, centreFrom, choice, columnOf, columnsOf, describeShape, isBlank, isNumeric, kindOf, nameOf, natureStep, sampleOf, unitStep, unsureReason, valuesOf } from './flow.js';
+import { T, centreFrom, choice, columnOf, columnsOf, describeShape, isBlank, isNumeric, kindOf, nameOf, natureStep, sampleOf, leftOut, unitStep, unsureReason, valuesOf } from './flow.js';
 
 export const oneSampleFlow = {
   id: 'one-sample',
@@ -18,7 +18,8 @@ export const oneSampleFlow = {
     const name = nameOf(outcome);
     const values = valuesOf(dataset, outcome);
     const kind = kindOf(outcome, values);
-    steps.push(unitStep(dataset, dataset.rows.filter((row) => !isBlank(row[outcome.name]))));
+    const used = dataset.rows.filter((row) => !isBlank(row[outcome.name]));
+    steps.push(unitStep(dataset, used, leftOut(dataset, used)));
     if (!answers.unit) return steps;
     if (answers.unit === 'many') return [...steps, { id: 'stop', items: [{ type: 'note', text: T('testWizardStopManyOne') }] }];
 

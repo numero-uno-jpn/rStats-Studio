@@ -161,7 +161,7 @@ export function contingencyTables(record, tools) {
       title: T('effectsOf', { name }),
       columns: [{ key: 'name', label: T('measure'), type: 'text' }, { key: 'estimate', label: T('estimate'), type: 'estimate' }, { ...ci, label: T('ci', { level: Number((100 * effects.confLevel).toFixed(4)).toLocaleString(record.tableLocale) }) }],
       rows: effectRows,
-      notes: [T('effectsAre', between), T(row.interval ? 'effectIntervals.risk' : 'effectIntervals.all')],
+      notes: [T('effectsAre', between), T('ratiosDesign'), T(row.interval ? 'effectIntervals.risk' : 'effectIntervals.all')],
     }] : []),
     ...strataTables(record, tools),
     // The expected counts tell whether the chi-squared approximation holds.

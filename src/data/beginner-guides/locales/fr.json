@@ -782,7 +782,7 @@
       "assumptions": [
         "Dans la forme à un échantillon, la loi de référence et ses paramètres sont fixés à l’avance. Si les paramètres sont estimés à partir du même échantillon, la valeur p n’est en général pas valable.",
         "Pour le test à deux échantillons, les deux échantillons doivent être indépendants.",
-        "Le test à un échantillon suppose des données continues. Les ex æquo déclenchent un avertissement, car la valeur p n’est alors pas fiable."
+        "Le test à un échantillon suppose des données continues. Les ex æquo déclenchent un avertissement, car la valeur p n’est alors pas fiable. Dans le test à deux échantillons, la valeur p exacte tient compte des ex æquo ; la valeur approchée est imprécise s’ils sont nombreux."
       ],
       "interpretation": [
         "D est la plus grande distance verticale entre les deux courbes de répartition. Une telle courbe montre la proportion de valeurs inférieures ou égales à chaque point.",
@@ -1903,6 +1903,7 @@
         "Les erreurs standard proviennent de l’estimateur sandwich, et les valeurs p de la loi t dont les degrés de liberté sont le nombre de lignes moins le nombre de coefficients."
       ],
       "cautions": [
+        "Les poids sont traités comme connus. S’ils ont été estimés à partir des données, comme c’est souvent le cas des poids par probabilité inverse, cette incertitude n’est pas prise en compte et les intervalles et valeurs p peuvent s’écarter dans les deux sens. Envisagez un bootstrap qui réestime les poids à chaque fois.",
         "N’utilisez pas cette analyse pour des enquêtes comportant des strates, des grappes de sondage ou des poids de réplication.",
         "Retirez d’abord les lignes incomplètes. Elles sont exclues de l’ajustement, mais restent comptées dans la taille d’échantillon utilisée pour les erreurs standard.",
         "Les poids nuls sont refusés ; retirez ces lignes avant l’analyse.",

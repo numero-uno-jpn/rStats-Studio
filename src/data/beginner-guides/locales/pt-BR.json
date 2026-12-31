@@ -782,7 +782,7 @@
       "assumptions": [
         "Na forma de uma amostra, a distribuição de referência e seus parâmetros são definidos de antemão. Se os parâmetros forem estimados a partir da mesma amostra, o valor p em geral não é válido.",
         "As duas amostras precisam ser independentes no teste de duas amostras.",
-        "O teste de uma amostra pressupõe dados contínuos. Empates geram um aviso, porque o valor p deixa de ser confiável."
+        "O teste de uma amostra pressupõe dados contínuos. Empates geram um aviso, porque o valor p deixa de ser confiável. No teste de duas amostras, o valor p exato leva em conta os empates; o aproximado é impreciso quando há muitos."
       ],
       "interpretation": [
         "D é a maior distância vertical entre as duas curvas de distribuição acumulada. Uma curva assim mostra a proporção de valores iguais ou inferiores a cada ponto.",
@@ -1903,6 +1903,7 @@
         "Os erros padrão vêm do estimador sanduíche, e os valores p, da distribuição t, com graus de liberdade iguais ao número de linhas menos o número de coeficientes."
       ],
       "cautions": [
+        "Os pesos são tratados como conhecidos. Se foram estimados com os dados, como costuma ocorrer com a probabilidade inversa, essa incerteza não é incluída e os intervalos e valores p podem desviar-se em qualquer sentido. Considere um bootstrap que estime os pesos de novo a cada vez.",
         "Não use esta análise para inquéritos com estratos, clusters de amostragem ou pesos de réplica.",
         "Remova antes as linhas incompletas. Elas são excluídas do ajuste, mas ainda contam no tamanho da amostra usado nos erros padrão.",
         "Pesos iguais a zero são rejeitados; remova essas linhas antes da análise.",

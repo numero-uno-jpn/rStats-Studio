@@ -83,7 +83,7 @@ export function layoutImage(matrix, widths, measure = measureText) {
   const tableWidth = columns.reduce((sum, width) => sum + width, 0);
   const width = Math.max(tableWidth, 320);
   const notes = matrix.marked.notes.map(({ mark, text }) => {
-    const indent = measure(mark, { size: markSize(raised) }) + 4;
+    const indent = mark ? measure(mark, { size: markSize(raised) }) + 4 : 0;
     return { mark, indent, lines: wrapText(text, width - indent, (line) => measure(line)) };
   });
   return { columns, tableWidth, width, raised, head: lay(head), rows: rows.map(lay), notes };
@@ -126,7 +126,7 @@ export function buildTableOneSvg(matrix, widths, title) {
   y += 6;
   for (const note of layout.notes) {
     note.lines.forEach((line, at) => {
-      if (at === 0) body.append(markText(MARGIN, y + 15, note.mark));
+      if (at === 0 && note.mark) body.append(markText(MARGIN, y + 15, note.mark));
       body.append(element('text', { x: MARGIN + note.indent, y: y + 15 }, line));
       y += LINE;
     });

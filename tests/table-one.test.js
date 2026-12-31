@@ -165,7 +165,12 @@ test('text: summaries with significant digits, p below the floor, marks per test
   assert.deepEqual([markFor('asterisks', 1), markFor('symbols', 1), markFor('letters', 2)], ['**', '†', 'c']);
   const matrix = format.matrix(model);
   assert.equal(matrix.header.at(-1), 'tableOnePValue');
-  assert.equal(matrix.notes.length, model.tests.length);
+  // Two p-values: the tests by mark, then, without a mark, that they are not adjusted. One p-value needs no such note.
+  assert.equal(matrix.notes.length, model.tests.length + 1);
+  assert.equal(matrix.notes.at(-1), 'tableOneUnadjusted');
+  assert.ok(tableOneClipboard(matrix, 'html').endsWith('<br>tableOneUnadjusted</p>'));
+  const one = buildTableOne(dataset, settings({ targets: [target('v2')] }), rs);
+  assert.ok(!format.matrix(one).notes.includes('tableOneUnadjusted'));
   assert.match(tableOneClipboard(matrix, 'markdown'), /^\| {2}\| tableOneOverall \|/);
   const cell = (text) => tableOneClipboard({ header: ['', 'n'], body: [[text, '1']], notes: [] }, 'markdown').split('\n')[2];
   assert.deepEqual(['a|b', String.raw`a\|b`, String.raw`a\b`].map(cell), [String.raw`| a\|b | 1 |`, String.raw`| a\\\|b | 1 |`, String.raw`| a\b | 1 |`]);
@@ -439,7 +444,8 @@ test('the image: lines are broken at spaces and between Japanese characters; the
   assert.equal(matrix.columnKeys.length, matrix.header.length);
   const layout = layoutImage(matrix, null, (text) => text.length * 7);
   assert.equal(layout.rows.length, matrix.body.length);
-  assert.deepEqual(layout.notes.map((note) => note.mark), ['a', 'b'].slice(0, layout.notes.length));
+  assert.deepEqual(layout.notes.map((note) => note.mark), ['a', 'b', ''].slice(0, layout.notes.length));
+  assert.equal(layout.notes.at(-1).indent, 0);
   assert.ok(layout.rows.every((row) => row.cells.every((cell) => cell.lines.length === 1)));
   const narrow = layoutImage(matrix, matrix.columnKeys.map(() => 48), (text) => text.length * 7);
   assert.ok(narrow.rows.some((row) => row.height > layout.rows[0].height));

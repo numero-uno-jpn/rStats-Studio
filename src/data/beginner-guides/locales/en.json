@@ -782,7 +782,7 @@
       "assumptions": [
         "In the one-sample form, the reference distribution and its parameters are set in advance. If the parameters are estimated from the same sample, the p-value is generally not valid.",
         "The two samples must be independent for the two-sample test.",
-        "The one-sample test assumes continuous data. Ties trigger a warning because the p-value is then unreliable."
+        "The one-sample test assumes continuous data. Ties trigger a warning because the p-value is then unreliable. In the two-sample test the exact p-value takes ties into account; the approximate one is inaccurate when there are many."
       ],
       "interpretation": [
         "D is the largest vertical distance between the two cumulative distribution curves. Such a curve shows the proportion of values at or below each point.",
@@ -1903,6 +1903,7 @@
         "Standard errors come from the sandwich estimator, and p-values from the t distribution with the number of rows minus the number of coefficients as degrees of freedom."
       ],
       "cautions": [
+        "The weights are treated as known. If they were estimated from the data, as inverse-probability weights usually are, that uncertainty is not included, so the intervals and p-values can be off in either direction. Consider a bootstrap that estimates the weights anew each time.",
         "Do not use this analysis for surveys with strata, sampling clusters or replicate weights.",
         "Remove incomplete rows first. They are left out of the fit but still counted in the sample size used for the standard errors.",
         "Weights of zero are rejected; remove those rows before the analysis.",

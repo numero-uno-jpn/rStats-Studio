@@ -51,7 +51,8 @@ test('Table 1: group, add the variables, and read the cells, tests and notes', a
 
   // The marks of another journal, chosen beside the notes; letters are superscripts.
   await page.getByLabel('Marks of the tests').selectOption('letters');
-  await expect(page.locator('.table-one-notes sup')).toHaveText(['a', 'b', 'c', 'd'].slice(0, await page.locator('.table-one-notes > span').count()));
+  await expect(page.locator('.table-one-notes sup')).toHaveText(['a', 'b', 'c', 'd'].slice(0, (await page.locator('.table-one-notes > span').count()) - 1));
+  await expect(page.locator('.table-one-notes > span').last()).toHaveText('The p-values are calculated row by row and are not adjusted for multiple testing.');
   await expect(rowOf(page, 'Age (years), median [Q1, Q3]').locator('td').last().locator('sup')).toHaveText('a');
   await page.getByLabel('Marks of the tests').selectOption('lancet');
   await expect(page.locator('.table-one-notes')).toContainText('†');

@@ -2,7 +2,7 @@
 import {
   analysisFor, centreOf, comparesPairs, groupChoices, limitsOf, outcomeChoices, recommendation, repeatedChoices, stopReason, wizardCards, wizardFacts, AFTER,
 } from '../test-wizard.js';
-import { T, choice, isNumeric, nameOf, natureStep, orderItem, severalRowsGo, unitStep, unsureReason, isBlank } from './flow.js';
+import { T, choice, isNumeric, nameOf, natureStep, orderItem, missingByGroup, leftOut, severalRowsGo, unitStep, unsureReason, isBlank } from './flow.js';
 
 const POST_HOC = { 'welch-anova': 'Games–Howell', anova: 'Tukey', 'kruskal-wallis': 'Dunn (Holm)' };
 
@@ -71,7 +71,7 @@ export const groupsFlow = {
     const make = {
       outcome: () => ({ id: 'outcome', about: [], title: T('testWizardOutcomeTitle'), items: [{ type: 'column', key: 'outcome', legend: T('testWizardOutcomeQuestion'), options: outcomeChoices(dataset), empty: T('testWizardNoColumns') }] }),
       design: () => ({ ...designStep(dataset, answers, facts), about: [outcome] }),
-      unit: () => ({ ...unitStep(dataset, used()), about }),
+      unit: () => ({ ...unitStep(dataset, used(), leftOut(dataset, used()), facts.group ? missingByGroup(dataset, facts.outcome, facts.group, facts.groups) : []), about }),
       nature: () => ({ ...natureStep({ name: facts.differences?.label ?? nameOf(facts.outcome), groups: facts.differences ? [facts.differences] : facts.samples, shape: facts.shape, question: facts.differences ? 'testWizardDifferenceQuestion' : undefined }), about }),
       order: () => ({
         id: 'order', about: [...about, centre], title: T('tableOneWizardGroupTitle', { name: nameOf(facts.group) }), data: histogram(facts, ['median']) ?? tableFigure(facts, false),

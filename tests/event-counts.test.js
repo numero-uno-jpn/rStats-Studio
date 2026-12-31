@@ -114,6 +114,7 @@ test('the tables and the figures in every language; the literature is that of th
   const two = await record([[12, 20], [5, 22]], {}, ['Drug', 'Placebo']);
   assert.deepEqual(analysisTables(two, 'en').map(({ id }) => id), ['counts', 'test', 'effects', 'expected']);
   assert.match(analysisTables(two, 'en')[2].notes[0], /“Event”: Drug compared with Placebo/);
+  assert.match(analysisTables(two, 'en')[2].notes[1], /In a case-control study use the odds ratio/);
   for (const locale of ['en', 'ja', 'zh', 'ko', 'es', 'de', 'fr', 'pt-BR']) {
     assert.equal(analysisTables(one, locale).length, 2);
     const [figure, ...more] = analysisFigures(one, locale);

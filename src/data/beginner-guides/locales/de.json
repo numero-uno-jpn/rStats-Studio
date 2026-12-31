@@ -782,7 +782,7 @@
       "assumptions": [
         "Bei einer Stichprobe sind die Referenzverteilung und ihre Parameter vorab festgelegt. Werden die Parameter aus derselben Stichprobe geschätzt, ist der p-Wert im Allgemeinen nicht gültig.",
         "Beim Test für zwei Stichproben müssen die beiden Stichproben unabhängig sein.",
-        "Der Test für eine Stichprobe setzt stetige Daten voraus. Bindungen lösen eine Warnung aus, weil der p-Wert dann unzuverlässig ist."
+        "Der Test für eine Stichprobe setzt stetige Daten voraus. Bindungen lösen eine Warnung aus, weil der p-Wert dann unzuverlässig ist. Beim Test für zwei Stichproben berücksichtigt der exakte p-Wert Bindungen; der genäherte ist bei vielen Bindungen ungenau."
       ],
       "interpretation": [
         "D ist der größte senkrechte Abstand zwischen den beiden kumulativen Verteilungskurven. Eine solche Kurve zeigt für jeden Punkt den Anteil der Werte, die kleiner oder gleich diesem Punkt sind.",
@@ -1903,6 +1903,7 @@
         "Die Standardfehler stammen aus dem Sandwich-Schätzer, die p-Werte aus der t-Verteilung. Deren Freiheitsgrade sind die Anzahl der Zeilen minus die Anzahl der Koeffizienten."
       ],
       "cautions": [
+        "Die Gewichte gelten als bekannt. Wurden sie aus den Daten geschätzt, wie meist bei inversen Wahrscheinlichkeitsgewichten, fehlt diese Unsicherheit; Intervalle und p-Werte können in beide Richtungen abweichen. Erwägen Sie ein Bootstrap, das die Gewichte jedes Mal neu schätzt.",
         "Verwenden Sie diese Analyse nicht für Erhebungen mit Schichten, Stichprobenclustern oder Replikationsgewichten.",
         "Entfernen Sie zuerst unvollständige Zeilen. Sie werden bei der Anpassung ausgelassen, zählen aber noch zum Stichprobenumfang, der für die Standardfehler verwendet wird.",
         "Gewichte von null werden abgelehnt; entfernen Sie diese Zeilen vor der Analyse.",

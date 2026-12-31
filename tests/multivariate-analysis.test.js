@@ -4,6 +4,7 @@ import * as core from '@numero-uno-jpn/rstats/linalg';
 import * as distributions from '@numero-uno-jpn/rstats/distributions';
 import * as multivariate from '@numero-uno-jpn/rstats/multivariate';
 import * as plot from '@numero-uno-jpn/rstats/plot';
+import { analysisTables } from '../src/analyses/registry.js';
 import { formatMultivariateSummary, runMultivariateAnalysis } from '../src/services/multivariate-analysis.js';
 
 const dataset = {
@@ -236,6 +237,8 @@ test('MANOVA delegates multivariate tests and missing-value handling to rStats.j
   }
   assert.match(formatMultivariateSummary(result, 'ja'), /多変量分散分析/);
   assert.match(formatMultivariateSummary(result, 'en'), /Pillai/);
+  const [table] = analysisTables({ section: 'multivariate', options: {}, result: { values: {}, ...result } }, 'en');
+  assert.match(table.notes[0], /same covariance matrix in every group/);
 });
 
 test('multivariate analysis rejects invalid selections rather than computing locally', async () => {

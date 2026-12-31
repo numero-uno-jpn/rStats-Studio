@@ -6,8 +6,8 @@ import { on } from './on.js';
 const LEAVE = ['leave it as it is.', '変えずにそのまま使います。'];
 const OUTCOME = ['choose by the kind of outcome: a measurement, yes or no, or a count.', '結果の種類で選びます。測定値か、あり・なしか、回数かです。'];
 const EFFECT = [
-  'ATT when the question is whether the treatment helped those who received it; ATE when it is whether everyone should receive it.',
-  '「受けた人に効いたか」を知りたいなら ATT、「全員に行うとどうなるか」を知りたいなら ATE です。',
+  'ATT for the average effect in those who received the treatment; ATE for the average effect if the whole target population received it. Neither is the effect in one person.',
+  '治療を受けた人での平均の効果を知りたいなら ATT、対象の集団の全員が受けた場合の平均の効果を知りたいなら ATE です。どちらも、一人ひとりの効果ではありません。',
 ];
 export default [
   { of: ['*.alternative'], tip: ['two-sided. One side only when it was decided before seeing the data that only that direction matters.', '両側にします。片側は、一方の向きだけを調べると、データを見る前に決めていたときだけです。'] },
@@ -21,7 +21,7 @@ export default [
   { of: on('test', 'cohenES'), tip: ['the test you are going to use for the comparison.', '実際に行う予定の検定を選びます。'] },
   { of: on('size', 'cohenES'), tip: ['medium, but only when nothing is known. An effect from earlier studies, or the smallest that matters, is better.', '手がかりがまったくないときだけ「中」にします。先行研究の値や、意味のある最も小さい差から決めるほうが確かです。'] },
   { of: on('type', 'convolve croston'), tip: LEAVE },
-  { of: on('method', 'corTest'), tip: ['Pearson when the points lie roughly along a line; Spearman when they follow a curve or there are outliers.', '点がほぼ直線に沿うなら Pearson、曲線に沿うときや外れ値があるときは Spearman です。'] },
+  { of: on('method', 'corTest'), tip: ['Pearson when the points lie roughly along a line; Spearman when one keeps rising or falling with the other along a curve. Neither suits a U shape. Look into outliers first.', '点がほぼ直線に沿うなら Pearson、曲線でも増え続けるか減り続けるなら Spearman です。U 字型には、どちらも向きません。外れ値は、先に原因を確かめてください。'] },
   { of: on('type', 'coxphResiduals'), tip: ['scaled Schoenfeld residuals to check proportional hazards, changes in the coefficients to find influential people.', '比例ハザード性を確かめるなら、尺度をそろえた Schoenfeld 残差です。結果を大きく動かす人を探すなら、係数の変化です。'] },
   { of: on('family', 'cvGlmnet glmnet geeglm glmer'), tip: OUTCOME },
   { of: on('distribution', 'distSummary'), tip: ['the normal distribution for measurements, the binomial for a number of successes, the Poisson for a number of events.', '測定値なら正規分布、成功した数なら二項分布、起きた回数ならポアソン分布です。'] },
@@ -29,7 +29,7 @@ export default [
   { of: on('scores', 'factanal'), tip: ['none, unless each person’s value is needed for another analysis.', '1 人ずつの値をほかの分析に使うとき以外は、求めません。'] },
   { of: on('test', 'free1wayConfint free1waySummary'), tip: LEAVE },
   { of: on('what', 'free1wayConfint'), tip: ['the shift. The probability that a value of the second group is larger is easier to explain.', 'まず「群の間のずれ」にします。人に説明するなら「2 番目の群のほうが大きい確率」が分かりやすい値です。'] },
-  { of: on('type', 'loglmResiduals'), tip: ['Pearson. Beyond about ±2, a cell does not fit the model.', 'Pearson 残差にします。±2 を超えるマスは、モデルに合っていないとみます。'] },
+  { of: on('type', 'loglmResiduals'), tip: ['Pearson. Cells beyond about ±2 deserve a closer look; with many cells some go beyond it by chance.', 'Pearson 残差にします。±2 は、詳しく見るマスを選ぶ目安です。マスが多いと、偶然に超えるものも出ます。'] },
   { of: on('direction', 'multiclassRoc'), tip: ['choose it yourself when you know it. The automatic choice follows the data, which can make the area look better.', '分かっているなら自分で選びます。自動ではデータに合わせて決めるので、面積がよく見えることがあります。'] },
   { of: on('lagMethod', 'ocsbTest'), tip: LEAVE },
   { of: on('type', 'powerTTest pwrTTest'), tip: ['two groups for different people, paired for the same people measured twice, one group for a comparison with a fixed value.', '別々の人を比べるなら 2 群、同じ人を 2 回測るなら対応あり、決まった値と比べるなら 1 群です。'] },

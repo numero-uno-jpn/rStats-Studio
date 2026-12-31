@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue';
 import { createTranslator } from '../i18n/messages.js';
+import { resultTableText } from '../i18n/result-tables.js';
 import ResultFigure from './ResultFigure.vue';
 import { qualityControlSpec } from '../charts/quality-control.js';
 
@@ -14,6 +15,7 @@ const props = defineProps({
   locale: { type: String, default: 'en' },
 });
 const t = computed(() => createTranslator(props.locale));
+const T = computed(() => resultTableText(props.locale));
 const nf = computed(() => new Intl.NumberFormat(props.locale, { maximumFractionDigits: 4 }));
 const fmt = (value) => Array.isArray(value) ? value.map((item) => fmt(item)).join(', ') : Number.isFinite(value) ? nf.value.format(value) : '—';
 const violationCount = computed(() => {
@@ -69,6 +71,7 @@ const chartTable = computed(() => ({
         <br>
         {{ t('qualityControlObservedBelow') }}: {{ fmt(capability.obs[0]) }} · {{ t('qualityControlObservedAbove') }}: {{ fmt(capability.obs[1]) }}
       </p>
+      <p v-if="capability" class="quality-control-meta">{{ T('capabilityAssumes') }}</p>
       <p v-if="capabilityError" class="quality-control-warnings">{{ t('qualityControlCapabilityUnavailable') }} {{ capabilityError }}</p>
       <ul v-if="capability?.warnings?.length" class="quality-control-warnings"><li v-for="(warning, index) in capability.warnings" :key="index">{{ warning }}</li></ul>
     </section>

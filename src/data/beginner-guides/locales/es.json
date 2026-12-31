@@ -782,7 +782,7 @@
       "assumptions": [
         "En la modalidad de una muestra, la distribución de referencia y sus parámetros se fijan de antemano. Si los parámetros se estiman a partir de la misma muestra, el valor p en general no es válido.",
         "En la prueba de dos muestras, estas deben ser independientes.",
-        "La prueba de una muestra supone datos continuos. Los empates generan una advertencia, porque entonces el valor p no es confiable."
+        "La prueba de una muestra supone datos continuos. Los empates generan una advertencia, porque entonces el valor p no es confiable. En la prueba de dos muestras, el valor p exacto tiene en cuenta los empates; el aproximado es inexacto cuando hay muchos."
       ],
       "interpretation": [
         "D es la mayor distancia vertical entre las dos curvas de distribución acumulada. Una curva de este tipo muestra la proporción de valores iguales o inferiores a cada punto.",
@@ -1903,6 +1903,7 @@
         "Los errores estándar proceden del estimador sándwich, y los valores p, de la distribución t con tantos grados de libertad como el número de filas menos el número de coeficientes."
       ],
       "cautions": [
+        "Las ponderaciones se tratan como conocidas. Si se estimaron con los datos, como suele ocurrir con la probabilidad inversa, esa incertidumbre no se incluye y los intervalos y valores p pueden desviarse en cualquier sentido. Considere un bootstrap que vuelva a estimar las ponderaciones cada vez.",
         "No use este análisis para encuestas con estratos, conglomerados de muestreo o ponderaciones replicadas.",
         "Elimine antes las filas incompletas. Se excluyen del ajuste, pero siguen contando en el tamaño muestral que se usa para los errores estándar.",
         "Las ponderaciones iguales a cero se rechazan; elimine esas filas antes del análisis.",
