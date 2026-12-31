@@ -1,6 +1,9 @@
+import { FEW_CLUSTERS } from '../table-shared.js';
+import { missingTable } from '../missing-by-group.js';
+
 /** The tables of a difference in differences: the effect, the means behind it, the course over time and the groups at the start. */
 export function didTables({ result, tableLocale }, { T, t, format }) {
-  const { baseline, cluster, confLevel, covariates, effect, events, left, levels, means, n, outcome, start, time, warnings } = result.did;
+  const { baseline, cluster, confLevel, covariates, effect, events, left, levels, means, missing, n, outcome, start, time, warnings } = result.did;
   const level = Number(100 * confLevel).toLocaleString(tableLocale, { maximumFractionDigits: 4 });
   const named = (group) => (group ? T('didTreated', { name: levels[1] }) : T('psControl', { name: levels[0] }));
   const limits = { key: 'limits', label: T('ci', { level }), type: 'interval' };
@@ -22,9 +25,11 @@ export function didTables({ result, tableLocale }, { T, t, format }) {
       notes: [
         T('didMeaning', { treated: levels[1], control: levels[0], time, start }),
         covariates.length ? T('didAdjusted', { names: covariates.join(', ') }) : '', errors,
+        cluster && cluster.counts[0] + cluster.counts[1] < FEW_CLUSTERS ? T('fewClusters', { n: cluster.counts[0] + cluster.counts[1] }) : '',
         `n = ${n}`, left ? T('rowsLeftOut', { n: left }) : '', T('didParallel'), ...warnings,
       ],
     },
+    ...missingTable(missing, { T, format, named }),
     {
       id: 'means', title: T('didMeans', { name: outcome }),
       columns: [

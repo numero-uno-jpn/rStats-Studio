@@ -66,10 +66,11 @@ function summaryTable(info, name, byRank, { T, t }) {
     id: 'summary', title: T('summary', { name }),
     columns: [{ key: 'name', label: T('variable'), type: 'text' }, { key: 'n', label: 'n', type: 'integer' },
       ...(byRank ? [{ key: 'median', label: t('median'), type: 'estimate' }, { key: 'quartiles', label: T('quartiles'), type: 'interval' }]
-        : [{ key: 'mean', label: t('mean'), type: 'estimate' }, { key: 'sd', label: t('sd'), type: 'estimate' }])],
-    rows: info.summary.map(({ q1, q3, ...item }, i) => ({ name: info.names[i], ...item, quartiles: [q1, q3], unit: halves ? 10 : spread })),
+        : [{ key: 'mean', label: t('mean'), type: 'estimate' }, { key: 'sd', label: t('sd'), type: 'estimate' }]),
+      ...(info.left && info.missing ? [{ key: 'missing', label: T('missingHere'), type: 'integer' }] : [])],
+    rows: info.summary.map(({ q1, q3, ...item }, i) => ({ name: info.names[i], ...item, missing: info.missing?.[i], quartiles: [q1, q3], unit: halves ? 10 : spread })),
     notes: [info.outcomeLevels ? T('codes', { codes: info.outcomeLevels.map((level, i) => `${i + 1} = ${level}`).join(', ') }) : '',
-      info.left ? T('subjectsLeftOut', { n: info.left }) : ''],
+      info.left ? T('subjectsLeftOut', { n: info.left }) : '', info.left && info.missing ? T('repeatedMixed') : ''],
   };
 }
 

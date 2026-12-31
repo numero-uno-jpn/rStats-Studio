@@ -83,3 +83,58 @@ test('values without a solution are explained and can be corrected', async () =>
   const extremes = { groupCount: [3, 20], share1: [0.001, 99.999], share2: [0.002, 50], gained: [0.01, 99], lost: [0.02, 1], correlation: [0.0001, 0.95], difference: [1e-9, 1e9], margin: [1e-6, 99], sd: [1e-9, 1e9], halfWidth: [1e-6, 99], dropout: [90] };
   for (const [name, analysis] of explore(planningFlow, empty, rs, { numbers: extremes }).opened) assert.ok((await runOpened(analysis, empty)).values !== undefined, name);
 });
+
+test('not worse and the same: the difference expected in truth, the level and unequal groups', async () => {
+  const rs = await flowAreas(planningFlow);
+  const t = rs.tests;
+  const base = { aim: 'two', measure: 'mean', goal: 'notWorse', margin: 5, sd: 10 };
+  const each = (step) => numberOf(step)[0];
+  assert.equal(each(last(rs, base)).count, 63);
+  // Worse by 2 needs far more people, better by 2 fewer.
+  assert.equal(each(last(rs, { ...base, trueWorse: 2 })).count, 175);
+  assert.equal(each(last(rs, { ...base, trueWorse: -2 })).count, 33);
+  assert.equal(each(last(rs, { ...base, goal: 'same', trueDifference: 2 })).count, each(last(rs, { ...base, goal: 'same', trueDifference: -2 })).count);
+  // Expected as large as the margin: no number of people is enough.
+  assert.equal(last(rs, { ...base, trueWorse: 5 }).items.at(-1).lines[0].key, 'planningTrueTooLarge');
+  assert.equal(last(rs, { ...base, goal: 'same', trueDifference: -6 }).items.at(-1).lines[0].key, 'planningTrueTooLarge');
+  const shares = { aim: 'two', measure: 'share', goal: 'notWorse', share1: 80, margin: 10 };
+  assert.equal(each(last(rs, { ...shares, trueWorse: 5 })).count, 1091);
+  assert.equal(last(rs, { ...shares, share1: 98, trueWorse: -5 }).items.at(-1).lines[0].key, 'planningShareRange');
+  // Two to one: the sizes of rStats.js, and the opened analysis has the same.
+  const { usual, fresh, total } = each(last(rs, { ...base, ratio: 2 }));
+  const unequal = t.epiSsninfc(0, 0, 10, 5, { power: 0.8, alpha: 0.025, r: 2 });
+  assert.deepEqual([usual, fresh, total], [unequal.nControl, unequal.nTreat, unequal.nControl + unequal.nTreat]);
+  const opened = await run(rs, { ...base, ratio: 2, trueWorse: 1, alpha: 1 });
+  const expected = t.epiSsninfc(-1, 0, 10, 5, { power: 0.8, alpha: 0.01, r: 2 });
+  assert.deepEqual([opened.nTreat, opened.nControl], [expected.nTreat, expected.nControl]);
+  const events = await run(rs, { aim: 'two', measure: 'time', share1: 30, share2: 20, ratio: 2, alpha: 1 });
+  assert.deepEqual([events.nE, events.nC], [604, 302]);
+});
+
+test('the level of the test enters every calculation, and the values used are listed', async () => {
+  const rs = await flowAreas(planningFlow);
+  const write = wizardTextWriter('en');
+  const designs = [
+    { aim: 'two', measure: 'mean', goal: 'difference', difference: 5, sd: 10 }, { aim: 'two', measure: 'share', goal: 'difference', share1: 30, share2: 20 },
+    { aim: 'two', measure: 'mean', goal: 'same', margin: 5, sd: 10 }, { aim: 'two', measure: 'share', goal: 'notWorse', share1: 80, margin: 10 },
+    { aim: 'two', measure: 'time', share1: 30, share2: 20 }, { aim: 'more', groupCount: 4, difference: 6, sd: 10 }, { aim: 'paired', measure: 'mean', difference: 5, sd: 10 },
+    { aim: 'paired', measure: 'share', gained: 20, lost: 10 }, { aim: 'paired', measure: 'share', gained: 9, lost: 10 }, { aim: 'relation', correlation: 0.3 },
+  ];
+  for (const design of designs) {
+    const [usual, strict] = [last(rs, design), last(rs, { ...design, alpha: 1 })];
+    assert.ok(numberOf(strict)[0].count > numberOf(usual)[0].count, JSON.stringify(design));
+    assert.match(write(strict.note), /1%/);
+    const used = strict.used.map(({ label, value }) => `${write(label)}: ${write(value)}`);
+    assert.ok(used.includes('Power (%): 80'));
+    assert.ok(used.some((text) => /level.*: 1$/i.test(text)));
+    for (const value of Object.values(design)) if (typeof value === 'number') assert.ok(strict.used.some((item) => item.value === value), JSON.stringify(design));
+    // The analysis that opens has the same number.
+    const values = await run(rs, { ...design, alpha: 1 });
+    const n = typeof values === 'number' ? values : values.n ?? values.npairs ?? Math.max(values.nE ?? 0, values.nC ?? 0, values.nTreat ?? 0, values.nControl ?? 0);
+    assert.equal(Math.ceil(n - 1e-9), numberOf(strict)[0].count, JSON.stringify(design));
+  }
+  // A field with an impossible number holds the result back; another goal starts with its own usual level.
+  assert.equal(last(rs, { ...designs[0], alpha: null }).id, 'conduct');
+  assert.equal(last(rs, { ...designs[2], trueDifference: null }).id, 'values');
+  assert.ok(planningFlow.after.goal.includes('alpha'));
+});

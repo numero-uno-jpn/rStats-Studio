@@ -1,7 +1,18 @@
+import { limitsOf } from '../../services/limits.js';
+import { missingTable } from '../missing-by-group.js';
 import { ratioUnit } from '../table-shared.js';
 
 const LARGE = 0.1;
 export const isLarge = (difference) => Math.abs(difference) >= LARGE;
+
+/** The scores that both groups have, before the adjustment, and how many people of each group lie outside. Null without scores. */
+function commonRange({ scores, treat }) {
+  if (!scores || !treat) return null;
+  const own = [0, 1].map((group) => Array.from(scores).filter((_, i) => treat[i] === group));
+  const [control, treated] = own.map((values) => limitsOf(values));
+  const [low, high] = [Math.max(control[0], treated[0]), Math.min(control[1], treated[1])];
+  return { low, high, outside: own.map((values) => values.filter((score) => score < low || score > high).length) };
+}
 
 /** The tables of a propensity score analysis: the people, the balance of the covariates and the weights. The values are those of rStats.js. */
 export function propensityTables({ result, tableLocale }, { T, t, format }) {
@@ -35,18 +46,21 @@ export function propensityTables({ result, tableLocale }, { T, t, format }) {
     ],
   };
 
+  const missing = missingTable(design.missing, { T, format, named });
+  const common = commonRange(design);
   const scores = groups[0].scores ? [{
     id: 'scores', title: T('psScores'),
     columns: [
       { key: 'name', label: T('psGroup'), type: 'text' },
       { key: 'low', label: T('psMin'), type: 'ratio' }, { key: 'high', label: T('psMax'), type: 'ratio' },
       { key: 'below', label: T('psBelow'), type: 'integer' }, { key: 'above', label: T('psAbove'), type: 'integer' },
+      ...(common ? [{ key: 'outside', label: T('psOutsideCommon'), type: 'integer' }] : []),
     ],
     rows: [1, 0].map((group) => {
       const { scores: [low, high], below, above } = groups[group];
-      return { name: named(group), low, high, below, above };
+      return { name: named(group), low, high, below, above, outside: common?.outside[group] };
     }),
-    notes: [groups.some(({ below, above }) => below || above) ? T('psOutside') : ''],
+    notes: [common ? (common.low <= common.high ? T('psCommon', { low: number(common.low, 3), high: number(common.high, 3) }) : T('psNoCommon')) : '', groups.some(({ below, above }) => below || above) ? T('psOutside') : ''],
   }] : [];
 
   const cell = ({ mean, sd }, category) => (category ? `${number(100 * mean, 1)}%` : `${format.cell(mean, 'estimate', sd)} (${format.cell(sd, 'estimate', sd)})`);
@@ -80,7 +94,7 @@ export function propensityTables({ result, tableLocale }, { T, t, format }) {
     notes: [T('psCells')],
   };
   const compared = result.outcome ? outcomeTables(result, { T, t, format, locale: tableLocale, named }) : [];
-  if (matching) return [people, balance, background, ...scores, ...compared];
+  if (matching) return [people, ...missing, balance, background, ...scores, ...compared];
 
   const weights = {
     id: 'weights', title: T('psWeights'),
@@ -100,7 +114,7 @@ export function propensityTables({ result, tableLocale }, { T, t, format }) {
       design.stabilized ? T('psStable') : '', T('psEssNote'),
     ],
   };
-  return [people, balance, background, weights, ...scores, ...compared];
+  return [people, ...missing, balance, background, weights, ...scores, ...compared];
 }
 
 const MEASURES = { continuous: 'psDifference', binary: 'psOddsRatio', survival: 'psHazardRatio' };

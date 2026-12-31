@@ -25,6 +25,8 @@ const props = defineProps({
   // The test of the groups { name, p (its text) }: it can be shown in the figure.
   test: { type: Object, default: null },
   showRiskTable: { type: Boolean, default: true },
+  // The numbers at risk are those of the groups, of which each has several curves (one for each kind of event).
+  riskByGroup: { type: Boolean, default: false },
   showSummaryCounts: { type: Boolean, default: true },
   showSummaryTable: { type: Boolean, default: true },
   showConfidenceBand: { type: Boolean, default: true },
@@ -42,10 +44,11 @@ const curveNames = computed(() => {
 });
 function plainName(name) { return String(name).replace(/^group=/, ''); }
 const named = (rows) => (rows ?? []).map((row) => ({ ...row, group: curveNames.value.get(row.group) ?? plainName(row.group) }));
-const layers = computed(() => ({ steps: named(props.plotData.layers.steps), censor: named(props.plotData.layers.censor), riskTable: named(props.plotData.layers.riskTable) }));
+const layers = computed(() => ({ steps: named(props.plotData.layers.steps), censor: named(props.plotData.layers.censor), riskTable: props.riskByGroup ? (props.plotData.layers.riskTable ?? []).map((row) => ({ ...row, group: row.group || t.value('overall') })) : named(props.plotData.layers.riskTable) }));
 const groups = computed(() => (props.plotData.meta?.groups ?? [...curveNames.value.keys()]).map((group) => curveNames.value.get(group) ?? plainName(group)));
 const riskTimes = computed(() => [...new Set(layers.value.riskTable.map((row) => row.x))]);
-const riskRows = computed(() => groups.value.map((group) => ({ group, values: riskTimes.value.map((time) => riskValue(group, time)) })));
+const riskGroups = computed(() => (props.riskByGroup ? [...new Set(layers.value.riskTable.map(({ group }) => group))] : groups.value));
+const riskRows = computed(() => riskGroups.value.map((group) => ({ group, values: riskTimes.value.map((time) => riskValue(group, time)) })));
 const detailedRows = computed(() => Array.isArray(props.tableData?.layers?.rows) ? named(props.tableData.layers.rows) : []);
 const hasRestrictedMean = computed(() => Array.isArray(props.fit.rmean) && props.fit.rmean.some(Number.isFinite));
 const summaryRows = computed(() => (props.fit.medianRows || []).map((stratum, index) => ({
@@ -83,10 +86,10 @@ const risk = computed(() => {
   if (!canShowRisk.value || riskPlace.value === 'none') return undefined;
   const overLog = props.fun === 'cloglog';
   const rows = layers.value.riskTable.filter(({ x }) => !overLog || x > 0).map(({ group, x, nRisk }) => ({ group, x: overLog ? Math.log(x) : x, nRisk }));
-  return { place: riskPlace.value, rows, title: t.value('riskTable'), format: fmt, ...(overLog ? { tickFormat: fmt } : {}) };
+  return { place: riskPlace.value, rows, ...(props.riskByGroup ? { groups: riskGroups.value } : {}), title: t.value('riskTable'), format: fmt, ...(overLog ? { tickFormat: fmt } : {}) };
 });
 const fontScale = computed(() => Math.max(1, (props.record?.figure?.looks?.['survival-curve']?.options?.fontSize ?? 12) / 12));
-const riskRoom = computed(() => (['below', 'above'].includes(risk.value?.place) ? riskHeight(groups.value, fontScale.value) : 0));
+const riskRoom = computed(() => (['below', 'above'].includes(risk.value?.place) ? riskHeight(riskGroups.value, fontScale.value) : 0));
 const extraRoom = computed(() => {
   const [risk, names, title, fontSize] = [riskRoom.value, groups.value, groupColumn.value, props.record?.figure?.looks?.['survival-curve']?.options?.fontSize];
   return (width) => risk + legendRoom(names, { width, title, fontSize });
@@ -149,7 +152,7 @@ const chartTable = computed(() => ({
       </div>
       <ul v-if="fit.warnings?.length" class="survival-summary-warnings"><li v-for="(warning, index) in fit.warnings" :key="index">{{ warning }}</li></ul>
     </section>
-    <section v-if="showRiskTable" class="survival-risk-section" aria-labelledby="survival-risk-title">
+    <section v-if="showRiskTable && (layers.riskTable.length || !riskByGroup)" class="survival-risk-section" aria-labelledby="survival-risk-title">
       <h4 id="survival-risk-title">{{ t('riskTable') }}</h4>
       <div class="survival-risk-table-wrap">
         <table v-if="detailedRows.length" class="survival-risk-table">

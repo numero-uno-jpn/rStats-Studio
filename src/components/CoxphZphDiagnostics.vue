@@ -24,20 +24,8 @@ const nameOf = (term) => {
   return changed ? resultTableText(props.locale)('coxAfter', { name: withNames(changed, columns.value) }) : withNames(term, columns.value);
 };
 const terms = computed(() => (props.diagnostics?.rowNames || []).filter((name) => name !== 'GLOBAL').map(nameOf));
-const tests = computed(() => {
-  const d = props.diagnostics;
-  if (!d) return [];
-  return d.rowNames.map((term, i) => ({
-    term: term === 'GLOBAL' ? term : nameOf(term),
-    chisq: d.chisq?.[i],
-    df: d.df?.[i],
-    p: d.p?.[i],
-    global: term === 'GLOBAL',
-  }));
-});
 const nf = computed(() => new Intl.NumberFormat(props.locale, { maximumFractionDigits: 3 }));
 const fmt = (value) => Number.isFinite(value) ? nf.value.format(value) : '—';
-const fmtP = (value) => Number.isFinite(value) ? (value < 0.001 ? '<0.001' : nf.value.format(value)) : '—';
 const points = computed(() => {
   const d = props.diagnostics;
   if (!d || !Array.isArray(d.y)) return [];
@@ -74,21 +62,6 @@ const charts = computed(() => [...new Set(points.value.map(({ term }) => term))]
         </figure>
       </div>
 </template></ResultFigure>
-      <div class="cox-zph-table-wrap">
-        <table class="cox-zph-table">
-          <thead><tr><th scope="col">{{ t('term') }}</th><th scope="col">{{ t('chiSquare') }}</th><th scope="col">{{ t('df') }}</th><th scope="col">{{ t('p') }}</th></tr></thead>
-          <tbody>
-            <tr v-for="row in tests" :key="row.term" :class="{ 'cox-zph-global': row.global }">
-              <th scope="row">{{ row.term === 'GLOBAL' ? t('global') : row.term }}</th>
-              <td>{{ fmt(row.chisq) }}</td><td>{{ fmt(row.df) }}</td><td>{{ fmtP(row.p) }}</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-      <ul v-if="diagnostics.warnings?.length" class="cox-zph-warnings">
-        <li v-for="(warning, index) in diagnostics.warnings" :key="index">{{ warning }}</li>
-      </ul>
-      <p class="cox-zph-footnote">{{ t('phDiagnosticsInterpretation') }}</p>
     </template>
     <p v-else class="cox-zph-message">{{ t('phDiagnosticsUnavailable') }}</p>
   </section>
@@ -97,13 +70,7 @@ const charts = computed(() => [...new Set(points.value.map(({ term }) => term))]
 <style scoped>
 .cox-zph-diagnostics { margin-top: 1.5rem; border-top: 1px solid var(--border, #d8dee8); padding-top: 1.25rem; }
 .cox-zph-diagnostics h3 { margin: 0; font-size: 1rem; }
-.cox-zph-description, .cox-zph-footnote, .cox-zph-message { color: var(--muted, #586579); font-size: .875rem; line-height: 1.55; }
+.cox-zph-description, .cox-zph-message { color: var(--muted, #586579); font-size: .875rem; line-height: 1.55; }
 .cox-zph-charts figure { margin: .75rem 0 0; min-width: 0; }
 .cox-zph-charts figcaption { font-weight: 600; font-size: .875rem; }
-.cox-zph-table-wrap { overflow-x: auto; margin-top: .75rem; }
-.cox-zph-table { width: 100%; border-collapse: collapse; font-size: .875rem; font-variant-numeric: tabular-nums; }
-.cox-zph-table th, .cox-zph-table td { padding: .5rem .65rem; border-bottom: 1px solid var(--border, #d8dee8); text-align: right; white-space: nowrap; }
-.cox-zph-table th:first-child { text-align: left; }
-.cox-zph-global { font-weight: 700; }
-.cox-zph-warnings { color: var(--muted, #586579); font-size: .875rem; }
 </style>

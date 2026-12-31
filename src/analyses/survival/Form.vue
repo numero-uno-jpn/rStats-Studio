@@ -15,7 +15,7 @@ const {
 } = inject('analysisContext');
 const O = computed(() => optionText(locale.value));
 const named = (set, items) => items.map(([value, key]) => ({ value, name: t(key), note: O.value(`choice.${set}.${value}.note`) ?? '' }));
-const curves = computed(() => named('survivalFun', [['surv', 'survivalProbability'], ['event', 'cumulativeIncidence'], ['cumhaz', 'cumulativeHazard'], ['cloglog', 'cloglog']]));
+const curves = computed(() => named('survivalFun', [['surv', 'survivalProbability'], ['event', 'oneMinusSurvival'], ['cumhaz', 'cumulativeHazard'], ['cloglog', 'cloglog']]));
 const hazards = computed(() => named('survivalCtype', [[1, 'survivalCtypeNA'], [2, 'survivalCtypeFH']]));
 const estimators = computed(() => named('survivalStype', [[1, 'survivalStypeKM'], [2, 'survivalStypeExp']]));
 const robust = computed(() => named('survivalRobust', [['auto', 'automatic'], ['true', 'yes'], ['false', 'no']]));

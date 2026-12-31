@@ -105,7 +105,9 @@ function setNumber(item, event) {
   const value = Number(text);
   const fits = text !== '' && Number.isFinite(value) && !(item.integer && !Number.isInteger(value))
     && !(value < item.min) && !(value > item.max) && !(value <= item.above) && !(value >= item.below);
-  if (answers.value[item.key] !== (fits ? value : undefined)) answer(item.key, fits ? value : undefined);
+  // A number with an initial one: emptied, that one holds again; an impossible one stops the way to the result.
+  const next = fits ? value : item.initial !== undefined && text !== '' ? null : undefined;
+  if (answers.value[item.key] !== next) answer(item.key, next);
   invalid.value = { ...invalid.value, [item.key]: text !== '' && !fits };
 }
 // Categories being put in order: kept here until the order is confirmed, then in the answer.
@@ -260,15 +262,16 @@ watch(names, async (now, before) => {
                 <label :for="'test-wizard-' + item.key">{{ write(item.label) }}</label>
                 <small v-if="item.help" :id="'test-wizard-help-' + item.key" class="test-wizard-counts">{{ write(item.help) }}</small>
                 <div class="test-wizard-number">
-                  <input :id="'test-wizard-' + item.key" type="number" step="any" inputmode="decimal" :value="answers[item.key]" :aria-describedby="item.help ? 'test-wizard-help-' + item.key : undefined" :aria-invalid="invalid[item.key] ? 'true' : undefined" @change="setNumber(item, $event)">
+                  <input :id="'test-wizard-' + item.key" type="number" step="any" inputmode="decimal" :value="answers[item.key] === undefined ? item.initial : answers[item.key]" :aria-describedby="item.help ? 'test-wizard-help-' + item.key : undefined" :aria-invalid="invalid[item.key] ? 'true' : undefined" @change="setNumber(item, $event)">
                   <span v-if="invalid[item.key]" class="test-wizard-number-error" role="alert">{{ L('testWizardNumberInvalid') }}</span>
-                  <span v-else-if="answers[item.key] === undefined" class="test-wizard-counts">{{ L('testWizardNumberNext') }}</span>
+                  <span v-else-if="answers[item.key] === undefined && item.initial === undefined" class="test-wizard-counts">{{ L('testWizardNumberNext') }}</span>
                 </div>
               </div>
             </template>
 
             <div v-if="step.id === 'result'" class="test-wizard-result">
               <template v-if="chosen === step.test"><p v-for="(reason, i) in step.reasons" :key="i" class="test-wizard-reason">{{ write(reason) }}</p></template>
+              <div v-if="step.used?.length" class="test-wizard-used"><strong>{{ L('planningUsedTitle') }}</strong><ul><li v-for="({ label, value }, i) in step.used" :key="i">{{ write(label) }}: {{ write(value) }}</li></ul></div>
               <p v-for="(line, i) in step.lines ?? []" :key="'line' + i">{{ write(line) }}</p>
               <div v-if="step.limits.length"><strong>{{ L('testWizardLimits') }}</strong><ul><li v-for="(limit, i) in step.limits" :key="i">{{ write(limit) }}</li></ul></div>
               <p v-if="step.note !== null" class="test-wizard-counts">{{ write(step.note) || L('testWizardSettings') }}</p>

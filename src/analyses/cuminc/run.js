@@ -1,6 +1,14 @@
 import { loadRStatsPlot } from '../../services/rstats.js';
 import { variableChecks } from '../require-variables.js';
 
+/** The people still under observation: until any of the events, or the end of their time. By group, not by kind of event. */
+function atRisk(tests, plotApi, times, statusValues, cencode, groups) {
+  try {
+    const fit = tests.survfit(times, statusValues.map((value) => Number(String(value) !== String(cencode))), groups ? { group: groups.map(String) } : {});
+    return plotApi.survPlotData(fit).layers.riskTable.map(({ group, x, nRisk }) => ({ group: groups ? String(group).replace(/^group=/, '') : '', x, nRisk }));
+  } catch { return []; }
+}
+
 export async function run({ api, executionDataset, executionLocale, getOption, locale, t }) {
   let result;
   const time = executionDataset.variables.find((variable) => variable.id === getOption('cumincTimeVariable'));
@@ -47,7 +55,7 @@ export async function run({ api, executionDataset, executionLocale, getOption, l
   const basePlotData = plotApi.cumincPlotData(fit);
   const plotData = {
     ...basePlotData,
-    layers: { ...basePlotData.layers, censor: [], riskTable: [] },
+    layers: { ...basePlotData.layers, censor: [], riskTable: atRisk(api.tests, plotApi, times, statusValues, cencode, groups) },
     meta: {
       ...basePlotData.meta,
       xLabel: t('survivalTime'),

@@ -2,6 +2,7 @@ import { withGroupView } from '../services/group-cards.js';
 import { nextTick, onBeforeUnmount, toRaw, watch } from 'vue';
 import { restoreAnalysisOptions, snapshotAnalysisOptions } from '../services/notebook.js';
 import { numbersText, readNumbers, writeNumbers } from '../services/project-file.js';
+import { withSharesAsLevels } from '../services/forecast-level.js';
 import { settingsRestored } from '../services/settings-restored.js';
 import { openTabStore } from '../services/tab-store.js';
 import { getWorkMeta } from '../services/work-store.js';
@@ -116,7 +117,7 @@ export function useTabState(ctx) {
 
   function applyView(saved) {
     const view = withGroupView(saved);
-    const options = readNumbers(view.options ?? {});
+    const options = withSharesAsLevels(readNumbers(view.options ?? {}));
     restoreAnalysisOptions(analysisOptionRefs, options);
     if (options.directTable) analysisOptionRefs.directTable.value = options.directTable;
     settingsRestored.value += 1;

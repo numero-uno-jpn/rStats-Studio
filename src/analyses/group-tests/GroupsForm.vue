@@ -38,6 +38,7 @@ function moveGroup(from, to) {
     <p v-if="groupVariable && choices.count < 2" class="field-warning" role="status">{{ O('group.problem.few') }}</p>
     <p v-else-if="choices.count" class="option-field-note" id="groups-count">{{ O('groups.count', { n: choices.count, groups: choices.levels.length > 8 ? choices.levels.slice(0, 8).join(', ') + ', …' : choices.levels.join(', ') }) }}</p>
   </ColumnField>
+  <p id="groups-one-row" class="option-field-note">{{ O('groups.oneRow') }}</p>
   <template v-if="choices.count > 1">
     <CompareBy v-model:by="by" :values="byValues" :rank-only="choices.rankOnly" :O="O" />
     <GoalField v-if="goal" v-model:goal="goal" words="groups" :O="O">

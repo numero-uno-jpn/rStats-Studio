@@ -44,8 +44,8 @@ test('Table 1: group, add the variables, and read the cells, tests and notes', a
   await expect(table.locator('thead th')).toHaveText(['', 'Overall', 'Control', 'Treatment', 'p']);
   await expect(rowOf(page, 'N').locator('td')).toHaveText(['24', '12', '12', '']);
   await expect(rowOf(page, 'Age (years), mean (SD)').locator('td').first()).toHaveText(/^\d+\.\d \(\d+\.\d\)$/);
-  await expect(rowOf(page, 'Age (years), mean (SD)').locator('td').last()).toHaveText(/^0\.\d{3}\*$/);
-  await expect(page.locator('.table-one-notes')).toContainText("* Welch's t-test");
+  await expect(rowOf(page, 'Age (years), mean (SD)').locator('td').last()).toHaveText(/^0\.\d{3}a$/);
+  await expect(page.locator('.table-one-notes')).toContainText("a Welch's t-test");
   await expect(page.locator('.table-one-notes')).toContainText("Chi-squared test ('N − 1')");
 
   // A median row: Brunner–Munzel for two groups, with its own mark.
@@ -364,7 +364,7 @@ test('Table 1: a p-value opens the tests that fit the row; a discouraged one say
   // Advised against, but chosen all the same: the reason appears, and everything follows.
   await panel.getByRole('radio', { name: "Student's t-test" }).check();
   await expect(panel.locator('.test-choice-reason')).toContainText('assumes that both groups have the same variance');
-  await expect(notes).toHaveText("* Student's t-test");
+  await expect(notes).toHaveText("a Student's t-test");
   await panel.getByRole('radio', { name: /^Mann–Whitney/ }).check();
   await expect(panel.locator('.test-choice-reason')).toContainText('Brunner–Munzel');
   await expect(notes).toContainText('Mann–Whitney');
@@ -394,7 +394,7 @@ test('Table 1: a p-value opens the tests that fit the row; a discouraged one say
   await page.keyboard.press('Tab');
   await expect(panel).toHaveCount(0);
   await expect(p).toBeFocused();
-  await expect(p).toHaveText(/[0-9][*]$/);
+  await expect(p).toHaveText(/[0-9]a$/);
 });
 
 test('Table 1: every format is copied and saved from the menu, also as PNG and SVG; the menu with the keyboard', async ({ page, context }) => {

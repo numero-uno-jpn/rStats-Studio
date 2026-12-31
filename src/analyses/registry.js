@@ -2,6 +2,7 @@ import { columnsByName, hasEscapedNames, withPlainNames } from '../services/resu
 import { run as arimaRun } from './arima/run.js';
 import { bindingFor } from '../generated/catalog.js';
 import { generatedFigures } from '../generated/figures.js';
+import { sampleTables } from '../generated/sample.js';
 import { format as generatedFormat, run as generatedRun } from '../generated/run.js';
 import { format as arimaFormat } from './arima/format.js';
 import { run as blandAltmanRun } from './bland-altman/run.js';
@@ -61,6 +62,7 @@ import { spectralTables } from './spectral-analysis/table.js';
 import { run as stationarityRun } from './stationarity/run.js';
 import { run as survivalRun } from './survival/run.js';
 import { format as survivalFormat } from './survival/format.js';
+import { followUpTables } from './survival/table.js';
 import { run as tscvRun } from './tscv/run.js';
 import { run as summaryMeansRun } from './summary-means/run.js';
 import { tables as summaryMeansTables } from './summary-means/table.js';
@@ -95,7 +97,7 @@ const withEffects = (tables, figures) => ({
  *   shown above the formatted output, which is then folded.
  *   An analysis without `tables` gets them from the parts of its result (auto-tables/), as does one whose `auto(result)`
  *   is true; its own then stand above them. `parts(result)`: the results of the engine they are made of, where the
- *   output shows fewer.
+ *   output shows fewer. `below(record, tools)`: tables that stand under all of these.
  * - `figures(record, { T, W, t })` (optional; the words of the figures, of the tables and of the app) returns the figures of the result (analyses/figures-shared.js), shown below the
  *   tables (components/ResultFigures.vue).
  *
@@ -135,12 +137,12 @@ export const analysisRegistry = {
   'stationarity': { run: stationarityRun },
   // Only from the direct input (composables/useDirectEntry.js): a `typed` one is not in the list of analyses and has no example.
   'summary-means': { run: summaryMeansRun, tables: summaryMeansTables, figures: summaryMeansFigures, typed: true },
-  'survival': { run: survivalRun, format: survivalFormat },
+  'survival': { run: survivalRun, format: survivalFormat, below: followUpTables },
   'tscv': { run: tscvRun },
 };
 
 // Generated analyses (sections `rs:<function name>`, src/generated/) share one module.
-const generatedModule = { run: generatedRun, format: generatedFormat, auto: () => true, ...withEffects(() => [], generatedFigures) };
+const generatedModule = { below: sampleTables, run: generatedRun, format: generatedFormat, auto: () => true, ...withEffects(() => [], generatedFigures) };
 
 /** The run/format module of a section: a dedicated analysis or a generated one. */
 export function analysisModuleFor(section) {
@@ -161,11 +163,11 @@ const plain = (record, made) => (hasEscapedNames(record.inputSnapshot?.dataset?.
 
 /** The tables of a Notebook record in one language; [] for an analysis without them, or a result they cannot be read from. */
 export function analysisTables(record, locale, variables = []) {
-  const tables = record ? analysisModuleFor(record.section)?.tables : null;
+  const { tables, below } = (record && analysisModuleFor(record.section)) || {};
   if ((!tables || !record.result?.values) && !record?.result?.autoTables) return [];
   try {
-    const own = tables && record.result.values ? tables({ ...record, tableLocale: locale, tableVariables: variables }, { T: resultTableText(locale), t: createTranslator(locale), format: createResultFormatter(locale) }) : [];
-    return plain(record, [...own, ...autoTables(record.result, locale)]);
+    const made = (from) => (from && record.result.values ? from({ ...record, tableLocale: locale, tableVariables: variables }, { T: resultTableText(locale), t: createTranslator(locale), format: createResultFormatter(locale) }) : []);
+    return plain(record, [...made(tables), ...autoTables(record.result, locale), ...made(below)]);
   } catch (error) {
     console.warn('The result tables could not be made; the detailed output is shown instead.', error);
     return [];

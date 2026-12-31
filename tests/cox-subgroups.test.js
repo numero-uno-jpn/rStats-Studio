@@ -108,7 +108,7 @@ test('what cannot be compared is said, and without subgroups nothing changes', a
   await assert.rejects(cox({ coxFormula: 'Surv(time, status) ~ arm + factor(stage)', coxSubgroupExposureVariable: 'stage', coxSubgroupVariables: ['sex'] }), /two categories/);
   const none = await cox({ coxSubgroupVariables: [] });
   assert.equal('subgroups' in none.result, false);
-  assert.deepEqual([analysisTables(none, 'en').length, analysisFigures(none, 'en').map(({ id }) => id)], [3, ['hazardRatios']]);
+  assert.deepEqual([analysisTables(none, 'en').length, analysisFigures(none, 'en').map(({ id }) => id)], [4, ['hazardRatios']]);
 });
 
 test('the table and the figure say what is compared, in every language', async () => {

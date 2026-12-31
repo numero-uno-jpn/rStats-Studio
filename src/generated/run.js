@@ -15,6 +15,7 @@ import { withDottedNames } from './dotted-names.js';
 import { overloadBinding, resolveCall } from './form-state.js';
 import { keepsMissing, readable } from './outcomes.js';
 import { USUAL_LEVEL, levelOf } from './level.js';
+import { sampleOf } from './sample.js';
 import { slopesFor } from './slopes.js';
 import { handedOn } from '../analyses/handed-on.js';
 import { createTranslator } from '../i18n/messages.js';
@@ -202,7 +203,10 @@ export async function run({ executionDataset, executionOptions, executionSection
   const intervals = await gridIntervals(outcome.value, level);
   const effects = await effectsFor(binding.fn, outcome.value, given ?? [], level);
   const inputs = inputsOf(binding, outcome.value, given);
+  const { core } = await loadRStats();
+  const items = executionDataset.variables.filter(({ id }) => state.values?.x?.columns?.includes(id));
+  const sample = sampleOf(binding.fn, outcome.value, given, { columns: items, rows: executionDataset.rows, quantile: (values, p) => core.quantile(values, p) });
   const drawn = binding.fn === 'match' ? outcome.value.tieSizes.length : 0;
   const dataNotes = [...(missingKept ? [{ key: 'missingKept' }] : []), ...(drawn ? [{ key: 'matchDrawn', values: { count: drawn } }] : [])];
-  return { kind: 'generated', fn: binding.fn, ...(slopes ? { slopes } : {}), ...(effects ? { effects, formula: given[0] } : {}), ...(intervals ? { intervals } : {}), ...(inputs ? { inputs } : {}), ...(given?.some((item) => item?.contrasts) ? { contrasts: true } : {}), overloadId: definition.overloadId, values: readable(outcome.value, given), ...(dataNotes.length ? { dataNotes } : {}), further: await furtherResults(binding.fn, outcome.value, given, level), leftOut: call.leftOut, rowCount: executionDataset.rows.length };
+  return { kind: 'generated', fn: binding.fn, ...(slopes ? { slopes } : {}), ...(effects ? { effects, formula: given[0] } : {}), ...(intervals ? { intervals } : {}), ...(inputs ? { inputs } : {}), ...(sample ? { sample } : {}), ...(given?.some((item) => item?.contrasts) ? { contrasts: true } : {}), overloadId: definition.overloadId, values: readable(outcome.value, given), ...(dataNotes.length ? { dataNotes } : {}), further: await furtherResults(binding.fn, outcome.value, given, level), leftOut: call.leftOut, rowCount: executionDataset.rows.length };
 }

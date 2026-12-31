@@ -7,6 +7,7 @@ import { formulaLevels, orderedLevels } from '../../services/data-definitions.js
 import { categoryName, formulaName, plainText } from '../../services/formula-words.js';
 import { covariateColumns, covariateName, isAmount, termsOf, usablePlaces } from '../../services/propensity.js';
 import { present } from '../../charts/chart-names.js';
+import { missingByGroup } from '../missing-by-group.js';
 import { weightedSummary } from '../propensity/design.js';
 import { AnalysisInputError, variableChecks } from '../require-variables.js';
 
@@ -126,6 +127,7 @@ export async function run({ executionDataset, executionLocale, getOption, api, r
       outcome: nameOf(outcome), time: nameOf(time), start: times[first], levels, confLevel, effect, events, means, baseline,
       covariates: covariates.map(nameOf), cluster: cluster ? { name: nameOf(cluster), counts: clusterCount, df } : null,
       n: rows.length, left: executionDataset.rows.length - rows.length, times,
+      missing: missingByGroup(executionDataset.rows, group, levels, [{ variable: outcome, numeric: true }, { variable: time }, ...(cluster ? [{ variable: cluster }] : []), ...covariates.map((variable) => ({ variable, numeric: isAmount(variable) }))]),
       points: rows.map((_, i) => [at[i], y[i], g[i]]),
       warnings: [...new Set(main.tests.warnings)].map(plainText),
     },

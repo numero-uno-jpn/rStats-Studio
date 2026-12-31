@@ -4,6 +4,21 @@ import { eventLevels, storedEventValue } from '../../services/event-coding.js';
 import { variableChecks } from '../require-variables.js';
 import { survivalTrend } from './trend.js';
 
+/**
+ * The median follow-up of each group by the reverse Kaplan–Meier method: the end of the observation is the event, and the event
+ * itself cuts the observation off. Null where the engine cannot say it. With start times a person has several rows, and the end of a row is not the
+ * end of the observation.
+ */
+function followUpOf(tests, times, events, options, [other, event]) {
+  if (other === undefined || other === null) return null;
+  try {
+    const { confInt, confType, group, weights, scale } = options;
+    const fit = tests.survfit(times, events, { ...(group ? { group } : {}), ...(weights ? { weights } : {}), scale, confInt, confType, levels: { status: [event, other] } });
+    // Without groups there is one curve.
+    return fit.records.map((n, i) => ({ name: group ? String(fit.medianRows[i]).replace(/^group=/, '') : '', n, censored: fit.events[i], median: fit.median[i].map((value) => (Number.isFinite(value) ? value : null)) }));
+  } catch { return null; }
+}
+
 export async function run({ api, executionDataset, executionLocale, executionOptions, getOption, locale, rs, t }) {
   let result;
   const time = executionDataset.variables.find((v) => v.id === getOption('survivalTimeVariable'));
@@ -80,6 +95,7 @@ export async function run({ api, executionDataset, executionLocale, executionOpt
     levels: { status: statusLevels },
   };
   const fit = api.tests.survfit(times, events, options);
+  const followUp = start ? null : followUpOf(api.tests, times, events, options, statusLevels);
   const comparison = groups && !comparisonUnsupported && new Set(groups).size >= 2
     ? api.tests.survdiff(times, events, groups, { rho, levels: { status: statusLevels } })
     : null;
@@ -92,6 +108,6 @@ export async function run({ api, executionDataset, executionLocale, executionOpt
   const plotData = plotApi.survPlotData(fit, { fun: getOption('survivalFun') });
   const tableTimes = [...new Set(plotData.layers.riskTable.map((row) => row.x))];
   const tableData = plotApi.survTableData(fit, tableTimes.length ? { times: tableTimes } : {});
-  result = { kind: 'survival', values: fit, plotData, tableData, fun: getOption('survivalFun'), comparison, ...(trend ? { trend } : {}), comparisonUnavailable, comparisonUnavailableReason, rho, confLevel: confInt };
+  result = { kind: 'survival', values: fit, plotData, tableData, fun: getOption('survivalFun'), comparison, ...(trend ? { trend } : {}), ...(followUp ? { followUp } : {}), comparisonUnavailable, comparisonUnavailableReason, rho, confLevel: confInt };
   return result;
 }

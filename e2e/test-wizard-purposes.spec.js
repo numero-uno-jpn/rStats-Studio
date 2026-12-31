@@ -147,6 +147,35 @@ test('the number of people for two shares', async ({ page }) => {
   await run(page, 'planning-shares', /power/i, errors);
 });
 
+test('not inferior: expected slightly worse, two to one, and the values used', async ({ page }) => {
+  const errors = await open(page, 'planning');
+  await choose(page, 'aim', 'two');
+  await choose(page, 'measure', 'mean');
+  await choose(page, 'goal', 'notWorse');
+  await type(page, 'margin', 5);
+  await type(page, 'sd', 10);
+  await expect(page.locator('#test-wizard-trueWorse')).toHaveValue('0');
+  await choose(page, 'conduct', '0.8');
+  await expect(page.locator('#test-wizard-alpha')).toHaveValue('2.5');
+  await type(page, 'dropout', 0);
+  const needed = card(page, 'result').locator('.test-wizard-reason').first();
+  await expect(needed).toContainText('63');
+  await type(page, 'trueWorse', 2);
+  await expect(needed).toContainText('175');
+  await type(page, 'trueWorse', 6);
+  await expect(card(page, 'values')).toContainText('must be smaller than the acceptable one');
+  await expect(card(page, 'result')).toHaveCount(0);
+  await type(page, 'trueWorse', '');
+  await expect(page.locator('#test-wizard-trueWorse')).toHaveValue('0');
+  await type(page, 'ratio', 50);
+  await expect(card(page, 'conduct').getByRole('alert')).toBeVisible();
+  await expect(card(page, 'result')).toHaveCount(0);
+  await type(page, 'ratio', 2);
+  await expect(needed).toContainText('in the new group');
+  await expect(card(page, 'result').locator('.test-wizard-used li')).toHaveCount(7);
+  await run(page, 'planning-means-not-worse', /control/i, errors);
+});
+
 test('a purpose that is not listed opens the analysis itself', async ({ page }) => {
   const errors = await open(page, 'other');
   await card(page, 'stop').getByRole('button').first().click();

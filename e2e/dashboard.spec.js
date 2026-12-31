@@ -1863,7 +1863,7 @@ test('Cox PH diagnostics render Schoenfeld residuals and a term test table', asy
   await expect(page.locator('.rstats-formatted-output')).toContainText('Likelihood ratio test', { timeout: 15000 });
   const diagnostics = page.locator('.cox-zph-diagnostics');
   await expect(diagnostics).toBeVisible();
-  await expect(diagnostics.locator('.cox-zph-table tbody tr')).toHaveCount(2);
+  await expect(page.locator('[data-table="proportional"] tbody tr')).toHaveCount(2);
   const plot = diagnostics.locator('.cox-zph-plot-host');
   await expect.poll(async () => (await plot.getAttribute('data-rendered')) || (await plot.getAttribute('data-render-error'))).toBe('true');
   await expect(plot.locator('svg').last()).toHaveAttribute('role', 'img');
@@ -1905,7 +1905,7 @@ test('Cox PH diagnostics render Schoenfeld residuals and a term test table', asy
   await setUiLocale(page, 'ja');
   await expect(adjusted).toContainText('Cox回帰による調整生存曲線');
   await expect(diagnostics).toContainText('比例ハザード性の診断');
-  await expect(diagnostics.locator('.cox-zph-table')).toContainText('全体');
+  await expect(page.locator('[data-table="proportional"]')).toContainText('全体');
 });
 
 

@@ -15,9 +15,10 @@ const textWidth = (text) => [...text].reduce((sum, char) => sum + (/[\u1100-\u11
 /**
  * The numbers at risk at the ticks of the x axis, a line per group with its name in the left margin. Inside the frame
  * the curves are moved up, so that nothing is drawn over the numbers.
- * risk: { place, rows: [{ group, x, nRisk }], title, format }
+ * risk: { place, rows: [{ group, x, nRisk }], groups (when they are not the curves: without their colours), title, format }
  */
-function riskLayout(Plot, { place, rows, title, format }, groups, width, k) {
+function riskLayout(Plot, { place, rows, title, format, groups: own }, curves, width, k) {
+  const groups = own ?? curves;
   const height = riskHeight(groups, k);
   const marginLeft = Math.round(Math.min(Math.max(64, k * (Math.max(...groups.map(textWidth), textWidth(title) - 18) + 34)), Math.max(64, width * 0.34)));
   // The middle of a line, from the edge of the frame it hangs on.
@@ -27,8 +28,8 @@ function riskLayout(Plot, { place, rows, title, format }, groups, width, k) {
   const names = { frameAnchor: `${anchor}-left`, textAnchor: 'start', lineAnchor: 'middle' };
   const marks = [Plot.text([title], { ...names, text: (d) => d, dx: 6 - marginLeft, dy: at(0), fontWeight: 600, className: 'risk-title' })];
   groups.forEach((group, index) => marks.push(
-    Plot.text([group], { ...names, text: () => '■', fill: () => group, dx: 6 - marginLeft, dy: at(index + 1) }),
-    Plot.text([group], { ...names, text: (d) => d, title: (d) => d, dx: 20 * k - marginLeft, dy: at(index + 1), lineWidth: (marginLeft - 34 * k) / (12 * k), textOverflow: 'ellipsis', className: 'risk-name figure-name' }),
+    ...(own ? [] : [Plot.text([group], { ...names, text: () => '■', fill: () => group, dx: 6 - marginLeft, dy: at(index + 1) })]),
+    Plot.text([group], { ...names, text: (d) => d, title: (d) => d, dx: (own ? 6 : 20 * k) - marginLeft, dy: at(index + 1), lineWidth: (marginLeft - 34 * k) / (12 * k), textOverflow: 'ellipsis', className: 'risk-name figure-name' }),
     Plot.text(rows.filter((row) => row.group === group), { x: 'x', frameAnchor: anchor, lineAnchor: 'middle', dy: at(index + 1), text: (d) => format(d.nRisk), className: 'risk-number figure-value' }),
   ));
   if (place === 'inside') marks.push(Plot.frame({ strokeOpacity: 0.5 }));

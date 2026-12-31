@@ -19,11 +19,13 @@
 //          { type: 'column', key, legend, options: [{ variable, kind }], empty }     one column, with small figures
 //          { type: 'several', key, legend, options: [variable], empty }              any number of columns
 //          { type: 'select', key, label, options: [{ value, label }], empty }        one from a longer list
-//          { type: 'number', key, label, help?, min?, max?, integer?, above? }       a number (above: greater than)
+//          { type: 'number', key, label, help?, min?, max?, integer?, above?, initial? }  a number (above: greater than); with
+//            `initial` (and optional: true) that number stands there until another is entered: null while it is not a possible one
 //          { type: 'seen', lines: [text], warning? }                                 what the data show
 //          { type: 'order', key, legend, levels: [text] }                               categories to put in order and confirm
 //          { type: 'note', text }  { type: 'counts', text }                          an explanation; small print
-// Result: { id: 'result', test, reasons, lines?, limits, note?, data?, options: { sound, discouraged }, against, open }
+// Result: { id: 'result', test, reasons, used?, lines?, limits, note?, data?, options: { sound, discouraged }, against, open }
+//   used   the values that a calculation rests on: [{ label, value }]
 //   test   the recommended one; answers.test the one chosen instead. against(test) → text or null; open(test) → analysis
 //   (names: 'testWizardTest.<test>' or 'tableOneTest.<test>')
 // Stop: { id: 'stop', title?, items, open?: [{ label, analysis }], go?: [{ label, purpose, answers }] }

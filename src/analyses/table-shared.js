@@ -26,3 +26,6 @@ export function smallestUnit(values) {
   const sizes = values.map(Math.abs).filter((size) => Number.isFinite(size) && size > 0);
   return sizes.length ? limitsOf(sizes)[0] : undefined;
 }
+
+/** With fewer clusters than about this, robust standard errors tend to be too small (Angrist & Pischke 2009; Cameron & Miller 2015). */
+export const FEW_CLUSTERS = 40;

@@ -13,11 +13,21 @@ export const NO_SINGLE_DEFAULT = {
 };
 // Choices that are numbers, saved as words before.
 const NUMBERS = { quantile: ['options.type'], IQR: ['options.type'] };
+// The significance level, which these forms had beside the confidence level: it was used instead of it, in ICC unless it was the default.
+const ALPHA = { tost: null, ICC: 0.05 };
 export const isNumeric = (value) => typeof value === 'string' && value.trim() !== '' && Number.isFinite(Number(value));
 
+function withoutAlpha(fn, state) {
+  if (!Object.hasOwn(ALPHA, fn) || state.values['options.alpha'] === undefined) return state;
+  const { 'options.alpha': alpha, ...values } = state.values;
+  const used = typeof alpha === 'number' && alpha > 0 && alpha < 1 && alpha !== ALPHA[fn];
+  return { ...state, values: used ? { ...values, 'options.confLevel': Number((1 - alpha).toPrecision(12)) } : values };
+}
+
 /** The state of the form of `fn`; the same object when there is nothing to change. */
-export function savedForm(fn, state) {
-  if (!state?.values) return state;
+export function savedForm(fn, given) {
+  if (!given?.values) return given;
+  const state = withoutAlpha(fn, given);
   const wrong = Object.hasOwn(NO_SINGLE_DEFAULT, fn) && !state.chosenOnly ? NO_SINGLE_DEFAULT[fn] : null;
   const words = (Object.hasOwn(NUMBERS, fn) ? NUMBERS[fn] : []).filter((path) => isNumeric(state.values[path]));
   if (!wrong && !words.length) return state;

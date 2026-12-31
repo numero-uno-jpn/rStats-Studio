@@ -6,6 +6,7 @@ import { loadRStatsArea } from '../../services/rstats.js';
 import { orderedLevels } from '../../services/data-definitions.js';
 import { limitsOf } from '../../services/limits.js';
 import { plainText } from '../../services/formula-words.js';
+import { missingByGroup } from '../missing-by-group.js';
 import { addedColumns, covariateColumns, covariateName, isAmount, isCertain, termsOf, usablePlaces } from '../../services/propensity.js';
 
 /** Why there is no design: `key` of i18n/options (ps.problem.<key>) with its values. */
@@ -123,7 +124,7 @@ export async function propensityDesign({ rows: all, treatment, levels, covariate
     // Plain values, kept with the record.
     design: {
       method: settings.method, estimand, levels, terms, groups, oneSided,
-      places, total: all.length, treat, scores: fit.ps, weights,
+      places, total: all.length, missing: missingByGroup(all, treatment, levels, covariates.map((variable) => ({ variable, numeric: isAmount(variable) }))), treat, scores: fit.ps, weights,
       ...(matching ? { logits, pairs: { treated: result.indexTreated.map((at) => at - 1), control: result.indexControl.map((at) => at - 1) }, ratio: result.M, caliper: result.caliper, unmatched: result.ndrops, drawn: result.tieSizes.length }
         : { by: result.method, link: result.link, stabilized: result.stabilized, trim: settings.trim > 0 ? { share: settings.trim, lower: Boolean(settings.trimLower) } : null, converged: result.converged }),
       // The engine's warning about the sizes of the groups is said by the number of people without a partner.

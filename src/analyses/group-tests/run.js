@@ -99,7 +99,7 @@ export async function runRepeated(context) {
   if (rows.length < 2) throw new AnalysisInputError(O('repeated.problem.subjects'));
   // Two columns of the same name would be one measurement.
   const own = names.map((name, i) => (names.indexOf(name) === i ? name : `${name} (${i + 1})`));
-  const info = { names: own, n: rows.length, left, outcomeLevels, summary: own.map((_, j) => describe(rows.map((row) => row[j]), rs)) };
+  const info = { names: own, n: rows.length, left, missing: values.map((column) => column.filter((value) => isBlank(value) || !Number.isFinite(Number(value))).length), outcomeLevels, summary: own.map((_, j) => describe(rows.map((row) => row[j]), rs)) };
   const adjust = { pAdjustMethod: getOption('repeatedAdjust') };
   const pairsSetting = by === 'mean' ? 'repeatedMeanPostHoc' : 'repeatedRankPostHoc';
   const reference = columns.findIndex(({ id }) => id === control);

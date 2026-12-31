@@ -7,6 +7,17 @@ import { subgroupTable } from '../subgroup-output.js';
 
 const TIES = { efron: 'Efron', breslow: 'Breslow', exact: 'exact' };
 
+/** The score tests of the proportional hazards (cox.zph): each term, and all of them together. */
+function proportionalTable({ phDiagnostics: tests }, { T, t, title, named }) {
+  if (!tests?.rowNames?.length) return [];
+  return [{
+    id: 'proportional', title,
+    columns: [{ key: 'name', label: T('term'), type: 'text' }, { key: 'statistic', label: 'χ²', type: 'statistic' }, { key: 'df', label: T('df'), type: 'df' }, { key: 'p', label: t('p'), type: 'p' }],
+    rows: tests.rowNames.map((term, i) => ({ name: term === 'GLOBAL' ? t('global') : named(term), statistic: tests.chisq?.[i], df: tests.df?.[i], p: tests.p?.[i] })),
+    notes: [T('phTime', { scale: T(`phTime.${tests.transform}`) }), t('phDiagnosticsInterpretation'), ...(tests.warnings ?? []).map(String)],
+  }];
+}
+
 /** The tables of a Cox regression: the hazard ratios and the fit. The values are those of rStats.js. */
 export function coxTables(record, { T, t }) {
   const { result, options = {}, tableLocale: locale } = record;
@@ -71,6 +82,7 @@ export function coxTables(record, { T, t }) {
       rows: [{ n: changes?.n ?? fit.n, events: fit.nevent, statistic: model?.statistic, df: model?.df, p: model?.pValue }],
       notes: [T(`modelTest.${whole}`)],
     },
+    ...proportionalTable(result, { T, t, title: t('phDiagnosticsTitle'), named: (term) => changedTerm(term) || withNames(term, columns) }),
     ...inflationTable(result.inflation, { T, title: T('vif', { name: outcome }), named: (term) => changedTerm(term) || withNames(term, columns) }),
     ...(result.subgroups ? [subgroupTable(record, { T, t, level, ratio: t('hazardRatio') })] : []),
   ];
