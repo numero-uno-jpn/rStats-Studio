@@ -7,9 +7,15 @@ const OPTIONS_SECOND = new Set(['rma', 'regtest']);
 const inPlace = (fn, args) => (OPTIONS_SECOND.has(fn) && args.length > 2 && args[1] === undefined && args[0] && !Array.isArray(args[0]) && typeof args[0] === 'object'
   ? [args[0], ...args.slice(2)] : args);
 
-/** The arguments of a call as the function takes them: the settings in their place, and those names. */
+// Settings always given. rstats-ui leaves out a value that is the default of its definition, and for these the function has
+// another default (rStats.js 1.52.1: `step` without a scope goes backward, where rstats-ui 0.6.1 has "both").
+const ALWAYS_GIVEN = { step: { direction: 'both' }, stepAIC: { direction: 'both' } };
+// Both are called with (fit, data, options).
+const withGiven = (fn, args) => (ALWAYS_GIVEN[fn] ? [args[0], args[1], { ...ALWAYS_GIVEN[fn], ...args[2] }] : args);
+
+/** The arguments of a call as the function takes them: the settings in their place, those always given, and those names. */
 export function withDottedNames(fn, given) {
-  const args = inPlace(fn, given);
+  const args = withGiven(fn, inPlace(fn, given));
   if (!DOTTED[fn]) return args;
   return args.map((arg) => {
     if (!arg || typeof arg !== 'object' || Array.isArray(arg)) return arg;
