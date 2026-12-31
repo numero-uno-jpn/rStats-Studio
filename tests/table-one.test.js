@@ -513,6 +513,32 @@ test('continuous columns: the correlation follows the summary of the row, or the
   same(table({ digits: 3 }), [pearson, spearman]); // settings kept before there was a choice
   same(table({ correlation: 'pearson' }), [pearson, pearson]);
   same(table({ correlation: 'spearman' }), [spearman, spearman]);
+
+  // The table says which it is, also where it is copied to; without such columns there is nothing to say.
+  const said = (targets, options, continuousColumns = ['w1']) => {
+    const model = buildTableOne(curved, { ...defaultTableOneSettings(), grouping: { column: null, byContinuous: true }, continuousColumns, targets, options }, rs);
+    const label = (key, params) => (params?.method ? `${key} ${params.method}` : key);
+    return createTableOneFormatter({ locale: 'en', label, options: model.options }).matrix(model);
+  };
+  const [byMean, byMedian] = [target('v2'), target('v2', { summary: 'median', dispersion: 'iqr' })];
+  assert.deepEqual(said([byMean]).notes, ['tableOneNoteCorrelation Pearson']);
+  assert.deepEqual(said([byMedian]).notes, ['tableOneNoteCorrelation Spearman']);
+  assert.deepEqual(said([byMean, byMedian]).notes, ['tableOneNoteCorrelations']);
+  assert.deepEqual(said([byMean, byMedian], { correlation: 'spearman' }).notes, ['tableOneNoteCorrelation Spearman']);
+  assert.deepEqual(said([byMean], {}, []).notes, []);
+  assert.match(tableOneClipboard(said([byMean]), 'csv'), /tableOneNoteCorrelation Pearson$/);
+});
+
+test('how the numbers were calculated is said only of what the table shows', () => {
+  const said = (targets, options) => {
+    const model = buildTableOne(dataset, { ...startingSettings(), grouping: { ...startingSettings().grouping, column: 'v1' }, targets, options }, rs);
+    return createTableOneFormatter({ locale: 'en', label: (key) => key, options: model.options }).matrix(model).methodNotes;
+  };
+  const byMedian = target('v2', { summary: 'median', dispersion: 'iqr' });
+  assert.deepEqual(said([target('v2')]), []);
+  assert.deepEqual(said([byMedian]), ['tableOneNoteQuartiles']);
+  assert.deepEqual(said([target('v2')], { showSMD: true }), ['tableOneNoteSmd']);
+  assert.deepEqual(said([byMedian], { showSMD: true, showPValue: true }), ['tableOneNoteQuartiles', 'tableOneNoteSmd', 'tableOneNoteNoGroup']);
 });
 
 test('continuous columns: only where "Group by" asks for them, in the order of the list and not of the choosing', async () => {

@@ -134,9 +134,22 @@ export function createTableOneFormatter({ locale = 'en', label, options }) {
 
   // The tests by mark; with several p-values also, without a mark, that they are not adjusted for each other.
   const severalP = (model) => model.rows.filter((row) => Number.isFinite(row.result?.pValue)).length > 1;
+  /** Which correlation the numbers are: nothing else in the table says it. */
+  function correlationNote(model) {
+    const methods = new Set(model.rows.filter((row) => row.kind === 'continuous').flatMap((row) => Object.values(row.cells ?? {})).filter((cell) => Number.isFinite(cell?.correlation)).map((cell) => cell.method));
+    if (!methods.size) return [];
+    return [methods.size > 1 ? label('tableOneNoteCorrelations') : label('tableOneNoteCorrelation', { method: methods.has('spearman') ? 'Spearman' : 'Pearson' })];
+  }
+  /** How the numbers were calculated, for the screen: the keys of the texts, only of what the table shows. */
+  const methodNotes = (model, { showP, showSmd }) => [
+    ...(model.rows.some((row) => row.kind === 'continuous' && row.target.summary === 'median' && row.target.dispersion === 'iqr') ? ['tableOneNoteQuartiles'] : []),
+    ...(showSmd ? ['tableOneNoteSmd'] : []),
+    ...(showP ? ['tableOneNoteNoGroup'] : []),
+  ];
   const noteParts = (model) => [
     ...model.tests.map((test, index) => ({ mark: markFor(options.marks, index), text: label('tableOneTest.' + test) })),
     ...(severalP(model) ? [{ mark: '', text: label('tableOneUnadjusted') }] : []),
+    ...correlationNote(model).map((text) => ({ mark: '', text })),
   ];
   const notes = (model) => noteParts(model).map(({ mark, text }) => `${plainMark(mark)} ${text}`.trim());
 
@@ -156,7 +169,7 @@ export function createTableOneFormatter({ locale = 'en', label, options }) {
     // The columns by name (their kept widths, components/TableOneBuilder.vue), and the rows whose name is bold.
     const columnKeys = [NAME_COLUMN, ...model.columns.map((column) => column.key), ...(showP ? [P_COLUMN] : []), ...(showSmd ? [SMD_COLUMN] : [])];
     const strong = model.rows.map((row) => ['n', 'continuous', 'categorical'].includes(row.kind));
-    return { header, body, notes: notes(model), marked, columnKeys, strong, showP, showSmd };
+    return { header, body, notes: notes(model), marked, methodNotes: methodNotes(model, { showP, showSmd }), columnKeys, strong, showP, showSmd };
   }
 
   return { number, pValue, percent, continuous, count, summaryName, columnLabel, rowLabel, cellText, pParts, pText, smdText, notes, matrix };

@@ -676,9 +676,12 @@ test('continuous columns: the last choice of "Group by" opens their list; the ta
   const kind = page.locator('#table-one-correlation');
   const cell = rowOf(page, 'Follow-up (months), mean (SD)').locator('td').last();
   await expect(kind).toHaveValue('auto');
+  const notes = page.locator('.table-one-notes');
+  await expect(notes).toHaveText(/Pearson correlation coefficients/);
   const automatic = await cell.textContent();
   await kind.selectOption('spearman');
   await expect(cell).not.toHaveText(automatic);
+  await expect(notes).toHaveText(/Spearman correlation coefficients/);
   await kind.selectOption('pearson');
   await expect(cell).toHaveText(automatic);
 
