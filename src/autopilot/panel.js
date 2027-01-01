@@ -15,17 +15,19 @@ const STYLE = `
 const HTML = `
 <h2>オートパイロット</h2>
 <div class="row"><select data-id="script" aria-label="台本"></select><button data-id="start">開始</button></div>
+<div class="row"><input data-id="seed" type="number" value="1" aria-label="探索の番号"><button data-id="explore">ひとりで探索</button></div>
 <div class="row"><button data-id="pause">一時停止</button><button data-id="next">1 手進む</button><button data-id="stop">止める</button></div>
 <div class="row"><select data-id="pace" aria-label="速さ"><option value="show">見せる</option><option value="fast">速い</option></select><button data-id="save">記録を保存</button><button data-id="hide" title="Alt+Shift+A で戻す">隠す</button></div>
 <div class="row"><input data-id="command" aria-label="命令" placeholder='命令 {"do":"view","id":"chart"}' spellcheck="false"></div>
 <output data-id="say" aria-live="polite"></output>`;
 
-export function createPanel({ stage, runner, pace, setPace, startScript, command, save }) {
+export function createPanel({ stage, runner, pace, setPace, startScript, explore, command, save }) {
   const panel = Object.assign(document.createElement('div'), { className: 'panel', innerHTML: HTML });
   stage.root.append(Object.assign(document.createElement('style'), { textContent: STYLE }), panel);
   const part = Object.fromEntries([...panel.querySelectorAll('[data-id]')].map((element) => [element.dataset.id, element]));
   part.script.append(...SCRIPTS.map(({ id, title }) => new Option(title.ja, id)));
   part.start.onclick = () => startScript(part.script.value);
+  part.explore.onclick = () => explore(Number(part.seed.value) || 1);
   part.pause.onclick = () => { runner.state.paused = !runner.state.paused; refresh(); };
   part.next.onclick = () => { Object.assign(runner.state, { paused: true, one: true }); refresh(); };
   part.stop.onclick = () => { Object.assign(runner.state, { stopped: true, paused: false }); refresh(); };

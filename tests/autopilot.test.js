@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { SAMPLE_DATA, autopilotOn, mayAsk, storageApart } from '../src/autopilot/gate.js';
+import { brokenText, differences } from '../src/autopilot/checks.js';
+import { createRandom } from '../src/autopilot/random.js';
+import { shorten } from '../src/autopilot/shorten.js';
 import { SCRIPTS } from '../src/autopilot/scripts/index.js';
 import { SAMPLE_DATASETS_BASE } from '../src/services/sample-datasets.js';
 
@@ -39,4 +42,42 @@ test('the scripts: their names differ, and every caption is in Japanese and Engl
     const shots = steps.map(({ shot }) => shot).filter(Boolean);
     assert.ok(shots.length && new Set(shots).size === shots.length, id);
   }
+});
+
+test('chance is the same for the same number, and goes on from its state', () => {
+  const [a, b] = [createRandom(7), createRandom(7)];
+  const first = Array.from({ length: 20 }, a.next);
+  assert.deepEqual(Array.from({ length: 20 }, b.next), first);
+  assert.ok(first.every((x) => x >= 0 && x < 1) && new Set(first).size === 20);
+  assert.notDeepEqual(Array.from({ length: 20 }, createRandom(8).next), first);
+  const later = createRandom(a.state);
+  assert.equal(later.next(), a.next());
+  const counts = { x: 0, y: 0, never: 0 };
+  for (let i = 0; i < 2000; i += 1) counts[a.weighted([[3, 'x'], [1, 'y'], [0, 'never']])] += 1;
+  assert.equal(counts.never, 0);
+  assert.ok(counts.x > 1350 && counts.x < 1650, String(counts.x));
+});
+
+test('the steps that are not needed for a problem are left out', async () => {
+  const steps = Array.from({ length: 40 }, (_, i) => i);
+  let asked = 0;
+  const needs = (...wanted) => async (tried) => { asked += 1; return wanted.every((step) => tried.includes(step)); };
+  assert.deepEqual(await shorten(steps, needs(5, 31), 500), [5, 31]);
+  assert.deepEqual(await shorten([1], needs(1)), [1]);
+  asked = 0;
+  const some = await shorten(steps, needs(5, 31), 10); // it stops in time, and what is left still leads there
+  assert.ok(asked <= 10 && some.includes(5) && some.includes(31) && some.length < 40);
+});
+
+test('a text that is broken is told from a word that looks like it', () => {
+  for (const text of ['undefined rows', 'p = NaN', '[object Object]', 'n = {n}', ' null ']) assert.ok(brokenText(text), text);
+  for (const text of ['null deviance', 'Nano', '95% CI [1, 2]', 'H0: {1, 2}', 'undefinedness']) assert.equal(brokenText(text), null, text);
+});
+
+test('two works are compared to the last digit, without their times', () => {
+  const work = { a: [1, { p: 0.1 + 0.2 }], savedAt: '1', none: undefined };
+  assert.deepEqual(differences(work, { a: [1, { p: 0.1 + 0.2 }], savedAt: '2', none: null }), []);
+  assert.deepEqual(differences(work, { a: [1, { p: 0.3 }] }), ['a.1.p: 0.30000000000000004 → 0.3']);
+  assert.deepEqual(differences({ x: NaN }, { x: NaN }), []);
+  assert.equal(differences({ a: [1, 2, 3] }, { a: [4, 5, 6] }, { most: 2 }).length, 2);
 });

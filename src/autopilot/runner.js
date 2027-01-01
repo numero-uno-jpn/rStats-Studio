@@ -1,15 +1,16 @@
 // Carries out steps one after another and writes down what happened. A step is plain JSON, the same for a script, for the
 // explorer and for a command typed by a person or an AI (docs/AUTOPILOT.ja.md lists all):
 //   { do: 'click', at: '<selector>', say: { en, ja }, mark: 1 }
+import { PLACES } from '../data/analysis-areas.js';
 import { HandError } from './hand.js';
 import { pause, settled } from './settled.js';
-import { find } from './targets.js';
+import { find, findAll } from './targets.js';
 
 const list = (value) => (Array.isArray(value) ? value : [value]);
 const option = (id, value) => `#${id}-listbox [role="option"][data-value="${CSS.escape(value)}"]`;
 
 /** What each step does; `at` is found first where a step has one. Each gets (step, element). */
-const verbsOf = (hand, stage, go) => ({
+const verbsOf = (hand, stage, go, verify) => ({
   click: (step, element) => hand.click(element),
   double: (step, element) => hand.click(element, { times: 2 }),
   menu: (step, element) => hand.click(element, { button: 2 }),
@@ -25,14 +26,21 @@ const verbsOf = (hand, stage, go) => ({
   mark: () => {},
   unmark: () => stage.unmark(),
   // Several presses that belong together.
-  view: (step) => go({ do: 'click', at: `.centre-view-switch [data-view="${step.id}"]` }),
+  async view(step) {
+    // While the data take the whole width there is nothing to switch: made small again first.
+    if (!find('.centre-view-switch') && find('.analysis-worksheet-heading .pane-expand-button')) await go({ do: 'click', at: '.analysis-worksheet-heading .pane-expand-button' });
+    await go({ do: 'click', at: `.centre-view-switch [data-view="${step.id}"]` });
+  },
   async analysis(step) {
     if (!find('#analysis-picker-panel')) {
       if (!find('.analysis-picker-button')) await go({ do: 'view', id: 'analysis' });
       if (!find('#analysis-picker-panel')) await go({ do: 'click', at: '.analysis-picker-button' });
     }
     if (step.search) await go({ do: 'type', at: '#analysis-picker-search', text: step.search, stay: true });
-    await go({ do: 'click', at: `#analysis-picker-panel [data-section="${step.id}"]` });
+    const item = `#analysis-picker-panel [data-section="${step.id}"]`;
+    if (!find(item) && PLACES.has(step.id)) await go({ do: 'click', at: `#analysis-picker-panel [data-area-button="${PLACES.get(step.id).area}"]` });
+    if (!find(item) && find('#analysis-picker-panel [data-side="next"]')) await go({ do: 'click', at: '#analysis-picker-panel [data-side="next"]' });
+    await go({ do: 'click', at: item });
   },
   async chart(step) {
     if (!find('.chart-builder')) await go({ do: 'view', id: 'chart' });
@@ -54,11 +62,21 @@ const verbsOf = (hand, stage, go) => ({
     }
   },
   run: () => go({ do: 'click', at: '.run-button' }),
+  // An example of the analysis or chart that is shown: by its `id`, or the `nth`. Nothing where there is none.
+  async example(step) {
+    if (!find('.analysis-preset-button')) return;
+    await go({ do: 'click', at: '.analysis-preset-button' });
+    const items = findAll('.analysis-preset-list [data-preset]');
+    const id = step.id ?? items[(step.nth ?? 0) % items.length]?.dataset.preset;
+    await go({ do: 'click', at: `.analysis-preset-list [data-preset="${CSS.escape(id)}"]` });
+    for (let times = 0; times < 3 && find('.app-dialog-confirm'); times += 1) await go({ do: 'click', at: '.app-dialog-confirm' });
+  },
+  verify,
 });
 // These find what they need themselves.
-const WITHOUT = new Set(['view', 'analysis', 'chart', 'column', 'columns', 'run', 'press', 'wait', 'unmark', 'say']);
+const WITHOUT = new Set(['view', 'analysis', 'chart', 'column', 'columns', 'run', 'example', 'verify', 'press', 'wait', 'unmark', 'say']);
 
-export function createRunner({ stage, hand, language = () => 'en', after = async () => [], onChange = () => {} }) {
+export function createRunner({ stage, hand, language = () => 'en', after = async () => [], verifying = () => async () => [], onChange = () => {} }) {
   const log = [];
   const state = { paused: false, one: false, stopped: false, running: false };
   let marks = 0;
@@ -66,7 +84,7 @@ export function createRunner({ stage, hand, language = () => 'en', after = async
   // Long enough to be read: about 8 Japanese characters or 3 English words a second.
   const reading = (text) => Math.max(1400, text.length * (/[\u3040-\u9fff\uac00-\ud7af]/.test(text) ? 125 : 60));
 
-  const verbs = verbsOf(hand, stage, (step) => one(step));
+  const verbs = verbsOf(hand, stage, (step) => one(step), verifying((step) => one(step)));
   async function one(step) {
     const verb = verbs[step.do];
     if (!verb) throw new HandError('choice', `no step "${step.do}"; there are ${Object.keys(verbs).join(', ')}`);
@@ -77,8 +95,9 @@ export function createRunner({ stage, hand, language = () => 'en', after = async
       stage.mark(element, step.mark === true ? (marks += 1) : step.mark);
       await hand.wait(900);
     }
-    await verb(step, element);
+    const told = await verb(step, element);
     if (!await settled(step.limit)) throw new HandError('busy', JSON.stringify(step));
+    return told;
   }
 
   const runner = {
@@ -89,12 +108,12 @@ export function createRunner({ stage, hand, language = () => 'en', after = async
       if (step.say !== undefined) { stage.say(said); if (said) await hand.wait(reading(said)); }
       const start = performance.now();
       const entry = { step, at: new Date().toISOString(), ok: true, problems: [] };
-      try { await one(step); } catch (error) {
+      try { const told = await one(step); if (step.do === 'verify') entry.problems = told; } catch (error) {
         entry.ok = false;
         entry.error = error instanceof HandError ? { code: error.code, text: error.message } : { code: 'failed', text: String(error?.stack ?? error) };
       }
       entry.ms = Math.round(performance.now() - start);
-      entry.problems = await after(step, entry);
+      entry.problems = [...entry.problems, ...await after(step, entry)];
       log.push(entry);
       onChange();
       await hand.wait(step.rest ?? 250);

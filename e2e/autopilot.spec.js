@@ -93,7 +93,7 @@ test('watched: the pointer, the caption and the list of a <select>; what cannot 
   await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
   // Behind the open settings nothing can be reached.
   await page.evaluate(() => { window.rStatsAutopilot.pace = 'fast'; });
-  expect(await page.evaluate(() => window.rStatsAutopilot.do({ do: 'click', at: '.data-menu-button' }))).toMatchObject({ ok: false, error: { code: 'covered' } });
+  expect(await page.evaluate(() => window.rStatsAutopilot.do({ do: 'click', at: '.data-menu-button' }))).toMatchObject({ ok: false, error: { code: 'behind' } });
 });
 
 test('it drags, and it types as a person does', async ({ page }) => {
@@ -106,4 +106,81 @@ test('it drags, and it types as a person does', async ({ page }) => {
     { do: 'type', at: '#analysis-row-filter-input', text: 'Age > 50', stay: true }, { do: 'press', keys: 'Enter' },
   ]))).toMatchObject({ ok: true });
   await expect.poll(() => page.evaluate(() => JSON.stringify(window.__rStatsStudioTest.project().dataset.rowFilter ?? ''))).toContain('50');
+});
+
+const explored = async (page, options) => {
+  await page.evaluate((given) => { void window.rStatsAutopilot.explore(given); }, options);
+  // It may load the page anew on the way.
+  await expect.poll(() => page.evaluate(() => window.rStatsAutopilot?.session?.finished ?? false).catch(() => false), { timeout: 40_000 }).toBe(true);
+  return page.evaluate(() => window.rStatsAutopilot.session);
+};
+
+test('it goes on by itself: the same number, the same steps', async ({ page, context }) => {
+  await context.route('https://numero-uno-jpn.github.io/**', (route) => route.abort());
+  const other = await context.newPage();
+  const sessions = await Promise.all([page, other].map(async (tab) => { await open(tab); return explored(tab, { seed: 5, steps: 25 }); }));
+  // The ids of cards and data are new each time.
+  const plain = ({ trail }) => trail.map((step) => JSON.stringify(step).replace(/[0-9a-f-]{36}/g, 'id'));
+  expect(plain(sessions[0]).length).toBeGreaterThanOrEqual(25);
+  expect(plain(sessions[1])).toEqual(plain(sessions[0]));
+});
+
+test('it finds what is made wrong on purpose', async ({ page }) => {
+  await open(page);
+  const problems = (step, harm) => page.evaluate(async ([given, name]) => {
+    const app = window.__rStatsStudioTest;
+    const { project, rerun } = app;
+    let times = 0;
+    const undo = ({
+      error: () => setTimeout(() => { throw new Error('on purpose'); }, 30),
+      text: () => document.querySelector('.centre-pane').append(Object.assign(document.createElement('p'), { textContent: 'n = {n}' })),
+      wide: () => document.body.append(Object.assign(document.createElement('div'), { style: 'width: 5000px; height: 1px; position: absolute; top: 0' })),
+      // A calculation that gives another number each time.
+      rerun: () => { app.rerun = async () => { await rerun(); times += 1; }; app.project = () => { const work = project(); if (times) work.notebook[0].result.made = times; return work; }; },
+      // A cell that does not come back.
+      undo: () => { app.project = () => { const work = project(); times += 1; work.dataset.rows[0].lost = times; return work; }; },
+      none: () => {},
+    })[name]();
+    void undo;
+    const entry = await window.rStatsAutopilot.do(given);
+    Object.assign(app, { project, rerun });
+    return entry.problems.map(({ kind }) => kind);
+  }, [step, harm]);
+  const nothing = { do: 'wait', ms: 200 };
+  expect(await problems(nothing, 'none')).toEqual([]);
+  expect(await problems(nothing, 'error')).toEqual(['error']);
+  expect(await problems(nothing, 'text')).toEqual(['text']);
+  expect(await problems(nothing, 'wide')).toEqual(['place']);
+  for (const step of [{ do: 'analysis', id: 'groups' }, { do: 'column', id: 'outcome-variable', value: 'score' }, { do: 'column', id: 'group-variable', value: 'group' }, { do: 'run' }]) await page.evaluate((given) => window.rStatsAutopilot.do(given), step);
+  const again = { do: 'verify', what: 'rerun' };
+  const cell = { do: 'verify', what: 'undo', column: 3, row: 2, text: '55' };
+  for (const step of [again, cell]) expect(await problems(step, 'none'), step.what).toEqual([]);
+  expect(await problems(cell, 'undo')).toEqual(['undo', 'redo']);
+  await page.evaluate(() => window.rStatsAutopilot.do({ do: 'press', keys: 'Control+z' }));
+});
+
+test('an AI can read the screen and go on with what it read', async ({ page }) => {
+  await open(page);
+  const look = (options) => page.evaluate((given) => window.rStatsAutopilot.look(given), options);
+  const does = (step) => page.evaluate((given) => window.rStatsAutopilot.do(given), step);
+  const start = await look();
+  expect(start).toMatchObject({ language: 'en', view: 'overview', dialog: null, data: { rows: 24 }, errors: [], records: [] });
+  expect(start.data.columns.map(({ id }) => id)).toContain('score');
+  expect(JSON.stringify(start.controls)).not.toMatch(/account|Sign in/);
+  // Every selector that it gives finds the same thing again.
+  expect(await page.evaluate((controls) => controls.filter(({ at }) => document.querySelectorAll(at).length !== 1), start.controls)).toEqual([]);
+  for (const step of [{ do: 'analysis', id: 'groups' }, { do: 'column', id: 'outcome-variable', value: 'score' }, { do: 'column', id: 'group-variable', value: 'group' }]) await does(step);
+  const form = await look({ within: '.options-card' });
+  const method = form.controls.find(({ kind, options }) => kind === 'select' && options.some(({ value }) => value === 'welch'));
+  expect(await does({ do: 'choose', at: method.at, value: 'student' })).toMatchObject({ ok: true });
+  await does({ do: 'run' });
+  const after = await look();
+  expect(after.records).toEqual([expect.objectContaining({ section: 'groups', status: 'latest' })]);
+  expect(after.tables.flatMap(({ rows }) => rows.flat())).toEqual(expect.arrayContaining(['18.67', '29.00']));
+});
+
+test('a view is found also while the data take the whole width, and a notice in the way is closed', async ({ page }) => {
+  await open(page);
+  const does = (step) => page.evaluate((given) => window.rStatsAutopilot.do(given), step);
+  expect(await does([{ do: 'click', at: '.analysis-worksheet-heading .pane-expand-button' }, { do: 'chart', id: 'bar' }, { do: 'click', at: '.add-to-report' }, { do: 'verify', what: 'file' }, { do: 'analysis', id: 'groups' }])).toMatchObject({ ok: true, problems: [] });
 });

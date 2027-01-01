@@ -11,8 +11,20 @@ export const frame = () => new Promise((resolve) => {
   requestAnimationFrame(() => { clearTimeout(timer); resolve(); });
 });
 
-const busy = () => Boolean(window.__rStatsStudioTest?.busy())
-  || [...document.querySelectorAll(BUSY)].some((element) => !element.closest('.account-panel, .account-dialog') && element.checkVisibility());
+// Small figures are calculated only when they come into sight: those out of sight wait, and keep nobody waiting.
+function inSight(element) {
+  if (!element.checkVisibility()) return false;
+  let { left, right, top, bottom } = element.getBoundingClientRect();
+  for (let node = element.parentElement; node; node = node.parentElement) {
+    if (node !== document.documentElement && getComputedStyle(node).overflow === 'visible') continue;
+    const box = node === document.documentElement ? { left: 0, top: 0, right: innerWidth, bottom: innerHeight } : node.getBoundingClientRect();
+    [left, right, top, bottom] = [Math.max(left, box.left), Math.min(right, box.right), Math.max(top, box.top), Math.min(bottom, box.bottom)];
+  }
+  return right > left && bottom > top;
+}
+// A question that waits for its answer is not busy.
+const busy = () => !document.querySelector('.app-dialog[open]') && (Boolean(window.__rStatsStudioTest?.busy())
+  || [...document.querySelectorAll(BUSY)].some((element) => !element.closest('.account-panel, .account-dialog') && (element.matches('[data-chart-status]') || inSight(element))));
 
 /** True when it is done; false when it is still busy after `limit` ms. */
 export async function settled(limit = 20_000) {

@@ -11,7 +11,7 @@ const STYLE = `
 @keyframes ring { from { transform: scale(.3); opacity: 1; } to { transform: scale(1.3); opacity: 0; } }
 .mark { position: absolute; box-sizing: border-box; border: 3px solid #e8590c; border-radius: 10px; z-index: 2; }
 .mark b { position: absolute; top: -15px; left: -15px; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: #e8590c; color: #fff; font-size: 16px; line-height: 1; }
-.caption { position: absolute; left: 50%; bottom: 36px; max-width: min(56rem, 80vw); padding: 12px 24px; transform: translateX(-50%); border-radius: 10px; background: rgb(17 24 39 / .92); color: #fff; font-size: 22px; line-height: 1.6; text-align: center; text-wrap: balance; z-index: 3; }
+.caption { position: absolute; left: 50%; bottom: 36px; max-width: min(56rem, 80vw); padding: 12px 24px; transform: translateX(-50%); border-radius: 10px; border: 1px solid rgb(255 255 255 / .45); background: rgb(17 24 39 / .92); color: #fff; font-size: 22px; line-height: 1.6; text-align: center; text-wrap: balance; z-index: 3; }
 .keys { position: absolute; left: 50%; top: 36px; padding: 8px 18px; transform: translateX(-50%); border-radius: 8px; background: rgb(17 24 39 / .92); color: #fff; font-size: 20px; font-weight: 700; z-index: 3; }
 .list { position: absolute; max-height: 320px; overflow: hidden; box-sizing: border-box; margin: 0; padding: 4px 0; border: 1px solid #64748b; border-radius: 4px; background: #fff; color: #111827; list-style: none; box-shadow: 0 8px 24px rgb(0 0 0 / .3); z-index: 3; }
 .list.is-dark { background: #1f2937; color: #f9fafb; }

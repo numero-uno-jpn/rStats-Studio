@@ -1,9 +1,9 @@
 // The hand of the autopilot: moves, presses, types, chooses and drags as a person does, with the events of a mouse and a
 // keyboard on what is really at that place. What a person could not press it does not press either: it says why (HandError).
 import { frame, pause, settled } from './settled.js';
-import { CONTROLS, FORBIDDEN, HOST_ID, findAll, nameOf, selectorOf } from './targets.js';
+import { CONTROLS, FORBIDDEN, HOST_ID, findAll, nameOf, reachable, selectorOf } from './targets.js';
 
-/** code: 'missing' | 'covered' | 'disabled' | 'forbidden' | 'choice' | 'unchanged' */
+/** code: 'missing' | 'behind' (a dialog, or switched off) | 'covered' | 'disabled' | 'forbidden' | 'choice' | 'unchanged' */
 export class HandError extends Error {
   constructor(code, detail) { super(`${code}: ${detail}`); this.name = 'HandError'; this.code = code; }
 }
@@ -21,6 +21,14 @@ const under = (x, y) => document.elementsFromPoint(x, y).find((element) => eleme
 const ancestors = (element) => { const all = []; for (let node = element; node; node = node.parentElement) all.push(node); return all; };
 const isText = (element) => element.matches('textarea, [contenteditable="true"], input:not([type]), input:is([type="text"], [type="search"], [type="number"], [type="email"], [type="url"], [type="tel"], [type="password"])');
 const setValue = (element, value) => Object.getOwnPropertyDescriptor(Object.getPrototypeOf(element), 'value').set.call(element, value);
+// Some parts of the app still look at the number of a key, which a made event leaves out.
+const KEY_NUMBERS = { Enter: 13, Escape: 27, Tab: 9, ' ': 32, Backspace: 8, Delete: 46, ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40, Home: 36, End: 35 };
+function keyEvent(type, options) {
+  const event = new KeyboardEvent(type, { bubbles: true, cancelable: true, composed: true, ...options });
+  const number = KEY_NUMBERS[options.key] ?? (options.key.length === 1 ? options.key.toUpperCase().charCodeAt(0) : 0);
+  for (const name of ['keyCode', 'which']) Object.defineProperty(event, name, { value: number });
+  return event;
+}
 const announce = (element, ...names) => { for (const name of names) element.dispatchEvent(new Event(name, { bubbles: true })); };
 
 /** `pace()`: 'show' (to be watched) or 'fast'. */
@@ -87,6 +95,7 @@ export function createHand(stage, pace) {
   /** Scrolls an element into sight and moves the pointer onto it. */
   async function reach(wanted) {
     if (wanted.closest(FORBIDDEN)) throw new HandError('forbidden', selectorOf(wanted));
+    if (!reachable(wanted)) throw new HandError('behind', `${selectorOf(wanted)} (${nameOf(wanted)})`);
     const element = face(wanted);
     await steady(element);
     let spot = spotOf(element);
@@ -97,9 +106,14 @@ export function createHand(stage, pace) {
       await steady(element);
       spot = spotOf(element);
     }
+    // While the page changes its view (a view transition), nothing of it can be pressed for a moment.
+    for (let tries = 0; tries < 10 && !spot; tries += 1) { await pause(80); spot = spotOf(element); }
     if (!spot) {
       const { left, width, top, height } = element.getBoundingClientRect();
       const hit = under(left + width / 2, top + height / 2);
+      // A notice over it: closed first, as a person does.
+      const notice = wanted.closest('.app-toast') ? null : hit.closest('.app-toast')?.querySelector('.toast-close');
+      if (notice) { await hand.click(notice); await pause(300); return reach(wanted); }
       throw new HandError('covered', `${selectorOf(wanted)} (${nameOf(wanted)}) by ${selectorOf(hit)}`);
     }
     await glide(spot.x, spot.y);
@@ -164,10 +178,9 @@ export function createHand(stage, pace) {
       if (field.select) field.select(); else document.getSelection().selectAllChildren(field);
       if (!value || slow()) document.execCommand('delete');
       for (const piece of slow() ? value : value ? [value] : []) {
-        const key = { key: piece, bubbles: true, cancelable: true };
-        if (slow()) field.dispatchEvent(new KeyboardEvent('keydown', key));
+        if (slow()) field.dispatchEvent(keyEvent('keydown', { key: piece }));
         document.execCommand('insertText', false, piece);
-        if (slow()) { field.dispatchEvent(new KeyboardEvent('keyup', key)); await pause(value.length > 40 ? 15 : 55); }
+        if (slow()) { field.dispatchEvent(keyEvent('keyup', { key: piece })); await pause(value.length > 40 ? 15 : 55); }
       }
       if (field.isConnected && 'value' in field && field.value !== value && !(field.type === 'number' && Number(field.value) === Number(value))) {
         setValue(field, value); // the browser does not take typing here
@@ -194,9 +207,9 @@ export function createHand(stage, pace) {
       const on = document.activeElement ?? document.body;
       const code = /^[a-z]$/i.test(key) ? 'Key' + key.toUpperCase() : key === ' ' ? 'Space' : key;
       if (slow()) { stage.keys(keys.replaceAll('+', ' + ').replace('Control', 'Ctrl')); await pause(350); }
-      const taken = !on.dispatchEvent(new KeyboardEvent('keydown', { key, code, bubbles: true, cancelable: true, composed: true, ...held }));
+      const taken = !on.dispatchEvent(keyEvent('keydown', { key, code, ...held }));
       if (!taken && !held.ctrlKey && !held.altKey && !held.metaKey) hand.byItself(key, on, held);
-      (on.isConnected ? on : document.body).dispatchEvent(new KeyboardEvent('keyup', { key, code, bubbles: true, cancelable: true, composed: true, ...held }));
+      (on.isConnected ? on : document.body).dispatchEvent(keyEvent('keyup', { key, code, ...held }));
       if (slow()) { await pause(350); stage.keys(''); }
     },
     byItself(key, on, { shiftKey }) {

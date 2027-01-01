@@ -21,7 +21,7 @@ export function frontDialog() {
   const open = [...document.querySelectorAll('dialog[open], [role="dialog"][aria-modal="true"]')].filter(isVisible);
   return open.at(-1) ?? null;
 }
-const reachable = (element) => !element.closest('[inert]') && !(document.querySelector('dialog:modal') && !element.closest('dialog:modal'));
+export const reachable = (element) => !element.closest('[inert]') && !(document.querySelector('dialog:modal') && !element.closest('dialog:modal'));
 
 /** All that a selector means now, those that can be reached first. `:scope`-free; an input hidden behind its label counts. */
 export function findAll(selector) {

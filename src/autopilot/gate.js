@@ -138,7 +138,18 @@ export function startAfresh(pending = null, preferences = {}) {
   if (pending) place.session.setItem(PENDING_KEY, JSON.stringify({ ...pending, preferences: { ...kept, ...preferences } }));
   location.reload();
 }
-/** What was to go on after startAfresh, once. */
+/** The page again with the same place in the browser: what it kept must be there. */
+export function reloadWith(pending) {
+  try { place.session.setItem(PENDING_KEY, JSON.stringify(pending)); } catch {
+    // A large work does not fit beside itself: gone on with, but what came back is not compared (the session says how often).
+    const { expected, ...rest } = pending;
+    rest.session.notCompared = (rest.session.notCompared ?? 0) + 1;
+    place.session.setItem(PENDING_KEY, JSON.stringify(rest));
+  }
+  location.hash = HASH; // a link within the page may have changed it
+  location.reload();
+}
+/** What was to go on after a reload, once. */
 export function takePending() {
   if (!place) return null;
   const text = place.session.getItem(PENDING_KEY);
