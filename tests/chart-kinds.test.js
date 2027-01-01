@@ -12,6 +12,7 @@ import { hasLoop } from '../src/charts/types/flows.js';
 import { consortLayout, consortProblems, normalizeConsort, reasonSum, wrapped } from '../src/charts/consort.js';
 import { textWidth } from '../src/charts/chart-names.js';
 import { chartKindText } from '../src/i18n/chart-kinds.js';
+import { createTranslator } from '../src/i18n/messages.js';
 import { unitFor, unitStart } from '../src/charts/types/datecount.js';
 import { equationText } from '../src/charts/types/scatter.js';
 import { regionRings, silhouette } from '../src/charts/spread.js';
@@ -361,4 +362,22 @@ test('dates with the year last: the column tells whether the day or the month co
   assert.deepEqual(read, ['2024-04-03', '2024-06-05']);
   assert.match(said, /day\/month\/year/);
   assert.deepEqual(await days(unclear, { timeFormat: 'mdy' }), [['2024-03-04', '2024-05-06'], '']);
+});
+
+test('a correlogram of a series with missing values says what to do, in the language of the app', async () => {
+  const rows = [1, 4, 2, null, 5, 3, 6, 2].map((pre, i) => ({ pre, post: (i * 3) % 7 }));
+  const draw = (kind, naAction, locale = 'ja') => {
+    const t = createTranslator(locale);
+    return chartData({ kind, data: rows, options: defaultChartOptions(), t, rt: t, locale, resultLocale: 'en', acfType: 'correlation', naAction, ...before });
+  };
+  for (const kind of ['acf', 'pacf', 'ccf']) {
+    await assert.rejects(draw(kind, 'fail'), { message: '選んだ列に欠損値があるため、計算できません。欠損値を除いて計算するには、「欠損値」を「ペアごとに欠損を除外」にしてください。' }, kind);
+    assert.ok((await draw(kind, 'pass')).layers.bars.length, kind); // what it says to do works
+  }
+  const texts = CHART_KIND_TEXTS['text.missingStops'];
+  assert.equal(new Set(texts).size, 8);
+  assert.ok(texts.every((text) => text.includes('{setting}') && text.includes('{choice}')));
+  for (const locale of ['en', 'zh', 'ko', 'es', 'de', 'fr', 'pt-BR']) await assert.rejects(draw('ccf', 'fail', locale), (error) => !/missing values in object|[{}]/.test(error.message));
+  rows[3].pre = 4;
+  assert.ok((await draw('ccf', 'fail')).layers.bars.length);
 });

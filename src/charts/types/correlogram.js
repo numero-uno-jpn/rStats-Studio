@@ -1,11 +1,17 @@
 // Autocorrelation, partial and cross-correlation of series (rStats.js acf, pacf, ccf and acfPlotData).
+import { chartKindText } from '../../i18n/chart-kinds.js';
 import { loadRStatsArea, loadRStatsPlot } from '../../services/rstats.js';
 
 /** What the bars show, as a key of the messages: the plot data of rStats.js call all of them "ACF" or "Partial ACF". */
 export const correlationName = (fn, type) => (fn === 'pacf' || type === 'partial' ? 'pacfPlot'
   : fn === 'ccf' ? (type === 'covariance' ? 'crossCovariance' : 'crossCorrelation') : type === 'covariance' ? 'autocovariance' : 'acfPlot');
 
-async function crossCorrelation({ data, xVariable, yVariable, t, rt, acfType, naAction, lagMax }) {
+/** The engine stops at a missing value if told so, in English and without saying what to do. */
+function stopAtMissing(values, { naAction, t, locale }) {
+  if (naAction === 'fail' && values.some(Number.isNaN)) throw new Error(chartKindText(locale)('text.missingStops', { setting: t('missingValues'), choice: t('missingPairwise') }));
+}
+
+async function crossCorrelation({ data, locale, xVariable, yVariable, t, rt, acfType, naAction, lagMax }) {
   let layers;
   let xLabel = xVariable?.label || xVariable?.name || '';
   let yLabel = yVariable?.label || yVariable?.name || '';
@@ -17,6 +23,7 @@ async function crossCorrelation({ data, xVariable, yVariable, t, rt, acfType, na
   const xValues = data.map((row) => row[xVariable.name] === null ? NaN : Number(row[xVariable.name]));
   const yValues = data.map((row) => row[yVariable.name] === null ? NaN : Number(row[yVariable.name]));
   if (xValues.filter(Number.isFinite).length < 2 || yValues.filter(Number.isFinite).length < 2) throw new Error(t('chartNeedsTwoObservations'));
+  stopAtMissing([...xValues, ...yValues], { naAction, t, locale });
   const lagValue = Number(lagMax);
   const lagOption = Number.isInteger(lagValue) && lagValue > 0 ? { lagMax: lagValue } : {};
   const rStatsTimeseriesModule = await loadRStatsArea('timeseries');
@@ -33,7 +40,7 @@ async function crossCorrelation({ data, xVariable, yVariable, t, rt, acfType, na
   return { layers, xLabel, yLabel, needsNumericX, xScaleValues, yScaleValues, summary };
 }
 
-async function autocorrelation({ kind, data, xVariable, yVariable, t, rt, acfType, naAction, lagMax }) {
+async function autocorrelation({ kind, data, locale, xVariable, yVariable, t, rt, acfType, naAction, lagMax }) {
   let layers;
   let xLabel = xVariable?.label || xVariable?.name || '';
   let yLabel = yVariable?.label || yVariable?.name || '';
@@ -44,6 +51,7 @@ async function autocorrelation({ kind, data, xVariable, yVariable, t, rt, acfTyp
   if (!xVariable) throw new Error(t('chartNeedsNumericX'));
   const values = data.map((row) => row[xVariable.name] === null ? NaN : Number(row[xVariable.name]));
   if (values.filter(Number.isFinite).length < 2) throw new Error(t('chartNeedsTwoObservations'));
+  stopAtMissing(values, { naAction, t, locale });
   const lagValue = Number(lagMax);
   const lagOption = Number.isInteger(lagValue) && lagValue > 0 ? { lagMax: lagValue } : {};
   const rStatsTimeseriesModule = await loadRStatsArea('timeseries');
