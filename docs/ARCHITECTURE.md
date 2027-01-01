@@ -235,3 +235,6 @@ e2e/                      Playwright のテスト
 - 当てはめたモデルは関数を持ち、画面へは送れない。Worker の中に残し (30 個まで)、それを使う分析は job の ID で指す。画面に届く結果は `services/plain-copy.js` を通したデータだけ
 - **結果の関数を画面の側で呼ばない**。図などに要る値は、計算のとき一緒に求めて結果に入れる (例: `generated/run.js` の `gridIntervals`、`generated/slopes.js`)。`tests/generated-examples.test.js` が、全分析の例の図を、関数を落とした結果から描いて確かめる
 - 続けたままの計算は `useAnalysisNotebook.js` の `detachedRuns` が持つ
+
+## オートパイロット (`src/autopilot/`、仕様書 §104)
+`#autopilot` のときだけ動く。`gate.js` は `main.js` の先頭で読み、保存先と通信を切り離す。`hand.js` (操作)、`targets.js` (探す)、`settled.js` (終わりを待つ)、`stage.js` (ポインターと字幕)、`runner.js` (手を順に行う)、`panel.js` (操作盤)、`scripts/` (台本)。アプリから見えるのは `gate.js` だけで、ほかは別のファイルとして必要なときに読む。

@@ -56,6 +56,7 @@ import TextExportDialog from './components/TextExportDialog.vue';
 import { createEmptyDataset, hasNoData } from './data/empty.js';
 import { dataFileText } from './i18n/data-files.js';
 import { RSTATS_ENGINE_NAME, RSTATS_ENGINE_VERSION, STUDIO_VERSION } from './services/rstats.js';
+import { autopilotOn } from './autopilot/gate.js';
 import AppDialogHost from './components/AppDialogHost.vue';
 import ChartBuilder from './components/ChartBuilder.vue';
 import TableOneBuilder from './components/TableOneBuilder.vue';
@@ -571,10 +572,10 @@ const tabState = useTabState({
 const { workId, dirty: workDirty, savedAt: workSavedAt, autosave: workAutosave, saving: workSaving, resumeOpen, works: savedWorks } = workSession;
 function exportProjectFile() { if (downloadProject()) workSession.markExported(); }
 function openProjectFile(event) { return workSession.startFromFile(() => readProjectFile(event)); }
-// Automated browsers only (Playwright sets navigator.webdriver): a read-only copy of the work for e2e checks, and a
+// Automated browsers (Playwright sets navigator.webdriver) and the autopilot (autopilot/) only: a read-only copy of the work for e2e checks, and a
 // rerun of the open card with its saved settings (the reproducibility checks; the app offers a rerun only after a data change),
 // and the details of the selected column (the app opens them from the column's right-click menu).
-if (typeof navigator !== 'undefined' && navigator.webdriver) window.__rStatsStudioTest = { project: () => JSON.parse(JSON.stringify(currentProject())), rerun: () => rerunNotebookBlock(), inspectSelected: () => selectedVariable.value && openVariableInspector(selectedVariable.value.id), selectedColumn: () => selectedVariable.value?.label || selectedVariable.value?.name };
+if (autopilotOn || (typeof navigator !== 'undefined' && navigator.webdriver)) window.__rStatsStudioTest = { busy: () => analysisStatus.value === 'running' || presetBusy.value || analysisHistory.value.some(({ status }) => status === 'running'), project: () => JSON.parse(JSON.stringify(currentProject())), rerun: () => rerunNotebookBlock(), inspectSelected: () => selectedVariable.value && openVariableInspector(selectedVariable.value.id), selectedColumn: () => selectedVariable.value?.label || selectedVariable.value?.name };
 const {
   pendingDataset, importMixed, numberColumns, readAsNumbers, importTooWide, pendingImportFile, importOptionsJson, appliedImportOptionsJson, importSettingsError,
   importSettingsBusy, importOptionsDirty, importReaderLabels, parsedImportOptions, importFileExtension,

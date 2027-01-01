@@ -317,7 +317,7 @@ const headingOf = (index) => (index === 0 ? L('tableOneNameColumn') : screenKeys
           <div class="table-one-add">
             <div class="table-one-field"><label for="table-one-add">{{ L('tableOneAddVariable') }}</label>
               <AnalysisVariablePicker id="table-one-add" model-value="" :variables="addable" :dataset="data" :locale="locale" allow-empty empty-label="—" empty-disabled :preview="false" @update:model-value="addVariable" /></div>
-            <button type="button" class="ui-button ui-button--secondary" :disabled="!addable.length" @click="addAll">{{ L('tableOneAddAll') }}</button>
+            <button type="button" class="ui-button ui-button--secondary" data-action="add-all" :disabled="!addable.length" @click="addAll">{{ L('tableOneAddAll') }}</button>
           </div>
           <SortableList :items="settings.targets" :item-key="(target) => target.column" :item-label="(target) => nameOf(variableOf(target.column)) || target.column" :label="L('tableOneVariables')" :locale="locale"
             list-class="table-one-targets" item-class="table-one-target-item" @move="moveTarget">

@@ -5423,3 +5423,14 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
   - ユーザーがログインし、契約の状態が正しく出ることを見た
 - 確かめていないこと: 1.0.0 で保存した作業を 0.3.0 で開けるか (Rollback したとき)
 - #284: rStats.js の関数は `pairedPropDiffCI` で、1.52.3 に入る予定 (公開日は未定)。0/1 の列は既定で 0 の割合になるので、1 の割合には `levels: { x: [1, 0] }` を渡す
+
+### 2027-01-01 ChatGPT の数値の計算し直し (#287) の答え合わせと、方針の変更
+- 3 体の答えを R と Studio の値と見比べた。Studio の誤りは見つからなかった。ChatGPT の誤りは 2 つで、どちらも自分で書いた分散の式 (Kendall、Mantel–Haenszel)。生存時間の中央値の違いは決め方の違い
+- ユーザーの決定: ChatGPT のレビューは続けず、Studio にオートパイロットを付けて不具合を探す (1.0.1)
+
+### 2027-01-01 オートパイロットの段階 1 (手と台本)
+- 決まりは仕様書 §104、使い方は `docs/AUTOPILOT.ja.md`。部品は `src/autopilot/`
+- 台本 3 本 (2 群の比較とレポート、Table 1、グラフ) が、Chromium (日本語)・Firefox (英語)・WebKit (ドイツ語) で最後まで動いた
+- 利用者の保存が変わらないこと、外への通信が 0 件であることを `e2e/autopilot.spec.js` で確かめた (6 件成功)。単体テスト 1,667 件も成功
+- アプリの側の変更: `main.js` の先頭で `gate.js` を読む、`__rStatsStudioTest` に `busy` を足す、Table 1 の「すべて追加」に `data-action`
+- 見つけて、まだ直していないもの (開発中だけ出る Vue の警告): `AnalysisResultsPanels` に使わない `format-pvalue` を渡している。`ResultFigure` の中の `PlotChart` が、描く前に `spec` と `title` なしで作られる
