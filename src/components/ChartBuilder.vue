@@ -545,6 +545,8 @@ onBeforeUnmount(() => { computeVersion += 1; });
         </div>
         <div class="chart-actions"><ResultLanguageToggle class="chart-result-language" />
           <button type="button" class="ui-button ui-button--secondary add-to-report" :disabled="chartStatus !== 'ready' || working || adding" @click="addToReport">{{ reportItemText(locale)('add') }}</button></div>
+        <!-- Where the chart would be: below the long list of settings nobody sees it. -->
+        <p v-if="chartError" class="chart-error" role="alert">{{ chartError }}</p>
         <DrawingNote v-if="working && (!chartPayload || chartPanels.length)" :locale="locale" />
         <p v-if="chartSummary" class="chart-summary">{{ chartSummary }}</p>
         <div v-if="chartPanels.length" class="chart-panels" :style="{ gridTemplateColumns: 'repeat(' + panelColumns + ', minmax(0, 1fr))' }">
@@ -568,8 +570,7 @@ onBeforeUnmount(() => { computeVersion += 1; });
     <p v-if="brushedCount !== null" class="chart-brush-status" role="status">{{ optionCopy[markedBy === 'brush' ? 'brushed' : brushedCount === 1 ? 'markedOne' : 'marked'].replace('{n}', brushedCount) }}
       <button type="button" class="ui-button ui-button--text" @click="clearBrush">{{ optionCopy[markedBy === 'brush' ? 'brushClear' : 'context.clear'] }}</button></p>
     <p v-else-if="contextMenuOn && chartPayload" class="chart-hint">{{ (brushable ? optionCopy.brushHint + ' ' : '') + optionCopy.contextHint }}</p>
-    <p v-if="chartError" class="chart-error" role="alert">{{ chartError }}</p>
-    <p v-else-if="optionContext.turns" class="chart-hint">{{ optionCopy['text.turnHint'] }}</p>
-    <p v-else class="chart-hint">{{ ['acf','pacf','ccf'].includes(chartType) ? t('timeOrderHint') : t('chartHint') }}</p>
+    <p v-if="!chartError && optionContext.turns" class="chart-hint">{{ optionCopy['text.turnHint'] }}</p>
+    <p v-else-if="!chartError" class="chart-hint">{{ ['acf','pacf','ccf'].includes(chartType) ? t('timeOrderHint') : t('chartHint') }}</p>
   </section>
 </template>

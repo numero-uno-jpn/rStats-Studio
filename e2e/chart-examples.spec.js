@@ -93,6 +93,7 @@ test('data without a numeric column: the example of a type that needs one can st
   await expect(dataName(page)).toHaveText('Cases in an outbreak (synthetic)');
   await choose(page, 'swimmer');
   await expect(page.locator('.chart-error[role="alert"]')).toBeVisible();
+  await expect(page.locator('.chart-error[role="alert"]')).toBeInViewport(); // where the chart would be, not below the settings
   await loadExample(page);
   await expect(page.locator('#chart-x')).toContainText('Months on treatment');
   await expect(figure(page)).toContainText('P24');
