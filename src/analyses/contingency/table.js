@@ -5,6 +5,7 @@ import { EFFECT_METHODS, approximationDoubtful, isPairedTest } from '../../servi
 import { fisherReplicates, simulatesFisher } from '../../services/fisher.js';
 import { ratioUnit } from '../table-shared.js';
 import { oneProportionTable } from './one-proportion.js';
+import { warningTexts } from '../../services/engine-warnings.js';
 
 const ACCURACY = ['sensitivity', 'specificity', 'ppv', 'npv', 'lrPos', 'lrNeg', 'accuracy', 'prevalence'];
 /** The association within the strata, below the test of the whole table. */
@@ -93,7 +94,7 @@ export function contingencyTables(record, tools) {
         const interval = values[key].confInt?.map((limit, i) => limit ?? (i === 1 && infinite[key] ? Infinity : null));
         return { name: T(`accuracy.${key}`), estimate, interval, unit: key.startsWith('lr') ? ratioUnit(estimate) : 0.5 };
       }),
-      notes: [T('positiveIs', { positive: rows[0], disease: columns[0] }), table.prevalence === undefined ? '' : T('prevalenceGiven', { value: table.prevalence }), ...(values.warnings ?? []).map(String)],
+      notes: [T('positiveIs', { positive: rows[0], disease: columns[0] }), table.prevalence === undefined ? '' : T('prevalenceGiven', { value: table.prevalence }), ...warningTexts(values.warnings, format.locale)],
     }];
   }
 
@@ -162,7 +163,7 @@ export function contingencyTables(record, tools) {
         Number.isFinite(table.cramerV) ? T('cramerV', { value: format.number(table.cramerV, 3) }) : '',
         table.automatic ? t('contingencyAutoUsed') : '',
         approximationDoubtful(table) ? `⚠ ${t('contingencySmall')}` : '',
-        ...(values.warnings ?? []).map(String),
+        ...warningTexts(values.warnings, format.locale),
       ],
     },
     ...(effects ? [{

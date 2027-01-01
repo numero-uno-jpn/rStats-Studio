@@ -6,6 +6,7 @@ import { resultExportText } from '../i18n/result-export.js';
 import { canCopyImage, svgToPngBlob, triggerChartDownload } from '../services/chart-export.js';
 import { mountOffscreen } from '../services/pairs-grid-export.js';
 import { downloadReportHtml, reportPlainText, serializeReportHtml } from '../services/report-export.js';
+import { loadWarningTexts } from '../services/engine-warnings.js';
 import { singleReport } from '../services/report-section.js';
 
 // The width of a figure pasted into a document, in CSS pixels.
@@ -33,7 +34,7 @@ export function useResultExport({ analysisHistory, analysisResult, captureFigure
   const say = (key, tone) => notify(resultExportText(locale.value)(key), { tone });
 
   async function makeReport(record) {
-    const captured = await captureFigures([record]);
+    const [captured] = await Promise.all([captureFigures([record]), loadWarningTexts()]);
     return singleReport(record, { dataset: dataset.value, locale: locale.value, captured: captured.get(record.id), records: analysisHistory.value });
   }
   async function saveReport(record, language) {

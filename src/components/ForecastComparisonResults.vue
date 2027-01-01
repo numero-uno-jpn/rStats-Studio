@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue';
 import { createTranslator } from '../i18n/messages.js';
+import { warningTexts } from '../services/engine-warnings.js';
 const props = defineProps({
   result: { type: Object, required: true },
   locale: { type: String, default: 'en' },
@@ -64,7 +65,7 @@ const availableMethods = computed(() => props.result.methods.filter((method) => 
       <li v-for="method in result.methods" :key="method.id"><strong>{{ method.id }}</strong><span v-if="method.name && method.name.toLowerCase() !== method.id"> — {{ method.name }}</span>
         <span>{{ method.status === 'ok' ? t('yes') : t('forecastCompareUnavailable') }}</span>
         <span v-if="method.error"> — {{ method.error }}</span>
-        <span v-if="method.warnings?.length"> — {{ method.warnings.join('; ') }}</span>
+        <span v-if="method.warnings?.length"> — {{ warningTexts(method.warnings, locale).join('; ') }}</span>
       </li>
     </ul>
     <p class="forecast-comparison-hint">{{ t('forecastCompareDmHint') }}</p>

@@ -3,6 +3,7 @@ import { computed } from 'vue';
 import ResultFigure from './ResultFigure.vue';
 import { COLOURS, Y_AXIS } from '../charts/figure-look.js';
 import { mdsConfigurationSpec } from '../charts/mds.js';
+import { warningText } from '../services/engine-warnings.js';
 const props=defineProps({result:{type:Object,required:true},locale:{type:String,default:'en'}});
 const copy={
  en:{title:'Classical multidimensional scaling',plot:'MDS configuration',warnings:'Warnings'},
@@ -33,6 +34,6 @@ const chartTable=computed(()=>({
 <section class="multidimensional-scaling-results">
  <h3>{{t('title')}}</h3><p>{{result.displayFormula}} · {{result.nObs}} / {{result.nInput}}</p>
  <h4>{{t('plot')}}</h4><ResultFigure figure-id="mds-configuration" shape="standard" :without="[...COLOURS, 'lineWidth', ...(two ? [] : Y_AXIS)]" :spec="chartSpec" :title="t('plot')" :table="chartTable" :locale="locale" host-class="multivariate-plot" filename="mds-configuration" />
- <section v-if="result.warnings.length" class="manova-warnings" role="status"><h4>{{t('warnings')}}</h4><ul><li v-for="warning in result.warnings" :key="warning">{{warning}}</li></ul></section>
+ <section v-if="result.warnings.length" class="manova-warnings" role="status"><h4>{{t('warnings')}}</h4><ul><li v-for="warning in result.warnings" :key="warning">{{ warningText(warning, locale) }}</li></ul></section>
 </section>
 </template>

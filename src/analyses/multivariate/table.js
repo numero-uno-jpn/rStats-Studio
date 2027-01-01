@@ -1,4 +1,5 @@
 import { smallestUnit } from '../table-shared.js';
+import { warningTexts } from '../../services/engine-warnings.js';
 
 const PLACES = 3;
 
@@ -136,7 +137,7 @@ function kmeansTables({ fit, silhouette, ...result }, { T, format }) {
   return [{
     id: 'centres', title: T('clusterCentres'), columns: [text('name', T('cluster')), { key: 'n', label: 'n', type: 'integer' }, ...columns],
     rows: fit.centers.rows.map((name, i) => ({ name, n: fit.size[i], ...row(i) })),
-    notes: [T('withinSs', { value: format.cell(fit.totWithinss, 'measure') }), T('betweenSs', { value: format.cell(fit.betweenss, 'measure') }), silhouette ? T('silhouetteMean', { value: format.number(silhouette.avgWidth, PLACES) }) : '', ...usedRows(result, T), ...(fit.warnings ?? []).map(String)],
+    notes: [T('withinSs', { value: format.cell(fit.totWithinss, 'measure') }), T('betweenSs', { value: format.cell(fit.betweenss, 'measure') }), silhouette ? T('silhouetteMean', { value: format.number(silhouette.avgWidth, PLACES) }) : '', ...usedRows(result, T), ...warningTexts(fit.warnings, format.locale)],
   }];
 }
 
@@ -150,13 +151,13 @@ function clusterTables({ fit, partition, silhouette, ...result }, { T, format })
 }
 
 /** The four tests of each term in one table. */
-function manovaTables({ summary, ...result }, { T, t }) {
+function manovaTables({ summary, ...result }, { T, t, format }) {
   const tests = ['Pillai', 'Wilks', 'Hotelling-Lawley', 'Roy'];
   return [{
     id: 'manova', title: T('manovaTests', { name: result.responseNames.join(', ') }),
     columns: [text('name', T('term')), text('test', T('testStatistic')), { key: 'value', label: T('value'), type: 'ratio' }, { key: 'f', label: T('approximateF'), type: 'statistic' }, { key: 'df1', label: `${T('df')} 1`, type: 'df' }, { key: 'df2', label: `${T('df')} 2`, type: 'df' }, { key: 'p', label: t('p'), type: 'p' }],
     rows: summary.Pillai.rows.slice(0, -1).flatMap((name, i) => tests.map((test) => { const [, value, f, df1, df2, p] = summary[test].values[i]; return { name, test, value, f, df1, df2, p }; })),
-    notes: [T('manovaAssumes'), summary.royFIsUpperBound ? T('royBound') : '', ...usedRows(result, T), ...(summary.warnings ?? []).map(String)],
+    notes: [T('manovaAssumes'), summary.royFIsUpperBound ? T('royBound') : '', ...usedRows(result, T), ...warningTexts(summary.warnings, format.locale)],
   }];
 }
 
@@ -169,7 +170,7 @@ function correspondenceTables({ fit, summary, coordinates, rowVariableName, colu
     return { id, title, columns: [text('name', ''), { key: 'mass', label: T('mass'), type: 'ratio' }, { key: 'inertia', label: T('mcaInertia'), type: 'ratio' }, ...columns], rows: rows.map((name, i) => { const at = names.indexOf(name); return { name, mass: masses[at], inertia: inertias[at], ...row(i) }; }), notes: [] };
   };
   return [
-    { id: 'axes', title: T('mcaAxes'), columns: [text('name', ''), { key: 'inertia', label: T('mcaInertia'), type: 'estimate' }, { key: 'share', label: T('mcaShare'), type: 'number' }], rows: summary.scree.values.map(([k, inertia, share]) => ({ name: T('mcaAxis', { n: k }), inertia, share: percent(share) })), notes: [...usedRows(result, T), ...(result.warnings ?? []).map(String)] },
+    { id: 'axes', title: T('mcaAxes'), columns: [text('name', ''), { key: 'inertia', label: T('mcaInertia'), type: 'estimate' }, { key: 'share', label: T('mcaShare'), type: 'number' }], rows: summary.scree.values.map(([k, inertia, share]) => ({ name: T('mcaAxis', { n: k }), inertia, share: percent(share) })), notes: [...usedRows(result, T), ...warningTexts(result.warnings, format.locale)] },
     side('rows', T('caRows', { name: rowVariableName }), fit.rownames, fit.rowmass, fit.rowinertia, coordinates.rows),
     side('columns', T('caColumns', { name: columnVariableName }), fit.colnames, fit.colmass, fit.colinertia, coordinates.columns),
   ];
@@ -181,7 +182,7 @@ function scalingTables({ fit, dissimilarities, ...result }, { T, format }) {
   const { columns, row } = columnsOf(values[0].map((_, k) => T('mcaAxis', { n: k + 1 })), values);
   const percent = (value) => `${format.number(100 * value, 1)}%`;
   return [
-    { id: 'points', title: T('coordinates'), columns: [text('name', ''), ...columns], rows: values.map((_, i) => ({ name: String(rows?.[i] ?? i + 1), unit, ...row(i) })), notes: [T('distance', { method: dissimilarities.method }), T('scalingFit', { absolute: percent(fit.GOF[0]), positive: percent(fit.GOF[1]) }), fit.ac ? T('cailliez', { value: format.cell(fit.ac, 'measure') }) : '', ...usedRows(result, T), ...(result.warnings ?? []).map(String)] },
+    { id: 'points', title: T('coordinates'), columns: [text('name', ''), ...columns], rows: values.map((_, i) => ({ name: String(rows?.[i] ?? i + 1), unit, ...row(i) })), notes: [T('distance', { method: dissimilarities.method }), T('scalingFit', { absolute: percent(fit.GOF[0]), positive: percent(fit.GOF[1]) }), fit.ac ? T('cailliez', { value: format.cell(fit.ac, 'measure') }) : '', ...usedRows(result, T), ...warningTexts(result.warnings, format.locale)] },
     { id: 'eigenvalues', title: T('eigenvalue'), columns: [text('name', ''), { key: 'value', label: T('eigenvalue'), type: 'measure' }], rows: fit.eig.map((value, k) => ({ name: T('mcaAxis', { n: k + 1 }), value })), notes: [] },
   ];
 }

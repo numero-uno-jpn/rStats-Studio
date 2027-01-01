@@ -4,6 +4,7 @@ import { computed } from 'vue';
 import ResultFigure from './ResultFigure.vue';
 import { COLOURS, X_RANGE, Y_AXIS } from '../charts/figure-look.js';
 import { correspondenceMapSpec, screePlotSpec } from '../charts/correspondence-analysis.js';
+import { warningText } from '../services/engine-warnings.js';
 const props = defineProps({ result: { type: Object, required: true }, locale: { type: String, default: 'en' } });
 const copy = {
   en:{title:'Correspondence analysis',map:'Row and column map',scree:'Principal inertia',observations:'Observations used',omitted:'Rows omitted',warnings:'Warnings',row:'Row',column:'Column',rowSummary:'Row category summary',columnSummary:'Column category summary'},
@@ -56,6 +57,6 @@ const screeChartTable=computed(()=>({
  <div class="table-scroll"><table class="manova-table"><thead><tr><th>{{t('row')}}</th><th v-for="column in result.summary.rows.cols" :key="column">{{column}}</th></tr></thead><tbody><tr v-for="(name,index) in result.summary.rows.rows" :key="name"><th scope="row">{{name}}</th><td v-for="(value,j) in result.summary.rows.values[index]" :key="j">{{fmt(value)}}</td></tr></tbody></table></div>
  <h4>{{t('columnSummary')}}</h4>
  <div class="table-scroll"><table class="manova-table"><thead><tr><th>{{t('column')}}</th><th v-for="column in result.summary.columns.cols" :key="column">{{column}}</th></tr></thead><tbody><tr v-for="(name,index) in result.summary.columns.rows" :key="name"><th scope="row">{{name}}</th><td v-for="(value,j) in result.summary.columns.values[index]" :key="j">{{fmt(value)}}</td></tr></tbody></table></div>
- <section v-if="result.warnings.length" class="manova-warnings" role="status"><h4>{{t('warnings')}}</h4><ul><li v-for="warning in result.warnings" :key="warning">{{warning}}</li></ul></section>
+ <section v-if="result.warnings.length" class="manova-warnings" role="status"><h4>{{t('warnings')}}</h4><ul><li v-for="warning in result.warnings" :key="warning">{{ warningText(warning, locale) }}</li></ul></section>
 </section>
 </template>

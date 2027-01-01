@@ -5,6 +5,7 @@ import { nonparametricTables } from '../group-comparison/nonparametric-table.js'
 import { anovaTables } from '../group-comparison/table.js';
 import { nameOfColumn, percent, smallestUnit } from '../table-shared.js';
 import { signedTable, tables as ttestTables } from '../ttests/table.js';
+import { warningTexts } from '../../services/engine-warnings.js';
 
 export const ADJUSTMENTS = { holm: 'Holm', hochberg: 'Hochberg', hommel: 'Hommel', bonferroni: 'Bonferroni', BH: 'Benjamini–Hochberg', BY: 'Benjamini–Yekutieli' };
 
@@ -20,7 +21,7 @@ function trendTable(trend, test, name, names, { T, t, format }) {
   const order = T('trendOrder', { order: names.join(' < ') });
   if (trend.slope === undefined) {
     return { id: 'trend', title: T('trendOf', { name }), columns: [{ key: 'statistic', label: { jonckheere: 'JT', page: 'z' }[test], type: 'statistic' }, pColumn(t)], rows: [{ statistic: trend.statistic, p: trend.pValue }],
-      notes: [joinRemarks(format.locale, [T('test.' + test), T('side.two.sided')]), order, ...(trend.warnings ?? []).map(String)] };
+      notes: [joinRemarks(format.locale, [T('test.' + test), T('side.two.sided')]), order, ...warningTexts(trend.warnings, format.locale)] };
   }
   return {
     id: 'trend', title: T('trendOf', { name }),
@@ -55,7 +56,7 @@ export function groupsTables(record, tools) {
       const difference = mean ? meanOf.get(group2) - meanOf.get(group1) : undefined;
       return { pair: `${group2} − ${group1}`, difference, interval: confInt, statistic, p: pValue, unit: Math.abs(difference / statistic) || undefined };
     }),
-    notes: [joinRemarks(tableLocale, [T('control.' + method), adjusted(T, pAdjustMethod)]), result.control.confLevel ? T('pairIntervals.simultaneous') : '', ...warnings.map(String)],
+    notes: [joinRemarks(tableLocale, [T('control.' + method), adjusted(T, pAdjustMethod)]), result.control.confLevel ? T('pairIntervals.simultaneous') : '', ...warningTexts(warnings, format.locale)],
   }], T);
 }
 
@@ -98,7 +99,7 @@ export function repeatedTables(record, tools) {
     notes: [T('test.repeated-anova'),
       Number.isFinite(anova.epsilon) ? T('greenhouse', { epsilon: tools.format.number(anova.epsilon, 3), df1: anova.plain.df[0], df2: anova.plain.df[1] }) : '',
       anova.mauchly ? T('mauchly', { w: tools.format.number(anova.mauchly.statistic, 3), p: tools.format.cell(anova.mauchly.pValue, 'p') }) : '',
-      ...anova.warnings.map(String)],
+      ...warningTexts(anova.warnings, tableLocale)],
   } : {
     id: 'test', title: T('groupsCompared', { name }),
     columns: [{ key: 'statistic', label: 'χ²', type: 'statistic' }, { key: 'df', label: T('df'), type: 'df' }, p],
@@ -113,8 +114,8 @@ export function repeatedTables(record, tools) {
     columns: [{ key: 'pair', label: T('pair'), type: 'text' }, ...(byT ? [{ key: 'difference', label: T('meanDifference'), type: 'estimate' }] : []), ...intervalColumn(comparisons, { T, locale: tableLocale }), ...(statistic ? [{ key: 'statistic', label: statistic, type: 'statistic' }] : []), p],
     rows: comparisons.pairs.map(({ group1, group2, ...pair }) => ({ pair: byT ? `${group2} − ${group1}` : `${group1} / ${group2}`, difference: byT ? meanOf.get(group2) - meanOf.get(group1) : undefined, interval: pair.confInt, statistic: pair.statistic, p: pair.pValue ?? '—', unit: smallestUnit(info.summary.map(({ sd }) => sd)) })),
     notes: [joinRemarks(tableLocale, [T('repeatedPairs.' + comparisons.method), adjusted(T, comparisons.pAdjustMethod)]),
-      comparisons.confLevel ? T(comparisons.pAdjustMethod === 'none' ? 'pairIntervals.each' : 'pairIntervals.bonferroni') : '', comparisons.pairs.some(({ pValue }) => pValue === null) ? T('pairUntested') : '', ...comparisons.warnings.map(String)],
+      comparisons.confLevel ? T(comparisons.pAdjustMethod === 'none' ? 'pairIntervals.each' : 'pairIntervals.bonferroni') : '', comparisons.pairs.some(({ pValue }) => pValue === null) ? T('pairUntested') : '', ...warningTexts(comparisons.warnings, tableLocale)],
   };
-  if (trend) return [summary, trendTable(trend, test, name, info.names, { T, t, format: { ...tools.format, locale: tableLocale } }), beside(T, main)];
+  if (trend) return [summary, trendTable(trend, test, name, info.names, tools), beside(T, main)];
   return withCount([summary, main, ...(pairs ? [pairs] : [])], T);
 }

@@ -5,6 +5,7 @@ import EstimatesChart from './EstimatesChart.vue';
 import ResultFigure from './ResultFigure.vue';
 import { COLOURS } from '../charts/figure-look.js';
 import { baujatSpec } from '../charts/meta-analysis.js';
+import { warningTexts } from '../services/engine-warnings.js';
 
 const props = defineProps({
   overall: { type: Object, required: true },
@@ -68,7 +69,7 @@ const baujatTable = computed(() => ({ columns: [{ key: 'label', label: t.value('
         <tbody><tr v-for="row in baujatRows" :key="row.label"><th scope="row">{{ row.label }}</th><td>{{ raw(row.x) }}</td><td>{{ raw(row.y) }}</td></tr></tbody>
       </table>
     </div>
-    <p v-if="overall.warnings?.length || influence.warnings?.length" class="meta-influence-hint">{{ [...new Set([...(overall.warnings || []), ...(influence.warnings || [])])].join(' ') }}</p>
+    <p v-if="overall.warnings?.length || influence.warnings?.length" class="meta-influence-hint">{{ warningTexts([...(overall.warnings || []), ...(influence.warnings || [])], locale).join(' ') }}</p>
   </section>
 </template>
 

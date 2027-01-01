@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue';
 import { createTranslator } from '../i18n/messages.js';
+import { warningText } from '../services/engine-warnings.js';
 
 const props = defineProps({
   fit: { type: Object, required: true },
@@ -50,7 +51,7 @@ const rows = computed(() => {
       <div><dt>{{ t('metaR2') }}</dt><dd>{{ Number.isFinite(fit.R2) ? fmtRaw(fit.R2) + '%' : '—' }}</dd></div>
     </dl>
     <p class="meta-regression-hint">{{ t('metaRegressionR2Hint') }}</p>
-    <ul v-if="fit.warnings?.length" class="meta-regression-warnings"><li v-for="(warning, index) in fit.warnings" :key="index">{{ warning }}</li></ul>
+    <ul v-if="fit.warnings?.length" class="meta-regression-warnings"><li v-for="(warning, index) in fit.warnings" :key="index">{{ warningText(warning, locale) }}</li></ul>
   </section>
 </template>
 

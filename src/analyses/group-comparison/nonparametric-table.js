@@ -2,6 +2,7 @@ import { optionText } from '../../i18n/options/index.js';
 import { joinRemarks } from '../../i18n/result-tables.js';
 import { tableOneLabel } from '../../i18n/table-one.js';
 import { nameOfColumn, smallestUnit } from '../table-shared.js';
+import { warningTexts } from '../../services/engine-warnings.js';
 
 const TEST_NAMES = { wilcoxon: 'mann-whitney', 'brunner-munzel': 'brunner-munzel', kruskal: 'kruskal-wallis' };
 const ADJUSTMENTS = { holm: 'Holm', hochberg: 'Hochberg', hommel: 'Hommel', bonferroni: 'Bonferroni', BH: 'Benjamini–Hochberg', fdr: 'Benjamini–Hochberg', BY: 'Benjamini–Yekutieli' };
@@ -92,7 +93,7 @@ export function nonparametricTables(record, { T, t, format }) {
         joinRemarks(locale, about),
         ...more,
         info.excludedRows ? `${T('rowsLeftOut', { n: info.excludedRows })} (${T('leftOutWhy', { missing: info.missingRows, invalid: info.invalidRows })})` : '',
-        ...(values.warnings ?? []).map(String),
+        ...warningTexts(values.warnings, format.locale),
       ],
     },
     ...(pairwise.length ? [{
@@ -102,7 +103,7 @@ export function nonparametricTables(record, { T, t, format }) {
       rows: pairwise.map(({ group1, group2, statistic, pValue }) => ({ pair: signed ? `${group2} − ${group1}` : `${group1} / ${group2}`, statistic, p: pValue })),
       notes: [
         joinRemarks(locale, [T(`posthoc.${postHoc.method}`), adjustment === 'none' ? T('notAdjusted') : `${T('adjusted')}${ADJUSTMENTS[adjustment] ? ` (${ADJUSTMENTS[adjustment]})` : ''}`]),
-        ...(postHoc.warnings ?? []).map(String),
+        ...warningTexts(postHoc.warnings, format.locale),
       ],
     }] : []),
   ];

@@ -1,5 +1,7 @@
+import { warningTexts } from '../../services/engine-warnings.js';
+
 /** The mean difference and the limits of agreement. */
-function limitsTable({ values }, { T, t }) {
+function limitsTable({ values }, { T, t, format }) {
   const level = Number((100 * values.confLevel).toFixed(4));
   const unit = Math.min(...[values.meanDiffConfInt, values.lowerLimitConfInt, values.upperLimitConfInt].map(([lower, upper]) => (upper - lower) / 4).filter((width) => width > 0));
   const row = (name, estimate, limits) => ({ name, estimate, limits, ...(Number.isFinite(unit) ? { unit } : {}) });
@@ -8,7 +10,7 @@ function limitsTable({ values }, { T, t }) {
     id: 'agreementLimits', title: t('blandAltmanLimits'),
     columns: [{ key: 'name', label: '', type: 'text' }, { key: 'estimate', label: T('estimate'), type: 'estimate' }, { key: 'limits', label: T('ci', { level }), type: 'interval' }],
     rows: [row(t('blandAltmanMeanDifference'), values.meanDiff, values.meanDiffConfInt), row(t('blandAltmanLower'), values.lowerLimit, values.lowerLimitConfInt), row(t('blandAltmanUpper'), values.upperLimit, values.upperLimitConfInt)],
-    notes: [`n = ${values.n}`, nInput > nUsed ? T('rowsLeftOut', { n: nInput - nUsed }) : '', ...(values.warnings ?? []).map((text) => `⚠ ${text}`)],
+    notes: [`n = ${values.n}`, nInput > nUsed ? T('rowsLeftOut', { n: nInput - nUsed }) : '', ...warningTexts(values.warnings, format.locale).map((text) => `⚠ ${text}`)],
   };
 }
 

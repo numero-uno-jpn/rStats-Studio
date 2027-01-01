@@ -3,6 +3,7 @@ import { coefficientNames, withNames } from '../coefficient-names.js';
 import { columnsOf, nameOfColumn } from '../table-shared.js';
 import { robustNote } from '../robust-errors.js';
 import { inflationTable } from '../collinearity.js';
+import { warningTexts } from '../../services/engine-warnings.js';
 
 /** The correlation when other columns are held equal, beside the one of the same rows without that. */
 export function correlationTables(record, { T, t }) {
@@ -28,7 +29,7 @@ export function correlationTables(record, { T, t }) {
 }
 
 /** The tables of a linear regression: the coefficients and the fit. The values are those of rStats.js. */
-export function regressionTables(record, { T, t }) {
+export function regressionTables(record, { T, t, format }) {
   const { result } = record;
   // The correlations and the ordinal regression of this section have no tables yet.
   if (result.kind !== 'regression') return [];
@@ -71,7 +72,7 @@ export function regressionTables(record, { T, t }) {
         robust && result.emm ? T('errorsNotMeans') : '',
         weights ? T('weights', { name: weights.label || weights.name }) : '',
         leftOut > 0 ? T('rowsLeftOut', { n: leftOut }) : '',
-        ...(fit.warnings ?? []).map(String),
+        ...warningTexts(fit.warnings, format.locale),
       ],
     },
     {

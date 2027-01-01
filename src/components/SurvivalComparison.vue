@@ -2,6 +2,7 @@
 import { computed } from 'vue';
 import { createTranslator } from '../i18n/messages.js';
 import { resultTableText } from '../i18n/result-tables.js';
+import { warningText } from '../services/engine-warnings.js';
 
 const props = defineProps({
   comparison: { type: Object, required: true },
@@ -59,7 +60,7 @@ const methodKey = computed(() => props.rho === 0 ? 'survivalLogRank' : props.rho
       </table>
     </template>
     <ul v-if="comparison.warnings?.length" class="survival-comparison-warnings">
-      <li v-for="(warning, index) in comparison.warnings" :key="index">{{ warning }}</li>
+      <li v-for="(warning, index) in comparison.warnings" :key="index">{{ warningText(warning, locale) }}</li>
     </ul>
   </section>
 </template>

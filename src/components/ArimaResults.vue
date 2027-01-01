@@ -5,6 +5,7 @@ import CorrelogramChart from './CorrelogramChart.vue';
 import ResultFigure from './ResultFigure.vue';
 import { COLOURS } from '../charts/figure-look.js';
 import ForecastChart from './ForecastChart.vue';
+import { warningText } from '../services/engine-warnings.js';
 
 const props = defineProps({
   fit: { type: Object, required: true },
@@ -115,7 +116,7 @@ const forecastRows = computed(() => props.forecast.mean.map((mean, index) => ({
 </template></ResultFigure>
     </section>
     <ul v-if="fit.warnings?.length || forecast.warnings?.length || diagnosticWarnings.length" class="arima-warnings">
-      <li v-for="(warning, index) in [...new Set([...(fit.warnings || []), ...(forecast.warnings || []), ...diagnosticWarnings])]" :key="index">{{ warning }}</li>
+      <li v-for="(warning, index) in [...new Set([...(fit.warnings || []), ...(forecast.warnings || []), ...diagnosticWarnings])]" :key="index">{{ warningText(warning, locale) }}</li>
     </ul>
   </section>
 </template>

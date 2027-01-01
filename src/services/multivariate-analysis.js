@@ -1,6 +1,7 @@
 import { classification, discriminantTerms, termsOfCases } from '../analyses/multivariate/discriminant.js';
 import { createAnalysisSeed, isValidAnalysisSeed } from './analysis-seed.js';
 import { toAnalysisData } from './analysisData.js';
+import { warningTexts } from './engine-warnings.js';
 import { orderedLevels } from './data-definitions.js';
 
 function selectedVariables(dataset, ids) {
@@ -540,7 +541,7 @@ export function formatMultivariateSummary(result, locale = 'en') {
     const text = labels[locale] || labels.en;
     const fmt = (value) => Number.isFinite(value) ? new Intl.NumberFormat(locale, { maximumFractionDigits: 5 }).format(value) : '—';
     const lines = [text.title, result.displayFormula, text.observations + ': ' + result.nObs + ' / ' + result.nInput, text.dimensions + ': ' + result.fit.points.values[0]?.length, text.distance + ': ' + result.dissimilarities.method, text.gof1 + ': ' + fmt(result.fit.GOF[0] * 100) + '%', text.gof2 + ': ' + fmt(result.fit.GOF[1] * 100) + '%', text.constant + ': ' + fmt(result.fit.ac), text.eigenvalues + ': ' + result.fit.eig.map(fmt).join(', ')];
-    if (result.warnings.length) lines.push(text.warnings + ': ' + result.warnings.join(' · '));
+    if (result.warnings.length) lines.push(text.warnings + ': ' + warningTexts(result.warnings, locale).join(' · '));
     return lines.join('\n');
   }
   if (result.kind === 'multivariate-ca') {
@@ -559,7 +560,7 @@ export function formatMultivariateSummary(result, locale = 'en') {
     result.summary.scree.values.forEach((row) => lines.push('  Dim ' + row[0] + ': ' + new Intl.NumberFormat(locale, { maximumFractionDigits: 5 }).format(row[1]) + ' · ' + new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(row[2]) + '%'));
     lines.push(text.rows + ': ' + result.fit.rownames.join(', '));
     lines.push(text.columns + ': ' + result.fit.colnames.join(', '));
-    if (result.warnings.length) lines.push(text.warnings + ': ' + result.warnings.join(' · '));
+    if (result.warnings.length) lines.push(text.warnings + ': ' + warningTexts(result.warnings, locale).join(' · '));
     return lines.join('\n');
   }
   if (result.kind === 'multivariate-manova') {
@@ -577,7 +578,7 @@ export function formatMultivariateSummary(result, locale = 'en') {
         lines.push([row, ...(table.values[index] || []).map((value) => Number.isFinite(value) ? new Intl.NumberFormat(locale, { maximumFractionDigits: 5 }).format(value) : '—')].join(' | '));
       });
     }
-    if (result.summary.warnings?.length) lines.push(ml.warnings + ': ' + result.summary.warnings.join(' · '));
+    if (result.summary.warnings?.length) lines.push(ml.warnings + ': ' + warningTexts(result.summary.warnings, locale).join(' · '));
     return lines.join('\n');
   }
   if (result.kind === 'multivariate-lda') {
@@ -602,7 +603,7 @@ export function formatMultivariateSummary(result, locale = 'en') {
     ];
     result.fit.lev.forEach((level, index) => lines.push([level, result.fit.counts[index], new Intl.NumberFormat(locale, { maximumFractionDigits: 5 }).format(result.fit.prior[index])].join(' | ')));
     if (result.cv) lines.push(text.cv + ': ' + result.cv.class.length);
-    if (result.warnings?.length) lines.push(text.warnings + ': ' + result.warnings.join(' · '));
+    if (result.warnings?.length) lines.push(text.warnings + ': ' + warningTexts(result.warnings, locale).join(' · '));
     return lines.join('\n');
   }
   const lines = [
@@ -620,7 +621,7 @@ export function formatMultivariateSummary(result, locale = 'en') {
     lines.push(km.iterations + ': ' + result.fit.iter);
     lines.push(km.seed + ': ' + result.randomness.seed);
     if (result.silhouette) lines.push(labels[9] + ': ' + new Intl.NumberFormat(locale, { maximumFractionDigits: 5 }).format(result.silhouette.avgWidth));
-    if (result.fit.warnings?.length) lines.push(km.warnings + ': ' + result.fit.warnings.join(' · '));
+    if (result.fit.warnings?.length) lines.push(km.warnings + ': ' + warningTexts(result.fit.warnings, locale).join(' · '));
   } else {
     lines.push(labels[6] + ': ' + result.fit.method);
     lines.push(labels[7] + ': ' + result.fit.distMethod);

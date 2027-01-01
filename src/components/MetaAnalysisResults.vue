@@ -7,6 +7,7 @@ import { estimateText } from '../analyses/contingency/figures.js';
 import { figureWords } from '../i18n/figure-words.js';
 import { resultTableText } from '../i18n/result-tables.js';
 import { metaAnalysisForestSpec, metaAnalysisFunnelSpec } from '../charts/meta-analysis.js';
+import { warningText } from '../services/engine-warnings.js';
 
 const props = defineProps({
   fit: { type: Object, required: true },
@@ -100,7 +101,7 @@ const funnelChartTable = computed(() => ({
     <h3 class="meta-plot-title">{{ t('metaFunnelPlot') }}</h3>
     <p class="meta-hint">{{ t('metaFunnelHint') }}</p>
     <ResultFigure figure-id="meta-funnel" shape="standard" :without="COLOURS" :spec="funnelChartSpec" :title="t('metaFunnelPlot')" :table="funnelChartTable" :locale="locale" host-class="meta-plot-host" filename="meta-funnel" />
-    <ul v-if="fit.warnings?.length" class="meta-warnings"><li v-for="(warning, index) in fit.warnings" :key="index">{{ warning }}</li></ul>
+    <ul v-if="fit.warnings?.length" class="meta-warnings"><li v-for="(warning, index) in fit.warnings" :key="index">{{ warningText(warning, locale) }}</li></ul>
   </section>
 </template>
 

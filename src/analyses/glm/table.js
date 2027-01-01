@@ -5,6 +5,7 @@ import { inflationTable } from '../collinearity.js';
 import { robustNote } from '../robust-errors.js';
 import { createResultFormatter } from '../../services/result-table.js';
 import { subgroupTable } from '../subgroup-output.js';
+import { warningTexts } from '../../services/engine-warnings.js';
 
 /** What the exponential of a coefficient is (a key of i18n/result-tables.js); null for a link without a ratio. */
 export function ratioOf({ family, link, y }, offset = '') {
@@ -68,7 +69,7 @@ export function glmTables(record, { T, t, format = createResultFormatter(record.
         offset ? T('offset', { name: offset }) : '',
         leftOut > 0 ? T('rowsLeftOut', { n: leftOut }) : '',
         fit.converged === false ? `⚠ ${T('notConverged')}` : '',
-        ...new Set([...(fit.warnings ?? []), ...(summary.warnings ?? [])].map(String)),
+        ...warningTexts([...(fit.warnings ?? []), ...(summary.warnings ?? [])], format.locale),
       ],
     },
     {

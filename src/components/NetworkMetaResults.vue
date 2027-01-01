@@ -5,6 +5,7 @@ import { resultTableText } from '../i18n/result-tables.js';
 import ResultFigure from './ResultFigure.vue';
 import { COLOURS, Y_AXIS, X_AXIS } from '../charts/figure-look.js';
 import { networkGraphSpec } from '../charts/network-meta.js';
+import { warningText } from '../services/engine-warnings.js';
 
 const props = defineProps({
   fit: { type: Object, required: true },
@@ -122,7 +123,7 @@ const graphChartTable = computed(() => ({
       <div><dt>{{ t('withinDesignQ') }}</dt><dd>{{ fmtRaw(fit['Q.heterogeneity']) }}</dd></div>
       <div><dt>{{ t('betweenDesignQ') }}</dt><dd>{{ fmtRaw(fit['Q.inconsistency']) }}</dd></div>
     </dl>
-    <ul v-if="fit.warnings?.length" class="network-meta-warnings"><li v-for="(warning, index) in fit.warnings" :key="index">{{ warning }}</li></ul>
+    <ul v-if="fit.warnings?.length" class="network-meta-warnings"><li v-for="(warning, index) in fit.warnings" :key="index">{{ warningText(warning, locale) }}</li></ul>
   </section>
 </template>
 

@@ -26,6 +26,7 @@ import ColumnResizer from './ColumnResizer.vue';
 import TableOneExportMenu from './TableOneExportMenu.vue';
 import { moveItem } from '../services/sortable.js';
 import { keepTabSetting, tabSetting } from '../services/tab-settings.js';
+import { warningTexts } from '../services/engine-warnings.js';
 
 const BY_CONTINUOUS = '__continuous';
 const props = defineProps({
@@ -185,7 +186,7 @@ function pTitle(row) {
   if (!row.result) return '';
   const name = R('tableOneTest.' + row.test);
   if (row.result.error) return `${name}\n${R('tableOneTestFailed', { message: row.result.error })}`;
-  return [name, ...(row.smallExpected ? [R('tableOneSmallExpectedTitle')] : []), ...(row.result.warnings ?? [])].join('\n');
+  return [name, ...(row.smallExpected ? [R('tableOneSmallExpectedTitle')] : []), ...warningTexts(row.result.warnings, resultLocale.value)].join('\n');
 }
 // Rows whose chi-squared test rests on small expected counts: a hint on the screen only (not in copies or the CSV).
 const smallExpectedNames = computed(() => (matrix.value?.showP ? model.value.rows.filter((row) => row.smallExpected).map((row) => row.label).join(', ') : ''));

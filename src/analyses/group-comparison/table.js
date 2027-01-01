@@ -1,8 +1,9 @@
 import { joinRemarks } from '../../i18n/result-tables.js';
 import { nameOfColumn, percent, smallestUnit } from '../table-shared.js';
+import { warningTexts } from '../../services/engine-warnings.js';
 
 /** The tables of a one-way ANOVA: the groups, the F test and the pairs. The values are those of rStats.js. */
-export function anovaTables(record, { T, t }) {
+export function anovaTables(record, { T, t, format }) {
   const { result, options = {} } = record;
   const { values, groupSummary, pairwise = [], sampleInfo: info = {} } = result;
   const outcome = nameOfColumn(record, options.outcomeVariable) || t('dependent');
@@ -44,7 +45,7 @@ export function anovaTables(record, { T, t }) {
       notes: [
         t(result.varEqual ? 'anovaClassical' : 'anovaWelch'),
         info.excludedRows ? `${T('rowsLeftOut', { n: info.excludedRows })}${why.length ? ` (${joinRemarks(record.tableLocale, why)})` : ''}` : '',
-        ...(values.warnings ?? []).map(String),
+        ...warningTexts(values.warnings, format.locale),
       ],
     },
     ...(result.effects ? [{

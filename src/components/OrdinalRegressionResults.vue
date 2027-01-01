@@ -2,6 +2,7 @@
 import { computed } from 'vue';
 import ResultFigure from './ResultFigure.vue';
 import { ordinalProbabilitiesSpec } from '../charts/ordinal-regression.js';
+import { warningText } from '../services/engine-warnings.js';
 const props=defineProps({result:{type:Object,required:true},locale:{type:String,default:'en'}});
 const labels={
  en:{title:'Ordinal regression',probabilities:'Predicted category probabilities',category:'Category',probability:'Probability',cumulative:'Cumulative probability',converged:'Converged',yes:'Yes',no:'No',n:'Observations',warnings:'Warnings'},
@@ -35,6 +36,6 @@ const chartTable=computed(()=>({
 <section class="ordinal-regression-results">
  <h3>{{t('title')}}</h3><p>{{result.displayFormula}} · {{t('n')}}: {{result.nObs}} · {{t('converged')}}: {{result.fit.converged?t('yes'):t('no')}}</p>
  <h4>{{t('probabilities')}}</h4><ResultFigure figure-id="ordinal-probabilities" shape="standard" :spec="chartSpec" :title="t('probabilities')" :table="chartTable" :locale="locale" host-class="multivariate-plot" filename="ordinal-probabilities" />
- <section v-if="result.warnings.length" class="manova-warnings" role="status"><h4>{{t('warnings')}}</h4><ul><li v-for="w in result.warnings" :key="w">{{w}}</li></ul></section>
+ <section v-if="result.warnings.length" class="manova-warnings" role="status"><h4>{{t('warnings')}}</h4><ul><li v-for="w in result.warnings" :key="w">{{ warningText(w, locale) }}</li></ul></section>
 </section>
 </template>

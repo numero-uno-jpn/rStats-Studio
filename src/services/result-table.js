@@ -96,7 +96,7 @@ export function createResultFormatter(locale = 'en', { minus = '−' } = {}) {
     if (type === 'p') return p(value);
     return typeof value === 'number' ? estimate([value], unit ?? value)[0] : DASH;
   }
-  return { number, p, cell, point };
+  return { number, p, cell, point, locale };
 }
 
 /**

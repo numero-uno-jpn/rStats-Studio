@@ -1,5 +1,6 @@
 import { joinRemarks } from '../../i18n/result-tables.js';
 import { nameOfColumn, smallestUnit } from '../table-shared.js';
+import { warningTexts } from '../../services/engine-warnings.js';
 
 /** The tables of a t-test: what was compared, and the test (services/result-table.js). The values are those of rStats.js. */
 export function tables(record, { T, t, format }) {
@@ -60,7 +61,7 @@ export function tables(record, { T, t, format }) {
         joinRemarks(record.tableLocale, [T('test.' + test), T('side.' + alternative, { value: shownNull })]),
         nullValue !== 0 && info.mode !== 'oneSample' ? T('nullDifference', { value: shownNull }) : '',
         why.length ? `${T(paired ? 'pairsLeftOut' : 'rowsLeftOut', { n: missing + invalid + noGroup })} (${joinRemarks(record.tableLocale, why)})` : '',
-        ...(values.warnings ?? []).map(String),
+        ...warningTexts(values.warnings, format.locale),
       ],
     },
     ...(Number.isFinite(effect?.value) ? [{

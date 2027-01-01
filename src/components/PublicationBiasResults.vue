@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue';
 import { createTranslator } from '../i18n/messages.js';
+import { warningText } from '../services/engine-warnings.js';
 
 const props = defineProps({
   test: { type: Object, required: true },
@@ -45,7 +46,7 @@ const methodLabel = computed(() => t.value(props.method === 'Begg' ? 'metaBiasBe
     </section>
     <p class="publication-bias-caution">{{ t('metaBiasCaution') }}</p>
     <ul v-if="test.warnings?.length || trimfill?.warnings?.length" class="publication-bias-warnings">
-      <li v-for="(warning, index) in [...new Set([...(test.warnings || []), ...(trimfill?.warnings || [])])]" :key="index">{{ warning }}</li>
+      <li v-for="(warning, index) in [...new Set([...(test.warnings || []), ...(trimfill?.warnings || [])])]" :key="index">{{ warningText(warning, locale) }}</li>
     </ul>
   </section>
 </template>

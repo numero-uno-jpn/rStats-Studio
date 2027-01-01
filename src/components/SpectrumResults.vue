@@ -6,6 +6,7 @@ import ResultFigure from './ResultFigure.vue';
 import { COLOURS } from '../charts/figure-look.js';
 import { figureWords } from '../i18n/figure-words.js';
 import { spectrumCumulativeSpec, spectrumDensitySpec, spectrumPairSpec } from '../charts/spectrum.js';
+import { warningText } from '../services/engine-warnings.js';
 const props=defineProps({result:{type:Object,required:true},locale:{type:String,default:'en'}});
 const t=computed(()=>createTranslator(props.locale));
 const nf=computed(()=>new Intl.NumberFormat(props.locale,{maximumFractionDigits:4}));
@@ -82,7 +83,7 @@ const cumulativeCharts=computed(()=>props.result.cumulative.filter(x=>x.result).
 </template></ResultFigure>
       <p class="spectrum-hint">{{ t('spectrumCumulativeMissingHint') }}</p>
     </section>
-    <ul v-if="result.warnings?.length" class="spectrum-warnings"><li v-for="(warning,i) in result.warnings" :key="i">{{ warning }}</li></ul>
+    <ul v-if="result.warnings?.length" class="spectrum-warnings"><li v-for="(warning,i) in result.warnings" :key="i">{{ warningText(warning, locale) }}</li></ul>
   </section>
 </template>
 <style scoped>

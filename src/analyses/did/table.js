@@ -1,5 +1,6 @@
 import { FEW_CLUSTERS } from '../table-shared.js';
 import { missingGroupAlone, missingTable } from '../missing-by-group.js';
+import { warningTexts } from '../../services/engine-warnings.js';
 
 /** The tables of a difference in differences: the effect, the means behind it, the course over time and the groups at the start. */
 export function didTables({ result, tableLocale }, { T, t, format }) {
@@ -28,7 +29,7 @@ export function didTables({ result, tableLocale }, { T, t, format }) {
         T('didMeaning', { treated: levels[1], control: levels[0], time, start }),
         covariates.length ? T('didAdjusted', { names: covariates.join(', ') }) : '', errors,
         cluster && clusters < FEW_CLUSTERS ? T('fewClusters', { n: clusters }) : '',
-        `n = ${n}`, left ? T('rowsLeftOut', { n: left }) : '', missingGroupAlone(missing, T), T('didParallel'), ...warnings,
+        `n = ${n}`, left ? T('rowsLeftOut', { n: left }) : '', missingGroupAlone(missing, T), T('didParallel'), ...warningTexts(warnings, format.locale),
       ],
     },
     ...missingTable(missing, { T, format, named }),

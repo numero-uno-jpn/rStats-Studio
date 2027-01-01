@@ -4,9 +4,9 @@ import { subgroupFigure } from '../subgroup-output.js';
 import { coxTables } from './table.js';
 
 /** The hazard ratios of the model, and those in the subgroups. */
-export function figures(record, { T, W, t, locale }) {
+export function figures(record, { T, W, t, format, locale }) {
   const { confLevel } = record.result;
-  const [{ rows }] = coxTables(record, { T: W, t });
+  const [{ rows }] = coxTables(record, { T: W, t, format });
   const lines = rows.filter(({ ratio }) => Number.isFinite(ratio)).map(({ name, ratio, limits }) => {
     const item = { name, estimate: ratio, lower: limits[0], upper: limits[1] };
     return { ...item, text: estimateText(item) };

@@ -5,6 +5,7 @@ import CorrelogramChart from './CorrelogramChart.vue';
 import ResultFigure from './ResultFigure.vue';
 import { COLOURS } from '../charts/figure-look.js';
 import ForecastChart from './ForecastChart.vue';
+import { warningText } from '../services/engine-warnings.js';
 
 const props = defineProps({
   fit: { type: Object, required: true },
@@ -88,10 +89,10 @@ const criteria = computed(() => [
       </div>
 </template></ResultFigure>
       <ul v-if="diagnostics.ljungBox.warnings?.length || diagnostics.acf.warnings?.length || diagnostics.pacf.warnings?.length" class="ets-warnings">
-        <li v-for="(warning, index) in [...new Set([...(diagnostics.ljungBox.warnings || []), ...(diagnostics.acf.warnings || []), ...(diagnostics.pacf.warnings || [])])]" :key="index">{{ warning }}</li>
+        <li v-for="(warning, index) in [...new Set([...(diagnostics.ljungBox.warnings || []), ...(diagnostics.acf.warnings || []), ...(diagnostics.pacf.warnings || [])])]" :key="index">{{ warningText(warning, locale) }}</li>
       </ul>
     </section>
-    <ul v-if="fit.warnings?.length || forecast.warnings?.length" class="ets-warnings"><li v-for="(warning, index) in [...new Set([...(fit.warnings || []), ...(forecast.warnings || [])])]" :key="index">{{ warning }}</li></ul>
+    <ul v-if="fit.warnings?.length || forecast.warnings?.length" class="ets-warnings"><li v-for="(warning, index) in [...new Set([...(fit.warnings || []), ...(forecast.warnings || [])])]" :key="index">{{ warningText(warning, locale) }}</li></ul>
   </section>
 </template>
 

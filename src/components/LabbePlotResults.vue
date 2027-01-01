@@ -2,6 +2,7 @@
 import { computed } from 'vue';
 import ResultFigure from './ResultFigure.vue';
 import { labbeSpec } from '../charts/labbe.js';
+import { warningText } from '../services/engine-warnings.js';
 const props = defineProps({ fit:{type:Object,required:true}, plotData:{type:Object,required:true}, locale:{type:String,default:'en'} });
 const labels={
  en:{title:"L'Abbé plot",study:'Study',x:'Group 1',y:'Group 2',size:'Relative size',warnings:'Warnings',pooled:'Pooled estimate'},
@@ -46,7 +47,7 @@ const chartTable=computed(()=>({
     <tbody><tr v-for="(row,index) in studies" :key="String(row.id??row.label??index)"><td>{{row.label??row.study??('Study '+(index+1))}}</td><td>{{formatNumber(row.x)}}</td><td>{{formatNumber(row.y)}}</td><td>{{formatNumber(row.size)}}</td></tr></tbody>
    </table>
   </div>
-  <section v-if="warnings.length" class="labbe-warnings"><h4>{{t('warnings')}}</h4><ul><li v-for="(warning,index) in warnings" :key="index">{{warning}}</li></ul></section>
+  <section v-if="warnings.length" class="labbe-warnings"><h4>{{t('warnings')}}</h4><ul><li v-for="(warning,index) in warnings" :key="index">{{ warningText(warning, locale) }}</li></ul></section>
  </section>
 </template>
 <style scoped>

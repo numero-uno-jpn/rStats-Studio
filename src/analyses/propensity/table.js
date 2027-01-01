@@ -1,6 +1,7 @@
 import { limitsOf } from '../../services/limits.js';
 import { missingGroupAlone, missingTable } from '../missing-by-group.js';
 import { ratioUnit } from '../table-shared.js';
+import { warningTexts } from '../../services/engine-warnings.js';
 
 const LARGE = 0.1;
 export const isLarge = (difference) => Math.abs(difference) >= LARGE;
@@ -42,7 +43,7 @@ export function propensityTables({ result, tableLocale }, { T, t, format }) {
       matching ? T('psInOrder') : '',
       matching && asked.n > asked.kept ? T('psLeft', { n: asked.n - asked.kept, total: asked.n, level: asked.level }) : '',
       leftOut > 0 ? T('rowsLeftOut', { n: leftOut }) : '', missingGroupAlone(design.missing, T),
-      ...design.warnings,
+      ...warningTexts(design.warnings, format.locale),
     ],
   };
 
@@ -161,7 +162,7 @@ function outcomeTables({ design, outcome }, { T, t, format, locale, named }) {
         effects.some((line) => line.none) ? T('psNoRatio') : '',
         outcome.missing ? T('psOutcomeMissing', { n: outcome.missing }) : '',
         outcome.broken ? T('psBroken', { n: outcome.broken }) : '',
-        T('psUnmeasured'), ...outcome.warnings,
+        T('psUnmeasured'), ...warningTexts(outcome.warnings, format.locale),
       ],
     },
     ...(outcome.curves ? [{

@@ -5,6 +5,7 @@ import ResultFigure from './ResultFigure.vue';
 import { RISK_PLACES, legendRoom, riskGroupsOf, riskHeight, survivalSpec } from '../charts/survival.js';
 import { chartOptionMessages } from '../i18n/app-copy.js';
 import { figureWords } from '../i18n/figure-words.js';
+import { warningText } from '../services/engine-warnings.js';
 
 const props = defineProps({
   // The record of the result: the settings of the figure and the place of the numbers at risk are kept with it.
@@ -150,7 +151,7 @@ const chartTable = computed(() => ({
           </tbody>
         </table>
       </div>
-      <ul v-if="fit.warnings?.length" class="survival-summary-warnings"><li v-for="(warning, index) in fit.warnings" :key="index">{{ warning }}</li></ul>
+      <ul v-if="fit.warnings?.length" class="survival-summary-warnings"><li v-for="(warning, index) in fit.warnings" :key="index">{{ warningText(warning, locale) }}</li></ul>
     </section>
     <section v-if="showRiskTable && (layers.riskTable.length || !riskByGroup)" class="survival-risk-section" aria-labelledby="survival-risk-title">
       <h4 id="survival-risk-title">{{ t('riskTable') }}</h4>

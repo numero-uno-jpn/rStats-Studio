@@ -42,6 +42,7 @@ import { resultTableText } from '../i18n/result-tables.js';
 import ResultFigures from './ResultFigures.vue';
 import ResultTable from './ResultTable.vue';
 import { cardStatusMessages } from '../i18n/app-copy.js';
+import { warningTexts } from '../services/engine-warnings.js';
 
 // Results area moved unchanged from App.vue. Props keep the names the template used there.
 const props = defineProps({
@@ -165,8 +166,8 @@ provide('figureLanguage', computed(() => props.uiLocale || props.locale));
         </tbody>
       </table>
       <p>{{ t('ttestAlternative') }}: {{ t(analysisResult.result.values.alternative==='less' ? 'ttestLess' : analysisResult.result.values.alternative==='greater' ? 'ttestGreater' : 'ttestTwoSided') }}</p>
-      <p v-if="analysisResult.result.values.warnings?.length">{{ analysisResult.result.values.warnings.join(' · ') }}</p>
-      <p v-if="analysisResult.result.postHoc?.warnings?.length">{{ analysisResult.result.postHoc.warnings.join(' · ') }}</p>
+      <p v-if="analysisResult.result.values.warnings?.length">{{ warningTexts(analysisResult.result.values.warnings, locale).join(' · ') }}</p>
+      <p v-if="analysisResult.result.postHoc?.warnings?.length">{{ warningTexts(analysisResult.result.postHoc.warnings, locale).join(' · ') }}</p>
     </section>
     <section v-if="!tables.length && analysisResult.result.nonparametricInfo" class="ttest-info-panel">
       <strong>{{ t('anovaSampleInfo') }}</strong>

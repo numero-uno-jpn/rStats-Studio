@@ -5,6 +5,7 @@ import ResultFigure from './ResultFigure.vue';
 import { limitsOf } from '../services/limits.js';
 import { COLOURS } from '../charts/figure-look.js';
 import { glmCalibrationSpec, glmResidualSpec } from '../charts/glm.js';
+import { warningText } from '../services/engine-warnings.js';
 
 const props = defineProps({
   fit: { type: Object, required: true },
@@ -102,7 +103,7 @@ const residualChartTable = computed(() => ({
         </table>
       </div>
       <p v-if="anovaError" class="glm-warnings">{{ t('glmAnovaUnavailable') }} {{ anovaError }}</p>
-      <ul v-if="anova?.warnings?.length" class="glm-warnings"><li v-for="(warning, index) in anova.warnings" :key="index">{{ warning }}</li></ul>
+      <ul v-if="anova?.warnings?.length" class="glm-warnings"><li v-for="(warning, index) in anova.warnings" :key="index">{{ warningText(warning, locale) }}</li></ul>
     </section>
     <h3 :id="withCoefficients ? undefined : 'glm-results-title'" class="glm-plot-title">{{ t('glmCalibrationPlot') }}</h3>
     <ResultFigure figure-id="glm-calibration" shape="square" :without="COLOURS" :spec="calibrationChartSpec" :title="t('glmCalibrationPlot')" :table="calibrationChartTable" :locale="locale" host-class="glm-plot-host glm-calibration-host" filename="glm-calibration" />
@@ -121,7 +122,7 @@ const residualChartTable = computed(() => ({
       <div><dt>{{ t('converged') }}</dt><dd>{{ fit.converged ? t('yes') : t('no') }}</dd></div>
     </dl>
     <ul v-if="withCoefficients && (fit.warnings?.length || summary.warnings?.length)" class="glm-warnings">
-      <li v-for="(warning, index) in [...(fit.warnings || []), ...(summary.warnings || [])]" :key="index">{{ warning }}</li>
+      <li v-for="(warning, index) in [...(fit.warnings || []), ...(summary.warnings || [])]" :key="index">{{ warningText(warning, locale) }}</li>
     </ul>
   </section>
 </template>

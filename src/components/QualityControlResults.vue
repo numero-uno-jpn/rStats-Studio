@@ -4,6 +4,7 @@ import { createTranslator } from '../i18n/messages.js';
 import { resultTableText } from '../i18n/result-tables.js';
 import ResultFigure from './ResultFigure.vue';
 import { qualityControlSpec } from '../charts/quality-control.js';
+import { warningText } from '../services/engine-warnings.js';
 
 const props = defineProps({
   chartType: { type: String, required: true },
@@ -73,9 +74,9 @@ const chartTable = computed(() => ({
       </p>
       <p v-if="capability" class="quality-control-meta">{{ T('capabilityAssumes') }}</p>
       <p v-if="capabilityError" class="quality-control-warnings">{{ t('qualityControlCapabilityUnavailable') }} {{ capabilityError }}</p>
-      <ul v-if="capability?.warnings?.length" class="quality-control-warnings"><li v-for="(warning, index) in capability.warnings" :key="index">{{ warning }}</li></ul>
+      <ul v-if="capability?.warnings?.length" class="quality-control-warnings"><li v-for="(warning, index) in capability.warnings" :key="index">{{ warningText(warning, locale) }}</li></ul>
     </section>
-    <ul v-if="fit.warnings?.length" class="quality-control-warnings"><li v-for="(warning, index) in fit.warnings" :key="index">{{ warning }}</li></ul>
+    <ul v-if="fit.warnings?.length" class="quality-control-warnings"><li v-for="(warning, index) in fit.warnings" :key="index">{{ warningText(warning, locale) }}</li></ul>
   </section>
 </template>
 

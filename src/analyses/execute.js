@@ -2,6 +2,7 @@
 //   { section, dataset, options, sourceRows, locale, executionLocale, numericColumns, methods, records }
 // and gives { result, options }: the settings with what the run filled in (the seed it drew).
 import { createTranslator, supportedLocales } from '../i18n/messages.js';
+import { loadWarningTexts } from '../services/engine-warnings.js';
 import { formulaName, mentions, plainText } from '../services/formula-words.js';
 import { hasEscapedNames, withPlainNames } from '../services/result-names.js';
 import { analysisCode } from '../services/analysis-code.js';
@@ -32,7 +33,7 @@ export async function execute({ section, dataset, options, sourceRows, locale, e
   const analysisModule = analysisModuleFor(section);
   if (!analysisModule) throw new Error(t('comingSoon'));
   const api = await loadRStats();
-  const r = await loadRCode().catch(() => null);
+  const [r] = await Promise.all([loadRCode().catch(() => null), loadWarningTexts()]);
   const random = String(api.core.getRandomSeed());
   const notedCalls = noteCalls();
   const result = await analysisModule.run({

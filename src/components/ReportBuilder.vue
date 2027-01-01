@@ -9,6 +9,7 @@ import { reportOutlineText } from '../i18n/report-outline.js';
 import { chainRoots } from '../services/record-chains.js';
 import { downloadReportHtml, reportLabels, reportSectionId, serializeReportHtml } from '../services/report-export.js';
 import { commonParts, includeNewest, linkSections, moveChapter, movePart, newestIncluded, orderSections, REPORT_ORDERS, reportOutline, setIncluded, setPart, shownChapters } from '../services/report-outline.js';
+import { loadWarningTexts } from '../services/engine-warnings.js';
 import { figureKey, isNoteOld, reportDataset, reportSection } from '../services/report-section.js';
 import { confirmDialog } from '../composables/useNotifications.js';
 
@@ -303,6 +304,9 @@ function trapFocus(event) {
 watch(() => props.open, async (open) => {
   if (!open) return;
   previousFocus = document.activeElement;
+  // A section takes its tables as text, in every language: the warnings in them have to be translated by then.
+  await loadWarningTexts();
+  if (!props.open) return;
   if (savedReports.value.length) loadReport(savedReports.value[savedReports.value.length - 1].id);
   else {
     startDraft();

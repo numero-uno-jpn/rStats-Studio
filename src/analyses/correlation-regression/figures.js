@@ -17,8 +17,8 @@ export function correlationFigures(record, { T, locale }) {
 }
 
 /** The coefficients with their intervals, without the intercept: its scale is another one. */
-function coefficientFigure(record, { T, W, t }) {
-  const [{ rows }] = regressionTables(record, { T: W, t });
+function coefficientFigure(record, { T, W, t, format }) {
+  const [{ rows }] = regressionTables(record, { T: W, t, format });
   const lines = rows.filter(({ name, estimate }) => Number.isFinite(estimate) && name !== W('intercept')).map(({ name, estimate, interval }) => {
     const item = { name, estimate, lower: interval[0], upper: interval[1] };
     return { ...item, text: estimateText(item) };

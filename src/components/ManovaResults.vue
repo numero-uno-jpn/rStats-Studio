@@ -1,4 +1,5 @@
 <script setup>
+import { warningText } from '../services/engine-warnings.js';
 const props = defineProps({
   result: { type: Object, required: true },
   locale: { type: String, default: 'en' },
@@ -26,7 +27,7 @@ function t(key) { return (labels[props.locale] || labels.en)[key]; }
     </dl>
     <section v-if="result.summary.warnings?.length" class="manova-warnings" role="status">
       <h4>{{ t('warnings') }}</h4>
-      <ul><li v-for="warning in result.summary.warnings" :key="warning">{{ warning }}</li></ul>
+      <ul><li v-for="warning in result.summary.warnings" :key="warning">{{ warningText(warning, locale) }}</li></ul>
     </section>
   </section>
 </template>

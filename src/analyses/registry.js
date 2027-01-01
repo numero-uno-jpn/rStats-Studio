@@ -204,7 +204,7 @@ export function analysisFigures(record, locale) {
   const figures = record ? analysisModuleFor(record.section)?.figures : null;
   if (!figures || (record.result?.values ?? null) === null) return [];
   try {
-    return plain(record, figures(record, { T: resultFigureText(locale), W: resultTableText(locale), t: createTranslator(locale), locale }));
+    return plain(record, figures(record, { T: resultFigureText(locale), W: resultTableText(locale), t: createTranslator(locale), format: createResultFormatter(locale), locale }));
   } catch (error) {
     console.warn('The figures of the result could not be made.', error);
     return [];
