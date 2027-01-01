@@ -48,7 +48,7 @@ export function glmTables(record, { T, t, format = createResultFormatter(record.
       title: T(ratio === 'oddsRatio' ? 'logistic' : 'glm', { name: outcome }),
       columns: [
         { key: 'name', label: T('term'), type: 'text' },
-        { key: 'estimate', label: t('estimate'), type: 'estimate' },
+        { key: 'estimate', label: t('estimate'), type: 'estimate', ...(ratio ? { tip: 'logCoefficient' } : fit.link === 'identity' ? { tip: 'coefficient' } : {}) },
         { key: 'stdError', label: t('stdError'), type: 'estimate' },
         ...(ratio ? [{ key: 'ratio', label: T(ratio), type: 'estimate', unit: 'ratioUnit' }] : []),
         ...(confint ? [{ key: ratio ? 'ratioLimits' : 'limits', label: T('ci', { level }), type: 'interval', unit: ratio ? 'ratioUnit' : 'unit' }] : []),

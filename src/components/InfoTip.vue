@@ -94,10 +94,10 @@ onBeforeUnmount(() => { clearTimeout(timer); close(); });
 .info-tip-button {
   display: inline-grid; place-items: center; width: 24px; height: 24px; padding: 0;
   border: 0; border-radius: 50%; background: transparent;
-  color: var(--theme-text-secondary); font-size: 16px; line-height: 1; cursor: pointer;
+  color: var(--theme-info-icon); font-size: 16px; line-height: 1; cursor: pointer;
 }
 .info-tip-icon { width: 16px; height: 16px; }
-.info-tip-button:hover, .info-tip-button[aria-expanded="true"] { background: var(--theme-btn-secondary-hover); }
+.info-tip-button:hover, .info-tip-button:focus-visible, .info-tip-button[aria-expanded="true"] { background: var(--theme-btn-secondary-hover); color: var(--theme-text-secondary); }
 .info-tip-button:focus-visible { outline: 3px solid var(--dads-focus); outline-offset: 2px; }
 .info-tip-panel {
   position: fixed; top: 0; left: 0; z-index: 300; display: none; max-width: min(22rem, calc(100vw - 16px));

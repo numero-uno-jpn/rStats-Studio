@@ -334,6 +334,8 @@ img.brand-logo{display:block;padding:0;background:none;object-fit:contain}
 .settings-section h3{margin:0 0 14px;color:var(--theme-text-primary);font-size:14px}
 .settings-language{display:flex;flex-direction:column;gap:7px;color:var(--theme-text-primary);font-size:14px;font-weight:700}
 .settings-language select{width:100%;min-height:42px;padding:8px 10px;border:1px solid var(--theme-input-border);border-radius:6px;background:var(--theme-bg-primary);color:var(--theme-text-primary)}
+.settings-check{display:flex;align-items:flex-start;gap:8px;margin-top:18px;color:var(--theme-text-primary);font-size:14px;font-weight:700}
+.settings-check input{flex:none;margin:3px 0 0}
 .settings-hint{margin:9px 0 0;color:var(--theme-text-secondary);font-size:14px;line-height:1.6}
 .settings-dialog .dialog-actions{display:flex;justify-content:flex-end;padding-top:14px;border-top:1px solid var(--line)}
 @media(max-width:720px){.topbar{gap:8px}.topbar-left{gap:8px}.topbar-home strong{font-size:14px}.breadcrumb{font-size:14px}.settings-dialog{max-height:calc(100dvh - 20px);padding:16px}}

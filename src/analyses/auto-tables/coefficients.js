@@ -105,6 +105,13 @@ function scaleOf(parts, fn) {
   return null;
 }
 
+const LINEAR = new Set(['lm', 'aov', 'rlm', 'rlmSummary', 'lmer', 'lmerSummary']);
+/** What a coefficient is, for its explanation (services/column-tips.js); undefined: only an estimate. */
+function meaningOf(parts, fn, scale) {
+  if (scale) return 'logCoefficient';
+  return LINEAR.has(fn) || parts.some((x) => typeof x?.family === 'string' && x.link === 'identity') ? 'coefficient' : undefined;
+}
+
 const same = (a, b) => a.length === b.length && a.every((name, i) => name === b[i]);
 /** One set of coefficients per set of names: what a later result adds (degrees of freedom, p values, limits) goes to the same rows. */
 function merged(pieces) {
@@ -130,7 +137,7 @@ function merged(pieces) {
 const isThreshold = (names) => names.length > 0 && names.every((name) => /.\|./.test(name));
 
 /** The table of one set of coefficients. */
-function coefficientTable(piece, { title, scale, described, firstHead }, { T, t, locale, pnorm }) {
+function coefficientTable(piece, { title, scale, described, firstHead, tip }, { T, t, locale, pnorm }) {
   const { names, estimate, stdError, statistic, sign, p, df, lower, upper, level, exponentiated } = piece;
   const [exp, whole] = [(value) => (isNumber(value) ? Math.exp(value) : value), lower && upper];
   const rows = names.map((name, i) => {
@@ -147,7 +154,7 @@ function coefficientTable(piece, { title, scale, described, firstHead }, { T, t,
   return {
     kind: 'coefficients', title,
     columns: [
-      { key: 'name', label: firstHead ?? T('term'), type: 'text' }, { key: 'estimate', label: t('estimate'), type: 'estimate' }, { key: 'stdError', label: t('stdError'), type: 'estimate' },
+      { key: 'name', label: firstHead ?? T('term'), type: 'text' }, { key: 'estimate', label: t('estimate'), type: 'estimate', ...(tip ? { tip } : {}) }, { key: 'stdError', label: t('stdError'), type: 'estimate' },
       ...(scale ? [{ key: 'ratio', label: T(scale), type: 'estimate', unit: 'ratioUnit' }] : []),
       ...(whole ? [scale ? { key: 'ratioLimits', label: ci, type: 'interval', unit: 'ratioUnit' } : { key: 'limits', label: ci, type: 'interval' }] : []),
       ...(statistic ? [{ key: 'statistic', label: sign ?? t('statistic'), type: 'statistic' }] : []),
@@ -183,7 +190,7 @@ function categoryTables(parts, ctx) {
   const [first, ...others] = summary.levels;
   const tables = others.map((level, i) => coefficientTable({
     names: summary.columnNames, estimate: summary.coefficients[i], stdError: summary.se[i], statistic: summary.zValue[i], sign: 'z', p: summary.pValue[i], lower: limits?.lower[i], upper: limits?.upper[i], level: limits?.level,
-  }, { title: `${ctx.T('coefficientsOf', { name: String(level) })} (${ctx.T('reference', { level: first })})`, scale: 'oddsRatio', described }, ctx));
+  }, { title: `${ctx.T('coefficientsOf', { name: String(level) })} (${ctx.T('reference', { level: first })})`, scale: 'oddsRatio', described, tip: 'logCoefficient' }, ctx));
   const drawn = new Set(['coefficients', 'se', 'zValue', 'pValue', 'oddsRatios', ...(limits ? ['lower', 'upper'] : [])]);
   return { tables, covers: (block) => block.type === 'table' && drawn.has(block.title?.label), described: new Map(summary.columnNames.map((name, i) => [name, described[i].name])) };
 }
@@ -247,7 +254,7 @@ export function modelTables(parts, ctx) {
     const [thresholds, thresholdWords] = pick(cut);
     const name = piece.section ? ctx.text({ label: piece.section }) : ownTitle;
     if (slopes.names.length) {
-      const table = coefficientTable(slopes, { title: T('coefficientsOf', { name }), scale: piece.section ? null : scale, described: slopeWords }, ctx);
+      const table = coefficientTable(slopes, { title: T('coefficientsOf', { name }), scale: piece.section ? null : scale, described: slopeWords, tip: pooled || piece.section ? undefined : meaningOf(parts, fn, scale) }, ctx);
       if (scale === 'oddsRatio' && thresholds.names.length) table.notes.push(T('higherCategory'));
       if (isPolr && slopes.lower) table.notes.push(T(`ciBy.${ctx.ciBy ?? 'Wald'}`));
       if (isPolr) table.notes.push(T('pFromZ'));

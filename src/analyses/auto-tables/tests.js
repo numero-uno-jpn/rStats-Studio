@@ -2,7 +2,7 @@
 // engine's own words. Comparisons of all pairs and tests of equivalence have lines of their own.
 import { percent } from '../table-shared.js';
 import { smallestUnit } from '../table-shared.js';
-import { headOf } from './blocks.js';
+import { tipsOf, headOf } from './blocks.js';
 
 const isNumber = (value) => typeof value === 'number';
 const listOf = (value) => (Array.isArray(value) || ArrayBuffer.isView(value) ? Array.from(value) : isNumber(value) ? [value] : []);
@@ -32,7 +32,7 @@ function testTable(x, blocks, ctx) {
   const own = typeof x.method === 'string' ? null : BY_FUNCTION[ctx.fn];
   const nameless = own?.statistic ? [null, own.statistic, 'df'] : NAMELESS.find(([pattern]) => pattern.test(x.method));
   const estimateBlock = blocks.find((block) => block.type === 'fields' && block.title?.msg === 'estimates');
-  let estimates = listOf(x.estimate).map((value, i) => ({ value, label: headOf(text(estimateBlock?.rows[i]?.label ?? { label: 'estimate' }), ctx) }));
+  let estimates = listOf(x.estimate).map((value, i) => ({ value, label: headOf(text(estimateBlock?.rows[i]?.label ?? { label: 'estimate' }), ctx), tip: tipsOf([estimateBlock?.rows[i]?.label ?? 'estimate'])[0] }));
   if (/^Kendall's coefficient of concordance/.test(x.method) && isNumber(x.value)) estimates = [{ value: x.value, label: 'W' }];
   if (own?.estimate) estimates = [{ value: x.value, label: own.estimate }];
   // Equivalence of two means: the result says whether "different" was rejected, which reads as its opposite; said in words.
@@ -48,8 +48,8 @@ function testTable(x, blocks, ctx) {
   const unit = unitOf(limits, estimates.map(({ value }) => value));
   const columns = [];
   const row = { unit };
-  const put = (key, label, type, value) => { columns.push({ key, label, type }); row[key] = value; };
-  if (!wide) estimates.forEach(({ value, label }, i) => put(`estimate${i}`, label, 'estimate', value));
+  const put = (key, label, type, value, tip) => { columns.push({ key, label, type, ...(tip ? { tip } : {}) }); row[key] = value; };
+  if (!wide) estimates.forEach(({ value, label, tip }, i) => put(`estimate${i}`, label, 'estimate', value, tip));
   if (inside) put('difference', T('difference'), 'estimate', difference);
   const stdError = x.stdErr ?? x.stdError;
   if (isNumber(stdError)) put('stdError', t('stdError'), 'estimate', stdError);

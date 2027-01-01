@@ -72,7 +72,7 @@ export function propensityTables({ result, tableLocale }, { T, t, format }) {
     id: 'balance', title: T('psBalance'),
     columns: [
       { key: 'name', label: T('psCovariate'), type: 'text' },
-      { key: 'smdBefore', label: T('psBefore', { what: T('psSmd') }), type: 'estimate' },
+      { key: 'smdBefore', label: T('psBefore', { what: T('psSmd') }), type: 'estimate', tip: 'smd' },
       { key: 'smdAfter', label: T('psAfter', { what: T('psSmd') }), type: 'estimate' },
       { key: 'ratioBefore', label: T('psBefore', { what: T('psRatio') }), type: 'statistic' },
       { key: 'ratioAfter', label: T('psAfter', { what: T('psRatio') }), type: 'statistic' },

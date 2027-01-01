@@ -60,7 +60,7 @@ export function regressionTables(record, { T, t, format }) {
       title: T('coefficients', { name: outcome }),
       columns: [
         { key: 'name', label: T('term'), type: 'text' },
-        { key: 'estimate', label: t('estimate'), type: 'estimate' },
+        { key: 'estimate', label: t('estimate'), type: 'estimate', tip: 'coefficient' },
         { key: 'stdError', label: t('stdError'), type: 'estimate' },
         { key: 'interval', label: T('ci', { level }), type: 'interval' },
         { key: 'statistic', label: 't', type: 'statistic' },

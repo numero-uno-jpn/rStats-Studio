@@ -53,7 +53,7 @@ export function coxTables(record, { T, t, format }) {
       title: T('cox', { name: outcome }),
       columns: [
         { key: 'name', label: T('term'), type: 'text' },
-        { key: 'estimate', label: t('estimate'), type: 'estimate' },
+        { key: 'estimate', label: t('estimate'), type: 'estimate', tip: 'logCoefficient' },
         { key: 'stdError', label: t('stdError'), type: 'estimate' },
         { key: 'ratio', label: t('hazardRatio'), type: 'estimate', unit: 'ratioUnit' },
         { key: 'limits', label: T('ci', { level }), type: 'interval', unit: 'ratioUnit' },

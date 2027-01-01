@@ -72,6 +72,8 @@ import { createTranslator, supportedLocales } from './i18n/messages.js';
 import { firstLocale } from './i18n/first-locale.js';
 import { useAnalysisOptions } from './composables/useAnalysisOptions.js';
 import { POINT_DRAWINGS, pointDrawing } from './composables/usePointDrawing.js';
+import { showColumnTips } from './composables/useColumnTips.js';
+import { columnTip } from './i18n/column-tips.js';
 import { pointDrawingText } from './i18n/point-drawing.js';
 import { useTheme } from './composables/useTheme.js';
 import { useProjectFiles } from './composables/useProjectFiles.js';
@@ -1330,7 +1332,8 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
       <div class="settings-dialog-heading"><div><span class="eyebrow">rStats Studio</span><h2 id="settings-dialog-title">{{ t('settings') }}</h2></div><button type="button" class="icon-close" :aria-label="t('closeSettings')" @click="closeSettings(true)"><AppIcon name="close" /></button></div>
       <p id="settings-dialog-description" class="settings-dialog-description">{{ t('settingsDescription') }}</p>
       <div class="settings-section"><h3>{{ t('displaySettings') }}</h3><label class="settings-language" for="settings-locale">{{ t('language') }}<select id="settings-locale" :value="locale" @change="setLocale($event.target.value)"><option v-for="item in supportedLocales" :key="item.code" :value="item.code">{{ item.label }}</option></select></label><p class="settings-hint">{{ t('settingsLanguageHint') }}</p><template v-if="theme.selectionEnabled"><label class="settings-language settings-theme" for="settings-theme">{{ themeCopy.label }}<select id="settings-theme" v-model="theme.preference.value"><option v-for="item in ['system', ...theme.themes]" :key="item" :value="item">{{ themeCopy[item] }}</option></select></label><InfoTip :label="interfaceTip('theme').label" :text="interfaceTip('theme').text" /><p class="settings-hint">{{ themeCopy.hint }}</p></template>
-        <label class="settings-language settings-theme" for="settings-points">{{ pointCopy.label }}<select id="settings-points" v-model="pointDrawing" aria-describedby="settings-points-hint"><option v-for="item in POINT_DRAWINGS" :key="item" :value="item">{{ pointCopy[item] }}</option></select></label><p id="settings-points-hint" class="settings-hint">{{ pointCopy.hint }}</p></div>
+        <label class="settings-language settings-theme" for="settings-points">{{ pointCopy.label }}<select id="settings-points" v-model="pointDrawing" aria-describedby="settings-points-hint"><option v-for="item in POINT_DRAWINGS" :key="item" :value="item">{{ pointCopy[item] }}</option></select></label><p id="settings-points-hint" class="settings-hint">{{ pointCopy.hint }}</p>
+        <label class="settings-check"><input v-model="showColumnTips" type="checkbox" aria-describedby="settings-column-tips-hint"> {{ columnTip(locale)('setting.label') }}</label><p id="settings-column-tips-hint" class="settings-hint">{{ columnTip(locale)('setting.hint') }}</p></div>
       <section class="settings-section settings-about"><h3>{{ aboutCopy.title }}</h3>
         <p class="settings-about-check">{{ aboutCopy.check }}</p>
         <dl class="settings-about-versions"><dt>{{ aboutCopy.studio }}</dt><dd>{{ STUDIO_VERSION }}</dd><dt>{{ aboutCopy.engine }}</dt><dd>{{ RSTATS_ENGINE_NAME }} {{ RSTATS_ENGINE_VERSION }}</dd></dl>

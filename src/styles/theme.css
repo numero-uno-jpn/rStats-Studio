@@ -14,6 +14,7 @@
   --theme-bg-tertiary: #f0f1f3;
   --theme-text-primary: #111827;
   --theme-text-secondary: #4b5563;
+  --theme-info-icon: #828a97; /* components/InfoTip.vue: lighter than the text, 3:1 */
   --theme-brand-primary: #4f46e5;
   --theme-brand-secondary: #6366f1;
   --theme-brand-hover: #4338ca;
@@ -67,6 +68,7 @@
   --theme-bg-tertiary: #e7e1db;
   --theme-text-primary: #2d241d;
   --theme-text-secondary: #4a3f35;
+  --theme-info-icon: #877b70;
   --theme-brand-primary: #57534e;
   --theme-brand-secondary: #78716c;
   --theme-brand-hover: #44403c;
@@ -119,6 +121,7 @@
   --theme-bg-tertiary: #2d2d2d;
   --theme-text-primary: #ffffff;
   --theme-text-secondary: #e0e0e0;
+  --theme-info-icon: #e0e0e0;
   --theme-brand-primary: #00ffff;
   --theme-brand-secondary: #00cccc;
   --theme-brand-hover: #00aaaa;
@@ -171,6 +174,7 @@
   --theme-bg-tertiary: #334155;
   --theme-text-primary: #f1f5f9;
   --theme-text-secondary: #cbd5e1;
+  --theme-info-icon: #8492a6;
   --theme-brand-primary: #c4b5fd;
   --theme-brand-secondary: #ddd6fe;
   --theme-brand-hover: #ddd6fe;

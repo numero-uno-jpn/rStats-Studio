@@ -23,6 +23,22 @@ export function headOf(text, texts) {
   for (const [pattern, word] of HEADS) { const found = pattern.exec(label); if (found) return word(texts, found); }
   return label;
 }
+// The explanation of a heading (services/column-tips.js), from the word of the engine, which is the same in every language.
+const TIPS = [
+  [/^(pValues?|p|p\.value|pval|pAdj|PAdjusted|Pr\s?\(.*\))$/, 'pvalue'], [/^(SE|se|stdError|Std\. ?Error|seTE|se\(coef\))$/, 'stdError'], [/^([tzF] value|[tz]Value|zval|[tz]|F|[tzF]\.ratio|Chisq|chisq|X2|X-squared)$/, 'statistic'],
+  [/^(estimate|Estimate|TE)$/, 'estimate'], [/^(df1?|(num )?Df|numDF)$/, 'df'], [/^(statistic|lrStatistic|Test statistic)$/, 'otherStatistic'], [/^(confInt|ci|CI_low|ci\.lb|lower\.CL|lower|lwr)$/, 'interval'], [/^(aic|AIC)$/, 'aic'], [/^I2$/, 'iSquared'], [/^tau2$/, 'tauSquared'], [/^smd$/, 'smd'],
+  [/^(OR|odds ratio)$/i, 'oddsRatio'], [/^(RR|risk ratio|relative risk)$/i, 'riskRatio'], [/^(IRR|rate ratio)$/i, 'rateRatio'], [/^(HR|hazard ratio)$/i, 'hazardRatio'],
+];
+const PREDICTS = /^predict/i; // the limits of a prediction are not a confidence interval
+export function tipsOf(columns, fn) {
+  const names = columns.map((column) => String(column?.label ?? column?.term ?? (typeof column === 'string' ? column : '')).trim());
+  // The two limits of an interval are named after their shares.
+  if (names.length === 2 && names.every((name) => /^[\d.]+ ?%$/.test(name))) return ['interval', null];
+  return names.map((name) => {
+    const tip = TIPS.find(([pattern]) => pattern.test(name))?.[1] ?? null;
+    return tip === 'interval' && PREDICTS.test(fn ?? '') ? null : tip;
+  });
+}
 const isRounded = (value, words) => /^-?\d+(\.\d+)?(e[+-]?\d+)?$/.test(words) && Number(value.toPrecision(4)) === Number(words);
 const isForecast = ({ columns }) => columns.some(({ msg }) => msg === 'forecastPoint');
 const titleOf = (text) => String(text ?? '').trim().replace(/\s*[::]$/, '');
@@ -38,14 +54,14 @@ const counted = (names) => names.every((name, i) => name === String(i + 1) || na
 
 /**
  * A table from texts: { title, columns, names, cells } → one of services/result-table.js without an id.
- * `types`: the type of a column where it is known.
+ * `types`: the type of a column where it is known; `tips`: the explanation of its heading.
  */
-export function textTable({ title, heads, names, cells, total = cells.length, types = [], nameHead = '' }, { T }) {
+export function textTable({ title, heads, names, cells, total = cells.length, types = [], tips = [], nameHead = '' }, { T }) {
   const width = heads.length;
   const shown = heads.slice(0, MAX_COLUMNS);
   const rows = cells.slice(0, MAX_ROWS);
   const isText = shown.map((_, j) => { const own = rows.map((row) => row[j]).filter((text) => typeof text !== 'number' && !missing(text)); return own.length > 0 && !own.every(looksNumeric); });
-  const kept = shown.map((label, j) => ({ key: `c${j}`, label, type: types[j] ?? (isText[j] ? 'text' : 'number') }));
+  const kept = shown.map((label, j) => ({ key: `c${j}`, label, type: types[j] ?? (isText[j] ? 'text' : 'number'), ...(tips[j] && (!isText[j] || tips[j] === 'interval') ? { tip: tips[j] } : {}) }));
   let columns = kept;
   const plainNumbers = names ? counted(names) : false;
   // A column of words that names every row does so better than a number.
@@ -89,7 +105,7 @@ export function blockTables(blocks, value, ctx) {
     if (last?.fields && !last.notes.length && last.fields[0].labels.join('\n') === labels.join('\n')) {
       last.fields.push({ title: blockTitle, labels, given });
       const { fields } = last;
-      Object.assign(last, textTable({ title: ownTitle, heads: labels, names: fields.map((field) => field.title), cells: fields.map((field) => field.given.map(({ value: cell }) => cell)) }, ctx), { fields });
+      Object.assign(last, textTable({ title: ownTitle, heads: labels, names: fields.map((field) => field.title), cells: fields.map((field) => field.given.map(({ value: cell }) => cell)), tips: tipsOf(given.map(({ source }) => source), ctx.fn) }, ctx), { fields });
     } else { add(valuesTable(blockTitle, given, ctx)); tables.at(-1).fields = [{ title: blockTitle, labels, given }]; }
   };
   const flush = () => { if (rows.length) add(valuesTable(title || (tables.length || ctx.accompanied ? T('otherValues') : ownTitle), rows.splice(0), ctx)); title = ''; };
@@ -109,18 +125,19 @@ export function blockTables(blocks, value, ctx) {
         const words = text(given);
         // The number itself where the engine shows it only rounded (not as a percentage, or on another scale).
         const own = typeof source?.[key] === 'number' && (MEASURES.has(key) || isRounded(source[key], words));
-        rows.push({ name: text(label), value: own ? source[key] : words });
+        rows.push({ name: text(label), value: own ? source[key] : words, source: label });
       }
       if (block.title) { titled(title, rows.splice(0)); title = ''; }
     } else if (block.type === 'table') {
       flush();
       const level = levelOf(block, block.source ?? value) ?? ctx.level;
       let heads = block.columns.map((column) => (level && column?.label === 'confInt' ? T('ci', { level: percent(level, ctx.locale) }) : headOf(rename(text(column)), ctx)));
+      let tips = tipsOf(block.columns, ctx.fn);
       let names = block.rowNames?.map((name) => rename(text(name)));
       let cells = block.cells.map((row) => row.map((cell) => text(cell)));
       // Many columns and few rows (a curve at every time): the other way round.
-      if (names && heads.length > MAX_COLUMNS && names.length < MAX_COLUMNS) [heads, names, cells] = [names, heads, heads.map((_, j) => cells.map((row) => row[j]))];
-      const table = textTable({ title: titleOf(text(block.title ?? '')) || heading || (isForecast(block) ? T('forecastsOf') : ownTitle), heads, names, cells }, ctx);
+      if (names && heads.length > MAX_COLUMNS && names.length < MAX_COLUMNS) [heads, names, cells, tips] = [names, heads, heads.map((_, j) => cells.map((row) => row[j])), []];
+      const table = textTable({ title: titleOf(text(block.title ?? '')) || heading || (isForecast(block) ? T('forecastsOf') : ownTitle), heads, names, cells, tips }, ctx);
       // Nothing could be calculated.
       if (table.rows.some((row) => table.columns.some(({ key, type }) => type !== 'text' && row[key] !== null && row[key] !== '')) || table.columns.every(({ type }) => type === 'text')) add(table);
       heading = '';

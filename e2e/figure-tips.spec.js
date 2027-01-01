@@ -34,6 +34,32 @@ test('paired or separate: beside the heading of both analyses, and the interval 
   await expect(panel(page).locator('.tip-figure[data-figure="pvalue"] svg')).toHaveCount(1);
 });
 
+test('the basic terms of a result table are explained, and the settings put this off and on', async ({ page }) => {
+  await page.goto('/');
+  await selectAnalysis(page, 'regression');
+  await page.locator('.run-button').click();
+  const table = page.locator('[data-table="coefficients"]');
+  const tips = table.locator('thead .figure-tip');
+  await expect(tips).toHaveCount(5); // the estimate, its standard error and interval, t and p
+  await tips.first().locator('button').click();
+  await expect(panel(page)).toContainText('with the other terms of the model the same');
+  await expect(panel(page).locator('svg.tip-figure, .tip-figure')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  const choose = async () => {
+    await page.getByRole('button', { name: 'Settings', exact: true }).first().click();
+    await page.getByRole('dialog', { name: 'Settings' }).getByLabel('Show an (i) at the headings of result tables').click();
+    await page.keyboard.press('Escape');
+  };
+  await choose();
+  await expect(table).toBeVisible();
+  await expect(page.locator('.paper-table .figure-tip')).toHaveCount(0);
+  await page.reload();
+  await expect(table).toBeVisible();
+  await expect(page.locator('.paper-table .figure-tip')).toHaveCount(0);
+  await choose();
+  await expect(tips).toHaveCount(5);
+});
+
 test('the figure of a setting stands in its explanation', async ({ page }) => {
   await page.goto('/');
   await selectAnalysis(page, 'correlation');

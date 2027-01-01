@@ -48,6 +48,8 @@ const NON_TEXT_PAIRS = [
   ['theme-input-border', 'theme-bg-primary'], ['theme-input-border', 'theme-input-bg'], ['theme-border-hover', 'theme-bg-primary'],
   ['dads-focus', 'theme-bg-primary'], ['theme-chart-numeric', 'theme-bg-primary'], ['theme-chart-categorical', 'theme-bg-primary'],
   ['theme-chart-axis', 'theme-bg-primary'],
+  // The (i) (components/InfoTip.vue), wherever it stands.
+  ...['theme-bg-primary', 'theme-bg-secondary', 'theme-bg-tertiary', 'theme-account-bg', 'theme-card-open', 'theme-card-done'].map((bg) => ['theme-info-icon', bg]),
   ...['theme-card-open', 'theme-card-done'].flatMap((card) => [['theme-chart-axis', card], ['theme-chart-series-1', card], ['dads-focus', card], ['theme-input-border', card]]),
   // Series colours of the charts (components/PlotChart.vue).
   ...[1, 2, 3, 4, 5, 6].map((n) => ['theme-chart-series-' + n, 'theme-bg-primary']),

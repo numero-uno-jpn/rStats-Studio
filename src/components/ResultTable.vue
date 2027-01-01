@@ -5,10 +5,12 @@ import { computed, ref } from 'vue';
 import ColumnResizer from './ColumnResizer.vue';
 import FigureTip from './FigureTip.vue';
 import TableOneExportMenu from './TableOneExportMenu.vue';
+import { showColumnTips } from '../composables/useColumnTips.js';
 import { notify } from '../composables/useNotifications.js';
 import { printing } from '../composables/usePrinting.js';
 import { resultTableText } from '../i18n/result-tables.js';
 import { tableOneLabel } from '../i18n/table-one.js';
+import { columnTips } from '../services/column-tips.js';
 import { limitsOf } from '../services/limits.js';
 import { imageMatrix, resultMatrix } from '../services/result-table.js';
 import { copyTable, saveTable } from '../services/table-export.js';
@@ -23,13 +25,8 @@ const props = defineProps({
 });
 const L = computed(() => tableOneLabel(props.uiLocale));
 const T = computed(() => resultTableText(props.uiLocale));
-// The first column of confidence intervals has an explanation; other intervals (quartiles, prediction) have none.
-const intervalColumn = computed(() => {
-  const words = resultTableText(props.locale)('ci', { level: '|' }).split('|');
-  return props.table.columns.findIndex(({ type, label }) => type === 'interval' && words.every((word) => String(label).includes(word)));
-});
-// So has the first column of p-values.
-const tips = computed(() => ({ [intervalColumn.value]: 'interval', [props.table.columns.findIndex(({ type }) => type === 'p')]: 'pvalue' }));
+// Basic terms have an explanation, unless the reader has put them off in the settings.
+const tips = computed(() => (showColumnTips.value ? columnTips(props.table, props.locale) : {}));
 const matrix = computed(() => resultMatrix(props.table, props.locale));
 // A long table is folded on the screen; copies, files and the print have every row.
 const FOLDED_ROWS = 20;

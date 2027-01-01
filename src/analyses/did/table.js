@@ -57,7 +57,7 @@ export function didTables({ result, tableLocale }, { T, t, format }) {
     }] : []),
     {
       id: 'baseline', title: T('didBaseline'),
-      columns: [{ key: 'name', label: '', type: 'text' }, { key: 'treated', label: named(1), type: 'estimate' }, { key: 'control', label: named(0), type: 'estimate' }, { key: 'difference', label: T('psSmd'), type: 'estimate' }],
+      columns: [{ key: 'name', label: '', type: 'text' }, { key: 'treated', label: named(1), type: 'estimate' }, { key: 'control', label: named(0), type: 'estimate' }, { key: 'difference', label: T('psSmd'), type: 'estimate', tip: 'smd' }],
       rows: baseline.map(({ name, category, groups, difference }) => {
         const shown = (summary) => (category ? `${format.number(100 * summary.mean, 1)}%` : cell(summary));
         return { name, treated: shown(groups[1]), control: shown(groups[0]), difference: format.number(difference, 3) };
