@@ -84,7 +84,7 @@ const funnelChartTable = computed(() => ({
       <div><dt>{{ t('studies') }}</dt><dd>{{ fit.k }}</dd></div>
       <div><dt>{{ t('tauSquared') }}</dt><dd>{{ fmt(fit.tau2) }}</dd></div>
       <div><dt>{{ t('tauSquaredCI') }}</dt><dd>{{ fmt(fit['lower.tau2']) }}–{{ fmt(fit['upper.tau2']) }}</dd></div>
-      <div><dt>{{ t('iSquared') }}</dt><dd>{{ fmt(fit.I2 * 100) }}%</dd></div>
+      <div><dt>{{ t('iSquared') }}</dt><dd>{{ Number.isFinite(fit.I2) ? `${fmt(fit.I2 * 100)}%` : '—' }}</dd></div>
       <div><dt>{{ t('cochranQ') }}</dt><dd>{{ fmt(fit.Q) }}</dd></div>
       <div><dt>{{ t('heterogeneityP') }}</dt><dd>{{ fmtP(fit['pval.Q']) }}</dd></div>
       <div><dt>{{ t('tauMethod') }}</dt><dd>{{ fit.methodTau }}</dd></div>

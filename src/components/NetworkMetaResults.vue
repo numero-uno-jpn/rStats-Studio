@@ -118,7 +118,7 @@ const graphChartTable = computed(() => ({
       <div><dt>{{ t('comparisons') }}</dt><dd>{{ fit.m }}</dd></div>
       <div><dt>{{ t('treatments') }}</dt><dd>{{ fit.n }}</dd></div>
       <div><dt>{{ t('tauSquared') }}</dt><dd>{{ fmtRaw(fit.tau2) }}</dd></div>
-      <div><dt>{{ t('iSquared') }}</dt><dd>{{ fmtRaw(fit.I2 * 100) }}%</dd></div>
+      <div><dt>{{ t('iSquared') }}</dt><dd>{{ Number.isFinite(fit.I2) ? `${fmtRaw(fit.I2 * 100)}%` : '—' }}</dd></div>
       <div><dt>{{ t('cochranQ') }}</dt><dd>{{ fmtRaw(fit.Q) }}</dd></div>
       <div><dt>{{ t('withinDesignQ') }}</dt><dd>{{ fmtRaw(fit['Q.heterogeneity']) }}</dd></div>
       <div><dt>{{ t('betweenDesignQ') }}</dt><dd>{{ fmtRaw(fit['Q.inconsistency']) }}</dd></div>

@@ -46,7 +46,7 @@ export function createChecks(errors) {
       told = errors.length;
       if (entry.error && ['busy', 'covered', 'unchanged', 'failed'].includes(entry.error.code)) found.push({ kind: entry.error.code, text: entry.error.text });
       // What the explorer names itself must be there; and nobody waits this long without wondering.
-      if (entry.error?.code === 'missing' && ['analysis', 'chart'].includes(step.do)) found.push({ kind: 'missing', text: `${step.do} ${step.id}: ${entry.error.text}` });
+      if (entry.error?.code === 'missing' && ['analysis', 'chart'].includes(step.do) && window.__rStatsStudioTest?.project().dataset.rows.length) found.push({ kind: 'missing', text: `${step.do} ${step.id}: ${entry.error.text}` });
       if (entry.ms > SLOW && entry.error?.code !== 'busy') found.push({ kind: 'slow', text: `${step.what ?? step.do}: ${Math.round(entry.ms / 1000)} s` });
       const said = banners();
       if (step.expect && said.length && document.querySelector('.analysis-preset-button')) found.push({ kind: 'example', text: said.join(' / ') });

@@ -32,6 +32,7 @@ import { readsColumn, resultColumns, resultColumnState } from './analyses/result
 import { resultColumnText } from './i18n/result-columns.js';
 import { isResultColumn } from './services/transforms/derived-columns.js';
 import DataReshapeDialog from './components/DataReshapeDialog.vue';
+import { importText } from './i18n/import-warnings.js';
 import { encodingChoices, importNotes, naTextNote, reshapeText } from './i18n/data-reshape.js';
 import AnalysisBrowser from './components/AnalysisBrowser.vue';
 import { handedOn } from './analyses/handed-on.js';
@@ -1330,7 +1331,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
         <ul class="import-warnings" role="status"><li>{{ naTextNote(pendingDataset.importMetadata, locale) }}</li></ul>
         <label class="import-sheet-select"><input type="checkbox" data-import="na-text" :checked="pendingDataset.importMetadata.naText.kept" :disabled="importSettingsBusy" @change="changeImportNaText($event.target.checked)"> {{ reshapeText(locale)('naOption') }}</label>
       </template>
-      <ul v-if="pendingDataset.importMetadata?.warnings?.length" class="import-warnings"><li v-for="(warning,index) in pendingDataset.importMetadata.warnings" :key="index">{{ warning }}</li></ul>
+      <ul v-if="pendingDataset.importMetadata?.warnings?.length" class="import-warnings"><li v-for="(warning,index) in pendingDataset.importMetadata.warnings" :key="index">{{ importText(warning, locale) }}</li></ul>
       <div v-for="column in importMixed.slice(0, 10)" :key="column.id" class="import-mixed">
         <p :id="'import-mixed-' + column.id">{{ reshapeText(locale)('mixedColumn', { name: column.name, n: column.count.toLocaleString(locale), examples: column.examples.slice(0, 3).join(', ') + (column.examples.length > 3 ? ', …' : '') }) }}</p>
         <label class="import-sheet-select"><input type="checkbox" data-import="as-numbers" :aria-describedby="'import-mixed-' + column.id" :checked="numberColumns.includes(column.id)" :disabled="importSettingsBusy" @change="readAsNumbers(column.id, $event.target.checked)"> {{ reshapeText(locale)('readAsNumbers') }}</label>

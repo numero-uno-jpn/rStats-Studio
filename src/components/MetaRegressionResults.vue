@@ -48,7 +48,7 @@ const rows = computed(() => {
       <div><dt>{{ t('metaResidualHeterogeneity') }}</dt><dd>Q = {{ fmtRaw(fit.QE) }}; {{ oneSign(`p = ${fmtP(fit.QEp)}`) }}</dd></div>
       <div><dt>{{ t('metaModeratorTest') }}</dt><dd>QM = {{ fmtRaw(fit.QM) }}; {{ oneSign(`p = ${fmtP(fit.QMp)}`) }}</dd></div>
       <div><dt>{{ t('tauSquared') }}</dt><dd>{{ fmtRaw(fit.tau2) }}</dd></div>
-      <div><dt>{{ t('iSquared') }}</dt><dd>{{ fmtRaw(fit.I2) }}%</dd></div>
+      <div><dt>{{ t('iSquared') }}</dt><dd>{{ Number.isFinite(fit.I2) ? `${fmtRaw(fit.I2)}%` : '—' }}</dd></div>
       <div><dt>{{ t('metaR2') }}</dt><dd>{{ Number.isFinite(fit.R2) ? fmtRaw(fit.R2) + '%' : '—' }}</dd></div>
     </dl>
     <p class="meta-regression-hint">{{ t('metaRegressionR2Hint') }}</p>

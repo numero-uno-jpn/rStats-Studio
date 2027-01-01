@@ -2,6 +2,7 @@
 // Settings of "Join another file": the file, which columns say that two rows belong together, and which rows stay.
 import { computed, onBeforeUnmount, ref } from 'vue';
 import { encodingChoices, importNotes, naTextNote, reshapeText } from '../../i18n/data-reshape.js';
+import { importText } from '../../i18n/import-warnings.js';
 import { readData } from '../../services/read-data.js';
 
 const params = defineModel({ type: Object, required: true }); // { other, keys: [[id, id]], keep, reading }
@@ -32,7 +33,7 @@ async function open(change = {}, before = {}) {
     if (mine !== request) return;
     set({ ...NO_FILE, reading: false });
     if (input.value) input.value.value = ''; // the same file can be chosen again once it is put right
-    problem.value = `${T.value('cannotRead')} (${error.message})`;
+    problem.value = `${T.value('cannotRead')} (${importText(error.message, props.locale)})`;
   }
 }
 function choose(event) {

@@ -5,6 +5,7 @@ import { MAX_COLUMNS } from '../services/many-columns.js';
 import { mixedColumns, withNumbers } from '../services/mixed-columns.js';
 import { readData } from '../services/read-data.js';
 import { importReaderLabelMessages } from '../i18n/app-copy.js';
+import { importText } from '../i18n/import-warnings.js';
 import { notify } from './useNotifications.js';
 
 /**
@@ -95,7 +96,7 @@ export function useDataImport(ctx) {
     } catch (error) {
       if (mine !== request) return;
       pendingImportFile.value = null;
-      notify(t('importError') + ' ' + (error.reason ? directText(locale.value)(error.reason) : error.message), { tone: 'error' });
+      notify(t('importError') + ' ' + (error.reason ? directText(locale.value)(error.reason) : importText(error.message, locale.value)), { tone: 'error' });
     }
   }
 
@@ -150,7 +151,7 @@ export function useDataImport(ctx) {
       if (importOptionsJson.value === asked) importOptionsJson.value = canonical;
       appliedImportOptionsJson.value = canonical;
     } catch (error) {
-      if (mine === request) importSettingsError.value = error.message || String(error);
+      if (mine === request) importSettingsError.value = importText(error.message || String(error), locale.value);
     } finally {
       if (mine === request) importSettingsBusy.value = false;
     }
@@ -164,7 +165,7 @@ export function useDataImport(ctx) {
       importOptionsJson.value = JSON.stringify(options, null, 2);
       await applyImportSettings();
     } catch (error) {
-      importSettingsError.value = error.message || String(error);
+      importSettingsError.value = importText(error.message || String(error), locale.value);
     }
   }
 
@@ -180,7 +181,7 @@ export function useDataImport(ctx) {
       importOptionsJson.value = JSON.stringify(keep ? { ...options, naText: true } : options, null, 2);
       await applyImportSettings();
     } catch (error) {
-      importSettingsError.value = error.message || String(error);
+      importSettingsError.value = importText(error.message || String(error), locale.value);
     }
   }
 

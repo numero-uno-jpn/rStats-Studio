@@ -15,6 +15,7 @@ const props = defineProps({
 const t = computed(() => createTranslator(props.locale));
 const nf = computed(() => new Intl.NumberFormat(props.locale, { maximumFractionDigits: 4 }));
 const raw = (value) => Number.isFinite(value) ? nf.value.format(value) : '—';
+const percent = (value) => Number.isFinite(value) ? `${raw(value)}%` : '—';
 const effect = (value) => Number.isFinite(value) ? nf.value.format(props.exponentiate ? Math.exp(value) : value) : '—';
 const p = (value) => Number.isFinite(value) ? (value < 0.001 ? '<0.001' : nf.value.format(value)) : '—';
 const pooledKey = computed(() => props.pooled === 'random' ? 'random' : 'common');
@@ -43,7 +44,7 @@ const chartRows = computed(() => rows.value.map(({ study, index, estimate, lower
     <div class="meta-cumulative-table-wrap">
       <table class="meta-cumulative-table">
         <thead><tr><th scope="col">{{ t('metaCumulativeStep') }}</th><th scope="col">{{ t('study') }}</th><th scope="col">{{ t('estimate') }}</th><th scope="col">{{ t('standardError') }}</th><th scope="col">{{ t('lowerCI') }}</th><th scope="col">{{ t('upperCI') }}</th><th scope="col">{{ t('p') }}</th><th scope="col">{{ t('tauSquared') }}</th><th scope="col">{{ t('iSquared') }}</th></tr></thead>
-        <tbody><tr v-for="row in rows" :key="row.index"><td>{{ row.index }}</td><th scope="row">{{ row.study }}</th><td>{{ effect(row.estimate) }}</td><td>{{ raw(row.se) }}</td><td>{{ effect(row.lower) }}</td><td>{{ effect(row.upper) }}</td><td>{{ p(row.p) }}</td><td>{{ raw(row.tau2) }}</td><td>{{ raw(row.i2) }}%</td></tr></tbody>
+        <tbody><tr v-for="row in rows" :key="row.index"><td>{{ row.index }}</td><th scope="row">{{ row.study }}</th><td>{{ effect(row.estimate) }}</td><td>{{ raw(row.se) }}</td><td>{{ effect(row.lower) }}</td><td>{{ effect(row.upper) }}</td><td>{{ p(row.p) }}</td><td>{{ raw(row.tau2) }}</td><td>{{ percent(row.i2) }}</td></tr></tbody>
       </table>
     </div>
     <p class="meta-cumulative-hint">{{ t('metaCumulativeHint') }}</p>

@@ -19,6 +19,7 @@ const props = defineProps({
 const t = computed(() => createTranslator(props.locale));
 const nf = computed(() => new Intl.NumberFormat(props.locale, { maximumFractionDigits: 4 }));
 const raw = (value) => Number.isFinite(value) ? nf.value.format(value) : '—';
+const percent = (value) => Number.isFinite(value) ? `${raw(value)}%` : '—';
 const effect = (value) => Number.isFinite(value) ? nf.value.format(props.exponentiate ? Math.exp(value) : value) : '—';
 const fmtP = (value) => Number.isFinite(value) ? (value < 0.001 ? '<0.001' : nf.value.format(value)) : '—';
 const pooledKey = computed(() => props.pooled === 'random' ? 'random' : 'common');
@@ -57,7 +58,7 @@ const baujatTable = computed(() => ({ columns: [{ key: 'label', label: t.value('
     <div class="meta-influence-table-wrap">
       <table class="meta-influence-table meta-influence-loo-table">
         <thead><tr><th scope="col">{{ t('metaInfluenceOmittedStudy') }}</th><th scope="col">{{ t('estimate') }}</th><th scope="col">{{ t('standardError') }}</th><th scope="col">{{ t('lowerCI') }}</th><th scope="col">{{ t('upperCI') }}</th><th scope="col">{{ t('p') }}</th><th scope="col">{{ t('tauSquared') }}</th><th scope="col">{{ t('iSquared') }}</th></tr></thead>
-        <tbody><tr v-for="row in rows"  :key="row.index"><th scope="row">{{ row.label }}</th><td>{{ effect(row.estimate) }}</td><td>{{ raw(row.se) }}</td><td>{{ effect(row.lower) }}</td><td>{{ effect(row.upper) }}</td><td>{{ fmtP(row.p) }}</td><td>{{ raw(row.tau2) }}</td><td>{{ raw(row.i2) }}%</td></tr></tbody>
+        <tbody><tr v-for="row in rows"  :key="row.index"><th scope="row">{{ row.label }}</th><td>{{ effect(row.estimate) }}</td><td>{{ raw(row.se) }}</td><td>{{ effect(row.lower) }}</td><td>{{ effect(row.upper) }}</td><td>{{ fmtP(row.p) }}</td><td>{{ raw(row.tau2) }}</td><td>{{ percent(row.i2) }}</td></tr></tbody>
       </table>
     </div>
     <h3 class="meta-influence-baujat-title">{{ t('metaBaujatTitle') }}</h3>

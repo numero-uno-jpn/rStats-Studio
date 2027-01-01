@@ -107,7 +107,8 @@ export function originalNames(io, bytes, extension, options, result) {
   if (!['csv', 'csv2', 'tsv', 'tab', 'txt'].includes(extension)) return;
   try {
     const { columns } = readByExtension(io, bytes, extension, { ...options, delimited: { ...options.delimited, checkNames: false, nrows: 1 } }).result;
-    if (columns.length === result.columns.length) result.columns.forEach((column, i) => { column.label = columns[i].name; });
+    // One more: the column that was added for values without a name.
+    if (result.columns.length - columns.length === (result.added ? 1 : 0)) columns.forEach(({ name }, i) => { result.columns[i].label = name; });
   } catch { /* R's names */ }
 }
 
@@ -161,10 +162,34 @@ export function makeVariables(parsed, kind, options = {}) {
   });
 }
 
+/**
+ * The numbers of the lines with more values than there are names, when others have not: a slip, and no row names (with which
+ * every line has one value more). Null otherwise, and where the lines cannot be told apart this simply.
+ */
+function widerLines(text, { sep, quote = '"', header = true, skip = 0, commentChar }, extension, names) {
+  const separator = sep || { csv: ',', csv2: ';', tsv: '\t', tab: '\t' }[extension];
+  if (!separator || separator.length !== 1 || quote !== '"' || !header || skip || commentChar) return null;
+  const lines = []; // [number of the line, its values]
+  let [line, start, values, quoted, blank] = [1, 1, 1, false, true];
+  const end = () => { if (!blank) lines.push([start, values]); [start, values, blank] = [line, 1, true]; };
+  for (let i = 0; i < text.length; i += 1) {
+    const sign = text[i];
+    if (sign === '\n') { line += 1; if (!quoted) { end(); continue; } }
+    if (sign === '\r') continue;
+    if (sign === '"') quoted = !quoted; else if (sign === separator && !quoted) values += 1;
+    blank = false;
+  }
+  if (quoted) return null;
+  end();
+  const wide = lines.slice(1).filter(([, count]) => count > names);
+  return wide.length && wide.length < lines.length - 1 ? wide.map(([number]) => number) : null;
+}
+
 const DELIMITED = ['csv', 'csv2', 'tsv', 'tab', 'txt'];
 /**
  * A delimited file read again where R's rules would change the data without a word:
- * - every row ends with a separator too many ("1,2,3,"): R takes the first column as row names and moves the names by one;
+ * - every row ends with a separator too many ("1,2,3,"), or one of the first rows has a value too many: R takes the first
+ *   column as row names and moves the names by one;
  * - whole numbers that are names: with leading zeros (0012), or longer than a number can hold (16 digits and more).
  * What the reader was told (row names, column classes) is left alone. Returns the result, with a warning for each, and with
  * `naText` where a column of text has the letters NA, which are missing values unless `options.naText` keeps them.
@@ -178,11 +203,14 @@ export function readDelimitedSafely(io, bytes, extension, options, first) {
   let source = null;
   const last = result.columns.at(-1);
   const blank = (value) => value === null || value === undefined || value === '';
-  if (delimited.rowNames === undefined && result.rowNames && result.columns.length > 1 && result.data[last.name].every(blank)) {
-    // Without row names every name moves back to its column; the empty last one is left out.
+  const empty = Boolean(last) && result.columns.length > 1 && result.data[last.name].every(blank);
+  const wide = !empty && result.rowNames ? widerLines(textOfFile(bytes, result.encoding), delimited, extension, result.columns.length) : null;
+  if (delimited.rowNames === undefined && result.rowNames && (empty || wide)) {
+    // Without row names every name moves back to its column. The last one has no name: empty it is left out.
     const whole = read({ rowNames: null });
     if (whole.columns.length === result.columns.length + 1) {
       const names = result.columns.map(({ name }) => name);
+      if (wide) names.push(`V${names.length + 1}${names.includes(`V${names.length + 1}`) ? '.1' : ''}`);
       const columns = names.map((name, index) => ({ ...whole.columns[index], name }));
       const levels = Object.fromEntries(names.flatMap((name, index) => (whole.levels?.[whole.columns[index].name] ? [[name, whole.levels[whole.columns[index].name]]] : [])));
       const data = Object.fromEntries(names.map((name, index) => [name, whole.data[whole.columns[index].name]]));
@@ -193,11 +221,12 @@ export function readDelimitedSafely(io, bytes, extension, options, first) {
         data[names[0]] = texts.map((text) => (text === null ? null : Number(text)));
         columns[0] = { ...columns[0], type: 'numeric' };
       }
-      result = { ...whole, columns, data, levels, rowNames: null };
+      result = { ...whole, columns, data, levels, rowNames: null, ...(wide ? { added: true } : {}) };
       // The columns as they are called in this reading, for the one as text below.
       source = Object.fromEntries(names.map((name, index) => [name, whole.columns[index].name]));
       delimited = { ...delimited, rowNames: null };
-      warnings.push('Every row ends with a separator that the header does not have; the empty last column was left out.');
+      // In the words of the reader, which says it itself of a later line.
+      warnings.push(wide ? `${wide.length === 1 ? 'line' : 'lines'} ${wide.slice(0, 5).join(', ')}${wide.length > 5 ? ` and ${wide.length - 5} more` : ''} ${wide.length === 1 ? 'has' : 'have'} more fields than the ${names.length - 1} columns: the columns ${names.at(-1)} were added` : 'Every row ends with a separator that the header does not have; the empty last column was left out.');
     }
   }
   const done = () => {
