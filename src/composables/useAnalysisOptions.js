@@ -77,7 +77,7 @@ export function useAnalysisOptions(dataset) {
   const coxStatusVariable = ref('event');
   const coxEventValue = ref('');
   const coxPredictorVariables = ref(['age']);
-  const coxStrataVariable = ref('group');
+  const coxStrataVariable = ref('');
   const coxFormula = ref('');
   const coxTies = ref('efron');
   const coxConfLevel = ref(0.95);

@@ -167,7 +167,8 @@ export function useAnalysisChoices(ctx) {
     coxTimeVariable.value = timeVariable?.id ?? '';
     coxStatusVariable.value = status?.id ?? '';
     coxPredictorVariables.value = numeric.filter((v) => v.id !== coxTimeVariable.value && v.id !== coxStatusVariable.value).slice(0, 1).map((v) => v.id);
-    coxStrataVariable.value = categorical?.id ?? '';
+    // No strata: a column that stratifies gets no hazard ratio, and is not offered as a covariate.
+    coxStrataVariable.value = '';
     // Without such columns no formula is left from the data before.
     coxFormula.value = coxFormulaOfChoice();
     coxSurvivalProfiles.value = [];

@@ -1836,6 +1836,11 @@ test('Cox proportional hazards analysis builds a formula and renders a hazard-ra
   await searchAnalyses(page, 'cox regression');
   await selectAnalysis(page, 'coxph');
   const formula = page.locator('#cox-formula');
+  // Nothing stratifies unless asked: the treatment can be chosen as a covariate.
+  await expect(formula).toHaveValue('Surv(`Follow-up (months)`, `Event indicator (1 = event, 0 = censored)`) ~ `Age (years)`');
+  await expect(page.locator('#cox-predictors input[value="group"]')).toHaveCount(1);
+  await page.locator('#cox-strata-variable').click();
+  await page.locator('#cox-strata-variable-listbox [data-value="group"]').click();
   await expect(formula).toHaveValue('Surv(`Follow-up (months)`, `Event indicator (1 = event, 0 = censored)`) ~ `Age (years)` + strata(`Treatment group`)');
   await page.getByRole('button', { name: /Run analysis/ }).click();
   await expect(page.locator('.rstats-formatted-output')).toContainText('Likelihood ratio test', { timeout: 15000 });
@@ -1859,6 +1864,8 @@ test('Cox PH diagnostics render Schoenfeld residuals and a term test table', asy
   const sidebar = page.locator('.sidebar');
   await searchAnalyses(page, 'cox regression');
   await selectAnalysis(page, 'coxph');
+  await page.locator('#cox-strata-variable').click();
+  await page.locator('#cox-strata-variable-listbox [data-value="group"]').click();
   await page.getByRole('button', { name: /Run analysis/ }).click();
   await expect(page.locator('.rstats-formatted-output')).toContainText('Likelihood ratio test', { timeout: 15000 });
   const diagnostics = page.locator('.cox-zph-diagnostics');
