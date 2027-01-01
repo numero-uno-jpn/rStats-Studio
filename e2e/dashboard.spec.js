@@ -3808,6 +3808,7 @@ test('linear regression exposes EMM tables, intervals, interaction plot, and rep
   const emm = page.locator('.emm-results');
   await expect(emm).toBeVisible({ timeout:30000 });
   await expect(emm.locator('.emm-summary-table tbody tr')).toHaveCount(2);
+  await expect(emm.locator('.emm-summary-table th')).toHaveText(['Group', 'Estimated mean', 'SE', 'df', 'Lower CI', 'Upper CI']);
   await expect(emm.locator('.emm-means-chart svg')).toHaveAttribute('role','img');
   await expect(emm.locator('.emm-interaction-chart svg')).toHaveAttribute('role','img');
 

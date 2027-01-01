@@ -3,6 +3,7 @@
 import { RESULT_TABLE_LOCALES } from './result-tables.js';
 
 const WORDS = {
+  emmean: ['estimated mean', '推定平均', '估计均值', '추정 평균', 'media estimada', 'geschätzter Mittelwert', 'moyenne estimée', 'média estimada'],
   missing: ['missing', '欠測', '缺失', '결측', 'ausentes', 'fehlend', 'manquantes', 'ausentes'],
   invalid: ['invalid', '無効', '无效', '무효', 'no válidos', 'ungültig', 'non valides', 'inválidos'],
   iqr: ['interquartile range', '四分位範囲', '四分位距', '사분위 범위', 'rango intercuartílico', 'Interquartilsabstand', 'écart interquartile', 'intervalo interquartil'],

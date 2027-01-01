@@ -53,6 +53,17 @@ test('no note of the means, their comparisons and other scales stays in English'
   assert.ok((await notesOf('emmeans', means, [], 'en')).some((note) => /^Confidence level used: 0\.95$/.test(note)), 'the English of the engine stays');
 });
 
+test('the head of the means is in words', async () => {
+  const heads = async (values, locale) => {
+    const result = { kind: 'generated', fn: 'emmeans', values, further: await furtherResults('emmeans', values), intervals: await gridIntervals(values) };
+    return analysisTables({ section: 'rs:emmeans', result: { ...result, autoTables: autoTablesOf('rs:emmeans', result, dataset, api) }, inputSnapshot: { dataset } }, locale)[0].columns.map(({ label }) => label);
+  };
+  for (const [locale, word] of [['ja', '推定平均'], ['en', 'estimated mean'], ['fr', 'moyenne estimée']]) {
+    const found = await heads(emmeans(crossed, 'a'), locale);
+    assert.ok(found.includes(word) && !found.includes('emmean'), found.join());
+  }
+});
+
 test('every sentence has words in all languages, without a place left open', () => {
   const sentences = [
     'Conf-level adjustment: bonferroni method for 3 estimates', 'P value adjustment: tukey method for comparing a family of 3 estimates', 'Conf-level adjustment: scheffe method with rank 2', 'P value adjustment: scheffe method with rank 2',

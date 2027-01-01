@@ -26,6 +26,12 @@ const copy = {
 const t=(key)=>copy[props.locale]?.[key]??copy.en[key];
 const rows=computed(()=>props.result?.plotData?.layers?.means??[]);
 const columns=computed(()=>props.result?.summary?.columns??[]);
+// After the factors, which keep their names: the mean (emmean, or response on the original scale), its SE, and what follows.
+const WORDS={SE:'se',df:'df','lower.CL':'lower','upper.CL':'upper','asymp.LCL':'lower','asymp.UCL':'upper'};
+const heads=computed(()=>{
+  const se=columns.value.lastIndexOf('SE');
+  return columns.value.map((name,index)=>(index===se-1?t('estimate'):index>=se&&WORDS[name]?t(WORDS[name]):name));
+});
 const warnings=computed(()=>[...(props.result?.summary?.warnings??[]),...(props.result?.plotData?.meta?.warnings??[]),...(props.result?.interactionData?.meta?.warnings??[])]);
 const messages=computed(()=>props.result?.summary?.messages??[]);
 // That the means average over an interaction is said with the means themselves, and not in their summary.
@@ -58,7 +64,7 @@ const interactionChartSpec=computed(()=>{
     showLegend:interactionLines.value.some((row)=>row.tvar!=='1'),
     labels:{
       x:named(props.result?.interactionData?.meta?.xLabel)||t('factor'),
-      y:props.result?.interactionData?.meta?.yLabel||t('estimate'),
+      y:t('estimate'),
     },
   };
   return (Plot,context)=>emmInteractionSpec(Plot,context,data);
@@ -67,7 +73,7 @@ const interactionChartTable=computed(()=>({
   columns:[
     {key:'tvar',label:t('factor')},
     {key:'xvar',label:named(props.result?.interactionData?.meta?.xLabel)||t('factor')},
-    {key:'yvar',label:props.result?.interactionData?.meta?.yLabel||t('estimate')},
+    {key:'yvar',label:t('estimate')},
   ],
   rows:props.result?.interactionData?.layers?.lines??[],
 }));
@@ -89,7 +95,7 @@ const interactionChartTable=computed(()=>({
     </div>
     <div class="table-scroll">
       <table class="distribution-fit-table emm-summary-table">
-        <thead><tr><th v-for="column in columns" :key="column">{{column}}</th></tr></thead>
+        <thead><tr><th v-for="(head,index) in heads" :key="index">{{head}}</th></tr></thead>
         <tbody>
           <tr v-for="(row,index) in (props.result?.summary?.data?.[columns[0]]??[])" :key="index">
             <td v-for="column in columns" :key="column">{{typeof props.result.summary.data[column]?.[index]==='number'?number(props.result.summary.data[column][index]):props.result.summary.data[column]?.[index]??'—'}}</td>
