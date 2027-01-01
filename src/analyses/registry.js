@@ -2,6 +2,7 @@ import { columnsByName, hasEscapedNames, withPlainNames } from '../services/resu
 import { run as arimaRun } from './arima/run.js';
 import { bindingFor } from '../generated/catalog.js';
 import { generatedFigures } from '../generated/figures.js';
+import { besideTables } from '../generated/beside.js';
 import { sampleTables } from '../generated/sample.js';
 import { format as generatedFormat, run as generatedRun } from '../generated/run.js';
 import { format as arimaFormat } from './arima/format.js';
@@ -142,7 +143,7 @@ export const analysisRegistry = {
 };
 
 // Generated analyses (sections `rs:<function name>`, src/generated/) share one module.
-const generatedModule = { below: sampleTables, run: generatedRun, format: generatedFormat, auto: () => true, ...withEffects(() => [], generatedFigures) };
+const generatedModule = { below: (record, tools) => [...besideTables(record, tools), ...sampleTables(record, tools)], run: generatedRun, format: generatedFormat, auto: () => true, ...withEffects(() => [], generatedFigures) };
 
 /** The run/format module of a section: a dedicated analysis or a generated one. */
 export function analysisModuleFor(section) {

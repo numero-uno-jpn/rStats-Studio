@@ -2637,4 +2637,6 @@ export default {
   "0.5 for each count.": "0.5 pour chaque effectif.",
   "0.5, the median.": "0.5, la médiane.",
   "0.95, for the one-sided test at 5%.": "0.95, pour le test unilatéral à 5 %.",
+  "A column that says which rows belong together, such as a matched pair or a clinic. The standard errors and intervals then allow for rows of one cluster being alike; the curves do not change. In pairs with one member in each group, nothing changes.": "Une colonne qui indique quelles lignes vont ensemble, par exemple une paire appariée ou une clinique. Les erreurs types et les intervalles tiennent alors compte de la ressemblance des lignes d’un même cluster ; les courbes ne changent pas. Pour des paires ayant un membre dans chaque groupe, rien ne change.",
+  "the pair or the clinic, if the rows were sampled that way. Otherwise leave it empty.": "la paire ou la clinique, si les lignes ont été recueillies ainsi. Sinon, laissez vide.",
 };

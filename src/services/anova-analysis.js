@@ -71,10 +71,10 @@ function effectsOf(values, groups, confLevel, tests) {
   } catch { return null; } // no spread
 }
 
-// The intervals of Tukey's pairs, by pair. The Games–Howell test gives none.
-function tukeyIntervals(samples, confLevel, tests) {
-  const { i, j, lwr, upr } = tests.TukeyHSD(samples, { confLevel });
-  return new Map(i.map((second, k) => [`${j[k] - 1} ${second - 1}`, [lwr[k], upr[k]]]));
+// The simultaneous intervals of the differences, by pair: from the same distribution as the p values.
+function pairIntervals(postHoc, samples, confLevel, tests) {
+  const { i, j, lwr, upr } = postHoc === 'tukey' ? tests.TukeyHSD(samples, { confLevel }) : tests.gamesHowellIntervals(samples, { confLevel });
+  return new Map(i.map((second, k) => [`${j[k] - 1} ${second - 1}`, Number.isFinite(upr[k] - lwr[k]) ? [lwr[k], upr[k]] : null]));
 }
 
 export function runAnovaAnalysis({
@@ -151,8 +151,8 @@ export function runAnovaAnalysis({
   }
 
   let pairwise = buildPairwise(postHocResult);
-  if (postHoc === 'tukey') {
-    const intervals = tukeyIntervals(labels.map((label) => groupedValues.get(label)), confLevel, tests);
+  if (pairwise.length) {
+    const intervals = pairIntervals(postHoc, labels.map((label) => groupedValues.get(label)), confLevel, tests);
     const place = (group) => labels.findIndex((label) => String(label) === String(group));
     pairwise = pairwise.map((pair) => ({ ...pair, confInt: intervals.get(`${place(pair.group1)} ${place(pair.group2)}`) ?? null }));
   }

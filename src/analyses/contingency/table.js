@@ -3,7 +3,8 @@ import { contingencyTestName } from '../../i18n/contingency-tests.js';
 import { optionText } from '../../i18n/options/index.js';
 import { EFFECT_METHODS, approximationDoubtful, isPairedTest } from '../../services/contingency.js';
 import { fisherReplicates, simulatesFisher } from '../../services/fisher.js';
-import { ratioUnit } from '../table-shared.js';
+import { percent, ratioUnit } from '../table-shared.js';
+import { pairedShareTable } from '../../services/paired-share.js';
 import { oneProportionTable } from './one-proportion.js';
 import { warningTexts } from '../../services/engine-warnings.js';
 
@@ -173,6 +174,7 @@ export function contingencyTables(record, tools) {
       rows: effectRows,
       notes: [T('effectsAre', between), T('ratiosDesign'), intervalMethods(effects.methods, Boolean(row.interval), record.tableLocale, T)],
     }] : []),
+    ...(table.changes ? [pairedShareTable(table.changes, { first: rowName, second: columnName }, { T, level: (value) => percent(value, record.tableLocale) })] : []),
     ...strataTables(record, tools),
     // The expected counts tell whether the chi-squared approximation holds.
     ...(expected ? [{ id: 'expected', title: T('expected', { name }), columns: levelColumns('estimate'), rows: levelRows((i, j) => expected[i][j], { unit: 10 }), notes: [] }] : []),

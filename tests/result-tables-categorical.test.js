@@ -73,7 +73,7 @@ test('contingency: larger tables, trends and two answers of the same people', as
   const trend = await main([[12, 5, 3], [7, 16, 17]], 'cochran-armitage', { columns: ['low', 'mid', 'high'] });
   near(trend.rows[0].statistic, 10.0555793073963); assert.ok(trend.notes.includes('arm: low < mid < high'));
   const tables = analysisTables(await contingency(three, 'stuart-maxwell', abc), 'en');
-  assert.equal(tables.length, 2); near(tables[1].rows[0].p, 0.953299563890215);
+  assert.deepEqual([tables.length, tables[2].id], [3, 'paired']); near(tables[1].rows[0].p, 0.953299563890215);
   const simulated = await main(three.map((line) => line.map((count) => 3 * count)), 'fisher', abc);
   assert.ok(simulated.notes.includes('p simulated with 99999 random tables'));
   const small = await main([[1, 4], [5, 30]], 'chisq');

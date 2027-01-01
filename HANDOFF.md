@@ -1,16 +1,44 @@
 # HANDOFF — rStats Studio
 
-Updated 2026-12-31
+Updated 2027-01-01
 Repository: https://github.com/numero-uno-jpn/rStats-Studio
 Working branch: `work/vue3-dashboard-foundation` (and `work/rstats-ui` for the rStats.js 1.46.0 / rstats-ui work, merged at milestones; see CLAUDE.md).
 
-## ここから始める (2026-12-29、セッションの切り替え)
+## ここから始める (2027-01-01、セッションの切り替え)
+**状態**
+- 本番と `main` は `4081581a` (rStats.js 1.52.0) のまま。作業ブランチの `aef2ff04` までは push 済みで、CI は全件成功
+- その上に「rStats.js 1.52.2・rstats-ui 0.7.0 と、区間の追加」がある (`PROGRESS.md` の末尾、仕様書 §101)。コミットと push の状態は `git status -sb` で見る
+- 1.0.0 と販売開始の準備は手元で済み (規約の施行日 2027-01-01、`VITE_ACCOUNT=1`)。Stripe は本番に切り替え済みで、手元の 8770 からの購入も本物の請求になる。自動の操作で本物の `checkout` と `leave` を呼ばない
+
+**次にすること (始める前に 1 つずつ聞く)**
+1. 上の変更の CI を待ち、`claude-code-work` の #279 (Sheets) と #272・#267 (rStats.js) に知らせる
+2. ChatGPT の 3 回目のレビュー「数値の計算し直し (Python と R)」の準備。1 回に 1 つの立場、3 体 (グレー・オレンジ・ピンク) × 3 バッチ、連絡用 repo の Issue で受け取る。Studio の repo は読み取り専用。前の 2 回 (#280 研究者と査読者、#281 翻訳) は終わった。ユーザーは新しい会話で頼む予定なので、プロンプトは呼び名から書いた完全な形で出す
+3. 単独の「Games–Howell 検定」と「Scheffé の検定」の結果に「p 値は多重比較の調整なし」と出る。どちらの p 値も、もともと多重比較を考えた値なので誤解を招く (`src/analyses/auto-tables/tests.js` の `pairTable`)。まだ直していない
+4. Table 1 とグラフが、プロジェクトファイルとレポートに入らない (UI 調査の U-09)。公開の前に直すことを勧めた。残りの指摘は `C:\Users\numer\Documents\rStats-Studio-調査\03-UI徹底調査.html`
+5. 公開の前に、本番のアドレスからログインと契約サーバーへの通信が許可されるかを、読み取りだけで確かめる
+6. 公開 (ユーザーの許可を得てから)。CI を通ったコミットを `main` に push し、本番の画面を購入や退会をせずに確かめ、#52 で販売開始の日を Sheets に知らせる
+
+**返事を待っているもの**
+- #284 (rStats.js): McNemar の割合の差と Tango の区間。入ったら `src/services/paired-share.js` の `pairedDifference` を差し替える (自前の計算は「いまだけ」の例外、ユーザーの決定)
+- (済) #279 (Sheets): Studio の改善 9 項目は、2027-01-01 に取り込んだと返事があった (見送りは生存曲線の種類の図入りの説明だけ)。返事にあった `step` の探索方向の初めの値は、Studio でも同じ直しを済ませた。次に #279 へ書くときに伝える
+
+**続いている決まり**
+- Sheets と互いに確かめ合う。共通の項目は push のたびに #279 で知らせる
+- `claude-code-work` の新着を、セッションの中で 1 分ごとに見張る
+- 計算の初めの値は変えない。新しい文は 8 言語。統計の文は ASA の p 値の声明に合わせる
+- 寄付の窓口と、note・説明書のサイトは、ユーザーが考え中。こちらから始めない
+
+**道具**
+- 4173 のプレビューはユーザーのもので、同じ `dist` を配る。止めない。8770 の開発サーバーが止まっていたら `npm run dev -- --force` で起動する
+- 版を上げるとき: 例の前後比較は控えの `tools/snap2.mjs` と `tools/diff.mjs`、計算のコードは `node tests/fixtures/calc-code/check-examples.mjs <dedicated|generated> <part> <parts>` (引数がないと 0 件で終わる)
+
+## 前の切り替えの記録 (2026-12-29)
 **状態**
 - 本番 (https://rstats-studio.emuyn.net/)、`main` は `4081581a` (2026-12-29 に公開)。rStats.js 1.52.0。CI は全件成功し、本番の画面も確かめた
 - `claude-code-work` の #49・#50 の指摘はすべて対応して公開し、#49・#50・#51 に返信した
 - `claude-code-work` の新着は、セッションの中で 1 分ごとに見張る (ユーザーの指示)。`INBOX_INTERVAL_MS=60000 node C:/Users/numer/dev/claude-code-work/tools/inbox.mjs wait` をバックグラウンドで動かし、新着で終わったら動かし直す
 
-- 作業ブランチは rStats.js 1.52.1 (2026-12-31 に手元で取り込み。記録は `PROGRESS.md` の末尾)。本番はまだ 1.52.0。1.0.0 と販売開始の準備は手元で済み (規約の施行日 2027-01-01、`VITE_ACCOUNT=1`)。`main` への公開はユーザーに確認してから
+- 作業ブランチは rStats.js 1.52.2 と rstats-ui 0.7.0 (2027-01-01 に手元で取り込み。記録は `PROGRESS.md` の末尾)。本番はまだ 1.52.0。1.0.0 と販売開始の準備は手元で済み (規約の施行日 2027-01-01、`VITE_ACCOUNT=1`)。`main` への公開はユーザーに確認してから
 - 上げるときの例の前後比較は、控えの `tools/snap2.mjs` と `tools/diff.mjs`。文書の版は `git grep` で探し、関数の数は `docs/RSTATS_API_INVENTORY.md` も直す
 
 **ChatGPT のコードレビューは終了 (2026-12-29、ユーザーの決定)**

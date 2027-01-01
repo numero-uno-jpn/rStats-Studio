@@ -4,8 +4,8 @@ import { pickColumn } from './helpers/pick-column.js';
 
 // The levels and methods of confidence intervals that can be chosen since 1.0.0 (docs/UI_SPECIFICATION.ja.md §95).
 const wave = (i) => (50 + 6 * Math.sin(i / 2) + ((i * 37) % 11) / 3).toFixed(2);
-const rows = Array.from({ length: 48 }, (_, i) => [wave(i), (52 + ((i * 11) % 13) / 2).toFixed(1), (55 + ((i * 7) % 9)).toFixed(1), ['placebo', 'low', 'high'][i % 3], i % 5 < 3 - (i % 2) ? 'yes' : 'no', i % 2 ? 'old' : 'new']);
-const CSV = 'first,second,third,dose,healed,care\n' + rows.map((row) => row.join(',')).join('\n') + '\n';
+const rows = Array.from({ length: 48 }, (_, i) => [wave(i), (52 + ((i * 11) % 13) / 2).toFixed(1), (55 + ((i * 7) % 9)).toFixed(1), ['placebo', 'low', 'high'][i % 3], i % 5 < 3 - (i % 2) ? 'yes' : 'no', i % 2 ? 'old' : 'new', i % 7 < 4 ? 'yes' : 'no']);
+const CSV = 'first,second,third,dose,healed,care,later\n' + rows.map((row) => row.join(',')).join('\n') + '\n';
 const LANG = process.env.SHOT_LANG ?? 'en';
 const shot = async (page, name) => { if (process.env.SHOT_DIR) await page.screenshot({ path: `${process.env.SHOT_DIR}/${name}-${LANG}.png` }); };
 
@@ -176,4 +176,32 @@ test('linear regression: one level, also for the marginal means, and back again'
   await expect(arrows.first()).toBeAttached();
   await page.locator('.emm-means-chart').scrollIntoViewIfNeeded();
   await shot(page, 'emm-arrows');
+});
+
+test('paired answers: the change of every share with its interval, at the level chosen', async ({ page }) => {
+  await open(page, 'contingency');
+  await pickColumn(page, 'contingency-row-variable', 'healed');
+  await pickColumn(page, 'contingency-column-variable', 'later');
+  await page.locator('#contingency-test').selectOption('mcnemar');
+  await page.locator('#contingency-confidence').fill('0.9');
+  await shot(page, 'paired-form');
+  const paired = await run(page, 'paired');
+  await expect(paired.locator('th', { hasText: '90' })).toHaveCount(1);
+  await expect(paired.locator('tbody tr')).toHaveCount(2);
+  await expect(paired).toContainText('Tango');
+  await paired.scrollIntoViewIfNeeded();
+  await shot(page, 'paired');
+});
+
+test('groups: the differences of Games and Howell have intervals of the level chosen', async ({ page }) => {
+  await open(page, 'groups');
+  await pickColumn(page, 'outcome-variable', 'first');
+  await pickColumn(page, 'group-variable', 'dose');
+  await page.locator('#ttest-confidence').fill('0.9');
+  const pairs = await run(page, 'pairs');
+  await expect(pairs).toContainText('Games–Howell');
+  await expect(pairs.locator('th', { hasText: '90' })).toHaveCount(1);
+  await expect(pairs.locator('tbody tr').first()).toContainText(/\[.+,.+\]/);
+  await pairs.scrollIntoViewIfNeeded();
+  await shot(page, 'games-howell');
 });

@@ -137,6 +137,7 @@ export const LEFT_OUT = {
   'emmSummary.level': 'The level of the coefficients', 'emmSummary.infer': 'Intervals; the comparisons are in the figure', 'emmSummary.by': 'Asked for the means', 'emmSummary.null': 'No test of a single mean', 'emmSummary.side': 'No test of a single mean', 'emmSummary.delta': 'No test of a single mean',
   'emmSummary.df': TUNING, 'emmSummary.crossAdjust': TUNING, 'emmSummary.biasAdjust': TUNING, 'emmSummary.sigma': TUNING,
   'glm.intercept': FORMULA, 'glmConfint.parm': 'All coefficients',
+  'survfit.cluster': 'In the form of the function; the curves of matched pairs do not change with it',
   'survfit.levels': GIVEN, 'survfit.naAction': GIVEN, 'survfit.newdata': 'For the curves of a Cox model', 'survfit.times': 'The curve gives every time', 'survdiff.levels': GIVEN,
   'coxph.start': FORMULA, 'coxph.id': TUNING, 'coxph.init': TUNING, 'coxph.control.eps': TUNING, 'coxph.control.iterMax': TUNING, 'coxph.control.tolerChol': TUNING, 'coxph.control.tolerInf': TUNING, 'coxph.control.timefix': TUNING,
   'coxph.nocenter': TUNING, 'coxph.cluster': FORMULA, 'coxph.levels': GIVEN, 'coxph.tt': 'Needs a function', 'coxph.contrasts': TUNING, 'coxph.naAction': GIVEN, 'coxZph.terms': 'By coefficient', 'coxZph.collapseTerms': 'By term',

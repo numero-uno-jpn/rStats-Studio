@@ -9,7 +9,7 @@ A statistics app for researchers that runs entirely in the browser: from the dat
 The common analyses have their own screens; the other methods of rStats.js have forms generated from its definitions. Catalogue inclusion does not imply that every method-specific workflow has passed statistical validation.
 
 - [Development plan](DEVELOPMENT_PLAN.md)
-- [rStats.js 1.52.1 public API inventory](docs/RSTATS_API_INVENTORY.md)
+- [rStats.js 1.52.2 public API inventory](docs/RSTATS_API_INVENTORY.md)
 - [Formula and API-call language](docs/FORMULA_LANGUAGE.md)
 - [Progress log](PROGRESS.md)
 
@@ -30,8 +30,8 @@ The worksheet uses **Jspreadsheet CE 5.0.4**, the MIT-licensed Community Edition
 - Jspreadsheet CE 5.0.4 (MIT)
 - jSuites 5.12.0 (MIT source license)
 - Material Icons 1.13.14 (Apache-2.0; self-hosted)
-- rStats.js 1.52.1 (MIT)
-- rstats-ui 0.6.1 (MIT)
+- rStats.js 1.52.2 (MIT)
+- rstats-ui 0.7.0 (MIT)
 - Observable Plot 0.6.19 (ISC)
 - SVG.js 3.2.12 (MIT)
 - Static files on Cloudflare Pages
@@ -58,9 +58,9 @@ Production assets are generated in `dist/`. They are published on Cloudflare Pag
 
 ## Data handling
 
-The core application is static and processes the working dataset in the browser. There is no application API or server-side dataset storage. The pinned rStats.js 1.52.1 package is imported through its ESM subpath entry points and bundled by Vite into lazy-loaded application chunks, the `/io` file readers included. Statistical execution is local to the browser; dataset rows and results are not sent to a remote analysis service. Local project saving is explicit and uses browser localStorage; it is not a backup. Do not enter identifiable patient information into the demonstration application.
+The core application is static and processes the working dataset in the browser. There is no application API or server-side dataset storage. The pinned rStats.js 1.52.2 package is imported through its ESM subpath entry points and bundled by Vite into lazy-loaded application chunks, the `/io` file readers included. Statistical execution is local to the browser; dataset rows and results are not sent to a remote analysis service. Local project saving is explicit and uses browser localStorage; it is not a backup. Do not enter identifiable patient information into the demonstration application.
 
-Data import is being expanded through the pinned rStats.js 1.52.1 `/io` readers: CSV/CSV2, TSV/TSV2, general delimited text, XLSX, SAS7BDAT, XPT, SPSS SAV/ZSAV/POR, and Stata DTA, besides JSON and YAML. A table can have up to 5,000 columns. Imported files are reviewed in a preview before replacing the active dataset; source warnings and available file/variable metadata are retained. The data can be saved as CSV, TSV, JSON or YAML. Type inference and metadata mapping are under active development. Variables can be renamed, reordered, deleted, and assigned explicit data types and measurement levels. An in-session analysis history records dataset revision and options, and results can be copied or downloaded as JSON. A canonical schema validator checks row identities, variable metadata, and cell types before analysis or local save.
+Data import is being expanded through the pinned rStats.js 1.52.2 `/io` readers: CSV/CSV2, TSV/TSV2, general delimited text, XLSX, SAS7BDAT, XPT, SPSS SAV/ZSAV/POR, and Stata DTA, besides JSON and YAML. A table can have up to 5,000 columns. Imported files are reviewed in a preview before replacing the active dataset; source warnings and available file/variable metadata are retained. The data can be saved as CSV, TSV, JSON or YAML. Type inference and metadata mapping are under active development. Variables can be renamed, reordered, deleted, and assigned explicit data types and measurement levels. An in-session analysis history records dataset revision and options, and results can be copied or downloaded as JSON. A canonical schema validator checks row identities, variable metadata, and cell types before analysis or local save.
 
 ## Checking the results
 

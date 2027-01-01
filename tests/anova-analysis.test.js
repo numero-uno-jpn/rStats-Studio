@@ -28,6 +28,10 @@ function makeTests() {
         pValue: [[NaN, 0.31, 0.04], [0.31, NaN, 0.62], [0.04, 0.62, NaN]],
       };
     },
+    gamesHowellIntervals(samples, { confLevel }) {
+      calls.push({ method: 'gamesHowellIntervals', samples, confLevel });
+      return { i: [2, 3, 3], j: [1, 1, 2], lwr: [1, 2, NaN], upr: [4, 5, NaN] };
+    },
     tukeyTest(values, groups) {
       calls.push({ method: 'tukeyTest', values: [...values], groups: [...groups] });
       return {
@@ -50,7 +54,7 @@ test('Welch one-way ANOVA defaults to Games–Howell and reports group/sample su
     groups: ['A', 'A', 'B', 'B', 'C', 'C', 'A', 'B', 'C'],
   }, tests, undefined, summaryApi);
 
-  assert.deepEqual(tests.calls.map((call) => call.method), ['onewayTest', 'gamesHowellTest']);
+  assert.deepEqual(tests.calls.map((call) => call.method), ['onewayTest', 'gamesHowellTest', 'gamesHowellIntervals']);
   assert.equal(tests.calls[0].options.varEqual, false);
   assert.deepEqual(tests.calls[0].values, [1, 2, 3, 4, 5, 6, 8]);
   assert.deepEqual(tests.calls[0].groups, ['A', 'A', 'B', 'B', 'C', 'C', 'C']);
@@ -63,6 +67,7 @@ test('Welch one-way ANOVA defaults to Games–Howell and reports group/sample su
   assert.equal(result.postHocChoice, 'games-howell');
   assert.equal(result.pairwise.length, 6);
   assert.equal(result.pairwise.find((pair) => pair.group1 === 'A' && pair.group2 === 'C').pValue, 0.04);
+  assert.deepEqual(result.pairwise.filter((pair) => pair.group1 < pair.group2).map(({ confInt }) => confInt), [[1, 4], [2, 5], null], 'a pair that cannot be tested has none');
 });
 
 test('classical equal-variance ANOVA can explicitly request Tukey post-hoc', () => {

@@ -2637,4 +2637,6 @@ export default {
   "0.5 for each count.": "每个计数加 0.5。",
   "0.5, the median.": "0.5，即中位数。",
   "0.95, for the one-sided test at 5%.": "0.95，对应 5% 的单侧检验。",
+  "A column that says which rows belong together, such as a matched pair or a clinic. The standard errors and intervals then allow for rows of one cluster being alike; the curves do not change. In pairs with one member in each group, nothing changes.": "表示哪些行属于同一聚类（如匹配的对子或诊所）的列。标准误和置信区间会考虑同一聚类内的行彼此相似；曲线不变。若每对在每组各有一人，则没有任何变化。",
+  "the pair or the clinic, if the rows were sampled that way. Otherwise leave it empty.": "若数据按对子或诊所收集，选择该列；否则留空。",
 };

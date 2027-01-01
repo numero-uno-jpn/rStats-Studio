@@ -20,6 +20,7 @@ import { slopesFor } from './slopes.js';
 import { handedOn } from '../analyses/handed-on.js';
 import { createTranslator } from '../i18n/messages.js';
 import { hasAdditions, modelEffects } from '../analyses/model-effects.js';
+import { BESIDE, besideOf } from './beside.js';
 import { modelParts } from './model-parts.js';
 // ui-metadata.js uses Vite's import.meta.glob, so it is loaded only when a call is prepared (not under Node).
 
@@ -118,7 +119,7 @@ export const atLevel = (fn, given, level) => (Object.hasOwn(LEVEL_OF_MODEL, fn) 
  * A figure of its own counts too (btAbilities); of other models the effects of what was added to the chosen columns have intervals.
  */
 export function asksLevel(fn, formula) {
-  return fn === 'btAbilities' || GRIDS.includes(fn) || Object.hasOwn(LEVEL_OF_MODEL, fn) || Boolean(FURTHER[fn]?.some(([, , , name]) => name))
+  return fn === 'btAbilities' || BESIDE.has(fn) || GRIDS.includes(fn) || Object.hasOwn(LEVEL_OF_MODEL, fn) || Boolean(FURTHER[fn]?.some(([, , , name]) => name))
     || Boolean(['clmm', 'coxme'].includes(fn) && typeof formula === 'string' && hasAdditions(formula));
 }
 /** `given`: the arguments the function was called with. */
@@ -176,6 +177,9 @@ export async function withFixedDraws(fn, call) {
   try { return call(); } finally { core.setSeed(createAnalysisSeed()); }
 }
 
+/** The names of the columns chosen for x, and then for y, in the order in which they were chosen. */
+const chosenNames = (state, { variables }) => ['x', 'y'].flatMap((path) => state.values?.[path]?.columns ?? []).map((id) => variables.find((variable) => variable.id === id)).filter(Boolean).map(({ label, name }) => label || name);
+
 export async function run({ executionDataset, executionOptions, executionSection, executionLocale, notebookRecords }) {
   const { binding, metadata, definition, overload, state, translator, call, copy } = await prepareCall({
     section: executionSection, options: executionOptions, dataset: executionDataset, records: notebookRecords, locale: executionLocale,
@@ -206,7 +210,8 @@ export async function run({ executionDataset, executionOptions, executionSection
   const { core } = await loadRStats();
   const items = executionDataset.variables.filter(({ id }) => state.values?.x?.columns?.includes(id));
   const sample = sampleOf(binding.fn, outcome.value, given, { columns: items, rows: executionDataset.rows, quantile: (values, p) => core.quantile(values, p) });
+  const beside = BESIDE.has(binding.fn) ? besideOf(binding.fn, outcome.value, given ?? [], { names: chosenNames(state, executionDataset), level, tests: await loadRStatsArea('tests'), qnorm: core.qnorm }) : undefined;
   const drawn = binding.fn === 'match' ? outcome.value.tieSizes.length : 0;
   const dataNotes = [...(missingKept ? [{ key: 'missingKept' }] : []), ...(drawn ? [{ key: 'matchDrawn', values: { count: drawn } }] : [])];
-  return { kind: 'generated', fn: binding.fn, ...(slopes ? { slopes } : {}), ...(effects ? { effects, formula: given[0] } : {}), ...(intervals ? { intervals } : {}), ...(inputs ? { inputs } : {}), ...(sample ? { sample } : {}), ...(given?.some((item) => item?.contrasts) ? { contrasts: true } : {}), overloadId: definition.overloadId, values: readable(outcome.value, given), ...(dataNotes.length ? { dataNotes } : {}), further: await furtherResults(binding.fn, outcome.value, given, level), leftOut: call.leftOut, rowCount: executionDataset.rows.length };
+  return { kind: 'generated', fn: binding.fn, ...(slopes ? { slopes } : {}), ...(effects ? { effects, formula: given[0] } : {}), ...(intervals ? { intervals } : {}), ...(inputs ? { inputs } : {}), ...(sample ? { sample } : {}), ...(beside ? { beside } : {}), ...(given?.some((item) => item?.contrasts) ? { contrasts: true } : {}), overloadId: definition.overloadId, values: readable(outcome.value, given), ...(dataNotes.length ? { dataNotes } : {}), further: await furtherResults(binding.fn, outcome.value, given, level), leftOut: call.leftOut, rowCount: executionDataset.rows.length };
 }

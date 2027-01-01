@@ -8,7 +8,7 @@ const inPlace = (fn, args) => (OPTIONS_SECOND.has(fn) && args.length > 2 && args
   ? [args[0], ...args.slice(2)] : args);
 
 // Settings always given. rstats-ui leaves out a value that is the default of its definition, and for these the function has
-// another default (rStats.js 1.52.1: `step` without a scope goes backward, where rstats-ui 0.6.1 has "both").
+// another: `step` without a scope goes backward, where the form of Studio starts with "both" (STARTS in definition.js).
 const ALWAYS_GIVEN = { step: { direction: 'both' }, stepAIC: { direction: 'both' } };
 // Both are called with (fit, data, options).
 const withGiven = (fn, args) => (ALWAYS_GIVEN[fn] ? [args[0], args[1], { ...ALWAYS_GIVEN[fn], ...args[2] }] : args);

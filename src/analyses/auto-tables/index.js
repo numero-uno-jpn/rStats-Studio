@@ -63,9 +63,12 @@ function joined(lists) {
 function tablesIn(locale, { parts, lines, title, fn, inputs, level, ciBy, columns, valuesOf, api }) {
   const [T, t, engine] = [resultTableText(locale), createTranslator(locale), (api.localeFactories[locale] ?? api.localeFactories.en)()];
   const words = engineLabel(locale);
+  // The regression test of a funnel plot names its statistic `zval` also where it is the t value of a linear model.
+  const tested = fn === 'regtest' && parts[0]?.value?.model === 'lm';
   // A label without words comes back as it is.
   const text = (value) => {
     if (value === undefined || value === null) return '';
+    if (tested && value.label === 'zval') return T('tValue');
     const found = String(api.formatApi.resolveText(value, engine)).replace(/\s*\n\s*/g, ' ');
     return typeof value === 'object' && value.label === found ? words(fn === 'mediate' ? `mediate.${found}` : found) ?? spacedLabel(found) : found;
   };

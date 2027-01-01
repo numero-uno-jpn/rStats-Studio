@@ -30,9 +30,22 @@ function withoutDefaults(definition, paths) {
 const withNumbers = (control) => (typeof control.defaultValue === 'number' && control.options?.length && control.options.every(isNumeric)
   ? { ...control, options: control.options.map(Number) } : control);
 
+// Fields that start with a choice although the function has no single default for it: with a scope `step` goes both ways, and
+// without one backward. Studio always starts with both, and gives it (ALWAYS_GIVEN in dotted-names.js).
+const STARTS = { step: { 'options.direction': 'both' }, stepAIC: { 'options.direction': 'both' } };
+function withStarts(definition, starts) {
+  const initialValues = structuredClone(definition.initialValues ?? {});
+  for (const [path, value] of Object.entries(starts)) {
+    const names = path.split('.');
+    names.slice(0, -1).reduce((part, name) => (part[name] ??= {}), initialValues)[names.at(-1)] = value;
+  }
+  return { ...definition, initialValues, controls: definition.controls.map((control) => (control.path in starts ? { ...control, defaultValue: starts[control.path] } : control)) };
+}
+
 export function formDefinition(manifest, fn, overloadId, translator) {
   const resolved = withoutFields(resolveUiDefinition(manifest, fn, overloadId, translator), LEFT_OUT_FIELDS[fn]);
-  const numbered = { ...resolved, controls: resolved.controls.map(withNumbers) };
+  const started = STARTS[fn] ? withStarts(resolved, STARTS[fn]) : resolved;
+  const numbered = { ...started, controls: started.controls.map(withNumbers) };
   const definition = NO_SINGLE_DEFAULT[fn] ? withoutDefaults(numbered, Object.keys(NO_SINGLE_DEFAULT[fn])) : numbered;
   // What an optional part needs once it is given (options.kernel.m) is not needed by the form as a whole.
   const optional = new Set(definition.controls.filter((control) => control.widget === 'group' && !control.required && control.path.includes('.')).map((control) => control.path));

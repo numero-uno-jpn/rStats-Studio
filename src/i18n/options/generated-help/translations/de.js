@@ -2637,4 +2637,6 @@ export default {
   "0.5 for each count.": "0.5 für jede Anzahl.",
   "0.5, the median.": "0.5, der Median.",
   "0.95, for the one-sided test at 5%.": "0.95, für den einseitigen Test zu 5 %.",
+  "A column that says which rows belong together, such as a matched pair or a clinic. The standard errors and intervals then allow for rows of one cluster being alike; the curves do not change. In pairs with one member in each group, nothing changes.": "Eine Spalte, die angibt, welche Zeilen zusammengehören, etwa ein gematchtes Paar oder eine Klinik. Standardfehler und Intervalle berücksichtigen dann, dass sich Zeilen eines Clusters ähneln; die Kurven ändern sich nicht. Bei Paaren mit je einem Mitglied in jeder Gruppe ändert sich nichts.",
+  "the pair or the clinic, if the rows were sampled that way. Otherwise leave it empty.": "das Paar oder die Klinik, wenn die Zeilen so erhoben wurden. Sonst leer lassen.",
 };

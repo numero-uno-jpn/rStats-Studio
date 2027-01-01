@@ -5,6 +5,7 @@ import { suggestCategorical } from './table-one-wizard.js';
 import { expectedCounts, expectedTooSmall } from './table-one.js';
 import { transposed } from './count-table.js';
 import { orderedLevels } from './data-definitions.js';
+import { pairedShares } from './paired-share.js';
 
 export const CONTINGENCY_TESTS = ['auto', 'n-1-chisq', 'chisq', 'chisq-yates', 'fisher', 'fisher-midp', 'boschloo', 'cochran-armitage', 'linear-by-linear', 'mcnemar', 'stuart-maxwell', 'kappa', 'kappa-equal', 'kappa-squared', 'accuracy'];
 const TWO_BY_TWO = ['n-1-chisq', 'chisq-yates', 'fisher-midp', 'boschloo', 'accuracy'];
@@ -99,6 +100,9 @@ function kappaOf({ rows, counts }, weight, rs) {
   return rs.tests.kappa2(ratings, { weight, levels: { ratings: rows.map((_, i) => i + 1) } });
 }
 
+// The tests of whether the shares changed between two answers: the size of the change stands beside them.
+const CHANGES = ['mcnemar', 'stuart-maxwell'];
+
 /**
  * The settings that have a part in a test of this table: { alternative, confLevel, prevalence }. The others are neither shown
  * nor given. "Automatic" is always two-sided: which test it is comes from the data.
@@ -107,8 +111,8 @@ export function contingencySettings(test, { rows, columns }) {
   const twoByTwo = rows.length === 2 && columns.length === 2;
   return {
     alternative: test === 'linear-by-linear' || (twoByTwo && ['fisher', 'fisher-midp', 'boschloo'].includes(test)),
-    // The intervals of the ratios and the difference beside every test of independence.
-    confLevel: test === 'accuracy' || (twoByTwo && !isPairedTest(test)),
+    // The intervals of the ratios and the difference beside every test of independence, and of the change of two answers.
+    confLevel: test === 'accuracy' || CHANGES.includes(test) || (twoByTwo && !isPairedTest(test)),
     prevalence: test === 'accuracy',
     // Fisher's test has its own odds ratio with its own interval.
     odds: twoByTwo && !isPairedTest(test) && !['accuracy', 'fisher', 'fisher-midp'].includes(test),
@@ -128,7 +132,7 @@ function cramerV(counts, rs) {
 }
 
 /**
- * Runs the test: { test (the one used), values (the rStats.js result), expected, small, effects }.
+ * Runs the test: { test (the one used), values (the rStats.js result), expected, small, effects, changes }.
  * The table has the outcome in the rows and the groups in the columns; `groups: 'rows'` is one typed the other way round:
  * it is turned for the calculation and the expected counts are turned back.
  */
@@ -170,5 +174,6 @@ export function runContingency(table, test, rs, given = {}) {
     ...Object.fromEntries(Object.entries(KAPPA_WEIGHTS).map(([name, weight]) => [name, () => kappaOf(table, weight, rs)])),
   }[used];
   if (!calculate) throw new RangeError(`Unknown test: ${used}`);
-  return { test: used, values: calculate(), expected, small: expectedTooSmall(expected), effects: expected ? effectsOf(table, rs, confLevel, methods) : null, cramerV: expected ? cramerV(counts, rs) : null };
+  return { test: used, values: calculate(), expected, small: expectedTooSmall(expected), effects: expected ? effectsOf(table, rs, confLevel, methods) : null, cramerV: expected ? cramerV(counts, rs) : null,
+    changes: CHANGES.includes(used) ? pairedShares(counts, rows, confLevel, rs.core.qnorm) : null };
 }

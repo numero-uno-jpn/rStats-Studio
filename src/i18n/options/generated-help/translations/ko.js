@@ -2637,4 +2637,6 @@ export default {
   "0.5 for each count.": "각 인원수에 0.5를 더합니다.",
   "0.5, the median.": "0.5, 즉 중앙값입니다.",
   "0.95, for the one-sided test at 5%.": "0.95, 5% 단측 검정에 해당합니다.",
+  "A column that says which rows belong together, such as a matched pair or a clinic. The standard errors and intervals then allow for rows of one cluster being alike; the curves do not change. In pairs with one member in each group, nothing changes.": "어떤 행이 같은 군집(짝지은 쌍이나 병원 등)에 속하는지 나타내는 열입니다. 같은 군집의 행이 서로 비슷하다는 점을 표준오차와 신뢰구간에 반영합니다. 곡선은 바뀌지 않습니다. 각 쌍의 구성원이 그룹마다 한 명씩이면 아무것도 바뀌지 않습니다.",
+  "the pair or the clinic, if the rows were sampled that way. Otherwise leave it empty.": "쌍이나 병원별로 모은 데이터라면 그 열을 고르세요. 아니면 비워 두세요.",
 };
