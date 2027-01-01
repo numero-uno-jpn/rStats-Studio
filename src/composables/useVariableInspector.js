@@ -19,6 +19,14 @@ export function closeVariableInspector() {
   state.open.value = false;
 }
 
+// True while the closing dialog gives the focus back to what opened it: nobody moved there with the keyboard.
+let returning = false;
+export const focusReturns = () => returning;
+export function returnFocus(run) {
+  returning = true;
+  try { run(); } finally { returning = false; }
+}
+
 export function useVariableInspector() {
   return { inspectorOpen: state.open, inspectorVariableId: state.variableId };
 }

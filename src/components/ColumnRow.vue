@@ -7,7 +7,7 @@ import { autoUpdate, computePosition, flip, offset, shift } from '@floating-ui/d
 import ColumnMiniDistribution from './ColumnMiniDistribution.vue';
 import { variableInspectorMessages } from '../i18n/app-copy.js';
 import { createTranslator } from '../i18n/messages.js';
-import { openVariableInspector } from '../composables/useVariableInspector.js';
+import { focusReturns, openVariableInspector } from '../composables/useVariableInspector.js';
 import { columnDistribution, statisticsLines } from '../services/column-distribution.js';
 import { distributionKind } from '../services/mini-distribution.js';
 import { layerOf } from '../services/dialog-layer.js';
@@ -86,12 +86,16 @@ function onKeydown(event) {
   hide();
 }
 function soon(action, wait) { clearTimeout(timer); timer = setTimeout(action, wait); }
-const onEnter = (event) => { if (event.pointerType !== 'touch') soon(show, open.value ? 0 : 250); };
+// Back from the column details, neither the focus nor a pointer that stayed where it pressed the button asks for the tooltip.
+let returned = false;
+let pressedAt = null;
+const stayed = ({ clientX, clientY }) => pressedAt && Math.abs(clientX - pressedAt.x) < 1 && Math.abs(clientY - pressedAt.y) < 1;
+const onEnter = (event) => { if (event.pointerType !== 'touch' && !stayed(event)) soon(show, open.value ? 0 : 250); };
 // Time to move the pointer onto the tooltip, which stays open under it.
 // Reached with the keyboard, it stays until the focus leaves.
-const onLeave = () => { if (!row.value?.querySelector(':focus-visible')) soon(hide, 120); };
-const onFocus = (event) => { if (event.target.matches(':focus-visible')) soon(show, 0); };
-function inspect() { hide(); emit('inspect'); openVariableInspector(props.variable.id); }
+const onLeave = () => { if (returned || !row.value?.querySelector(':focus-visible')) soon(hide, 120); };
+const onFocus = (event) => { returned = focusReturns(); if (!returned && event.target.matches(':focus-visible')) soon(show, 0); };
+function inspect({ clientX: x, clientY: y }) { pressedAt = { x, y }; hide(); emit('inspect'); openVariableInspector(props.variable.id); }
 watch(() => props.active, (now) => soon(now ? show : hide, now ? 250 : 0));
 onBeforeUnmount(() => { version += 1; observer?.disconnect(); hide(); });
 </script>

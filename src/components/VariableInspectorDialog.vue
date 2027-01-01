@@ -16,6 +16,7 @@ import { resultColumnText } from '../i18n/result-columns.js';
 import { isComputed, isLive, isResultColumn } from '../services/transforms/derived-columns.js';
 import { createTranslator } from '../i18n/messages.js';
 import { useColumnSummary } from '../composables/useColumnSummary.js';
+import { returnFocus } from '../composables/useVariableInspector.js';
 import { loadRStatsArea } from '../services/rstats-areas.js';
 import { notableValues } from '../services/notable-values.js';
 import { formatPValue } from '../services/statistical-format.js';
@@ -158,8 +159,10 @@ watch(() => props.open, async (open) => {
     if (!element.value?.open) element.value?.showModal();
     heading.value?.focus();
   } else if (element.value?.open) {
-    element.value.close();
-    if (opener?.isConnected) opener.focus();
+    returnFocus(() => {
+      element.value.close();
+      if (opener?.isConnected) opener.focus();
+    });
     opener = null;
   }
 }, { immediate: true });

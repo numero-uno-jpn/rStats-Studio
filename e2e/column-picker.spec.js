@@ -57,6 +57,29 @@ test('the statistics show on hover and on keyboard focus, and Esc hides them', a
   await expect(tip).toContainText('q2');
 });
 
+test('closing the column details leaves no statistics over the page; the keyboard and the pointer show them again', async ({ page }) => {
+  const picker = await open(page, 'cronbachAlpha');
+  const tip = page.locator('.column-row-tip');
+  const details = page.locator('dialog.variable-inspector');
+  const button = picker.locator('.column-row').nth(1).locator('.variable-combobox-inspect');
+  // With the pointer, which stays on the button; then with the keyboard alone.
+  for (const press of [() => button.click(), async () => { await page.mouse.move(2, 2); await button.press('Enter'); }]) {
+    await press();
+    await expect(details).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(details).toBeHidden();
+    await expect(button).toBeFocused();
+    await page.waitForTimeout(600); // longer than the tooltip waits
+    await expect(tip).toHaveCount(0);
+  }
+  await page.keyboard.press('Shift+Tab');
+  await expect(tip).toContainText('q2');
+  await page.keyboard.press('Escape');
+  await expect(tip).toHaveCount(0);
+  await picker.locator('.column-row').nth(2).hover();
+  await expect(tip).toContainText('q3');
+});
+
 test('Page test: the chosen columns keep the order they are given', async ({ page }) => {
   const picker = await open(page, 'pageTest');
   for (const name of ['q3', 'q1', 'q2']) await picker.locator('.column-list-options').getByRole('checkbox', { name }).check();
