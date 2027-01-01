@@ -10,6 +10,7 @@ import { createTranslator } from '../i18n/messages.js';
 import { openVariableInspector } from '../composables/useVariableInspector.js';
 import { columnDistribution, statisticsLines } from '../services/column-distribution.js';
 import { distributionKind } from '../services/mini-distribution.js';
+import { layerOf } from '../services/dialog-layer.js';
 
 const props = defineProps({
   variable: { type: Object, required: true },
@@ -65,7 +66,7 @@ const place = () => row.value && tip.value && computePosition(row.value, tip.val
   .then(({ x, y }) => Object.assign(tip.value?.style ?? {}, { left: `${x}px`, top: `${y}px` }));
 async function show() {
   if (open.value) return;
-  layer.value = row.value?.closest('dialog') ?? 'body';
+  layer.value = layerOf(row.value);
   open.value = true;
   await nextTick();
   if (tip.value) stopPlacing = autoUpdate(row.value, tip.value, place);

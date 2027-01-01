@@ -163,3 +163,28 @@ test('ordered categories keep their order after the rows are sorted, coloured li
   await expect(dialog(page).locator('.variable-inspector-frequencies tbody tr td:first-child')).toHaveText(['Low', 'Medium', 'High', 'Missing values']);
   await shot(page, 'inspector-ordinal');
 });
+
+test('other data can be opened after the explanations in the details were read', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.evaluate(() => window.__rStatsStudioTest.inspectSelected());
+  await dialog(page).locator('.variable-inspector-columns').getByRole('button', { name: 'Treatment group' }).click();
+  const tips = dialog(page).locator('.info-tip-button');
+  await expect(tips).toHaveCount(2);
+  for (const nth of [0, 1]) {
+    await tips.nth(nth).click();
+    await expect(dialog(page).locator('.info-tip-panel.is-open')).toHaveCount(1);
+  }
+  await page.keyboard.press('Escape');
+  await expect(dialog(page).locator('.info-tip-panel.is-open')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(dialog(page)).toBeHidden();
+  await page.locator('input[data-kind="data"]').first().setInputFiles({ name: 'other.csv', mimeType: 'text/csv', buffer: Buffer.from('g,x\nA,3\nB,1\nC,2\n') });
+  await page.getByRole('button', { name: 'Import data' }).last().click();
+  await expect(page.locator('.worksheet-host tbody td[data-x="2"][data-y="0"]')).toHaveText('3');
+  expect(errors).toEqual([]);
+  // And the details of a column of the new data open.
+  await page.evaluate(() => window.__rStatsStudioTest.inspectSelected());
+  await expect(dialog(page).locator('#variable-inspector-title')).toBeVisible();
+  expect(errors).toEqual([]);
+});

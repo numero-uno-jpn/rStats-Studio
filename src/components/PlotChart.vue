@@ -10,6 +10,7 @@ import { fitAxisNames, spaceLines } from '../charts/axis-names.js';
 import { densePlot } from '../charts/dense-dots.js';
 import { paintImages } from '../services/dense-runner.js';
 import { nextPaint } from '../services/page-turns.js';
+import { layerOf } from '../services/dialog-layer.js';
 import { paperStyle } from '../charts/paper.js';
 import { lookColors, withLook } from '../charts/figure-look.js';
 import { CHART_FONT, readChartColors, readStandardColors } from '../charts/theme-colors.js';
@@ -323,7 +324,7 @@ function onDocumentPointerDown(event) {
   if (!contextMenuElement.value?.contains(event.target)) closeContextMenu(false);
 }
 async function openMenu(focusIndex = 0) {
-  menuTarget.value = menuButton.value?.closest('dialog') ?? 'body';
+  menuTarget.value = layerOf(menuButton.value);
   menuOpen.value = true;
   await nextTick();
   stopAutoUpdate = autoUpdate(menuButton.value, menu.value, place);
@@ -397,7 +398,7 @@ async function onContextMenu(event) {
   closeMenu(false);
   contextReturnFocus = document.activeElement;
   contextItems.value = list;
-  menuTarget.value = host.value.closest('dialog') ?? 'body';
+  menuTarget.value = layerOf(host.value);
   contextOpen.value = true;
   await nextTick();
   const [x, y] = [event.clientX, event.clientY];

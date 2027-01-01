@@ -12,6 +12,7 @@ let closeOther = null;
 import { computed, nextTick, onBeforeUnmount, ref, useId } from 'vue';
 import { autoUpdate, computePosition, flip, offset, shift, size } from '@floating-ui/dom';
 import AppIcon from './AppIcon.vue';
+import { layerOf } from '../services/dialog-layer.js';
 
 const props = defineProps({
   // Accessible name of the button, e.g. "About: Row filter".
@@ -50,7 +51,7 @@ function onDocumentKeydown(event) {
 async function show() {
   closeOther?.();
   closeOther = close;
-  layer.value = button.value?.closest('dialog') ?? 'body';
+  layer.value = layerOf(button.value);
   open.value = true;
   await nextTick();
   if (!open.value) return; // closed again at once
