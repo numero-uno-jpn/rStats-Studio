@@ -1,5 +1,5 @@
 import { withGroupView } from '../services/group-cards.js';
-import { nextTick, onBeforeUnmount, toRaw, watch } from 'vue';
+import { nextTick, onBeforeUnmount, ref, toRaw, watch } from 'vue';
 import { restoreAnalysisOptions, snapshotAnalysisOptions } from '../services/notebook.js';
 import { numbersText, readNumbers, writeNumbers } from '../services/project-file.js';
 import { withSharesAsLevels } from '../services/forecast-level.js';
@@ -29,6 +29,8 @@ export function useTabState(ctx) {
     section, selectedVariableId, workSession,
   } = ctx;
   const { autosave, dirty, edits, savedAt, workId, workName } = workSession;
+  // Until the work is back the app has only the sample data: ReturningCover.vue is over them.
+  const returning = ref(Boolean(session.get(VIEW_KEY)) || workSession.wasOpen());
   let store = null;
   let ready = false; // nothing is written before the state from before the reload is back
   let changed = false; // the data and results differ from what a new tab shows
@@ -170,7 +172,13 @@ export function useTabState(ctx) {
   async function start() {
     try { store = await openTabStore(); } catch (error) { failed = true; console.warn('Nothing can be kept for a reload.', error); }
     let restored = false;
-    await workSession.start(async () => { restored = await restore(); return restored; });
+    const longest = setTimeout(() => { returning.value = false; }, 60_000); // a browser that never answers does not keep the app shut
+    try {
+      await workSession.start(async () => { restored = await restore(); return restored; });
+    } finally {
+      clearTimeout(longest);
+      returning.value = false;
+    }
     const { copied } = store ?? {};
     if (store) store.text = null;
     const now = edits.value;
@@ -239,5 +247,5 @@ export function useTabState(ctx) {
     clearTimeout(projectTimer);
   });
 
-  return { start, keptForReload };
+  return { start, keptForReload, returning };
 }

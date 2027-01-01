@@ -296,6 +296,9 @@ export function useWorkSession(ctx) {
     return loaded;
   }
 
+  /** Whether this tab had a saved work open: start() reads it when the tab itself cannot be put back. */
+  const wasOpen = () => Boolean(session.get());
+
   /** The state of this tab before a reload: `load` puts it back, `work` is what was known of its save. */
   const openKept = (load, { id = null, name = '', time = null, auto = false, dirty: changed = false } = {}) => whileOpening(async () => {
     loading = true;
@@ -341,7 +344,7 @@ export function useWorkSession(ctx) {
   }
 
   return {
-    workId, workName, savedAt, dirty, autosave, saving, resumeOpen, works, edits, openKept,
+    workId, workName, savedAt, dirty, autosave, saving, resumeOpen, works, edits, openKept, wasOpen,
     saveToBrowser, setAutosave, openResume, resumeWork, renameSavedWork, deleteSavedWork, markExported, startFromFile, start,
   };
 }

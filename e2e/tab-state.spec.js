@@ -107,3 +107,32 @@ test('the app starts and keeps its state also where the browser refuses locks', 
   await page.reload();
   await expect(blocks(page)).toHaveCount(1);
 });
+
+test('until the work is back after a reload, a note covers the sample data; a new tab has none', async ({ page, context }) => {
+  await page.goto('/');
+  await expect(page.locator('.returning-cover')).toHaveCount(0);
+  await selectAnalysis(page, 'descriptives');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(blocks(page)).toHaveCount(1);
+  await page.waitForTimeout(1500);
+  // A large work: reading what was kept takes until the test lets it go on.
+  await page.addInitScript(() => {
+    const decrypt = SubtleCrypto.prototype.decrypt;
+    const held = new Promise((resolve) => { window.letGo = resolve; });
+    SubtleCrypto.prototype.decrypt = async function (...given) { await held; return decrypt.apply(this, given); };
+  });
+  page.on('dialog', (dialog) => dialog.accept());
+  await page.reload();
+  const cover = page.locator('.returning-cover');
+  await expect(cover).toHaveText('Opening your previous work…');
+  expect(await cover.evaluate((element) => element.contains(document.elementFromPoint(innerWidth / 2, innerHeight / 4)))).toBe(true);
+  await expect(page.locator('.app-frame')).toHaveAttribute('inert', '');
+  await page.evaluate(() => window.letGo());
+  await expect(cover).toHaveCount(0);
+  await expect(page.locator('.app-frame')).not.toHaveAttribute('inert');
+  await expect(blocks(page)).toHaveCount(1);
+  const fresh = await context.newPage();
+  await fresh.goto('/');
+  await expect(fresh.locator('#primary-navigation')).toBeAttached();
+  await expect(fresh.locator('.returning-cover')).toHaveCount(0);
+});

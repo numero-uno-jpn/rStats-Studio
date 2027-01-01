@@ -114,6 +114,7 @@ import { prepareRunner } from './services/analysis-runner.js';
 import RunProgress from './components/RunProgress.vue';
 import { classifyCard } from './services/analysis-signature.js';
 import ResumeDialog from './components/ResumeDialog.vue';
+import ReturningCover from './components/ReturningCover.vue';
 import { useWorkSession } from './composables/useWorkSession.js';
 import { useTabState } from './composables/useTabState.js';
 import { useViewHistory } from './composables/useViewHistory.js';
@@ -569,6 +570,7 @@ const tabState = useTabState({
   ...analysisOptionState, analysisHistory, analysisResult, analysisStatus, applyProject, askedKeys, centrePaneExpanded, centreSettings, chartRequest, chartView,
   dataPaneExpanded, dataset, datasetAudit, datasetHistory, datasetVersions, lastAnalysisSection, leftAnalysis, reportDrafts, section, selectedVariableId, workSession,
 });
+const { returning: tabReturning } = tabState;
 const { workId, dirty: workDirty, savedAt: workSavedAt, autosave: workAutosave, saving: workSaving, resumeOpen, works: savedWorks } = workSession;
 function exportProjectFile() { if (downloadProject()) workSession.markExported(); }
 function openProjectFile(event) { return workSession.startFromFile(() => readProjectFile(event)); }
@@ -1020,7 +1022,8 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
 </script>
 
 <template>
-<div class="app-frame" :style="{ '--left-pane-width': leftPaneWidth + 'px' }" :class="{'app-frame-analysis':true,'data-pane-expanded':dataPaneExpanded,'centre-pane-expanded':centrePaneExpanded}">
+<ReturningCover v-if="tabReturning" :locale="locale" />
+<div class="app-frame" :inert="tabReturning" :style="{ '--left-pane-width': leftPaneWidth + 'px' }" :class="{'app-frame-analysis':true,'data-pane-expanded':dataPaneExpanded,'centre-pane-expanded':centrePaneExpanded}">
   <a class="skip-link" href="#main-content">{{ skipToMainLabel }}</a>
   <aside id="primary-navigation" ref="primaryNavigationRef" class="sidebar" role="navigation" :aria-label="t('menu')" :aria-hidden="((mobileViewport && !mobileNavOpen) || (notebookDrawerViewport && notebookOpen) || Boolean(pendingDataset) || settingsOpen) ? 'true' : undefined" :inert="(mobileViewport && !mobileNavOpen) || (notebookDrawerViewport && notebookOpen) || Boolean(pendingDataset) || settingsOpen" :class="{'sidebar-open':mobileNavOpen}">
     <div class="brand"><img class="brand-mark brand-logo" :src="logoUrl" alt="" width="32" height="32"><div><strong>rStats Studio</strong><small>Statistical workbench</small></div></div>
