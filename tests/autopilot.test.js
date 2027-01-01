@@ -39,16 +39,17 @@ test('only the app itself and the sample data may be asked', () => {
 });
 
 const demoFile = (id, name) => readFileSync(new URL('../public/demos/' + id + '/' + name, import.meta.url), 'utf8');
-test('the demos: each has its files and its card, and every caption is in Japanese and English', () => {
+test('the demos: each has its files and its card, and every caption is in all 8 languages', () => {
   const ids = DEMOS.map(({ id }) => id);
   assert.equal(new Set(ids).size, ids.length);
   assert.deepEqual(readdirSync(new URL('../public/demos/', import.meta.url)).sort(), [...ids].sort());
   for (const { id, seconds } of DEMOS) {
     const { steps, files = [] } = JSON.parse(demoFile(id, 'demo.json'));
-    for (const text of steps.map(({ say }) => say).filter(Boolean)) assert.ok(text.ja && text.en, id);
+    for (const text of steps.map(({ say }) => say).filter(Boolean)) assert.deepEqual(Object.keys(text).sort(), [...DEMO_LOCALES].sort(), id);
     const shots = steps.map(({ shot }) => shot).filter(Boolean);
     assert.ok(shots.length && new Set(shots).size === shots.length, id);
     for (const name of files) assert.ok(demoFile(id, name), name);
+    assert.deepEqual(steps.filter((step) => step.do === 'data').map(({ file }) => file), files, id);
     assert.ok(seconds > 0);
   }
 });

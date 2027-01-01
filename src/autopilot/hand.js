@@ -163,6 +163,18 @@ export function createHand(stage, pace, { rate = () => 1, held: stopped = () => 
       await wait(TIME.afterPress);
     },
     hover: (element) => reach(element),
+    /** Shows a press without one. */
+    async point(element) {
+      await reach(element);
+      await wait(TIME.beforePress);
+      if (slow()) stage.ring();
+      await wait(TIME.beforePress);
+    },
+    /** A key that nobody has to see. */
+    byKey(key) {
+      const on = document.activeElement ?? document.body;
+      if (on.dispatchEvent(keyEvent('keydown', { key, code: key }))) hand.byItself(key, on, {});
+    },
     async check(box, on = true) {
       if (box.checked !== on) await hand.click(box);
       await frame();

@@ -9,8 +9,14 @@ import { find, findAll } from './targets.js';
 const list = (value) => (Array.isArray(value) ? value : [value]);
 const option = (id, value) => `#${id}-listbox [role="option"][data-value="${CSS.escape(value)}"]`;
 
+// A column by its id or its name: the ids of a file that was brought in are new each time.
+function columnOf(value) {
+  const { variables = [] } = window.__rStatsStudioTest?.project().dataset ?? {};
+  return (variables.find(({ id }) => id === value) ?? variables.find(({ name }) => name === value))?.id ?? value;
+}
+
 /** What each step does; `at` is found first where a step has one. Each gets (step, element). */
-const verbsOf = (hand, stage, go, verify, words) => ({
+const verbsOf = (hand, stage, go, verify, words, fileOf) => ({
   click: (step, element) => hand.click(element),
   double: (step, element) => hand.click(element, { times: 2 }),
   menu: (step, element) => hand.click(element, { button: 2 }),
@@ -49,18 +55,37 @@ const verbsOf = (hand, stage, go, verify, words) => ({
   },
   async column(step) {
     const button = await hand.find('#' + step.id);
+    const wanted = columnOf(step.value);
     // Chosen already: who watches still sees where it is chosen.
-    if (button.dataset.value === step.value && !hand.slow()) return;
+    if (button.dataset.value === wanted && !hand.slow()) return;
     await go({ do: 'click', at: '#' + step.id });
-    await go({ do: 'click', at: option(step.id, step.value) });
+    await go({ do: 'click', at: option(step.id, wanted) });
   },
   async columns(step) {
     const boxes = `#${step.id} .column-list-options input[type="checkbox"]`;
     await hand.find(boxes);
-    for (const value of [...document.querySelectorAll(boxes)].map((box) => box.value)) {
+    const wanted = list(step.values).map(columnOf);
+    const offered = [...document.querySelectorAll(boxes)].map((box) => box.value);
+    const absent = wanted.findIndex((value) => !offered.includes(value));
+    if (absent >= 0) throw new HandError('missing', `${step.values[absent]} in #${step.id}`);
+    for (const value of offered) {
       const box = document.querySelector(`${boxes}[value="${CSS.escape(value)}"]`);
-      if (box && box.checked !== list(step.values).includes(value)) await go({ do: 'check', at: `${boxes}[value="${CSS.escape(value)}"]`, on: !box.checked });
+      if (box && box.checked !== wanted.includes(value)) await go({ do: 'check', at: `${boxes}[value="${CSS.escape(value)}"]`, on: !box.checked });
     }
+  },
+  // A file of the demo, as far as its preview. The browser's own window for choosing
+  // a file cannot be shown; the press is only drawn.
+  async data(step) {
+    if (step.menu) {
+      await go({ do: 'click', at: '.data-menu-button' });
+      await hand.point(await hand.find('.data-menu-item[data-action="import-data"]'));
+      await hand.byKey('Escape');
+    }
+    const input = document.querySelector('.data-menu-file');
+    const chosen = new DataTransfer();
+    chosen.items.add(new File([fileOf(step.file)], step.file));
+    input.files = chosen.files;
+    input.dispatchEvent(new Event('change', { bubbles: true }));
   },
   run: () => go({ do: 'click', at: '.run-button' }),
   // An example of the analysis or chart that is shown: by its `id`, or the `nth`. Nothing where there is none.
@@ -75,21 +100,30 @@ const verbsOf = (hand, stage, go, verify, words) => ({
   verify,
 });
 // These find what they need themselves.
-const WITHOUT = new Set(['view', 'analysis', 'chart', 'column', 'columns', 'run', 'example', 'verify', 'press', 'wait', 'unmark', 'say']);
+const WITHOUT = new Set(['view', 'analysis', 'chart', 'column', 'columns', 'run', 'example', 'data', 'verify', 'press', 'wait', 'unmark', 'say']);
 
 export function createRunner({ stage, hand, language = () => 'en', after = async () => [], verifying = () => async () => [], onChange = () => {} }) {
   const log = [];
   const state = { paused: false, one: false, stepping: false, stopped: false, running: false };
   let marks = 0;
   let midway = false;
+  let files = {};
   const words = (text) => (typeof text === 'object' ? text?.[language()] ?? text?.[language().split('-')[0]] ?? text?.en ?? '' : text);
   // Long enough to be read: about 8 Japanese characters or 3 English words a second.
   const reading = (text) => Math.max(1400, text.length * (/[\u3040-\u9fff\uac00-\ud7af]/.test(text) ? 125 : 60));
 
-  const verbs = verbsOf(hand, stage, (step) => one(step), verifying((step) => one(step)), words);
+  const verbs = verbsOf(hand, stage, (step) => one(step), verifying((step) => one(step)), words, (name) => {
+    if (files[name] === undefined) throw new HandError('missing', `the file ${name}`);
+    return files[name];
+  });
   async function one(step) {
     const verb = verbs[step.do];
     if (!verb) throw new HandError('choice', `no step "${step.do}"; there are ${Object.keys(verbs).join(', ')}`);
+    // On a narrow window the right pane is a drawer: opened for what is in it, closed for what is behind it.
+    const drawer = document.querySelector('.notebook-mobile-toggle')?.checkVisibility() ? document.getElementById('research-notebook') : null;
+    const wanted = step.at && drawer ? document.querySelector(step.at) : null;
+    if (wanted && drawer.contains(wanted) && drawer.inert) await one({ do: 'click', at: '.notebook-mobile-toggle' });
+    else if (wanted && !drawer.inert && wanted.closest('[inert]')) await one({ do: 'press', keys: 'Escape' });
     const element = step.at ? await hand.find(step.at, step.limit) : null;
     if (!element && !WITHOUT.has(step.do)) throw new HandError('missing', `"${step.do}" needs "at"`);
     if (step.mark !== undefined && element) {
@@ -135,7 +169,8 @@ export function createRunner({ stage, hand, language = () => 'en', after = async
       return entry;
     },
     /** All steps, until one cannot be done. `shot(name)` is called at a step with `shot`, `before(step)` at each. */
-    async run(steps, { shot = async () => {}, before = () => {} } = {}) {
+    async run(steps, { shot = async () => {}, before = () => {}, files: given = {} } = {}) {
+      files = given;
       Object.assign(state, { running: true, stopped: false });
       marks = 0;
       onChange();

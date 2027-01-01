@@ -1,0 +1,63 @@
+// The synthetic data of the demos (public/demos/<id>/*.csv): nobody is in them. The same numbers each time.
+//   node scripts/demo-data.mjs
+import { mkdir, writeFile } from 'node:fs/promises';
+import { createRandom } from '../src/autopilot/random.js';
+
+const draws = (seed) => {
+  const { next } = createRandom(seed);
+  const normal = (mean, sd) => mean + sd * Math.sqrt(-2 * Math.log(1 - next())) * Math.cos(2 * Math.PI * next());
+  return { next, normal, chance: (p) => next() < p, pick: (list) => list[Math.floor(next() * list.length)] };
+};
+const rows = (n, make) => Array.from({ length: n }, (_, i) => make(i));
+const logistic = (x) => 1 / (1 + Math.exp(-x));
+async function write(id, name, list) {
+  const columns = Object.keys(list[0]);
+  await mkdir(`public/demos/${id}`, { recursive: true });
+  await writeFile(`public/demos/${id}/${name}`, [columns.join(','), ...list.map((row) => columns.map((column) => row[column] ?? '').join(','))].join('\n') + '\n');
+}
+
+{
+  const { normal, pick } = draws(11);
+  await write('first-steps', 'blood-pressure.csv', rows(60, (i) => {
+    const arm = i % 2 ? 'Active' : 'Placebo';
+    return { id: i + 1, arm, age: Math.round(normal(58, 9)), sex: pick(['Female', 'Male']), sbp: Math.round(normal(arm === 'Active' ? 131 : 139, 12)) };
+  }));
+}
+{
+  const { next, normal, chance } = draws(23);
+  await write('survival', 'follow-up.csv', rows(160, (i) => {
+    const arm = i % 2 ? 'New' : 'Standard';
+    const age = Math.round(normal(62, 9));
+    const event = -Math.log(1 - next()) * 22 * Math.exp(-(arm === 'New' ? -0.55 : 0) - 0.035 * (age - 62));
+    const left = chance(0.25) ? next() * 36 : 36; // some leave earlier, all are followed for 36 months at most
+    return { id: i + 1, arm, age, months: Math.max(0.1, Math.min(event, left)).toFixed(1), death: event <= left ? 1 : 0 };
+  }));
+}
+{
+  const { normal, chance, next } = draws(31);
+  await write('logistic', 'readmission.csv', rows(300, (i) => {
+    const age = Math.round(normal(68, 11));
+    const diabetes = chance(0.35) ? 'Yes' : 'No';
+    const smoker = chance(0.3) ? 'Yes' : 'No';
+    const p = logistic(-1.5 + 0.035 * (age - 68) + (diabetes === 'Yes' ? 0.8 : 0) + (smoker === 'Yes' ? 0.3 : 0));
+    return { id: i + 1, age, diabetes, smoker, readmitted: next() < p ? 'Yes' : 'No' };
+  }));
+}
+{
+  const { normal, next } = draws(47);
+  const names = ['Abel', 'Brook', 'Cole', 'Dunn', 'Ellis', 'Frost', 'Gray', 'Hale', 'Irwin'];
+  await write('meta', 'trials.csv', names.map((name, i) => {
+    const se = 0.7 + next() * 1.4;
+    return { study: `${name} ${2012 + i}`, difference: normal(-4, Math.hypot(2.6, se)).toFixed(2), se: se.toFixed(2) };
+  }));
+}
+{
+  const { normal, chance } = draws(59);
+  await write('tidy', 'pain-scores.csv', rows(24, (i) => {
+    const arm = i % 2 ? 'Active' : 'Placebo';
+    const start = normal(62, 9);
+    const at = (change) => (chance(0.06) ? '' : Math.round(start + change + normal(0, 5)));
+    const down = arm === 'Active' ? -9 : -4;
+    return { id: i + 1, arm, week0: Math.round(start), week4: at(down), week8: at(down * 2) };
+  }));
+}

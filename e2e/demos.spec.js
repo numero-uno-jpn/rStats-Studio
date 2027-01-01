@@ -148,7 +148,7 @@ test('its address alone plays nothing; the tabs answer to the arrow keys; a phon
 
 for (const [locale, width] of [['ja-JP', 1440], ['de-DE', 1024]]) test.describe(`${locale} ${width}`, () => {
   test.use({ locale, viewport: { width, height: 768 } });
-  for (const id of ['table-one', 'chart']) test(`${id} plays to its end`, async ({ page }) => {
+  for (const id of ['first-steps', 'chart']) test(`${id} plays to its end`, async ({ page }) => {
     test.setTimeout(90_000);
     await page.goto('/');
     if (width < 1181) await page.locator('.notebook-mobile-toggle').click();

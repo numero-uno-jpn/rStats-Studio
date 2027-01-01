@@ -1,9 +1,9 @@
 {
   "steps": [
-    {"do":"view","id":"table-one","say":{"ja":"論文の Table 1 を作ります。","en":"Let us make the Table 1 of a paper."}},
-    {"do":"column","id":"table-one-grouping","value":"group","say":{"ja":"群の列を選びます。","en":"Choose the column with the groups."}},
-    {"do":"click","at":".table-one-builder [data-action=\"add-all\"]","say":{"ja":"表に載せる列を、まとめて加えます。","en":"Add all columns at once."}},
-    {"do":"scroll","at":".table-one-table","say":{"ja":"平均や人数は、列の種類に合わせて自動で入ります。","en":"Means and counts follow the kind of each column."},"shot":"table"},
-    {"do":"click","at":".table-one-builder .add-to-report","say":{"ja":"出来た表は、レポートに加えられます。","en":"The table can go into the report."},"shot":"added"}
+    {"do":"view","id":"table-one","say":{"en":"Let us make the Table 1 of a paper.","ja":"論文の Table 1 を作ります。","zh":"制作论文的 Table 1。","ko":"논문의 Table 1을 만듭니다.","es":"Creemos la Tabla 1 de un artículo.","de":"Wir erstellen die Tabelle 1 eines Artikels.","fr":"Créons le Tableau 1 d’un article.","pt-BR":"Vamos criar a Tabela 1 de um artigo."}},
+    {"do":"column","id":"table-one-grouping","value":"group","say":{"en":"Choose the column with the groups.","ja":"群の列を選びます。","zh":"选择分组列。","ko":"군을 나타내는 열을 선택합니다.","es":"Elija la columna con los grupos.","de":"Die Spalte mit den Gruppen wählen.","fr":"Choisir la colonne des groupes.","pt-BR":"Escolha a coluna com os grupos."}},
+    {"do":"click","at":".table-one-builder [data-action=\"add-all\"]","say":{"en":"Add all columns at once.","ja":"表に載せる列を、まとめて加えます。","zh":"一次添加所有列。","ko":"표에 실을 열을 한꺼번에 추가합니다.","es":"Añada todas las columnas a la vez.","de":"Alle Spalten auf einmal hinzufügen.","fr":"Ajouter toutes les colonnes d’un coup.","pt-BR":"Adicione todas as colunas de uma vez."}},
+    {"do":"scroll","at":".table-one-table","say":{"en":"Means and counts follow the kind of each column.","ja":"平均や人数は、列の種類に合わせて自動で入ります。","zh":"按列的类型自动填入均值或人数。","ko":"평균이나 인원수는 열의 종류에 맞추어 자동으로 들어갑니다.","es":"Las medias y los recuentos se eligen según el tipo de columna.","de":"Mittelwerte und Anzahlen richten sich nach der Art der Spalte.","fr":"Moyennes et effectifs suivent le type de chaque colonne.","pt-BR":"Médias e contagens seguem o tipo de cada coluna."},"shot":"table","rest":1500},
+    {"do":"click","at":".table-one-builder .add-to-report","say":{"en":"The table can go into the report.","ja":"出来た表は、レポートに加えられます。","zh":"完成的表格可以加入报告。","ko":"만든 표는 보고서에 추가할 수 있습니다.","es":"La tabla se puede añadir al informe.","de":"Die Tabelle lässt sich in den Bericht aufnehmen.","fr":"Le tableau peut être ajouté au rapport.","pt-BR":"A tabela pode ser incluída no relatório."},"shot":"added"}
   ]
 }

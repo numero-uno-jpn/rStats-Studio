@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { DEMOS } from '../src/data/demos.js';
 
 // The autopilot (docs/AUTOPILOT.ja.md): only at its address, and never near the works of the user or the licences.
 test.describe.configure({ mode: 'parallel' });
@@ -74,11 +75,9 @@ test('it leaves the works and settings of the user as they are, and sends nothin
 
 for (const locale of ['ja-JP', 'de-DE']) test.describe(locale, () => {
   test.use({ locale });
-  test('every script runs to its end', async ({ page }) => {
+  for (const { id } of DEMOS) test(`the script ${id} runs to its end`, async ({ page }) => {
     await open(page);
-    for (const id of await page.evaluate(() => window.rStatsAutopilot.scripts.map((script) => script.id))) {
-      expect(await run(page, id), id).toMatchObject({ ok: true, error: null });
-    }
+    expect(await run(page, id)).toMatchObject({ ok: true, error: null });
     expect(await page.evaluate(() => window.rStatsAutopilot.errors())).toEqual([]);
   });
 });
