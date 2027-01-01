@@ -15,6 +15,9 @@ function columnOf(value) {
   return (variables.find(({ id }) => id === value) ?? variables.find(({ name }) => name === value))?.id ?? value;
 }
 
+// In a selector {name} stands for the id of the column with that name.
+const withColumns = (selector) => selector.replace(/\{([^{}]+)\}/g, (_, name) => CSS.escape(columnOf(name)));
+
 /** What each step does; `at` is found first where a step has one. Each gets (step, element). */
 const verbsOf = (hand, stage, go, verify, words, fileOf) => ({
   click: (step, element) => hand.click(element),
@@ -116,7 +119,8 @@ export function createRunner({ stage, hand, language = () => 'en', after = async
     if (files[name] === undefined) throw new HandError('missing', `the file ${name}`);
     return files[name];
   });
-  async function one(step) {
+  async function one(given) {
+    const step = { ...given, ...(given.at && { at: withColumns(given.at) }), ...(given.to && { to: withColumns(given.to) }) };
     const verb = verbs[step.do];
     if (!verb) throw new HandError('choice', `no step "${step.do}"; there are ${Object.keys(verbs).join(', ')}`);
     // On a narrow window the right pane is a drawer: opened for what is in it, closed for what is behind it.
@@ -180,6 +184,8 @@ export function createRunner({ stage, hand, language = () => 'en', after = async
           await runner.turn();
           if (state.stopped) break;
           before(step);
+          // Only where there is something for it, as the choice of a language that an English page does not have.
+          if (step.when && !find(step.when)) { done.push({ step, ok: true, skipped: true, problems: [] }); continue; }
           const entry = await runner.perform(step);
           done.push(entry);
           if (step.shot) await shot(step.shot);

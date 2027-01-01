@@ -90,7 +90,9 @@ test('the pointer and the page move at a speed that can be followed, also where 
   test.setTimeout(90_000);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
-  await play(page, 'table-one');
+  await play(page, 'chart');
+  // What the app scrolls by itself, as the cards of a wizard, moves too.
+  expect(await page.evaluate(() => document.querySelector('.demo-player iframe').contentWindow.matchMedia('(prefers-reduced-motion: reduce)').matches)).toBe(false);
   await page.evaluate(() => {
     const inside = document.querySelector('.demo-player iframe').contentWindow;
     const most = window.most = { pointer: 0, scroll: 0, way: 0 };

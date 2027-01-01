@@ -2,7 +2,7 @@
 export const DEMOS = [
   { id: 'first-steps', seconds: 65 },
   { id: 'compare-groups', seconds: 50 },
-  { id: 'table-one', seconds: 25 },
+  { id: 'table-one', seconds: 210 },
   { id: 'chart', seconds: 35 },
   { id: 'survival', seconds: 90 },
   { id: 'logistic', seconds: 60 },

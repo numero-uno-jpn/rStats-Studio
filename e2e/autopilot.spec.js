@@ -52,7 +52,7 @@ test('it leaves the works and settings of the user as they are, and sends nothin
   const hosts = new Set();
   other.on('request', (request) => { if (/^http/.test(request.url())) hosts.add(new URL(request.url()).host); });
   await open(other);
-  for (const id of ['compare-groups', 'table-one', 'chart']) expect(await run(other, id)).toMatchObject({ ok: true });
+  for (const id of ['compare-groups', 'chart', 'table-one']) expect(await run(other, id)).toMatchObject({ ok: true });
   const does = (steps) => other.evaluate((list) => window.rStatsAutopilot.do(list), steps);
   expect(await does([
     { do: 'click', at: '.work-menu-button' }, { do: 'click', at: '.work-menu-list [data-action="save"]' },

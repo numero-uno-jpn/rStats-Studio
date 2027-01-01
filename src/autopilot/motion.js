@@ -10,6 +10,7 @@ const LONGEST_FRAME = 40; // a page that is busy for a moment makes the way long
 
 const native = globalThis.Element?.prototype.scrollIntoView;
 const nativeFocus = globalThis.HTMLElement?.prototype.focus;
+const nativeMedia = globalThis.matchMedia;
 const running = new Map(); // the scrolled place -> the movement that it follows
 
 /** Is a place still scrolling? (settled.js waits for it) */
@@ -74,6 +75,13 @@ export function createMotion({ watched, rate, held }) {
       if (!watched() || options?.preventScroll) { nativeFocus.call(this, options); return; }
       nativeFocus.call(this, { ...options, preventScroll: true });
       if (document.activeElement === this) void reveal(this, { block: 'nearest', inline: 'nearest' }, { hold: false });
+    };
+  }
+  // What the app moves by itself (the cards of a wizard) goes at once where the system asks for less motion: not while it is watched.
+  if (nativeMedia) {
+    window.matchMedia = (query) => {
+      const list = nativeMedia.call(window, query);
+      return watched() && list.matches && query.includes('prefers-reduced-motion: reduce') ? nativeMedia.call(window, 'not all') : list;
     };
   }
   return {

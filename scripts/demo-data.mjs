@@ -52,6 +52,19 @@ async function write(id, name, list) {
   }));
 }
 {
+  const { next, normal, chance } = draws(83);
+  const one = (list, shares) => { let at = next(); return list[shares.findIndex((share) => (at -= share) < 0)] ?? list.at(-1); };
+  await write('table-one', 'cohort.csv', rows(140, () => {
+    const surgery = chance(0.48);
+    return {
+      treatment: surgery ? 'Surgery' : 'Drug', age: Math.round(normal(surgery ? 61 : 66, 10)), sex: one(['Female', 'Male'], [0.45, 0.55]),
+      bmi: chance(0.06) ? '' : normal(24.5, 3.6).toFixed(1), stage: one(['I', 'II', 'III', 'IV'], surgery ? [0.35, 0.33, 0.22, 0.1] : [0.22, 0.28, 0.3, 0.2]),
+      smoking: chance(0.05) ? '' : one(['Never', 'Former', 'Current'], [0.5, 0.3, 0.2]),
+      hospital_days: Math.max(1, Math.round(Math.exp(normal(surgery ? 2.1 : 1.6, 0.65)))), complication: one(['None', 'Minor', 'Major'], surgery ? [0.88, 0.08, 0.04] : [0.96, 0.03, 0.01]),
+    };
+  }));
+}
+{
   const { normal, chance } = draws(59);
   await write('tidy', 'pain-scores.csv', rows(24, (i) => {
     const arm = i % 2 ? 'Active' : 'Placebo';

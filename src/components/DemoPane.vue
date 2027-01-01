@@ -26,6 +26,8 @@ async function close() {
   await nextTick();
   list.value?.querySelector(`[data-demo-card="${id}"]`)?.focus();
 }
+/** From two minutes on in minutes, to the half. */
+const lengthOf = (seconds) => (seconds < 120 ? copy.value.seconds.replace('{n}', seconds) : copy.value.minutes.replace('{n}', (Math.round(seconds / 30) / 2).toLocaleString(props.locale)));
 </script>
 
 <template>
@@ -36,7 +38,7 @@ async function close() {
       <button type="button" class="notebook-block-open" :data-demo-card="id" :disabled="narrow" :aria-busy="loading === id" @click="play(id)">
         <strong>{{ copy.demos[id].title }}</strong>
         <small>{{ copy.demos[id].text }}</small>
-        <small class="demo-play"><AppIcon name="play" /> {{ loading === id ? copy.loading : failed === id ? copy.again : `${copy.play} · ${copy.seconds.replace('{n}', seconds)}` }}</small>
+        <small class="demo-play"><AppIcon name="play" /> {{ loading === id ? copy.loading : failed === id ? copy.again : `${copy.play} · ${lengthOf(seconds)}` }}</small>
       </button>
       <p v-if="failed === id" class="demo-failed" role="alert">{{ copy.failed }}</p>
     </li>
