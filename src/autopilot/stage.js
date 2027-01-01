@@ -11,7 +11,8 @@ const STYLE = `
 @keyframes ring { from { transform: scale(.3); opacity: 1; } to { transform: scale(1.3); opacity: 0; } }
 .mark { position: absolute; box-sizing: border-box; border: 3px solid #e8590c; border-radius: 10px; z-index: 2; }
 .mark b { position: absolute; top: -15px; left: -15px; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: #e8590c; color: #fff; font-size: 16px; line-height: 1; }
-.caption { position: absolute; left: 50%; bottom: 36px; max-width: min(56rem, 80vw); padding: 12px 24px; transform: translateX(-50%); border-radius: 10px; border: 1px solid rgb(255 255 255 / .45); background: rgb(17 24 39 / .92); color: #fff; font-size: 22px; line-height: 1.6; text-align: center; text-wrap: balance; z-index: 3; }
+.caption { position: absolute; left: 50%; bottom: 36px; max-width: min(56rem, 80vw); padding: 12px 24px; transform: translateX(-50%); border-radius: 10px; border: 1px solid rgb(255 255 255 / .45); background: rgb(17 24 39 / .97); color: #fff; font-size: 22px; line-height: 1.6; text-align: center; text-wrap: balance; z-index: 3; }
+.caption.is-top { top: 36px; bottom: auto; }
 .keys { position: absolute; left: 50%; top: 36px; padding: 8px 18px; transform: translateX(-50%); border-radius: 8px; background: rgb(17 24 39 / .92); color: #fff; font-size: 20px; font-weight: 700; z-index: 3; }
 .list { position: absolute; max-height: 320px; overflow: hidden; box-sizing: border-box; margin: 0; padding: 4px 0; border: 1px solid #64748b; border-radius: 4px; background: #fff; color: #111827; list-style: none; box-shadow: 0 8px 24px rgb(0 0 0 / .3); z-index: 3; }
 .list.is-dark { background: #1f2937; color: #f9fafb; }
@@ -46,6 +47,7 @@ export function createStage() {
   // The page does not get to see what is pressed or typed in the panel.
   for (const name of ['pointerdown', 'mousedown', 'click', 'keydown', 'input', 'change', 'focusin']) host.addEventListener(name, (event) => event.stopPropagation());
 
+  let outlet = null;
   const place = () => { pointer.style.transform = `translate(${at.x - 5}px, ${at.y - 3}px)`; };
   const stage = {
     host, root, at, toFront,
@@ -71,10 +73,27 @@ export function createStage() {
       root.append(ring);
       setTimeout(() => ring.remove(), 600);
     },
-    say(text) { caption.textContent = text ?? ''; caption.hidden = !text; },
+    /** Captions go to `tell(text)` instead of over the page (a film has a strip of its own for them). */
+    captionsTo(tell) { outlet = tell; },
+    say(text) {
+      if (outlet) { outlet(text ?? ''); return; }
+      caption.classList.remove('is-top');
+      caption.textContent = text ?? '';
+      caption.hidden = !text;
+    },
+    /** Moves the caption to the top when it is over `element`, unless it would cover it there as well. */
+    clear(element) {
+      if (caption.hidden) return;
+      const box = element.getBoundingClientRect();
+      const over = () => { const own = caption.getBoundingClientRect(); return own.left < box.right && own.right > box.left && own.top < box.bottom && own.bottom > box.top; };
+      if (!over()) return;
+      caption.classList.toggle('is-top');
+      if (over()) caption.classList.remove('is-top');
+    },
     keys(text) { keys.textContent = text ?? ''; keys.hidden = !text; },
     /** A frame around an element, with a number or without. It stays until unmark(). */
     mark(element, number = '') {
+      stage.clear(element);
       const box = element.getBoundingClientRect();
       const mark = make('div', 'mark', number === '' ? '' : '<b></b>');
       if (number !== '') mark.firstChild.textContent = number;

@@ -32,6 +32,7 @@ Studio の画面を、Studio が自分で操作する仕組み。開発用で、
 | `pace = 'show'` / `'fast'` | 速さ |
 | `log()` `errors()` `outside()` | 行った手、画面で起きたエラー、外へ出ようとした操作 |
 | `panel(false)` | 操作盤を隠す |
+| `captionsTo(関数)` | 字幕を画面に重ねず、関数に渡す (`null` で元に戻る) |
 
 操作盤の命令の欄には、`look` か、手の JSON を入れる。
 
@@ -43,7 +44,7 @@ JSON で書く。`at` は CSS セレクター。**画面の言葉は使わない
 | `do` | ほかに要るもの | すること |
 |---|---|---|
 | `click` `double` `menu` `hover` | `at` | 押す、2 回押す、右クリック、ポインターを載せる |
-| `type` | `at` `text` (`stay`: 欄に残る) | 書き替える |
+| `type` | `at` `text` (`stay`: 欄に残る) | 書き替える。`text: { ja, en }` なら、画面の言語のほうを入れる |
 | `choose` | `at` `value` | `<select>` から選ぶ (一覧は、同じ見た目のものを描いて見せる) |
 | `check` | `at` `on` | チェックを入れる・外す |
 | `drag` | `at` と `by: [x, y]` か `to` | 引きずる |
@@ -51,7 +52,7 @@ JSON で書く。`at` は CSS セレクター。**画面の言葉は使わない
 | `scroll` `mark` `unmark` | `at` | 見える所へ動かす、枠を付ける、枠を消す |
 | `say` `wait` | `say` / `ms` | 字幕だけ、待つ |
 | `view` `analysis` `chart` | `id` | 画面、分析、グラフの種類を選ぶ |
-| `column` `columns` | `id` `value` / `values` | 列を選ぶ (値は列の ID) |
+| `column` `columns` | `id` `value` / `values` | 列を選ぶ (値は列の ID)。「見せる」ときは、選び済みでも一覧を開いて選び直す |
 | `run` | | 分析を実行する (`expect: true`: エラーが出たら問題にする) |
 | `example` | `nth` か `id` | 今の分析やグラフの例を読み込む |
 | `verify` | `what` | 下の「節目の確かめ」を 1 つ行う |
@@ -84,8 +85,10 @@ JSON で書く。`at` は CSS セレクター。**画面の言葉は使わない
 
     node scripts/autopilot.mjs film --script compare-groups,chart --locale ja,en --theme light,dark --out autopilot-film
 
-- `--script` を省くと全部の台本、`--width`・`--height` は画面の大きさ (動画も同じ大きさ)
-- 動画の初めに、アプリを開くところが少し入る。音声は入らない
+- `--script` を省くと全部の台本、`--width`・`--height` は動画の大きさ (初めは 1920 × 1080)
+- 字幕は、画面の下の帯に出る (アプリの画面には重ならない)。録画は、アプリが開き終わってから始まる。音声は入らない
+- 画像は、録画とは別にもう一度動かして撮る。ポインターと字幕は入らない
+- 4173 (本番と同じビルド) で撮る。8770 では、開発用の欄が右下に映る
 
 ## 台本を足す
 `src/autopilot/scripts/` にファイルを作り、`index.js` の `SCRIPTS` に足す。字幕は日本語と英語。`e2e/autopilot.spec.js` が、日本語とドイツ語で最後まで動くことを確かめる。

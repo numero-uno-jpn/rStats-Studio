@@ -12,7 +12,7 @@ export default {
     { do: 'run', say: { ja: '計算します。', en: 'Calculate.' } },
     { do: 'scroll', at: '.results-card', say: { ja: '結果の表が出ます。結果は、右の「解析の記録」に残ります。', en: 'The result appears, and the record on the right keeps it.' }, shot: 'result' },
     { do: 'click', at: '.notebook-report-button', say: { ja: '「レポート作成」を開きます。', en: 'Open the report.' } },
-    { do: 'type', at: '.report-title-field input', text: 'Trial report', say: { ja: '題名を付けます。', en: 'Give it a title.' }, shot: 'report' },
+    { do: 'type', at: '.report-title-field input', text: { ja: '治療群の比較', en: 'Trial report' }, say: { ja: '題名を付けます。', en: 'Give it a title.' }, shot: 'report' },
     { do: 'wait', ms: 1, say: { ja: '右側に出来上がりが見えます。', en: 'The finished report is shown on the right.' } },
     { do: 'click', at: '.report-builder-header .icon-button' },
   ],

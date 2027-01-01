@@ -96,6 +96,25 @@ test('watched: the pointer, the caption and the list of a <select>; what cannot 
   expect(await page.evaluate(() => window.rStatsAutopilot.do({ do: 'click', at: '.data-menu-button' }))).toMatchObject({ ok: false, error: { code: 'behind' } });
 });
 
+test('watched: a column that is chosen already is chosen again, words are typed in the language, the captions can go elsewhere', async ({ page }) => {
+  await open(page);
+  await page.evaluate(() => window.rStatsAutopilot.do({ do: 'analysis', id: 'groups' }));
+  const list = page.locator('#outcome-variable-listbox');
+  await expect(page.locator('#outcome-variable')).toHaveAttribute('data-value', 'score');
+  const told = page.evaluate(() => {
+    const { rStatsAutopilot: autopilot } = window;
+    window.told = [];
+    autopilot.pace = 'show';
+    autopilot.captionsTo((text) => window.told.push(text));
+    return autopilot.do([{ do: 'column', id: 'outcome-variable', value: 'score', say: { ja: '列', en: 'Column' } }, { do: 'type', at: '#analysis-row-filter-input', text: { ja: '年齢', en: 'Age' }, stay: true }]);
+  });
+  await expect(list).toBeVisible();
+  expect(await told).toMatchObject({ ok: true });
+  await expect(page.locator('#outcome-variable')).toHaveAttribute('data-value', 'score');
+  await expect(page.locator('#analysis-row-filter-input')).toHaveValue('Age');
+  expect(await page.evaluate(() => [window.told[0], document.getElementById('autopilot').shadowRoot.querySelector('.caption').hidden])).toEqual(['Column', true]);
+});
+
 test('it drags, and it types as a person does', async ({ page }) => {
   await open(page);
   const width = () => page.locator('.pane-resizer').getAttribute('aria-valuenow').then(Number);

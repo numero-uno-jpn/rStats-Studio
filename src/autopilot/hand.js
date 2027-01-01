@@ -116,6 +116,7 @@ export function createHand(stage, pace) {
       if (notice) { await hand.click(notice); await pause(300); return reach(wanted); }
       throw new HandError('covered', `${selectorOf(wanted)} (${nameOf(wanted)}) by ${selectorOf(hit)}`);
     }
+    stage.clear(element);
     await glide(spot.x, spot.y);
     return element;
   }
@@ -245,6 +246,7 @@ export function createHand(stage, pace) {
     async scroll(element) {
       element.scrollIntoView({ block: 'center', behavior: slow() ? 'smooth' : 'instant' });
       await steady(element);
+      stage.clear(element);
     },
     /** The first that the selector finds, waited for. */
     async find(selector, limit = 8000) {

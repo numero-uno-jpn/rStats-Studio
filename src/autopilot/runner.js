@@ -10,12 +10,12 @@ const list = (value) => (Array.isArray(value) ? value : [value]);
 const option = (id, value) => `#${id}-listbox [role="option"][data-value="${CSS.escape(value)}"]`;
 
 /** What each step does; `at` is found first where a step has one. Each gets (step, element). */
-const verbsOf = (hand, stage, go, verify) => ({
+const verbsOf = (hand, stage, go, verify, words) => ({
   click: (step, element) => hand.click(element),
   double: (step, element) => hand.click(element, { times: 2 }),
   menu: (step, element) => hand.click(element, { button: 2 }),
   hover: (step, element) => hand.hover(element),
-  type: (step, element) => hand.type(element, step.text, { stay: step.stay }),
+  type: (step, element) => hand.type(element, words(step.text), { stay: step.stay }),
   choose: (step, element) => hand.choose(element, step.value),
   check: (step, element) => hand.check(element, step.on ?? true),
   drag: async (step, element) => hand.drag(element, step.to ? { to: await hand.find(step.to) } : { by: step.by }),
@@ -49,7 +49,8 @@ const verbsOf = (hand, stage, go, verify) => ({
   },
   async column(step) {
     const button = await hand.find('#' + step.id);
-    if (button.dataset.value === step.value) return;
+    // Chosen already: who watches still sees where it is chosen.
+    if (button.dataset.value === step.value && !hand.slow()) return;
     await go({ do: 'click', at: '#' + step.id });
     await go({ do: 'click', at: option(step.id, step.value) });
   },
@@ -80,11 +81,11 @@ export function createRunner({ stage, hand, language = () => 'en', after = async
   const log = [];
   const state = { paused: false, one: false, stopped: false, running: false };
   let marks = 0;
-  const words = (text) => (typeof text === 'string' ? text : text?.[language()] ?? text?.en ?? '');
+  const words = (text) => (typeof text === 'object' ? text?.[language()] ?? text?.en ?? '' : text);
   // Long enough to be read: about 8 Japanese characters or 3 English words a second.
   const reading = (text) => Math.max(1400, text.length * (/[\u3040-\u9fff\uac00-\ud7af]/.test(text) ? 125 : 60));
 
-  const verbs = verbsOf(hand, stage, (step) => one(step), verifying((step) => one(step)));
+  const verbs = verbsOf(hand, stage, (step) => one(step), verifying((step) => one(step)), words);
   async function one(step) {
     const verb = verbs[step.do];
     if (!verb) throw new HandError('choice', `no step "${step.do}"; there are ${Object.keys(verbs).join(', ')}`);

@@ -7,7 +7,7 @@ export default {
     { do: 'column', id: 'chart-x', value: 'age', say: { ja: '横軸と縦軸の列を選びます。', en: 'Choose the columns of the two axes.' } },
     { do: 'column', id: 'chart-y', value: 'score' },
     { do: 'column', id: 'chart-group', value: 'group', say: { ja: '群ごとに色を分けます。', en: 'Give each group its colour.' }, shot: 'chart' },
-    { do: 'type', at: '#chart-option-title', text: 'Score by age', say: { ja: '図に題名を付けます。', en: 'Give the figure a title.' } },
+    { do: 'type', at: '#chart-option-title', text: { ja: '年齢と得点', en: 'Score by age' }, say: { ja: '図に題名を付けます。', en: 'Give the figure a title.' } },
     { do: 'scroll', at: '.chart-plot svg[role="img"]', shot: 'titled' },
     { do: 'click', at: '.chart-builder .add-to-report', say: { ja: '出来た図を、レポートに加えます。', en: 'Add the figure to the report.' }, shot: 'added' },
   ],

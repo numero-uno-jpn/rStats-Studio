@@ -36,6 +36,8 @@ export async function start() {
     get pace() { return speed; },
     set pace(value) { setPace(value); panel.refresh(); },
     panel: (on) => panel.show(on),
+    /** The captions go to this function instead of over the page; null: over the page again. */
+    captionsTo: (tell) => stage.captionsTo(tell),
     /** What is on the screen: { view, dialog, data, notices, errors, controls, tables, records }. */
     look,
     /** One step, or several. */

@@ -2,7 +2,7 @@
 // what was found with the fewest steps that lead there. Nothing leaves this computer.
 //   node scripts/autopilot.mjs explore --seeds 1-8 --steps 150 [--minutes 1] [--workers 4] [--locale ja] [--base http://127.0.0.1:4173] [--out folder]
 //   node scripts/autopilot.mjs replay --file found.json [--nth 0]
-//   node scripts/autopilot.mjs film [--script compare-groups,chart] [--locale ja,en] [--theme light,dark] [--width 1600 --height 1000] [--out folder]
+//   node scripts/autopilot.mjs film [--script compare-groups,chart] [--locale ja,en] [--theme light,dark] [--width 1920 --height 1080] [--out folder]
 //     a video (webm) of each script, and a picture (png) at each step with `shot`
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { parseArgs } from 'node:util';
@@ -12,8 +12,10 @@ import { shorten } from '../src/autopilot/shorten.js';
 const { positionals: [what], values } = parseArgs({ allowPositionals: true, options: {
   seeds: { type: 'string', default: '1-4' }, steps: { type: 'string', default: '100' }, minutes: { type: 'string', default: '1' }, workers: { type: 'string', default: '4' },
   locale: { type: 'string', default: 'ja' }, base: { type: 'string', default: 'http://127.0.0.1:4173' }, out: { type: 'string' }, script: { type: 'string' }, theme: { type: 'string', default: 'light' },
-  browser: { type: 'string', default: 'chromium' }, file: { type: 'string' }, nth: { type: 'string', default: '0' }, shorten: { type: 'boolean', default: false }, width: { type: 'string', default: '1600' }, height: { type: 'string', default: '1000' },
+  browser: { type: 'string', default: 'chromium' }, file: { type: 'string' }, nth: { type: 'string', default: '0' }, shorten: { type: 'boolean', default: false }, width: { type: 'string' }, height: { type: 'string' },
 } });
+values.width ??= what === 'film' ? '1920' : '1600';
+values.height ??= what === 'film' ? '1080' : '1000';
 values.out ??= what === 'film' ? 'autopilot-film' : 'autopilot-found';
 const browser = await { chromium, firefox, webkit }[values.browser].launch();
 
@@ -44,6 +46,14 @@ async function inParallel(list, work) {
   const left = [...list];
   await Promise.all(Array.from({ length: Number(values.workers) }, async () => { while (left.length) await work(left.shift()); }));
 }
+
+const STRIP = 96;
+const FILM = `<!doctype html><meta charset="utf-8"><style>
+  html, body { height: 100%; margin: 0; overflow: hidden; background: #111827; }
+  body { display: grid; grid-template-rows: 1fr ${STRIP}px; }
+  iframe { width: 100%; height: 100%; border: 0; background: #fff; }
+  p { display: grid; place-items: center; margin: 0; color: #fff; font: 600 34px/1.4 system-ui, "Segoe UI", "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", sans-serif; text-align: center; }
+</style><iframe name="app" src="/#autopilot"></iframe><p></p>`;
 
 if (what === 'explore') {
   // '1-8' or '13,15,19'
@@ -89,24 +99,51 @@ if (what === 'explore') {
   const jobs = wanted.flatMap((id) => values.locale.split(',').flatMap((locale) => values.theme.split(',').map((theme) => ({ id, locale, theme }))));
   await inParallel(jobs, async ({ id, locale, theme }) => {
     const name = `${values.out}/${id}-${locale}-${theme}`;
-    const context = await browser.newContext({ locale, viewport: size, recordVideo: { dir: `${values.out}/raw`, size } });
-    const page = await context.newPage();
-    let told;
-    try {
-      await page.exposeFunction('autopilotShot', (shot) => page.screenshot({ path: `${name}-${shot}.png` }));
-      await page.goto(values.base + '/#autopilot');
-      await page.waitForFunction(() => window.rStatsAutopilot, null, { timeout: 30_000 });
+    const begin = async (viewport, path) => {
+      const context = await browser.newContext({ locale, viewport });
+      const page = await context.newPage();
+      await context.route(`${values.base}/autopilot-film`, (route) => route.fulfill({ contentType: 'text/html', body: FILM }));
+      await page.goto(values.base + path);
+      const app = () => page.frame({ name: 'app' }) ?? page.mainFrame();
       // The app starts anew with the theme; the old page is marked, to tell the new one from it.
-      await page.evaluate((preferences) => { window.beforeTheTheme = true; window.rStatsAutopilot.afresh(preferences); }, { rStatsStudioLocale: locale, rStatsStudioTheme: theme }).catch(() => {});
-      await page.waitForFunction(() => window.rStatsAutopilot && !window.beforeTheTheme, null, { timeout: 30_000 });
-      told = await page.evaluate((script) => {
-        window.rStatsAutopilot.panel(false);
+      const ready = async (anew) => {
+        for (let tries = 0; tries < 300; tries += 1) {
+          if (await app().evaluate((marked) => Boolean(window.rStatsAutopilot) && !(marked && window.beforeTheTheme), anew).catch(() => false)) return;
+          await page.waitForTimeout(100);
+        }
+        throw new Error('the app did not start');
+      };
+      await ready(false);
+      await app().evaluate((preferences) => { window.beforeTheTheme = true; window.rStatsAutopilot.afresh(preferences); }, { rStatsStudioLocale: locale, rStatsStudioTheme: theme }).catch(() => {});
+      await ready(true);
+      await app().evaluate(() => { window.rStatsAutopilot.panel(false); window.focus(); });
+      await page.waitForTimeout(1500); // the small figures of the start page
+      return { context, page, app };
+    };
+    let told;
+    const open = [];
+    try {
+      // The app is in a frame, with a strip for the captions under it, so that they cover nothing.
+      const film = await begin(size, '/autopilot-film');
+      open.push(film.context);
+      await film.app().evaluate(() => { window.rStatsAutopilot.captionsTo((text) => { window.parent.document.querySelector('p').textContent = text; }); });
+      // Only now: the film does not begin with an empty page.
+      await film.page.screencast.start({ path: `${name}.webm`, size, quality: 95 });
+      await film.page.waitForTimeout(600);
+      told = await film.app().evaluate((script) => window.rStatsAutopilot.run(script), id);
+      await film.page.waitForTimeout(1200);
+      await film.page.screencast.stop();
+      // The pictures on their own, without pointer and captions: taking one shows in a film.
+      const still = await begin({ width: size.width, height: size.height - STRIP }, '/#autopilot');
+      open.push(still.context);
+      await still.page.exposeFunction('autopilotShot', async (shot) => { await still.page.waitForTimeout(700); await still.page.screenshot({ path: `${name}-${shot}.png` }); });
+      const again = await still.page.evaluate((script) => {
+        window.rStatsAutopilot.captionsTo(() => {});
+        window.rStatsAutopilot.pace = 'fast';
         return window.rStatsAutopilot.run(script, { shot: (shot) => window.autopilotShot(shot) });
       }, id);
-      await page.waitForTimeout(800);
-    } catch (error) { told = { ok: false, error: { text: error.message } }; } finally { await context.close(); }
-    await page.video().saveAs(`${name}.webm`);
-    await page.video().delete();
+      if (told.ok) told = { ...again, problems: told.problems };
+    } catch (error) { told = { ok: false, error: { text: error.message } }; } finally { for (const context of open) await context.close(); }
     if (!told.ok) process.exitCode = 1;
     console.log(`${told.ok ? '完了' : '途中で停止'}: ${name}.webm${told.ok ? '' : ` ${told.error?.text}`}${told.problems?.length ? ` 問題 ${told.problems.length} 件` : ''}`);
   });
