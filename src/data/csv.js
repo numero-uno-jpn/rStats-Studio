@@ -167,7 +167,7 @@ export function serializeDelimited(dataset, delimiter = ',', { includeRowNames =
     ...dataset.rows.map((row) => [
       ...(includeRowNames ? [escapeDelimited(row.__sourceRowName ?? null, delimiter)] : []),
       ...names.map((name) => escapeDelimited(row[name], delimiter)),
-    ].join(delimiter)),
+    ].join(delimiter) || '""'), // a missing value alone in its line: readers skip an empty line
   ];
 }
 

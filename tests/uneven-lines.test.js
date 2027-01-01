@@ -2,6 +2,7 @@
 // what the reader says of such lines is in the language of the screen (i18n/import-warnings.js).
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { serializeCsv, serializeTsv } from '../src/data/csv.js';
 import { importText } from '../src/i18n/import-warnings.js';
 import { RESULT_TABLE_LOCALES } from '../src/i18n/result-tables.js';
 import { readDataFile } from '../src/services/rstats-io.js';
@@ -87,4 +88,15 @@ test('the letters F and T stay letters', async () => {
   assert.deepEqual((await read('group,x\nT,1\nF,2\n,3\n')).rows, [['T', 1], ['F', 2], [null, 3]]);
   assert.deepEqual((await read('sex,x\nF,1,\nF,2,\n')).rows, [['F', 1], ['F', 2]]);
   assert.deepEqual((await read('done,x\nTRUE,1\nFALSE,2\n')).rows, [['TRUE', 1], ['FALSE', 2]]);
+});
+
+test('a single column with missing values has all its rows when it is read again', async () => {
+  const columns = { number: [1.5, null, 3, null], text: ['a', null, 'b', null] };
+  for (const [type, values] of Object.entries(columns)) {
+    const dataset = { variables: [{ id: 'v', name: 'x', type, role: 'nominal' }], rows: values.map((x, i) => ({ __rowId: `r${i}`, x })) };
+    for (const [name, lines] of [['a.csv', serializeCsv(dataset)], ['a.tsv', serializeTsv(dataset)]]) {
+      const { rows } = await read(lines.join('\r\n'), name);
+      assert.deepEqual(rows.map(([value]) => value || null), values, `${name} ${type}`);
+    }
+  }
 });

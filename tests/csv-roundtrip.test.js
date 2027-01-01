@@ -118,10 +118,11 @@ test('CSV and TSV serialization preserve leading/trailing whitespace and Unicode
 
 test('CSV round trip distinguishes missing values from explicit empty strings', () => {
   const dataset = {
-    variables: [{ id: 'v1', name: 'value', type: 'text', role: 'nominal' }],
+    // Alone in its line a missing value is written as "" as well, or readers would skip the line (uneven-lines.test.js).
+    variables: [{ id: 'v1', name: 'value', type: 'text', role: 'nominal' }, { id: 'v2', name: 'n', type: 'number', role: 'continuous' }],
     rows: [
-      { __rowId: 'r1', value: null },
-      { __rowId: 'r2', value: '' },
+      { __rowId: 'r1', value: null, n: 1 },
+      { __rowId: 'r2', value: '', n: 2 },
     ],
   };
   const restored = parseCsv(serializeCsv(dataset).join('\n'));
