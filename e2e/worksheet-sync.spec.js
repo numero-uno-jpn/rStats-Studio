@@ -228,6 +228,16 @@ test('a number that is emptied is missing, not 0, however it is emptied', async 
   await page.keyboard.press('Delete');
   await expectRows(page, ['A,,1.5', 'B,1,', 'C,0,3.5', 'D,,4.5']);
   expect((await project(page)).dataset.rows.map(({ x }) => x)).toEqual([null, 1, 0, null]);
+  // Also a cell that was 0, as it was read and after Undo has written it again.
+  await page.waitForTimeout(500); // edits within 400 ms are one step of Undo
+  await empty(() => cell(page, 2, 2).dblclick());
+  await expectRows(page, ['A,,1.5', 'B,1,', 'C,,3.5', 'D,,4.5']);
+  await page.keyboard.press('Control+z');
+  await expectRows(page, ['A,,1.5', 'B,1,', 'C,0,3.5', 'D,,4.5']);
+  await empty(() => cell(page, 2, 2).dblclick());
+  await expectRows(page, ['A,,1.5', 'B,1,', 'C,,3.5', 'D,,4.5']);
+  await page.keyboard.press('Control+z');
+  await expectRows(page, ['A,,1.5', 'B,1,', 'C,0,3.5', 'D,,4.5']);
   // An empty cell that is opened and left stays missing, and a 0 that is typed is 0.
   await cell(page, 2, 0).dblclick();
   await page.keyboard.press('Enter');

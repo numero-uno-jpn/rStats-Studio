@@ -84,11 +84,14 @@ const titleOf = (variable) => titles.value.get(variable.id) ?? variable.name;
 const layoutOf = (variable) => headerLayout({
   title: titleOf(variable), mini: Boolean(distributionKind(variable)), mark: isComputed(variable), plain: Boolean(variable.excluded), values: props.dataset.rows.slice(0, 200).map((row) => row[variable.name]),
 });
+// A 0 is given to the library as text: it compares an edited cell by ==, where 0 and the empty text are the same, so that
+// a 0 that is emptied would stay 0.
+const gridValue = (value) => (value === 0 ? '0' : value ?? '');
 function configData() {
   const names = props.dataset.variables.map((v) => v.name);
   return {
     names,
-    data: plainRows().map((row) => [row.__rowId, ...names.map((name) => row[name] ?? '')]),
+    data: plainRows().map((row) => [row.__rowId, ...names.map((name) => gridValue(row[name]))]),
     columns: [
       { type: 'text', title: '__row_id', width: 1, readOnly: true },
       ...props.dataset.variables.map((v) => {
@@ -167,7 +170,7 @@ function syncToInstance() {
   try {
     rows.forEach((row, y) => {
       variables.forEach(({ name }, index) => {
-        const value = row[name] ?? '';
+        const value = gridValue(row[name]);
         if (String(grid[y][index + 1] ?? '') !== String(value)) worksheetInstance.setValueFromCoords(index + 1, y, value, true);
       });
     });
