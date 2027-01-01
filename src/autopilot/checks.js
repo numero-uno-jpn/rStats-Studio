@@ -49,7 +49,7 @@ export function createChecks(errors) {
       if (entry.error?.code === 'missing' && ['analysis', 'chart'].includes(step.do)) found.push({ kind: 'missing', text: `${step.do} ${step.id}: ${entry.error.text}` });
       if (entry.ms > SLOW && entry.error?.code !== 'busy') found.push({ kind: 'slow', text: `${step.what ?? step.do}: ${Math.round(entry.ms / 1000)} s` });
       const said = banners();
-      if (step.expect && said.length) found.push({ kind: 'example', text: said.join(' / ') });
+      if (step.expect && said.length && document.querySelector('.analysis-preset-button')) found.push({ kind: 'example', text: said.join(' / ') });
       const standing = [...texts(), ...places(), ...said.filter(foreign).map((text) => ({ kind: 'language', text }))];
       const keyOf = ({ text, where }) => `${text}|${where}`;
       found.push(...standing.filter((problem) => !before.has(keyOf(problem)))); // not again after every further step

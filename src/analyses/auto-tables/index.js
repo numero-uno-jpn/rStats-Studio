@@ -115,6 +115,9 @@ function tablesIn(locale, { parts, lines, title, fn, inputs, level, ciBy, column
     const squares = tables.filter(({ columns }) => trts.length && trts.every((name) => columns.some(({ label }) => label === name)));
     if (squares[0]) (squares[0].notes ??= []).push(T('netmeta.direction'));
   }
+  // The comparison of survival curves comes without a name of its own, next to the curves.
+  const compares = (table) => table.columns.some(({ label }) => label === words('(O-E)^2/V'));
+  if (tables.length > 1) for (const table of tables.filter(compares)) table.title = t('survivalComparison');
   // Two tables of the same name are told apart by a number.
   const named = new Map();
   for (const table of tables) {

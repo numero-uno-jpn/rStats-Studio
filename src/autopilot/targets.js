@@ -19,9 +19,22 @@ export function isVisible(element) {
 /** The dialog in front, or null: while it is open, nothing behind it can be reached. */
 export function frontDialog() {
   const open = [...document.querySelectorAll('dialog[open], [role="dialog"][aria-modal="true"]')].filter(isVisible);
-  return open.at(-1) ?? null;
+  return topModal() ?? open.at(-1) ?? null;
 }
-export const reachable = (element) => !element.closest('[inert]') && !(document.querySelector('dialog:modal') && !element.closest('dialog:modal'));
+// The modal dialogs in the order they were opened, which the page does not tell: only the last one can be used.
+const opened = [];
+const dialogs = globalThis.HTMLDialogElement?.prototype; // none in the unit tests
+const showModal = dialogs?.showModal;
+if (dialogs) dialogs.showModal = function show() {
+  showModal.call(this);
+  if (opened.includes(this)) opened.splice(opened.indexOf(this), 1);
+  opened.push(this);
+};
+const topModal = () => opened.filter((dialog) => dialog.isConnected && dialog.matches(':modal')).at(-1) ?? document.querySelector('dialog:modal');
+export function reachable(element) {
+  const top = topModal();
+  return !element.closest('[inert]') && (!top || top.contains(element));
+}
 
 /** All that a selector means now, those that can be reached first. `:scope`-free; an input hidden behind its label counts. */
 export function findAll(selector) {

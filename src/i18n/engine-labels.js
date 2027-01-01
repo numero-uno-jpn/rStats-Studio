@@ -3,6 +3,9 @@
 import { RESULT_TABLE_LOCALES } from './result-tables.js';
 
 const WORDS = {
+  'se(rmean)': ['SE (restricted mean)', '標準誤差 (制限付き平均)', '标准误 (限制平均)', '표준오차 (제한 평균)', 'EE (media restringida)', 'SE (eingeschränkter Mittelwert)', 'ET (moyenne restreinte)', 'EP (média restrita)'],
+  '(O-E)^2/E': Array(8).fill('(O − E)²/E'),
+  '(O-E)^2/V': Array(8).fill('(O − E)²/V'),
   emmean: ['estimated mean', '推定平均', '估计均值', '추정 평균', 'media estimada', 'geschätzter Mittelwert', 'moyenne estimée', 'média estimada'],
   missing: ['missing', '欠測', '缺失', '결측', 'ausentes', 'fehlend', 'manquantes', 'ausentes'],
   invalid: ['invalid', '無効', '无效', '무효', 'no válidos', 'ungültig', 'non valides', 'inválidos'],
@@ -79,7 +82,11 @@ WORDS.lrStat = WORDS.lrStatistic;
 /** (label) => its words in one language; null without any. */
 export function engineLabel(locale) {
   const at = Math.max(0, RESULT_TABLE_LOCALES.indexOf(locale));
-  return (label) => (Object.hasOwn(WORDS, label) ? WORDS[label][at] : null);
+  return (label) => {
+    if (Object.hasOwn(WORDS, label)) return WORDS[label][at];
+    const [, level, side] = /^(0?\.\d+)([LU])CL$/.exec(label) ?? []; // "0.95LCL" of a survival curve
+    return side ? `${WORDS[side === 'L' ? 'ciLow' : 'ciHigh'][at]} (${Number((100 * level).toFixed(4))}%)` : null;
+  };
 }
 
 /** A label nobody has words for, at least as words: "predictTime" → "predict time", "n.subnets" → "n subnets". */

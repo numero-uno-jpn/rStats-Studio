@@ -86,6 +86,8 @@
 /* Research Notebook — editable document blocks */
 .notebook-inspector{display:flex;flex-direction:column;min-width:0;overflow:hidden;background:var(--theme-bg-primary);border-left:1px solid var(--line);padding:20px 14px 14px;color:var(--ink)}
 .notebook-inspector .inspector-heading{flex:none}
+/* In the three panes it lies under the top bar, and would show through it. */
+@media(min-width:1181px){.notebook-inspector .inspector-heading .eyebrow{visibility:hidden}}
 .notebook-inspector .inspector-heading h2{font-size:17px}
 .notebook-count{flex:none;margin:2px 0 12px;color:var(--muted);font-size:14px}
 .notebook-empty{padding:14px;border:1px dashed var(--theme-border);border-radius:8px;color:var(--muted);font-size:14px;line-height:1.6}

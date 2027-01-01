@@ -93,7 +93,7 @@ export function createHand(stage, pace) {
     }
   }
   /** Scrolls an element into sight and moves the pointer onto it. */
-  async function reach(wanted) {
+  async function reach(wanted, tip = false) {
     if (wanted.closest(FORBIDDEN)) throw new HandError('forbidden', selectorOf(wanted));
     if (!reachable(wanted)) throw new HandError('behind', `${selectorOf(wanted)} (${nameOf(wanted)})`);
     const element = face(wanted);
@@ -114,6 +114,8 @@ export function createHand(stage, pace) {
       // A notice over it: closed first, as a person does.
       const notice = wanted.closest('.app-toast') ? null : hit.closest('.app-toast')?.querySelector('.toast-close');
       if (notice) { await hand.click(notice); await pause(300); return reach(wanted); }
+      // An explanation that is open over it: Esc closes it.
+      if (!tip && hit.closest('.info-tip-panel')) { await hand.press('Escape'); await pause(100); return reach(wanted, true); }
       throw new HandError('covered', `${selectorOf(wanted)} (${nameOf(wanted)}) by ${selectorOf(hit)}`);
     }
     stage.clear(element);

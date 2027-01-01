@@ -447,7 +447,7 @@ const headingOf = (index) => (index === 0 ? L('tableOneNameColumn') : screenKeys
 }
 .table-one-check { display: flex; align-items: flex-start; gap: 8px; }
 .table-one-check input { margin-top: 3px; }
-.table-one-levels { display: grid; gap: 2px; margin: 0; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; }
+.table-one-levels { display: grid; gap: 2px; margin: 10px 0 0; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; }
 .table-one-levels legend { padding: 0 4px; color: var(--theme-text-secondary); }
 .table-one-level { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .table-one-add { display: grid; gap: 6px; }

@@ -63,6 +63,9 @@ export function createVerify({ go, outside, reload }) {
     async file() {
       const before = workOf(app().project());
       outside.length = 0;
+      // On a narrow screen the menu is in the drawer of the records.
+      const drawer = find('.work-menu-button') ? null : find('.notebook-mobile-toggle[aria-expanded="false"]');
+      if (drawer) { await go({ do: 'click', at: '.notebook-mobile-toggle' }); await settled(); }
       await go({ do: 'click', at: '.work-menu-button' });
       await go({ do: 'click', at: '.work-menu-list [data-action="export"]' });
       for (let tries = 0; tries < 50 && !outside.some(({ kind }) => kind === 'file'); tries += 1) await pause(50);
@@ -77,6 +80,7 @@ export function createVerify({ go, outside, reload }) {
       await settled();
       for (let times = 0; times < 3 && find('.app-dialog-confirm'); times += 1) await go({ do: 'click', at: '.app-dialog-confirm' });
       await settled();
+      if (drawer && find('.notebook-mobile-toggle[aria-expanded="true"]')) await go({ do: 'press', keys: 'Escape' });
       const after = workOf(app().project());
       // A file is noted in the history of the data, and gives the data a new history.
       delete before.datasetHistory;

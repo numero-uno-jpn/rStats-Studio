@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { analysisTables, formatAnalysisResult } from '../src/analyses/registry.js';
+import { analysisTables, autoTablesOf, formatAnalysisResult } from '../src/analyses/registry.js';
 import { run as contingency } from '../src/analyses/contingency/run.js';
 import { run as survival } from '../src/analyses/survival/run.js';
 import { run as ttests } from '../src/analyses/ttests/run.js';
@@ -102,5 +102,17 @@ test('the tables read in eight languages from a saved record', async () => {
     const shown = saved.map((record) => analysisTables(JSON.parse(JSON.stringify(record)), locale));
     assert.deepEqual(shown.map((list) => list.map(({ id }) => id)), [['counts', 'test', 'effects', 'strata', 'strataTests', 'expected'], ['counts', 'test', 'strata', 'expected'], ['summary', 'test', 'effects', 'signed']]);
     assert.doesNotMatch(JSON.stringify(shown.map((list) => list.filter(({ id }) => /^(strata|signed)/.test(id)))), /undefined|NaN|\{\w+\}/);
+  }
+});
+
+test('the tables of survival curves have a name of their own and no head of the engine', async () => {
+  const record = await calculate('survival', survival, { survivalTimeVariable: 'time', survivalStatusVariable: 'event', survivalEventValue: '1', survivalGroupVariable: 'arm3' });
+  const autoTables = JSON.parse(JSON.stringify(autoTablesOf('survival', record.result, record.inputSnapshot.dataset, api)));
+  for (const locale of RESULT_TABLE_LOCALES) {
+    const tables = analysisTables({ ...record, result: { ...record.result, autoTables } }, locale);
+    assert.ok(tables.some(({ title }) => title === createTranslator(locale)('survivalComparison')), locale);
+    assert.deepEqual(tables.filter(({ title }) => / \(2\)$/.test(title)), [], locale);
+    const heads = tables.flatMap(({ columns }) => columns.map(({ label }) => label));
+    assert.deepEqual(heads.filter((label) => /rmean|\^2|[LU]CL/.test(label)), [], locale);
   }
 });
