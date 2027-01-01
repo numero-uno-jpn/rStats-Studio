@@ -76,6 +76,8 @@ import { showColumnTips } from './composables/useColumnTips.js';
 import { columnTip } from './i18n/column-tips.js';
 import { pointDrawingText } from './i18n/point-drawing.js';
 import { useTheme } from './composables/useTheme.js';
+import { reportItemText } from './i18n/report-items.js';
+import { useCentreSettings } from './composables/useCentreSettings.js';
 import { useProjectFiles } from './composables/useProjectFiles.js';
 import { useAnalysisChoices } from './composables/useAnalysisChoices.js';
 import { closeVariableInspector, openVariableInspector, useVariableInspector } from './composables/useVariableInspector.js';
@@ -341,7 +343,14 @@ function onPickerClosed() {
 }
 // A figure of a result, or an example (useAnalysisPresets), opened in the chart builder.
 const chartRequest = ref(null);
-const chartView = shallowRef(null); // the open chart, for a reload
+const chartView = shallowRef(null); // the open chart, or the last one
+const centreSettings = useCentreSettings({ chartRequest, chartView, dataset, section });
+const { centreEdits, keepChart, keepTableOne, removeReportItem, reportItems, tableOneVersion } = centreSettings;
+function addReportItem(made) {
+  const say = reportItemText(locale.value);
+  if (centreSettings.addReportItem(made)) notify(say('added', { report: reportButtonLabel.value }), { tone: 'success' });
+  else notify(say('tooMany', { n: reportItems.value.length }), { tone: 'error' });
+}
 provide('openResultFigure', async (request) => {
   chartRequest.value = request;
   showCentreView('chart');
@@ -547,16 +556,16 @@ const {
   reportDrafts, exportTextFile,
   saveReportDrafts, currentProject, downloadProject, readProjectFile, applyProject,
 } = useProjectFiles({
-  analysisError, analysisHistory, analysisResult, analysisStatus, applyDatasetDefaults, dataset, datasetAudit,
+  analysisError, analysisHistory, analysisResult, analysisStatus, applyDatasetDefaults, centreSettings, dataset, datasetAudit,
   datasetHistory, datasetVersions, dropRuns, locale, t,
 });
 // The work in this tab and its saves in this browser ("Work" menu in the Notebook pane).
 // The results other analyses can go on from, for the list of the analyses.
 const madeResults = computed(() => [...new Set(notebookModels(analysisHistory.value).map(({ fitClass }) => fitClass))]);
-const workSession = useWorkSession({ analysisHistory, applyProject, currentProject, dataset, locale, reportDrafts, t, keptForReload: () => tabState.keptForReload() });
+const workSession = useWorkSession({ analysisHistory, applyProject, centreEdits, currentProject, dataset, locale, reportDrafts, reportItems, t, keptForReload: () => tabState.keptForReload() });
 // A reload returns to where this tab was, with the settings of an analysis that was not run yet.
 const tabState = useTabState({
-  ...analysisOptionState, analysisHistory, analysisResult, analysisStatus, applyProject, askedKeys, centrePaneExpanded, chartRequest, chartView,
+  ...analysisOptionState, analysisHistory, analysisResult, analysisStatus, applyProject, askedKeys, centrePaneExpanded, centreSettings, chartRequest, chartView,
   dataPaneExpanded, dataset, datasetAudit, datasetHistory, datasetVersions, lastAnalysisSection, leftAnalysis, reportDrafts, section, selectedVariableId, workSession,
 });
 const { workId, dirty: workDirty, savedAt: workSavedAt, autosave: workAutosave, saving: workSaving, resumeOpen, works: savedWorks } = workSession;
@@ -649,6 +658,8 @@ function onStartAction(id) {
 }
 function navigate(id) {
   interruptForegroundRun();
+  // The chart as it was left; a figure asked for comes before it.
+  if (id === 'chart' && section.value !== 'chart') chartRequest.value ??= centreSettings.lastChart();
   section.value = id;
   closeMobileNavigation(false);
   void nextTick(() => {
@@ -1145,12 +1156,12 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
       </section>
       <section v-else-if="centerView==='chart'" class="data-centre data-chart" :aria-label="dataMenuCopy.chart">
         <NoDataPanel v-if="noData" :locale="locale" :t="t" />
-        <ChartBuilder v-else :dataset="analysisChoiceDataset" :locale="locale" :type-picker="!analysisViewActive" :request="chartRequest" :example-busy="presetBusy" @request-done="chartRequest = null" @view="(view) => { chartView = view; }" @load-example="loadChartExample" @select-rows="(ids) => worksheetRef?.markRows(ids)"
+        <ChartBuilder v-else :dataset="analysisChoiceDataset" :locale="locale" :type-picker="!analysisViewActive" :request="chartRequest" :example-busy="presetBusy" @request-done="chartRequest = null" @view="keepChart" @report="addReportItem" @load-example="loadChartExample" @select-rows="(ids) => worksheetRef?.markRows(ids)"
           @reveal-row="({ variableId, rowId }) => worksheetRef?.revealCell(variableId, rowId)" @row-filter="applyRowFilter" />
       </section>
       <section v-else-if="centerView==='table-one'" class="data-centre data-table-one" :aria-label="dataMenuCopy.tableOne">
         <NoDataPanel v-if="noData" :locale="locale" :t="t" />
-        <TableOneBuilder v-else :dataset="analysisChoiceDataset" :locale="locale" />
+        <TableOneBuilder v-else :dataset="analysisChoiceDataset" :locale="locale" :version="tableOneVersion" @change="keepTableOne" @report="addReportItem" />
       </section>
       <template v-else>
       <!-- About this analysis: the short text of a dedicated analysis with the detailed guide folded below it;
@@ -1368,7 +1379,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
 <ResultColumnsDialog :open="resultColumnsOpen" :offer="resultColumnOffer" :dataset="dataset" :name-problem="nameProblem" :locale="locale" @add="addFromResult" @close="resultColumnsOpen = false" />
 <DataTransformDialog :open="Boolean(transformRequest)" :request="transformRequest ?? undefined" :dataset="dataset" :locale="locale" @create="createColumns" @update="changeColumn" @close="transformRequest = null" />
 <DataReshapeDialog :open="reshapeOpen" :dataset="dataset" :locale="locale" @apply="applyReshape" @close="reshapeOpen = false" />
-<ReportBuilder :open="reportBuilderOpen" :reports="reportDrafts" :blocks="analysisHistory" :dataset="dataset" :locale="locale" :capture-figures="captureReportFigures" @close="reportBuilderOpen=false" @save="saveReportDrafts" />
+<ReportBuilder :open="reportBuilderOpen" :reports="reportDrafts" :blocks="analysisHistory" :items="reportItems" :dataset="dataset" :locale="locale" @remove-item="removeReportItem" :capture-figures="captureReportFigures" @close="reportBuilderOpen=false" @save="saveReportDrafts" />
 <ReportFigureCapture ref="reportFigureCapture" :panel-props="{ applyStationarityToArima, dataset, formatDate, formatNumber: formatResultNumber, formatPvalue: formatPValue, locale: resultLocale, notebookCopy, percentageWidth, t: rt, uiT: t }" />
 </div>
 </template>

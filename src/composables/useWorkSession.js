@@ -50,7 +50,7 @@ export async function migrateLegacySave(storage, save, { name, now = new Date().
  * work is saved as "<name> (2)".
  */
 export function useWorkSession(ctx) {
-  const { analysisHistory, applyProject, currentProject, dataset, locale, reportDrafts, t } = ctx;
+  const { analysisHistory, applyProject, centreEdits, currentProject, dataset, locale, reportDrafts, reportItems, t } = ctx;
   const copy = computed(() => workMessages[locale.value] || workMessages.en);
   const fill = (text, values) => text.replace(/\{(\w+)\}/g, (_, key) => values[key] ?? '');
 
@@ -63,7 +63,7 @@ export function useWorkSession(ctx) {
   const resumeOpen = ref(false);
   const works = ref([]);
   let changes = 0;
-  const edits = ref(0); // every change of the data, the Notebook or the reports, also by opening a work (useTabState.js)
+  const edits = ref(0); // every change of the data, the Notebook, Table 1 or the reports, also by opening a work (useTabState.js)
   let loading = false;
   let autosaveTimer = 0;
   // Another work is being opened: nothing is saved until it is there, and a save still going on does not bring the work before back.
@@ -76,7 +76,8 @@ export function useWorkSession(ctx) {
     if (!loading) { changes += 1; dirty.value = true; }
   }
   watch(dataset, onChange);
-  watch([analysisHistory, reportDrafts], onChange, { deep: true });
+  watch([analysisHistory, reportDrafts, reportItems], onChange, { deep: true });
+  watch(centreEdits, onChange);
 
   function setWork({ id = null, name = '', time = null, auto = false } = {}) {
     workId.value = id;
@@ -142,8 +143,8 @@ export function useWorkSession(ctx) {
     }, AUTOSAVE_DELAY_MS);
   }
   watch(() => [dirty.value, autosave.value], scheduleAutosave);
-  watch(dataset, scheduleAutosave);
-  watch([analysisHistory, reportDrafts], scheduleAutosave, { deep: true });
+  watch([dataset, centreEdits], scheduleAutosave);
+  watch([analysisHistory, reportDrafts, reportItems], scheduleAutosave, { deep: true });
 
   // The autosave choice belongs to the work: stored with it right away when the work is saved.
   async function setAutosave(value) {

@@ -28,7 +28,7 @@ async function readProjectText(text) {
  */
 export function useProjectFiles(ctx) {
   const {
-    analysisError, analysisHistory, analysisResult, analysisStatus, applyDatasetDefaults, dataset,
+    analysisError, analysisHistory, analysisResult, analysisStatus, applyDatasetDefaults, centreSettings, dataset,
     datasetAudit, datasetHistory, datasetVersions, dropRuns = () => {}, locale, t,
   } = ctx;
   const reportDrafts = ref([]);
@@ -54,6 +54,7 @@ export function useProjectFiles(ctx) {
   function currentProject() {
     return createProjectSnapshot(dataset.value, analysisHistory.value, {
       locale: locale.value, studioVersion: STUDIO_VERSION, datasetHistory: datasetHistory.value, datasetAudit: datasetAudit.value, reports: reportDrafts.value,
+      views: centreSettings.currentViews(), reportItems: centreSettings.reportItems.value,
       datasetVersions: pruneVersions(datasetVersions.value, analysisHistory.value),
     });
   }
@@ -93,6 +94,7 @@ export function useProjectFiles(ctx) {
     reportDrafts.value = Array.isArray(project.reports) ? project.reports : [];
     datasetVersions.value = project.datasetVersions || {};
     // project.preferences.locale is kept in the file but not applied: the language is this browser's setting.
+    centreSettings.applyViews(project);
     applyDatasetDefaults(dataset.value);
     analysisResult.value = null;
     analysisError.value = '';

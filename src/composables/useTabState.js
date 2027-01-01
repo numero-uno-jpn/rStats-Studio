@@ -24,7 +24,7 @@ const session = {
  */
 export function useTabState(ctx) {
   const {
-    analysisHistory, analysisOptionRefs, analysisResult, analysisSpecRevision, analysisStatus, applyProject, askedKeys, centrePaneExpanded,
+    analysisHistory, analysisOptionRefs, analysisResult, analysisSpecRevision, analysisStatus, applyProject, askedKeys, centrePaneExpanded, centreSettings,
     chartRequest, chartView, dataPaneExpanded, dataset, datasetAudit, datasetHistory, datasetVersions, lastAnalysisSection, leftAnalysis, reportDrafts,
     section, selectedVariableId, workSession,
   } = ctx;
@@ -49,7 +49,7 @@ export function useTabState(ctx) {
       section: section.value, lastAnalysisSection: lastAnalysisSection.value, leftAnalysis: leftAnalysis.value, selectedVariableId: selectedVariableId.value,
       options: snapshotAnalysisOptions(analysisOptionRefs, toRaw),
       resultId: result && !result.draft ? result.id : null, asked: result ? askedKeys.get(result.id) ?? null : null,
-      chart: section.value === 'chart' ? chartView.value : null,
+      chart: section.value === 'chart' ? chartView.value : null, lastChart: centreSettings.lastChart(),
       dataPaneExpanded: dataPaneExpanded.value, centrePaneExpanded: centrePaneExpanded.value,
       project: changed, behind: pending || Boolean(writing),
       work: { id: workId.value, name: workName.value, time: savedAt.value, auto: autosave.value, dirty: dirty.value },
@@ -87,8 +87,9 @@ export function useTabState(ctx) {
     // The results are written once, straight into the text: with many rows they are most of it.
     const notebook = numbersText(toRaw(analysisHistory.value));
     const reports = numbersText(toRaw(reportDrafts.value));
+    const items = numbersText(toRaw(centreSettings.reportItems.value));
     const text = await rowsText(rows);
-    return rest.replace('{"dataset":{', () => `{"notebook":${notebook},"reports":${reports},"dataset":{"rows":${text},`);
+    return rest.replace('{"dataset":{', () => `{"notebook":${notebook},"reports":${reports},"reportItems":${items},"dataset":{"rows":${text},`);
   }
   async function writeProject() {
     clearTimeout(projectTimer);
@@ -125,6 +126,7 @@ export function useTabState(ctx) {
     lastAnalysisSection.value = view.lastAnalysisSection ?? '';
     leftAnalysis.value = view.leftAnalysis ?? null;
     if (view.chart) chartRequest.value = view.chart;
+    if (view.lastChart) centreSettings.keepChart(view.lastChart);
     section.value = view.section || 'data';
     [dataPaneExpanded.value, centrePaneExpanded.value] = [Boolean(view.dataPaneExpanded), Boolean(view.centrePaneExpanded)];
     const record = view.resultId && analysisHistory.value.find(({ id }) => id === view.resultId);
@@ -150,7 +152,7 @@ export function useTabState(ctx) {
       // Deleted in another tab meanwhile: no longer saved anywhere.
       if (work.id && !(await getWorkMeta(work.id).catch(() => null))) work = { dirty: true };
       await workSession.openKept(() => {
-        if (project) applyProject({ ...project, notebook: readNumbers(project.notebook), reports: readNumbers(project.reports) }, { check: false });
+        if (project) applyProject({ ...project, notebook: readNumbers(project.notebook), reports: readNumbers(project.reports), reportItems: readNumbers(project.reportItems ?? []) }, { check: false });
       }, work);
       changed = Boolean(project);
       applyView(view);

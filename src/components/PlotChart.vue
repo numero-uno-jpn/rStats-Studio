@@ -256,6 +256,8 @@ async function exportSvg(size = props.exportSize) {
   try { return { svg: standaloneChartSvg(chart), done: () => holder.remove(), scales }; } catch (error) { holder.remove(); throw error; }
 }
 
+defineExpose({ exportSvg });
+
 /** `use` with the figure as it is saved; a failure, of the drawing too, is said with `failure` (a key of the words). */
 async function withExport(use, failure) {
   let made = null;

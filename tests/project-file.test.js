@@ -248,3 +248,23 @@ test('infinite and undefined numbers in the results are the same after a file is
   old.notebook[0].result.values = { estimate: [1.5, null] };
   assert.deepEqual(parseProjectSnapshot(old).notebook[0].result.values, { estimate: [1.5, null] });
 });
+
+const item = { id: 'item-1', kind: 'chart', title: 'Histogram', createdAt: '2027-01-01T00:00:00.000Z', columns: ['age'], tables: {}, notes: { en: ['All rows.'] }, figures: [{ title: 'Histogram', svg: '<svg/>' }] };
+const views = { tableOne: { targets: [{ column: 'var-1' }], columnWidths: { p: 80 } }, chart: { kind: 'histogram', x: 'var-1', options: { binWidth: 5 } } };
+
+test('the settings of Table 1, the chart and what was put aside for reports are in the project', () => {
+  const restored = parseProjectSnapshot(JSON.parse(serializeProjectSnapshot(dataset, [], { views, reportItems: [item] })));
+  assert.deepEqual(restored.views, views);
+  assert.deepEqual(restored.reportItems, [item]);
+});
+
+test('a project from before them opens without them, and a malformed one is refused', () => {
+  const { reportItems, integrity, ...before } = createProjectSnapshot(dataset);
+  const opened = parseProjectSnapshot(before);
+  assert.equal(opened.views, undefined);
+  assert.deepEqual(opened.reportItems, []);
+  for (const bad of [{ views: [] }, { views: { chart: 'histogram' } }, { views: { tableOne: [] } }, { reportItems: {} }, { reportItems: [item, item] },
+    { reportItems: [{ ...item, kind: 'other' }] }, { reportItems: [{ ...item, figures: [{}] }] }, { reportItems: [{ ...item, tables: { en: [{}] } }] }, { reportItems: [{ ...item, notes: null }] }]) {
+    assert.throws(() => parseProjectSnapshot({ ...before, ...bad }), TypeError, JSON.stringify(bad));
+  }
+});

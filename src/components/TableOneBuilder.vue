@@ -1,7 +1,7 @@
 <script setup>
 // Table 1 in the centre (the view switch's "Table 1"): settings on the right, the table on the left. The model and
 // its text come from services/table-one.js and table-one-format.js; every number is calculated by rStats.js.
-import { computed, inject, ref, watch } from 'vue';
+import { computed, inject, ref, toRaw, watch } from 'vue';
 import AnalysisVariablePicker from './AnalysisVariablePicker.vue';
 import ColumnRow from './ColumnRow.vue';
 import SettingTip from './SettingTip.vue';
@@ -10,7 +10,7 @@ import { loadRStatsAreas } from '../services/rstats.js';
 import { buildAnalysisDataset } from '../services/data-definitions.js';
 import {
   BOSCHLOO_MAX_N, TWO_BY_TWO_TESTS,
-  buildTableOne, continuousItems, defaultTableOneSettings, defaultTarget, levelItems, mergeLevelItems,
+  buildTableOne, continuousItems, defaultTarget, levelItems, mergeLevelItems,
 } from '../services/table-one.js';
 import { MARK_PRESETS, NAME_COLUMN, P_COLUMN, SMD_COLUMN, createTableOneFormatter, isRaised } from '../services/table-one-format.js';
 import { MIN_COLUMN_WIDTH, buildTableOneSvg, columnWidths, measureText } from '../services/table-one-image.js';
@@ -25,14 +25,19 @@ import TestPicker from './TestPicker.vue';
 import ColumnResizer from './ColumnResizer.vue';
 import TableOneExportMenu from './TableOneExportMenu.vue';
 import { moveItem } from '../services/sortable.js';
-import { keepTabSetting, tabSetting } from '../services/tab-settings.js';
+import { reportItemText } from '../i18n/report-items.js';
+import { tableOneItem } from '../services/report-items.js';
+import { readTableOne } from '../services/table-one-settings.js';
 import { warningTexts } from '../services/engine-warnings.js';
 
 const BY_CONTINUOUS = '__continuous';
 const props = defineProps({
   dataset: { type: Object, required: true },
   locale: { type: String, default: 'en' },
+  version: { type: Number, default: 0 },
 });
+// change: (dataset id, settings). report: the table as an item for reports (services/report-items.js).
+const emit = defineEmits(['change', 'report']);
 const label = computed(() => tableOneLabel(props.locale));
 const L = (key, params) => label.value(key, params);
 // The table itself (cells, headings, notes, tooltips on its cells, copies) follows the result language (§29).
@@ -57,33 +62,11 @@ const valuesOf = (variable) => data.value.rows.map((row) => row[variable.name]);
 const nameOf = (variable) => variable?.label || variable?.name || '';
 const isNumeric = (variable) => ['number', 'integer'].includes(variable?.type);
 
-// The settings, remembered in this browser for each dataset (not in the Notebook or the project file);
-// each tab keeps its own while it is open.
-const STORAGE_KEY = 'rStatsStudioTableOne';
-function readStore() {
-  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch { return {}; }
-}
-function normalize(saved) {
-  const base = defaultTableOneSettings();
-  return {
-    // Kept before "byContinuous" was a choice: the columns were in the table whenever there was no grouping.
-    grouping: { ...base.grouping, byContinuous: !saved?.grouping?.column && saved?.continuousColumns?.length > 0, ...(saved?.grouping || {}) },
-    targets: Array.isArray(saved?.targets) ? saved.targets.filter((target) => target?.column) : [],
-    continuousColumns: Array.isArray(saved?.continuousColumns) ? saved.continuousColumns : [],
-    continuousOrder: Array.isArray(saved?.continuousOrder) ? saved.continuousOrder : [],
-    options: { ...base.options, ...(saved?.options || {}) },
-    // { column: px }, for the columns whose heading was dragged.
-    columnWidths: { ...(saved?.columnWidths || {}) },
-  };
-}
-const tabKey = (id) => `${STORAGE_KEY}:${id}`;
-const savedSettings = (id) => normalize(tabSetting(tabKey(id), () => readStore()[id]));
-const settings = ref(savedSettings(props.dataset.id));
-watch(() => props.dataset.id, (id) => { settings.value = savedSettings(id); });
-watch(settings, (value) => {
-  keepTabSetting(tabKey(props.dataset.id), value);
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...readStore(), [props.dataset.id]: value })); } catch { /* a preference only */ }
-}, { deep: true });
+// The settings, for each dataset: of this tab, of the project, and remembered in this browser (services/table-one-settings.js).
+// `version`: a project was opened, with settings of its own.
+const settings = ref(readTableOne(props.dataset.id));
+watch(() => [props.dataset.id, props.version], ([id]) => { settings.value = readTableOne(id); });
+watch(settings, (value) => emit('change', props.dataset.id, toRaw(value)), { deep: true });
 
 // Rows whose variable is gone (deleted or hidden) are left out of the table, not of the settings.
 const shownTargets = computed(() => settings.value.targets.filter((target) => variableOf(target.column)));
@@ -209,6 +192,10 @@ const exported = () => ({
   matrix: matrix.value, svg: () => buildTableOneSvg(matrix.value, imageWidths(), R('tableOneTitle')),
   name: 'rstats-studio-table-1', title: R('tableOneTitle'), lang: resultLocale.value,
 });
+function addToReport() {
+  const used = [groupVariable.value, ...shownTargets.value.map(({ column }) => variableOf(column))].filter(Boolean);
+  emit('report', tableOneItem(model.value, { columns: used.map(nameOf), expression: props.dataset.rowFilter?.expression?.trim() ?? '' }));
+}
 async function copy(kind) {
   if (!matrix.value) return;
   try { await copyTable(kind, exported()); notify(L('tableOneCopied'), { tone: 'success' }); } catch { notify(L('tableOneCopyFailed'), { tone: 'error' }); }
@@ -269,6 +256,7 @@ const headingOf = (index) => (index === 0 ? L('tableOneNameColumn') : screenKeys
         <div v-if="matrix" class="table-one-actions">
           <ResultLanguageToggle />
           <TableOneExportMenu :label="L" @copy="copy" @save="save" />
+          <button type="button" class="ui-button ui-button--secondary add-to-report" @click="addToReport">{{ reportItemText(locale)('add') }}</button>
         </div>
         <p v-if="errorText" class="table-one-error" role="alert">{{ errorText }}</p>
         <p v-else-if="!shownTargets.length" class="table-one-hint">{{ L('tableOneEmpty') }}</p>

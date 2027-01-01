@@ -34,6 +34,17 @@ export const REPORT_STATE_TEXTS = {
     'Nota: esta análise ainda estava sendo calculada quando foi incluída no relatório. Se houver um resultado aqui, ele vem de um cálculo anterior.',
   ],
 };
+// Of a table or a figure that was put aside for the report (services/report-items.js).
+REPORT_STATE_TEXTS.outdated = [
+  'Note: the data were changed after this was made.',
+  '注意: これを作った後に、データが変わりました。',
+  '注意: 制作此内容后，数据已更改。',
+  '주의: 이것을 만든 뒤 데이터가 바뀌었습니다.',
+  'Nota: los datos cambiaron después de elaborar esto.',
+  'Hinweis: Die Daten wurden geändert, nachdem dies erstellt wurde.',
+  'Remarque : les données ont été modifiées après la création de cet élément.',
+  'Nota: os dados mudaram depois que isto foi criado.',
+];
 // A column the analysis needs is gone: the data were changed, too.
 REPORT_STATE_TEXTS.blocked = REPORT_STATE_TEXTS.stale;
 

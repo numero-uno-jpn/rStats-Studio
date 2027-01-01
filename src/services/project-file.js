@@ -151,6 +151,30 @@ function assertReports(reports) {
   }
 }
 
+// What the tables and figures put aside for reports are read by (report-section.js, report-export.js).
+const REPORT_ITEM_KINDS = ['table-one', 'chart'];
+const isList = (value, of = () => true) => Array.isArray(value) && value.every(of);
+const tableIsReadable = (table) => table && typeof table === 'object' && isList(table.header) && isList(table.body, Array.isArray) && isList(table.notes) && isList(table.text);
+function assertReportItems(items) {
+  if (!isList(items) || items.length > 500) throw new TypeError('Project report items must be a bounded array.');
+  const ids = new Set();
+  for (const item of items) {
+    if (!item || typeof item !== 'object' || typeof item.id !== 'string' || !item.id || ids.has(item.id)
+      || !REPORT_ITEM_KINDS.includes(item.kind) || typeof item.title !== 'string' || typeof item.createdAt !== 'string'
+      || !item.tables || typeof item.tables !== 'object' || !Object.values(item.tables).every((tables) => isList(tables, tableIsReadable))
+      || !item.notes || typeof item.notes !== 'object' || !Object.values(item.notes).every((notes) => isList(notes, (note) => typeof note === 'string'))
+      || !isList(item.figures) || !isList(item.columns) || !figuresAreReadable({ snapshot: item })) {
+      throw new TypeError('Project report item is malformed.');
+    }
+    ids.add(item.id);
+  }
+}
+// Table 1 and the chart are read setting by setting when they are opened (composables/useCentreSettings.js).
+function assertViews(views) {
+  const isObject = (value) => value && typeof value === 'object' && !Array.isArray(value);
+  if (!isObject(views) || [views.tableOne, views.chart].some((view) => view !== undefined && !isObject(view))) throw new TypeError('Project views are malformed.');
+}
+
 export function createProjectSnapshot(dataset, notebook = [], {
   locale = 'en',
   exportedAt = new Date().toISOString(),
@@ -159,6 +183,8 @@ export function createProjectSnapshot(dataset, notebook = [], {
   datasetAudit = [],
   reports = [],
   datasetVersions = {},
+  views = undefined,
+  reportItems = [],
 } = {}) {
   assertDataset(dataset);
   assertDatasetVersions(datasetVersions);
@@ -173,6 +199,8 @@ export function createProjectSnapshot(dataset, notebook = [], {
   }
   assertDatasetAudit(datasetAudit);
   assertReports(reports);
+  assertReportItems(reportItems);
+  if (views !== undefined) assertViews(views);
   if (typeof locale !== 'string' || !locale) throw new TypeError('Project locale must be a non-empty string.');
   const engineNames = [...new Set(notebook.map((block) => block?.engineName).filter((value) => typeof value === 'string' && value))].sort();
   const engineVersions = [...new Set(notebook.map((block) => block?.engineVersion).filter((value) => typeof value === 'string' && value))].sort();
@@ -189,6 +217,9 @@ export function createProjectSnapshot(dataset, notebook = [], {
     reports: writeNumbers(reports),
     // Optional (added 2026-12-17): the data each card was computed from (services/dataset-versions.js).
     datasetVersions: cloneJson(datasetVersions),
+    // Optional (added 2027-01-01): the settings of Table 1 and of the chart, and what was put aside for reports.
+    ...(views ? { views: cloneJson(views) } : {}),
+    reportItems: writeNumbers(reportItems),
     manifest: {
       schemaVersion: PROJECT_SCHEMA_VERSION,
       createdAt: exportedAt,
@@ -283,6 +314,10 @@ export function parseProjectSnapshot(value) {
   assertDatasetAudit(project.datasetAudit);
   if (!project.reports) project.reports = [];
   assertReports(project.reports);
+  if (!project.reportItems) project.reportItems = [];
+  project.reportItems = readNumbers(project.reportItems);
+  assertReportItems(project.reportItems);
+  if (project.views !== undefined) assertViews(project.views);
   if (!project.datasetVersions) project.datasetVersions = {};
   assertDatasetVersions(project.datasetVersions);
   if (!project.preferences || typeof project.preferences !== 'object') project.preferences = { locale: 'en' };

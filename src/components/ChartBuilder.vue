@@ -30,11 +30,16 @@ import { usePointNote } from '../composables/usePointDrawing.js';
 import { notify } from '../composables/useNotifications.js';
 import { nextPaint } from '../services/page-turns.js';
 import DrawingNote from './DrawingNote.vue';
+import { MAX_REPORT_FIGURE_CHARS, serializeChartSvg } from '../services/chart-export.js';
+import { RESULT_TABLE_LOCALES } from '../i18n/result-tables.js';
+import { reportItemText } from '../i18n/report-items.js';
 import { keepTabSetting, tabSetting } from '../services/tab-settings.js';
+import { CHART_OPTIONS_KEY as OPTIONS_STORAGE_KEY } from '../composables/useCentreSettings.js';
 
 // select-rows: row ids to mark in the worksheet; reveal-row: a row to show there; row-filter: the new row filter.
+// report: the chart as an item for reports (services/report-items.js).
 // request-done: the figure asked for (`request`) is shown. load-example: (example, the settings of its type now).
-const emit = defineEmits(['select-rows', 'reveal-row', 'row-filter', 'request-done', 'load-example', 'view']);
+const emit = defineEmits(['select-rows', 'reveal-row', 'row-filter', 'request-done', 'load-example', 'view', 'report']);
 const props = defineProps({
   dataset: { type: Object, required: true },
   locale: { type: String, default: 'en' },
@@ -50,7 +55,6 @@ const xVariableId = ref('');
 const yVariableId = ref('');
 const groupVariableId = ref('');
 // The settings (charts/chart-options.js), kept for each chart type and remembered in this browser; each tab keeps its own while it is open.
-const OPTIONS_STORAGE_KEY = 'rStatsStudioChartOptions';
 function readSavedOptions() {
   try {
     const saved = tabSetting(OPTIONS_STORAGE_KEY, () => JSON.parse(localStorage.getItem(OPTIONS_STORAGE_KEY) || '{}'));
@@ -402,6 +406,35 @@ function panelSpec(panel) {
   return countingSpec(panel.payload, settings, panel.level);
 }
 
+// "Add to report": the chart as it is saved as an image, each panel a figure of its own.
+const plots = new Map();
+const keepPlot = (key) => (plot) => { if (plot) plots.set(key, plot); else plots.delete(key); };
+const adding = ref(false);
+async function addToReport() {
+  const panels = chartPanels.value.length ? chartPanels.value.map(({ level }) => level) : [''];
+  const nameOf = (variable) => variable?.label || variable?.name;
+  const columns = [...new Set(drawnFrom().map(nameOf))];
+  const kind = resultTypeLabel(chartType.value);
+  const title = options.value.title.trim() || (columns.length ? `${kind} (${columns.join(', ')})` : kind);
+  const summaries = chartPanels.value.length ? chartPanels.value.map(({ level, payload }) => [level, summaryOf(payload, level)]).filter(([, text]) => text).map((parts) => parts.join(': ')) : [chartSummary.value].filter(Boolean);
+  const filtered = Boolean(unfilteredNote.value) && ((locale) => chartKindText(locale)('text.filterUnused', { n: chartRows.value.length }));
+  const version = computeVersion;
+  adding.value = true;
+  try {
+    const figures = [];
+    for (const level of panels) {
+      const plot = plots.get(level);
+      if (!plot) continue;
+      const made = await plot.exportSvg();
+      try { figures.push({ title: level === '' ? title : `${nameOf(facetVariable.value)}: ${level}`, svg: serializeChartSvg(made.svg).source }); } finally { made.done(); }
+    }
+    // Changed meanwhile: the panels would not be of one chart.
+    if (version !== computeVersion || !figures.length) throw new Error('The chart changed.');
+    if (figures.some(({ svg }) => svg.length > MAX_REPORT_FIGURE_CHARS)) { notify(reportItemText(props.locale)('tooLarge'), { tone: 'error' }); return; }
+    emit('report', { kind: 'chart', title, columns, figures, figuresFailed: panels.length - figures.length, notes: Object.fromEntries(RESULT_TABLE_LOCALES.map((locale) => [locale, [...summaries, ...(filtered ? [filtered(locale)] : [])]])) });
+  } catch { notify(reportItemText(props.locale)('failed'), { tone: 'error' }); } finally { adding.value = false; }
+}
+
 // With many rows the page is told first that a chart is being drawn, until PlotChart has drawn it.
 const MANY_ROWS = 10_000;
 const working = ref(false);
@@ -510,18 +543,19 @@ onBeforeUnmount(() => { computeVersion += 1; });
           <div v-if="chartType === 'roc' && responseLevels.length" class="chart-control-tip"><label><span>{{ t('positiveClass') }}</span><select v-model="positiveLevel"><option v-for="level in responseLevels" :key="level" :value="level">{{ level }}</option></select></label><SettingTip name="chart.positive" :label="t('positiveClass')" :locale="locale" /></div>
           <div v-if="chartType === 'roc'" class="chart-control-tip"><label><span>{{ t('rocDirection') }}</span><select v-model="rocDirection"><option value="auto">{{ t('directionAuto') }}</option><option value="higher">{{ t('casesHigher') }}</option><option value="lower">{{ t('casesLower') }}</option></select></label><SettingTip name="chart.direction" :label="t('rocDirection')" :locale="locale" /></div>
         </div>
-        <ResultLanguageToggle class="chart-result-language" />
+        <div class="chart-actions"><ResultLanguageToggle class="chart-result-language" />
+          <button type="button" class="ui-button ui-button--secondary add-to-report" :disabled="chartStatus !== 'ready' || working || adding" @click="addToReport">{{ reportItemText(locale)('add') }}</button></div>
         <DrawingNote v-if="working && (!chartPayload || chartPanels.length)" :locale="locale" />
         <p v-if="chartSummary" class="chart-summary">{{ chartSummary }}</p>
         <div v-if="chartPanels.length" class="chart-panels" :style="{ gridTemplateColumns: 'repeat(' + panelColumns + ', minmax(0, 1fr))' }">
           <figure v-for="panel in chartPanels" :key="panel.level" class="chart-panel">
             <figcaption>{{ (facetVariable?.label || facetVariable?.name) + ': ' + panel.level }}</figcaption>
-            <PlotChart :paper="false" v-if="panel.payload" :hold="chartStatus==='loading'" @drawn="working = false" :turnable="optionContext.turns" @turn="turnView" :brush="brushable" :context-menu="contextMenuOn ? contextMenuFor(panel.payload) : null" @brush="(range) => onBrush(panel.payload, range)" :spec="panelSpec(panel)" :title="chartTitle + ' — ' + panel.level" :export-size="exportSize" :table="tableFor(panel.payload)" :locale="locale" :height="260" host-class="chart-plot" filename="rstats-studio-chart" />
+            <PlotChart :ref="keepPlot(panel.level)" :paper="false" v-if="panel.payload" :hold="chartStatus==='loading'" @drawn="working = false" :turnable="optionContext.turns" @turn="turnView" :brush="brushable" :context-menu="contextMenuOn ? contextMenuFor(panel.payload) : null" @brush="(range) => onBrush(panel.payload, range)" :spec="panelSpec(panel)" :title="chartTitle + ' — ' + panel.level" :export-size="exportSize" :table="tableFor(panel.payload)" :locale="locale" :height="260" host-class="chart-plot" filename="rstats-studio-chart" />
             <p v-else class="chart-error">{{ panel.error }}</p>
             <p v-if="summaryOf(panel.payload, panel.level)" class="chart-summary">{{ summaryOf(panel.payload, panel.level) }}</p>
           </figure>
         </div>
-        <PlotChart :paper="false" v-else-if="chartPayload" :turnable="optionContext.turns" @turn="turnView" :brush="brushable" :context-menu="contextMenuOn ? contextMenuFor(chartPayload) : null" @brush="(range) => onBrush(chartPayload, range)" :aria-busy="chartStatus==='loading'" :hold="chartStatus==='loading'" :busy="working" @drawn="working = false" :spec="chartSpec" :title="chartTitle" :export-size="exportSize" :table="chartTable" :locale="locale" :height="Math.max(chartHeight, Math.min(1600, chartPayload.height ?? 0))" host-class="chart-plot" filename="rstats-studio-chart" />
+        <PlotChart :ref="keepPlot('')" :paper="false" v-else-if="chartPayload" :turnable="optionContext.turns" @turn="turnView" :brush="brushable" :context-menu="contextMenuOn ? contextMenuFor(chartPayload) : null" @brush="(range) => onBrush(chartPayload, range)" :aria-busy="chartStatus==='loading'" :hold="chartStatus==='loading'" :busy="working" @drawn="working = false" :spec="chartSpec" :title="chartTitle" :export-size="exportSize" :table="chartTable" :locale="locale" :height="Math.max(chartHeight, Math.min(1600, chartPayload.height ?? 0))" host-class="chart-plot" filename="rstats-studio-chart" />
         <p v-if="unfilteredNote" class="chart-hint chart-unfiltered">{{ unfilteredNote }}</p>
       </div>
       <ChartOptionsPanel :dataset="dataset" v-model="options" :context="optionContext" :locale="locale" :t="t">

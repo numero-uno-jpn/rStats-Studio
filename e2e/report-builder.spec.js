@@ -91,7 +91,7 @@ test('the order, how far back to go, and hiding what is left out; kept with the 
   await page.keyboard.press('ArrowLeft');
   // The older chapter goes out, wherever it stands in the list.
   await expect.poll(() => rows(page)).toEqual(['– Generalized linear model', expect.stringMatching(/^– .*Cook/), '1 Descriptives']);
-  await expect(dialog.locator('.report-count')).toHaveText('1 of 3 analyses are in the report');
+  await expect(dialog.locator('.report-count')).toHaveText('1 of 3 sections are in the report');
   await dialog.locator('.report-hide-out input').check();
   await expect.poll(() => rows(page)).toEqual(['1 Descriptives']);
   await dialog.getByRole('button', { name: 'Save report' }).click();

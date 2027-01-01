@@ -5,14 +5,11 @@
 // section when a card is added or refreshed, so the report keeps the figures of that moment.
 import { nextTick, ref } from 'vue';
 import AnalysisResultsPanels from './AnalysisResultsPanels.vue';
-import { serializeChartSvg, standaloneChartSvg } from '../services/chart-export.js';
+import { MAX_REPORT_FIGURE_CHARS, serializeChartSvg, standaloneChartSvg } from '../services/chart-export.js';
 
 // The props of AnalysisResultsPanels except the result itself.
 const props = defineProps({ panelProps: { type: Object, required: true } });
 
-// A figure larger than this is left out of the report (the section says so): reports are saved in
-// the browser and in project files.
-const MAX_FIGURE_CHARS = 1_000_000;
 const WAIT_MS = 10_000;
 const records = ref([]);
 const root = ref(null);
@@ -59,7 +56,7 @@ async function captureNow(list) {
         const svg = host.dataset.rendered === 'true' && host.firstElementChild ? standaloneChartSvg(host.firstElementChild) : null;
         if (!svg) { failed += 1; continue; }
         const source = serializeChartSvg(svg).source;
-        if (source.length > MAX_FIGURE_CHARS) { skipped += 1; continue; }
+        if (source.length > MAX_REPORT_FIGURE_CHARS) { skipped += 1; continue; }
         figures.push({ title: svg.getAttribute('aria-label') || '', svg: source });
       }
       out.set(element.dataset.recordId, { figures, skipped, failed });

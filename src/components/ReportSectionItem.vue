@@ -10,7 +10,8 @@ const props = defineProps({
   // Left out of the report: null.
   number: { type: String, default: null },
   open: { type: Boolean, default: false },
-  // The card has changed since: 'changed', or 'gone' when it cannot be read again.
+  // The card has changed since: 'changed', or 'gone' when it cannot be read again. Of an added table or figure: 'old', when the
+  // data have changed.
   source: { type: String, default: 'same' },
   // The name of the chapter this section goes on from, whether it is under it now or not.
   chapterName: { type: String, default: '' },
@@ -20,8 +21,11 @@ const props = defineProps({
   t: { type: Function, required: true },
   say: { type: Function, required: true },
   partName: { type: Function, required: true },
+  // Of an added table or figure: its words (i18n/report-items.js), and whether it is still among those of the project.
+  itemWords: { type: Function, default: null },
+  removable: { type: Boolean, default: false },
 });
-const emit = defineEmits(['toggle', 'include', 'refresh', 'apart']);
+const emit = defineEmits(['toggle', 'include', 'refresh', 'apart', 'remove']);
 const panelId = 'report-panel-' + useId();
 const SHOWN_COLUMNS = 3;
 const name = computed(() => props.section.title || props.section.sourceTitle || '');
@@ -46,7 +50,7 @@ const about = computed(() => {
       </button>
     </div>
     <div v-if="open" :id="panelId" class="report-section-panel">
-      <p v-if="source !== 'same'" class="report-source-changed" role="status">{{ t('changed') }} <button v-if="source === 'changed'" type="button" @click="emit('refresh')">{{ t('refresh') }}</button></p>
+      <p v-if="source !== 'same'" class="report-source-changed" role="status">{{ source === 'old' ? itemWords('old') : t('changed') }} <button v-if="source === 'changed'" type="button" @click="emit('refresh')">{{ t('refresh') }}</button></p>
       <label class="report-section-title"><span>{{ t('sectionTitle') }}</span><input v-model="section.title" type="text" maxlength="180" /></label>
       <label class="report-comment"><span>{{ t('comment') }}</span><textarea v-model="section.comment" rows="2" /></label>
       <fieldset class="report-section-options">
@@ -54,6 +58,7 @@ const about = computed(() => {
         <label v-for="part in partsOf(section)" :key="part.key"><input type="checkbox" :checked="part.on" :data-part="part.key" @change="setPart([section], part.key, $event.target.checked)" /> {{ partName(part.key) }}</label>
       </fieldset>
       <button v-if="chapterName" type="button" class="button button-secondary report-section-apart" @click="emit('apart', !section.apart)">{{ section.apart ? say('together', { name: chapterName }) : say('apart') }}</button>
+      <button v-if="removable" type="button" class="button button-secondary report-section-apart" data-action="remove" @click="emit('remove')">{{ itemWords('remove') }}</button>
       <small class="report-source-id">revision {{ section.sourceDatasetRevision ?? '—' }}</small>
     </div>
   </div>

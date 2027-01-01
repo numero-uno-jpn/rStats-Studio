@@ -2,6 +2,8 @@ import { dpiOf, withResolution } from './figure-size.js';
 
 export const MAX_PNG_EXPORT_PIXELS = 16_000_000;
 export const MAX_PNG_EXPORT_DIMENSION = 16_384;
+// A figure larger than this is left out of reports: they are saved in the browser and in project files.
+export const MAX_REPORT_FIGURE_CHARS = 1_000_000;
 
 /** The PNG's size: the SVG's times `scale` (2 by default), within the pixel and side limits. */
 export function getPngExportDimensions(width, height, scale = 2, maxPixels = MAX_PNG_EXPORT_PIXELS) {

@@ -64,7 +64,7 @@ function renderTables(snapshot, locale) {
       const pad = pads?.[at]?.[index];
       return `<${tag}${tag === 'th' ? ' scope="row"' : ''}${side(index)}>${escapeHtml(cell)}${pad ? `<span class="pad" aria-hidden="true">${escapeHtml(pad)}</span>` : ''}</${tag}>`;
     }).join('') + '</tr>';
-    return '<div class="paper"><table><caption>' + escapeHtml(title) + '</caption><thead><tr>' + header.map((cell, index) => `<th scope="col"${side(index)}>${escapeHtml(cell)}</th>`).join('') + '</tr></thead><tbody>'
+    return '<div class="paper"><table>' + (title ? '<caption>' + escapeHtml(title) + '</caption>' : '') + '<thead><tr>' + header.map((cell, index) => `<th scope="col"${side(index)}>${escapeHtml(cell)}</th>`).join('') + '</tr></thead><tbody>'
       + body.map(row).join('') + '</tbody></table>' + notes.map((note) => '<p class="paper-note">' + escapeHtml(note) + '</p>').join('') + '</div>';
   }).join('');
 }
@@ -170,6 +170,13 @@ function renderSection({ section, number, level }, locale, labels) {
       + '</dl>'
     : '';
   const open = `<section class="report-section${level > 1 ? ' report-part' : ''}" id="${escapeHtml(reportSectionId(section))}">`;
+  if (snapshot.kind) {
+    // A single figure has the title of its section.
+    const figures = snapshot.figures.map((figure, _, { length }) => '<figure class="report-plot">' + (length > 1 ? '<figcaption>' + escapeHtml(figure.title) + '</figcaption>' : '') + drawingOf(figure) + '</figure>').join('');
+    const notes = (snapshot.notes?.[locale] ?? snapshot.notes?.en ?? []).map((text) => '<p class="paper-note">' + escapeHtml(text) + '</p>').join('');
+    const missing = snapshot.figuresFailed > 0 ? '<p class="plot-note">' + escapeHtml((figuresFailed[locale] ?? figuresFailed.en).replace('{n}', snapshot.figuresFailed)) + '</p>' : '';
+    return open + heading + tables + figures + notes + missing + comment + provenance + '</section>';
+  }
   if (Array.isArray(snapshot.figures)) {
     const figures = snapshot.figures.map((figure) => '<figure class="report-plot"><figcaption>' + escapeHtml(figure.title) + '</figcaption>' + drawingOf(figure) + '</figure>').join('');
     const note = (text, n) => (n > 0 ? '<p class="plot-note">' + escapeHtml(text.replace('{n}', n)) + '</p>' : '');

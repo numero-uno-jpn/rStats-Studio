@@ -7,7 +7,8 @@ import { moveItem } from './sortable.js';
 
 /** What a section can show, in the order it is shown. `has`: which sections have it at all. */
 export const REPORT_PARTS = [
-  { key: 'includeResult' }, { key: 'includeComment' }, { key: 'includeOptions' },
+  // A table or figure that was added by itself (report-items.js) is always shown, and has no settings.
+  { key: 'includeResult', has: (section) => !section.snapshot?.kind }, { key: 'includeComment' }, { key: 'includeOptions', has: (section) => !section.snapshot?.kind },
   { key: 'includeCode', has: (section) => Boolean(section.snapshot?.code) },
   { key: 'includeRCode', has: (section) => Boolean(section.snapshot?.code?.r) },
   { key: 'includeProvenance' },

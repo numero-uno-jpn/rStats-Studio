@@ -11,18 +11,22 @@ import { downloadReportHtml, reportLabels, reportSectionId, serializeReportHtml 
 import { commonParts, includeNewest, linkSections, moveChapter, movePart, newestIncluded, orderSections, REPORT_ORDERS, reportOutline, setIncluded, setPart, shownChapters } from '../services/report-outline.js';
 import { loadWarningTexts } from '../services/engine-warnings.js';
 import { figureKey, isNoteOld, reportDataset, reportSection } from '../services/report-section.js';
+import { isItemSection, isOfOtherData, itemSection } from '../services/report-items.js';
+import { reportItemText } from '../i18n/report-items.js';
 import { confirmDialog } from '../composables/useNotifications.js';
 
 const props = defineProps({
   open: { type: Boolean, default: false },
   reports: { type: Array, default: () => [] },
   blocks: { type: Array, default: () => [] },
+  // Tables and figures added from Table 1 and the chart builder (services/report-items.js).
+  items: { type: Array, default: () => [] },
   dataset: { type: Object, required: true },
   locale: { type: String, default: 'en' },
   // (records) => Map of record id → { figures, skipped } (App: ReportFigureCapture).
   captureFigures: { type: Function, default: null },
 });
-const emit = defineEmits(['close', 'save']);
+const emit = defineEmits(['close', 'save', 'remove-item']);
 const captures = ref(0); // going on
 const capturingFigures = computed(() => captures.value > 0);
 const dialog = ref(null);
@@ -31,14 +35,14 @@ const selectedReportId = ref('');
 let previousFocus = null;
 
 const labels = {
-  en: { preview:'Preview',heading:'Report builder',sectionTitle:'Section title',new:'New report',delete:'Delete report',history:'Version history',restore:'Restore',confirmDelete:'Delete this report and its saved versions?',saved:'Saved reports',title:'Report title',subtitle:'Subtitle',author:'Author',intro:'Introduction',dataset:'Include dataset summary',toc:'Include contents',include:'Include section',result:'Result',comment:'Commentary',options:'Analysis settings',provenance:'Reproducibility details',changed:'Source changed since snapshot',refresh:'Refresh snapshot',add:'Add current Notebook blocks',save:'Save report',download:'Download print-ready HTML',close:'Close',empty:'No Notebook blocks are available yet.',plots:'Figures are saved with each section, as drawn in the app, when the section is added or refreshed.',resultLanguageNote:'The report is written in the result language. Figures are captured in it when a section is added or refreshed.' },
-  ja: { preview:'プレビュー',heading:'レポート作成',sectionTitle:'章タイトル',new:'新規レポート',delete:'レポートを削除',history:'版履歴',restore:'復元',confirmDelete:'このレポートと保存済みの版を削除しますか？',saved:'保存済みレポート',title:'レポートタイトル',subtitle:'サブタイトル',author:'作成者',intro:'序文',dataset:'データ概要を含める',toc:'目次を含める',include:'この章を含める',result:'解析結果',comment:'コメント・考察',options:'解析設定',provenance:'再現性情報',changed:'スナップショット後に元ブロックが変更されています',refresh:'スナップショットを更新',add:'現在のNotebookから章を追加',save:'レポートを保存',download:'印刷用HTMLをダウンロード',close:'閉じる',empty:'Notebookに解析ブロックがありません。',plots:'図は、節を加えたときと更新したときに、画面と同じ形で節と一緒に保存されます。',resultLanguageNote:'レポートは結果の言語で書き出します。図は、章を足したときや取り込み直したときの結果の言語で取り込みます。' },
-  zh: { preview:'预览',heading:'报告编辑器',sectionTitle:'章节标题',new:'新建报告',delete:'删除报告',history:'版本历史',restore:'恢复',confirmDelete:'删除此报告及其保存的版本？',saved:'已保存的报告',title:'报告标题',subtitle:'副标题',author:'作者',intro:'引言',dataset:'包含数据集摘要',toc:'包含目录',include:'包含此章节',result:'分析结果',comment:'说明与评论',options:'分析设置',provenance:'可复现性信息',changed:'源内容在快照后已更改',refresh:'刷新快照',add:'添加当前Notebook中的分析',save:'保存报告',download:'下载可打印HTML',close:'关闭',empty:'Notebook中尚无分析区块。',plots:'添加或更新章节时，图会按应用中的样子与该章节一起保存。',resultLanguageNote:'报告以结果语言输出。图表在添加或刷新章节时以当时的结果语言捕获。' },
-  ko: { preview:'미리 보기',heading:'보고서 작성',sectionTitle:'섹션 제목',new:'새 보고서',delete:'보고서 삭제',history:'버전 기록',restore:'복원',confirmDelete:'이 보고서와 저장된 버전을 삭제할까요?',saved:'저장된 보고서',title:'보고서 제목',subtitle:'부제목',author:'작성자',intro:'서론',dataset:'데이터 요약 포함',toc:'목차 포함',include:'이 절 포함',result:'분석 결과',comment:'주석 및 해석',options:'분석 설정',provenance:'재현성 정보',changed:'스냅샷 이후 원본 블록이 변경됨',refresh:'스냅샷 새로 고침',add:'현재 Notebook 분석 추가',save:'보고서 저장',download:'인쇄용 HTML 다운로드',close:'닫기',empty:'Notebook에 분석 블록이 없습니다.',plots:'절을 추가하거나 새로 고칠 때 그림이 앱에 표시된 모습 그대로 절과 함께 저장됩니다.',resultLanguageNote:'보고서는 결과 언어로 출력합니다. 그림은 섹션을 추가하거나 새로 고칠 때의 결과 언어로 가져옵니다.' },
-  es: { preview:'Vista previa',heading:'Creador de informes',sectionTitle:'Título de la sección',new:'Nuevo informe',delete:'Eliminar informe',history:'Historial de versiones',restore:'Restaurar',confirmDelete:'¿Eliminar este informe y sus versiones guardadas?',saved:'Informes guardados',title:'Título del informe',subtitle:'Subtítulo',author:'Autor',intro:'Introducción',dataset:'Incluir resumen del conjunto de datos',toc:'Incluir índice',include:'Incluir esta sección',result:'Resultado del análisis',comment:'Comentario e interpretación',options:'Configuración del análisis',provenance:'Información de reproducibilidad',changed:'La fuente cambió después de la instantánea',refresh:'Actualizar instantánea',add:'Añadir análisis actuales del Notebook',save:'Guardar informe',download:'Descargar HTML imprimible',close:'Cerrar',empty:'Aún no hay bloques de análisis en el Notebook.',plots:'Las figuras se guardan con cada sección, tal como se ven en la aplicación, al añadirla o actualizarla.',resultLanguageNote:'El informe se escribe en el idioma de los resultados. Las figuras se capturan en ese idioma al añadir o actualizar una sección.' },
-  de: { preview:'Vorschau',heading:'Bericht erstellen',sectionTitle:'Abschnittstitel',new:'Neuer Bericht',delete:'Bericht löschen',history:'Versionsverlauf',restore:'Wiederherstellen',confirmDelete:'Diesen Bericht und seine gespeicherten Versionen löschen?',saved:'Gespeicherte Berichte',title:'Berichtstitel',subtitle:'Untertitel',author:'Autor',intro:'Einleitung',dataset:'Datensatzübersicht einschließen',toc:'Inhaltsverzeichnis einschließen',include:'Diesen Abschnitt einschließen',result:'Analyseergebnis',comment:'Kommentar und Interpretation',options:'Analyseeinstellungen',provenance:'Reproduzierbarkeitsinformationen',changed:'Quelle wurde seit dem Snapshot geändert',refresh:'Snapshot aktualisieren',add:'Aktuelle Notebook-Analysen hinzufügen',save:'Bericht speichern',download:'Druckfähiges HTML herunterladen',close:'Schließen',empty:'Im Notebook sind noch keine Analyseblöcke vorhanden.',plots:'Abbildungen werden beim Hinzufügen oder Aktualisieren eines Abschnitts so gespeichert, wie sie in der App erscheinen.',resultLanguageNote:'Der Bericht wird in der Ergebnissprache geschrieben. Abbildungen werden in ihr erfasst, wenn ein Abschnitt hinzugefügt oder aktualisiert wird.' },
-  fr: { preview:'Aperçu',heading:'Créateur de rapport',sectionTitle:'Titre de la section',new:'Nouveau rapport',delete:'Supprimer le rapport',history:'Historique des versions',restore:'Restaurer',confirmDelete:'Supprimer ce rapport et ses versions enregistrées ?',saved:'Rapports enregistrés',title:'Titre du rapport',subtitle:'Sous-titre',author:'Auteur',intro:'Introduction',dataset:'Inclure le résumé du jeu de données',toc:'Inclure la table des matières',include:'Inclure cette section',result:'Résultat de l’analyse',comment:'Commentaire et interprétation',options:'Paramètres de l’analyse',provenance:'Informations de reproductibilité',changed:'La source a changé depuis la capture',refresh:'Actualiser la capture',add:'Ajouter les analyses actuelles du Notebook',save:'Enregistrer le rapport',download:'Télécharger le HTML imprimable',close:'Fermer',empty:'Aucun bloc d’analyse dans le Notebook pour le moment.',plots:'Les figures sont enregistrées avec chaque section, telles qu’affichées dans l’application, lors de son ajout ou de sa mise à jour.',resultLanguageNote:'Le rapport est rédigé dans la langue des résultats. Les figures sont capturées dans cette langue lorsqu’une section est ajoutée ou actualisée.' },
-  'pt-BR': { preview:'Pré-visualização',heading:'Criador de relatório',sectionTitle:'Título da seção',new:'Novo relatório',delete:'Excluir relatório',history:'Histórico de versões',restore:'Restaurar',confirmDelete:'Excluir este relatório e suas versões salvas?',saved:'Relatórios salvos',title:'Título do relatório',subtitle:'Subtítulo',author:'Autor',intro:'Introdução',dataset:'Incluir resumo do conjunto de dados',toc:'Incluir sumário',include:'Incluir esta seção',result:'Resultado da análise',comment:'Comentário e interpretação',options:'Configurações da análise',provenance:'Informações de reprodutibilidade',changed:'A origem foi alterada após a captura',refresh:'Atualizar captura',add:'Adicionar análises atuais do Notebook',save:'Salvar relatório',download:'Baixar HTML para impressão',close:'Fechar',empty:'Ainda não há blocos de análise no Notebook.',plots:'As figuras são salvas com cada seção, como aparecem no aplicativo, ao adicioná-la ou atualizá-la.',resultLanguageNote:'O relatório é escrito no idioma dos resultados. As figuras são capturadas nele quando uma seção é adicionada ou atualizada.' },
+  en: { preview:'Preview',heading:'Report builder',sectionTitle:'Section title',new:'New report',delete:'Delete report',history:'Version history',restore:'Restore',confirmDelete:'Delete this report and its saved versions?',saved:'Saved reports',title:'Report title',subtitle:'Subtitle',author:'Author',intro:'Introduction',dataset:'Include dataset summary',toc:'Include contents',include:'Include section',result:'Result',comment:'Commentary',options:'Analysis settings',provenance:'Reproducibility details',changed:'Source changed since snapshot',refresh:'Refresh snapshot',add:'Add what is not in it yet',save:'Save report',download:'Download print-ready HTML',close:'Close',empty:'Nothing to report yet. Run an analysis, or use “Add to report” in Table 1 or the charts.',plots:'Figures are saved with each section, as drawn in the app, when the section is added or refreshed.',resultLanguageNote:'The report is written in the result language. Figures are captured in it when a section is added or refreshed.' },
+  ja: { preview:'プレビュー',heading:'レポート作成',sectionTitle:'章タイトル',new:'新規レポート',delete:'レポートを削除',history:'版履歴',restore:'復元',confirmDelete:'このレポートと保存済みの版を削除しますか？',saved:'保存済みレポート',title:'レポートタイトル',subtitle:'サブタイトル',author:'作成者',intro:'序文',dataset:'データ概要を含める',toc:'目次を含める',include:'この章を含める',result:'解析結果',comment:'コメント・考察',options:'解析設定',provenance:'再現性情報',changed:'スナップショット後に元ブロックが変更されています',refresh:'スナップショットを更新',add:'まだ入っていないものを追加',save:'レポートを保存',download:'印刷用HTMLをダウンロード',close:'閉じる',empty:'レポートに載せるものがまだありません。分析を実行するか、Table 1 やグラフの「レポートに追加」を押してください。',plots:'図は、節を加えたときと更新したときに、画面と同じ形で節と一緒に保存されます。',resultLanguageNote:'レポートは結果の言語で書き出します。図は、章を足したときや取り込み直したときの結果の言語で取り込みます。' },
+  zh: { preview:'预览',heading:'报告编辑器',sectionTitle:'章节标题',new:'新建报告',delete:'删除报告',history:'版本历史',restore:'恢复',confirmDelete:'删除此报告及其保存的版本？',saved:'已保存的报告',title:'报告标题',subtitle:'副标题',author:'作者',intro:'引言',dataset:'包含数据集摘要',toc:'包含目录',include:'包含此章节',result:'分析结果',comment:'说明与评论',options:'分析设置',provenance:'可复现性信息',changed:'源内容在快照后已更改',refresh:'刷新快照',add:'添加尚未包含的内容',save:'保存报告',download:'下载可打印HTML',close:'关闭',empty:'报告中尚无内容。请运行分析，或在 Table 1 或图表中点击“添加到报告”。',plots:'添加或更新章节时，图会按应用中的样子与该章节一起保存。',resultLanguageNote:'报告以结果语言输出。图表在添加或刷新章节时以当时的结果语言捕获。' },
+  ko: { preview:'미리 보기',heading:'보고서 작성',sectionTitle:'섹션 제목',new:'새 보고서',delete:'보고서 삭제',history:'버전 기록',restore:'복원',confirmDelete:'이 보고서와 저장된 버전을 삭제할까요?',saved:'저장된 보고서',title:'보고서 제목',subtitle:'부제목',author:'작성자',intro:'서론',dataset:'데이터 요약 포함',toc:'목차 포함',include:'이 절 포함',result:'분석 결과',comment:'주석 및 해석',options:'분석 설정',provenance:'재현성 정보',changed:'스냅샷 이후 원본 블록이 변경됨',refresh:'스냅샷 새로 고침',add:'아직 없는 내용 추가',save:'보고서 저장',download:'인쇄용 HTML 다운로드',close:'닫기',empty:'보고서에 실을 내용이 아직 없습니다. 분석을 실행하거나 Table 1 또는 차트에서 “보고서에 추가”를 누르세요.',plots:'절을 추가하거나 새로 고칠 때 그림이 앱에 표시된 모습 그대로 절과 함께 저장됩니다.',resultLanguageNote:'보고서는 결과 언어로 출력합니다. 그림은 섹션을 추가하거나 새로 고칠 때의 결과 언어로 가져옵니다.' },
+  es: { preview:'Vista previa',heading:'Creador de informes',sectionTitle:'Título de la sección',new:'Nuevo informe',delete:'Eliminar informe',history:'Historial de versiones',restore:'Restaurar',confirmDelete:'¿Eliminar este informe y sus versiones guardadas?',saved:'Informes guardados',title:'Título del informe',subtitle:'Subtítulo',author:'Autor',intro:'Introducción',dataset:'Incluir resumen del conjunto de datos',toc:'Incluir índice',include:'Incluir esta sección',result:'Resultado del análisis',comment:'Comentario e interpretación',options:'Configuración del análisis',provenance:'Información de reproducibilidad',changed:'La fuente cambió después de la instantánea',refresh:'Actualizar instantánea',add:'Añadir lo que aún falta',save:'Guardar informe',download:'Descargar HTML imprimible',close:'Cerrar',empty:'Aún no hay nada para el informe. Ejecute un análisis o use «Añadir al informe» en Table 1 o en los gráficos.',plots:'Las figuras se guardan con cada sección, tal como se ven en la aplicación, al añadirla o actualizarla.',resultLanguageNote:'El informe se escribe en el idioma de los resultados. Las figuras se capturan en ese idioma al añadir o actualizar una sección.' },
+  de: { preview:'Vorschau',heading:'Bericht erstellen',sectionTitle:'Abschnittstitel',new:'Neuer Bericht',delete:'Bericht löschen',history:'Versionsverlauf',restore:'Wiederherstellen',confirmDelete:'Diesen Bericht und seine gespeicherten Versionen löschen?',saved:'Gespeicherte Berichte',title:'Berichtstitel',subtitle:'Untertitel',author:'Autor',intro:'Einleitung',dataset:'Datensatzübersicht einschließen',toc:'Inhaltsverzeichnis einschließen',include:'Diesen Abschnitt einschließen',result:'Analyseergebnis',comment:'Kommentar und Interpretation',options:'Analyseeinstellungen',provenance:'Reproduzierbarkeitsinformationen',changed:'Quelle wurde seit dem Snapshot geändert',refresh:'Snapshot aktualisieren',add:'Noch Fehlendes hinzufügen',save:'Bericht speichern',download:'Druckfähiges HTML herunterladen',close:'Schließen',empty:'Noch nichts für den Bericht vorhanden. Führen Sie eine Analyse aus oder wählen Sie „Zum Bericht hinzufügen“ bei Table 1 oder den Diagrammen.',plots:'Abbildungen werden beim Hinzufügen oder Aktualisieren eines Abschnitts so gespeichert, wie sie in der App erscheinen.',resultLanguageNote:'Der Bericht wird in der Ergebnissprache geschrieben. Abbildungen werden in ihr erfasst, wenn ein Abschnitt hinzugefügt oder aktualisiert wird.' },
+  fr: { preview:'Aperçu',heading:'Créateur de rapport',sectionTitle:'Titre de la section',new:'Nouveau rapport',delete:'Supprimer le rapport',history:'Historique des versions',restore:'Restaurer',confirmDelete:'Supprimer ce rapport et ses versions enregistrées ?',saved:'Rapports enregistrés',title:'Titre du rapport',subtitle:'Sous-titre',author:'Auteur',intro:'Introduction',dataset:'Inclure le résumé du jeu de données',toc:'Inclure la table des matières',include:'Inclure cette section',result:'Résultat de l’analyse',comment:'Commentaire et interprétation',options:'Paramètres de l’analyse',provenance:'Informations de reproductibilité',changed:'La source a changé depuis la capture',refresh:'Actualiser la capture',add:'Ajouter ce qui manque encore',save:'Enregistrer le rapport',download:'Télécharger le HTML imprimable',close:'Fermer',empty:'Rien à présenter pour le moment. Lancez une analyse ou utilisez « Ajouter au rapport » dans Table 1 ou les graphiques.',plots:'Les figures sont enregistrées avec chaque section, telles qu’affichées dans l’application, lors de son ajout ou de sa mise à jour.',resultLanguageNote:'Le rapport est rédigé dans la langue des résultats. Les figures sont capturées dans cette langue lorsqu’une section est ajoutée ou actualisée.' },
+  'pt-BR': { preview:'Pré-visualização',heading:'Criador de relatório',sectionTitle:'Título da seção',new:'Novo relatório',delete:'Excluir relatório',history:'Histórico de versões',restore:'Restaurar',confirmDelete:'Excluir este relatório e suas versões salvas?',saved:'Relatórios salvos',title:'Título do relatório',subtitle:'Subtítulo',author:'Autor',intro:'Introdução',dataset:'Incluir resumo do conjunto de dados',toc:'Incluir sumário',include:'Incluir esta seção',result:'Resultado da análise',comment:'Comentário e interpretação',options:'Configurações da análise',provenance:'Informações de reprodutibilidade',changed:'A origem foi alterada após a captura',refresh:'Atualizar captura',add:'Adicionar o que ainda falta',save:'Salvar relatório',download:'Baixar HTML para impressão',close:'Fechar',empty:'Ainda não há nada para o relatório. Execute uma análise ou use “Adicionar ao relatório” na Table 1 ou nos gráficos.',plots:'As figuras são salvas com cada seção, como aparecem no aplicativo, ao adicioná-la ou atualizá-la.',resultLanguageNote:'O relatório é escrito no idioma dos resultados. As figuras são capturadas nele quando uma seção é adicionada ou atualizada.' },
 };
 const copy = computed(() => labels[props.locale] || labels.en);
 const codeText = computed(() => reportCodeText(props.locale));
@@ -51,9 +55,19 @@ const resultLocale = computed(() => resultLanguage?.resultLocale.value ?? props.
 function clone(value) {
   return JSON.parse(JSON.stringify(value));
 }
+// What was added by itself comes before the analyses, in the order it was added.
+const sources = computed(() => [...props.items, ...props.blocks]);
+// Nothing is drawn again for them: the report only says that the data are others now.
+function noteOldItems() {
+  for (const section of draft.value.sections) if (isItemSection(section)) section.snapshot.state = isOfOtherData(section.snapshot, props.dataset) ? 'outdated' : null;
+}
+function addItems(items) {
+  draft.value.sections.push(...items.map((item) => itemSection(item, props.dataset)));
+  arrange();
+}
 // The sections of these cards, put under the analyses they go on from; `sections`: all those of the report.
 const linkCards = (sections, records) => linkSections(sections, chainRoots(props.blocks, props.dataset.variables), records.map(({ id }) => id));
-const arrange = () => { draft.value.sections = orderSections(draft.value.sections, draft.value.order, props.blocks.map(({ id }) => id)); };
+const arrange = () => { draft.value.sections = orderSections(draft.value.sections, draft.value.order, sources.value.map(({ id }) => id)); };
 const makeSection = (record) => reportSection(record, { dataset: props.dataset, locale: props.locale, records: props.blocks });
 // A new report from the current Notebook blocks, with their figures.
 function startDraft() {
@@ -83,7 +97,7 @@ function createDraft() {
     includeDatasetSummary: true,
     includeToc: true,
     order: 'record',
-    sections: props.blocks.map(makeSection),
+    sections: [...props.items.map((item) => itemSection(item, props.dataset)), ...props.blocks.map(makeSection)],
   };
 }
 function loadReport(id) {
@@ -92,6 +106,7 @@ function loadReport(id) {
     draft.value = clone(report);
     selectedReportId.value = report.id;
     openId.value = '';
+    noteOldItems();
   }
 }
 function addCurrentBlocks() {
@@ -107,6 +122,8 @@ function addCurrentBlocks() {
   arrange();
   followDataset(records);
   addFigures(records);
+  const items = props.items.filter(({ id }) => !known.has(id));
+  if (items.length) addItems(items);
 }
 // The figures as drawn in the app (standard colours), kept in the snapshot with the rest of it.
 // They belong to the sections of now: meanwhile another report can be opened, which keeps its own, or one of them be updated.
@@ -139,7 +156,7 @@ function isSourceChanged(section) {
     || ['stale', 'running', 'blocked', 'error'].includes(source.status));
 }
 // 'same', 'changed', or 'gone' when the card is no longer there.
-const sourceState = (section) => (!props.blocks.some((record) => record.id === section.sourceBlockId) ? 'gone' : isSourceChanged(section) ? 'changed' : 'same');
+const sourceState = (section) => (isItemSection(section) ? (section.snapshot.state ? 'old' : 'same') : !props.blocks.some((record) => record.id === section.sourceBlockId) ? 'gone' : isSourceChanged(section) ? 'changed' : 'same');
 const changedSections = computed(() => draft.value?.sections.filter((section) => sourceState(section) === 'changed') ?? []);
 function refreshSections(sections) {
   const sources = sections.flatMap((section) => {
@@ -184,13 +201,21 @@ const chapterNameOf = (section) => {
 };
 const itemProps = (section) => ({
   section, number: numbers.value.get(section.id) ?? null, open: openId.value === section.id, source: sourceState(section),
-  chapterName: chapterNameOf(section), time: timeText(section.sourceUpdatedAt), t, say: say.value, partName,
+  chapterName: chapterNameOf(section), time: timeText(section.sourceUpdatedAt), t, say: say.value, partName, itemWords: isItemSection(section) ? itemWords.value : null,
+  removable: props.items.some(({ id }) => id === section.sourceBlockId),
 });
+const itemWords = computed(() => reportItemText(props.locale));
+async function removeItem(section) {
+  if (!(await confirmDialog({ message: itemWords.value('confirmRemove', { name: nameOf(section) }), confirmLabel: itemWords.value('remove'), danger: true }))) return;
+  emit('remove-item', section.sourceBlockId);
+  draft.value.sections = draft.value.sections.filter((item) => item !== section);
+}
 const itemEvents = (section) => ({
   toggle: () => { openId.value = openId.value === section.id ? '' : section.id; if (openId.value) showInPreview(section); },
   include: (included) => setIncluded(draft.value.sections, section, included),
   refresh: () => refreshSections([section]),
   apart: (apart) => { section.apart = apart; },
+  remove: () => removeItem(section),
 });
 const nameOf = (section) => section.title || section.sourceTitle || '';
 // Moved by hand: the order is the reader's own from then on.
@@ -237,6 +262,7 @@ function restoreVersion(version) {
   restored.updatedAt = new Date().toISOString();
   draft.value = restored;
   openId.value = '';
+  noteOldItems();
 }
 async function deleteReport() {
   if (!draft.value || !savedReports.value.some((item) => item.id === draft.value.id)) return;
@@ -307,8 +333,13 @@ watch(() => props.open, async (open) => {
   // A section takes its tables as text, in every language: the warnings in them have to be translated by then.
   await loadWarningTexts();
   if (!props.open) return;
-  if (savedReports.value.length) loadReport(savedReports.value[savedReports.value.length - 1].id);
-  else {
+  if (savedReports.value.length) {
+    loadReport(savedReports.value[savedReports.value.length - 1].id);
+    // "Add to report" means this one: what was added since it was saved is put into it.
+    const known = new Set(draft.value.sections.map((section) => section.sourceBlockId));
+    const since = props.items.filter((item) => !known.has(item.id) && item.createdAt > (draft.value.updatedAt ?? ''));
+    if (since.length) addItems(since);
+  } else {
     startDraft();
     selectedReportId.value = '';
   }
@@ -334,7 +365,7 @@ watch(() => props.open, async (open) => {
         <button type="button" class="button button-secondary" @click="startDraft();selectedReportId=''">{{ t('new') }}</button>
         <ResultLanguageToggle /><small class="report-result-language-note">{{ t('resultLanguageNote') }}</small>
         <button v-if="draft && savedReports.some((item) => item.id === draft.id)" type="button" class="button button-secondary" @click="deleteReport">{{ t('delete') }}</button>
-        <button type="button" class="button button-secondary" @click="addCurrentBlocks" :disabled="!blocks.length || capturingFigures">{{ t('add') }}</button>
+        <button type="button" class="button button-secondary" @click="addCurrentBlocks" :disabled="!sources.length || capturingFigures">{{ t('add') }}</button>
         <details v-if="draft?.versions?.length" class="report-version-history"><summary>{{ t('history') }} ({{ draft.versions.length }})</summary>
           <div v-for="(version,index) in draft.versions" :key="version.savedAt + '-' + index"><span>{{ version.savedAt }}</span><button type="button" @click="restoreVersion(version)">{{ t('restore') }}</button></div>
         </details>
