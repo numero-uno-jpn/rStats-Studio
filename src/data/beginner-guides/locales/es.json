@@ -2332,12 +2332,12 @@
       ],
       "cautions": [
         "Un resultado no significativo no demuestra que las curvas de supervivencia sean iguales.",
-        "La prueba log-rank es más sensible cuando la razón de riesgos (hazard ratio) es constante en el tiempo. Puede pasar por alto una diferencia cuando las curvas se cruzan.",
+        "La prueba log-rank es más sensible cuando la razón de riesgos instantáneos (hazard ratio) es constante en el tiempo. Puede pasar por alto una diferencia cuando las curvas se cruzan.",
         "La prueba no estima el tamaño de la diferencia ni ajusta por otras variables.",
         "Elija la ponderación antes de mirar las curvas."
       ],
       "alternatives": [
-        "Use la regresión de Cox para obtener razones de riesgos ajustadas por covariables.",
+        "Use la regresión de Cox para obtener razones de riesgos instantáneos ajustadas por covariables.",
         "Use la prueba de Gray para comparar la incidencia acumulada en presencia de riesgos competitivos.",
         "Use el tiempo medio de supervivencia restringido para comparar el tiempo medio libre de eventos hasta un momento fijo."
       ]
@@ -2348,24 +2348,24 @@
       "summary": "Relaciona los predictores con la tasa de riesgo (hazard), es decir, la tasa con que ocurren los eventos entre los sujetos que siguen en riesgo, sin suponer cómo cambia esa tasa con el tiempo.",
       "question": "¿Cómo se relacionan los predictores con la tasa de eventos entre los sujetos que siguen en riesgo?",
       "whenToUse": [
-        "Úsela con datos de tiempo hasta un evento con censura cuando el objetivo sean las razones de riesgos (hazard ratios).",
+        "Úsela con datos de tiempo hasta un evento con censura cuando el objetivo sean las razones de riesgos instantáneos (hazard ratios).",
         "Estratifique por un factor cuando cada uno de sus niveles deba tener su propia tasa de riesgo basal. Indique una columna de conglomerados cuando las observaciones estén agrupadas."
       ],
       "assumptions": [
-        "Las razones de riesgos son constantes en el tiempo (riesgos proporcionales).",
+        "Las razones de riesgos instantáneos son constantes en el tiempo (riesgos proporcionales).",
         "La censura no está relacionada con el riesgo del evento, dados los predictores del modelo.",
         "Los sujetos son independientes. Si están agrupados, indique una columna de conglomerados para que se usen errores estándar robustos."
       ],
       "interpretation": [
-        "Un coeficiente exponenciado es la razón de riesgos cuando el predictor aumenta una unidad, manteniendo fijos los demás. Un valor mayor que 1 significa una tasa de eventos más alta.",
-        "Una razón de riesgos no es un riesgo relativo, ni una razón de probabilidades de supervivencia, ni una razón de medianas del tiempo de supervivencia.",
-        "Al estratificar, no se da ninguna razón de riesgos para el factor de estratificación."
+        "Un coeficiente exponenciado es la razón de riesgos instantáneos cuando el predictor aumenta una unidad, manteniendo fijos los demás. Un valor mayor que 1 significa una tasa de eventos más alta.",
+        "Una razón de riesgos instantáneos no es un riesgo relativo, ni una razón de probabilidades de supervivencia, ni una razón de medianas del tiempo de supervivencia.",
+        "Al estratificar, no se da ninguna razón de riesgos instantáneos para el factor de estratificación."
       ],
       "cautions": [
         "Compruebe el supuesto de riesgos proporcionales después del ajuste.",
         "Las filas con un valor ausente en cualquier variable del modelo se excluyen. Compruebe cuántas quedan.",
         "Los errores estándar robustos se usan automáticamente si hay una columna de conglomerados, eventos repetidos por sujeto o ponderaciones que no son números enteros. Las pruebas de razón de verosimilitudes y de puntuación siguen sin tener en cuenta los conglomerados.",
-        "Si otros tipos de evento se codificaron como censurados, la razón de riesgos es específica por causa. No muestra el efecto sobre la probabilidad del evento."
+        "Si otros tipos de evento se codificaron como censurados, la razón de riesgos instantáneos es específica por causa. No muestra el efecto sobre la probabilidad del evento."
       ],
       "alternatives": [
         "Use un modelo de supervivencia paramétrico cuando sea adecuada una distribución concreta de los tiempos de supervivencia.",
@@ -2380,17 +2380,17 @@
       "question": "¿Cómo se relaciona la tasa de eventos con predictores cuyos valores o efectos cambian durante el seguimiento?",
       "whenToUse": [
         "Úselos cuando un predictor cambie durante el seguimiento, como el inicio de un tratamiento. Cada sujeto tiene entonces varias filas, una por cada intervalo de tiempo.",
-        "Use un efecto variable en el tiempo cuando el predictor sea fijo, pero su razón de riesgos (hazard ratio) cambie con el tiempo.",
+        "Use un efecto variable en el tiempo cuando el predictor sea fijo, pero su razón de riesgos instantáneos (hazard ratio) cambie con el tiempo.",
         "Use también datos por intervalos cuando los sujetos entren en el estudio después del tiempo cero (entrada tardía)."
       ],
       "assumptions": [
         "Los intervalos de cada sujeto están en orden y no se solapan. Un sujeto está en riesgo después del inicio de un intervalo y hasta su final, incluido este.",
         "El valor del predictor en un intervalo ya se conocía cuando empezó el intervalo.",
-        "Las razones de riesgos son constantes en el tiempo, salvo para los efectos que usted permita variar."
+        "Las razones de riesgos instantáneos son constantes en el tiempo, salvo para los efectos que usted permita variar."
       ],
       "interpretation": [
-        "Para un predictor que cambia, la razón de riesgos compara, en un mismo momento, sujetos con distintos valores actuales.",
-        "Para un efecto que cambia, la razón de riesgos varía con el tiempo. Infórmela en momentos concretos."
+        "Para un predictor que cambia, la razón de riesgos instantáneos compara, en un mismo momento, sujetos con distintos valores actuales.",
+        "Para un efecto que cambia, la razón de riesgos instantáneos varía con el tiempo. Infórmela en momentos concretos."
       ],
       "cautions": [
         "No use información del futuro. Clasificar a los sujetos desde el principio según un tratamiento que recibieron más tarde crea una ventaja falsa (sesgo de tiempo inmortal).",
@@ -2412,12 +2412,12 @@
       ],
       "assumptions": [
         "Los efectos aleatorios siguen una distribución normal en la escala del logaritmo de la tasa de riesgo.",
-        "Las razones de riesgos (hazard ratios) son constantes en el tiempo, dados los efectos aleatorios.",
+        "Las razones de riesgos instantáneos (hazard ratios) son constantes en el tiempo, dados los efectos aleatorios.",
         "La censura no está relacionada con el riesgo del evento, dados los predictores y el grupo.",
         "Hay suficientes grupos para estimar cuánto difieren."
       ],
       "interpretation": [
-        "Un coeficiente exponenciado es una razón de riesgos entre sujetos del mismo grupo, o de grupos con el mismo efecto aleatorio. No es un efecto medio en la población.",
+        "Un coeficiente exponenciado es una razón de riesgos instantáneos entre sujetos del mismo grupo, o de grupos con el mismo efecto aleatorio. No es un efecto medio en la población.",
         "La varianza de los efectos aleatorios muestra cuánto difiere el riesgo subyacente entre grupos. Cero significa que no hay diferencia."
       ],
       "cautions": [
@@ -2442,16 +2442,16 @@
         "La censura, los eventos competitivos y el evento de interés tienen códigos distintos. Por defecto, 0 significa censurado y, en la regresión, 1 es el evento de interés.",
         "La censura no está relacionada con el riesgo de ninguno de los eventos.",
         "Los sujetos son independientes.",
-        "La regresión de Fine–Gray supone que las razones de riesgos (hazard ratios) de subdistribución son constantes en el tiempo."
+        "La regresión de Fine–Gray supone que las razones de riesgos instantáneos (hazard ratios) de subdistribución son constantes en el tiempo."
       ],
       "interpretation": [
         "Una curva de incidencia acumulada muestra la probabilidad de que el evento de interés ya haya ocurrido en cada momento, teniendo en cuenta que otros eventos pueden ocurrir antes.",
-        "Una razón de riesgos de subdistribución mayor que 1 significa una incidencia acumulada más alta. Indica la dirección del efecto, pero no la razón entre las probabilidades.",
+        "Una razón de riesgos instantáneos de subdistribución mayor que 1 significa una incidencia acumulada más alta. Indica la dirección del efecto, pero no la razón entre las probabilidades.",
         "Si indica grupos, la prueba de Gray compara sus curvas para cada tipo de evento."
       ],
       "cautions": [
         "No codifique los eventos competitivos como censurados para usar 1 − Kaplan–Meier. En general, esto sobrestima la probabilidad del evento.",
-        "Una razón de riesgos de subdistribución no es la razón de riesgos específica por causa de un modelo de Cox.",
+        "Una razón de riesgos instantáneos de subdistribución no es la razón de riesgos instantáneos específica por causa de un modelo de Cox.",
         "Compruebe que la regresión convergió; los coeficientes se muestran aunque no lo haya hecho."
       ],
       "alternatives": [
@@ -2509,7 +2509,7 @@
         "Las curvas de supervivencia y los cuantiles predichos, como el tiempo mediano, suelen ser más fáciles de explicar que los coeficientes."
       ],
       "cautions": [
-        "Una razón de tiempos no es una razón de riesgos (hazard ratio). Si el evento es indeseable, una razón de tiempos mayor que 1 es favorable, mientras que una razón de riesgos mayor que 1 no lo es.",
+        "Una razón de tiempos no es una razón de riesgos instantáneos (hazard ratio). Si el evento es indeseable, una razón de tiempos mayor que 1 es favorable, mientras que una razón de riesgos instantáneos mayor que 1 no lo es.",
         "Las predicciones más allá del seguimiento dependen mucho de la distribución elegida.",
         "Compare el ajuste de varias distribuciones en lugar de aceptar la predeterminada."
       ],
@@ -2524,7 +2524,7 @@
       "summary": "Calcula el tiempo medio libre de eventos hasta un momento fijo, que es el área bajo la curva de supervivencia, y lo compara entre dos grupos.",
       "question": "¿Cuánto tiempo libre de eventos tiene en promedio un grupo hasta un momento elegido?",
       "whenToUse": [
-        "Úselo cuando tenga sentido un horizonte de tiempo fijo, o cuando la razón de riesgos (hazard ratio) cambie con el tiempo y sea difícil de interpretar.",
+        "Úselo cuando tenga sentido un horizonte de tiempo fijo, o cuando la razón de riesgos instantáneos (hazard ratio) cambie con el tiempo y sea difícil de interpretar.",
         "Elija el momento, que se escribe τ (tau), antes de mirar los resultados."
       ],
       "assumptions": [
@@ -2544,17 +2544,17 @@
         "El tiempo medio de supervivencia restringido no es la mediana del tiempo de supervivencia."
       ],
       "alternatives": [
-        "Use la regresión de Cox cuando el objetivo sea una razón de riesgos y esta sea aproximadamente constante en el tiempo.",
+        "Use la regresión de Cox cuando el objetivo sea una razón de riesgos instantáneos y esta sea aproximadamente constante en el tiempo.",
         "Use curvas de Kaplan–Meier para describir la supervivencia durante todo el seguimiento."
       ]
     },
     {
       "id": "test.survival.ph",
       "title": "Prueba del supuesto de riesgos proporcionales",
-      "summary": "Contrasta si las razones de riesgos (hazard ratios) de un modelo de Cox ajustado cambian con el tiempo.",
+      "summary": "Contrasta si las razones de riesgos instantáneos (hazard ratios) de un modelo de Cox ajustado cambian con el tiempo.",
       "question": "¿Hay evidencia de que el efecto de un predictor sobre la tasa de riesgo cambia durante el seguimiento?",
       "whenToUse": [
-        "Úsela después de ajustar un modelo de Cox, que supone que las razones de riesgos son constantes en el tiempo (riesgos proporcionales).",
+        "Úsela después de ajustar un modelo de Cox, que supone que las razones de riesgos instantáneos son constantes en el tiempo (riesgos proporcionales).",
         "Examine conjuntamente la prueba de cada predictor, la prueba global y el gráfico de residuos."
       ],
       "assumptions": [
@@ -2562,7 +2562,7 @@
         "Hay suficientes eventos para detectar un cambio."
       ],
       "interpretation": [
-        "Un valor p pequeño para un predictor es evidencia de que su razón de riesgos cambia con el tiempo.",
+        "Un valor p pequeño para un predictor es evidencia de que su razón de riesgos instantáneos cambia con el tiempo.",
         "Un valor p global pequeño es evidencia contra los riesgos proporcionales en el modelo en su conjunto.",
         "En el gráfico de los residuos de Schoenfeld escalados, una tendencia muestra cómo cambia el coeficiente; una línea horizontal es compatible con un efecto constante."
       ],
@@ -4424,19 +4424,19 @@
       "question": "¿Cuántos participantes o eventos se necesitan para la comparación prevista de supervivencia o de tasas?",
       "whenToUse": [
         "Úselo cuando el resultado sea el tiempo hasta un evento, como la muerte o una recaída.",
-        "Elija un cálculo de Cox cuando pueda indicar una razón de riesgos (hazard ratio) y la probabilidad de un evento; elija un cálculo exponencial cuando pueda indicar las tasas de riesgo, el tiempo de reclutamiento y el seguimiento.",
+        "Elija un cálculo de Cox cuando pueda indicar una razón de riesgos instantáneos (hazard ratio) y la probabilidad de un evento; elija un cálculo exponencial cuando pueda indicar las tasas de riesgo, el tiempo de reclutamiento y el seguimiento.",
         "Use las versiones estratificadas o de interacción solo cuando el análisis previsto tenga estratos o contraste una interacción entre dos factores binarios."
       ],
       "assumptions": [
-        "La razón de riesgos es constante en el tiempo (riesgos proporcionales). Los cálculos exponenciales suponen además una tasa de eventos constante.",
+        "La razón de riesgos instantáneos es constante en el tiempo (riesgos proporcionales). Los cálculos exponenciales suponen además una tasa de eventos constante.",
         "La probabilidad de evento supuesta tiene en cuenta la censura, el reclutamiento y el seguimiento.",
-        "La razón de riesgos o las tasas supuestas son plausibles para la población objetivo."
+        "La razón de riesgos instantáneos o las tasas supuestas son plausibles para la población objetivo."
       ],
       "interpretation": [
         "Compruebe la unidad del resultado: participantes en total, participantes en un grupo o eventos.",
         "Los cálculos de Cox para igualdad, equivalencia y no inferioridad dan el número total de participantes, sin redondear. Redondéelo hacia arriba.",
         "Los cálculos exponenciales para dos grupos dan el tamaño del segundo grupo, sin redondear. Calcule el primer grupo a partir de la razón de asignación.",
-        "La potencia es la probabilidad de obtener un resultado significativo si la razón de riesgos y el seguimiento supuestos son correctos."
+        "La potencia es la probabilidad de obtener un resultado significativo si la razón de riesgos instantáneos y el seguimiento supuestos son correctos."
       ],
       "cautions": [
         "Los eventos necesarios no son los participantes necesarios: se necesitan más participantes que eventos.",
@@ -4490,7 +4490,7 @@
         "Use un diseño secuencial por grupos para comparar dos grupos con análisis intermedios planificados."
       ],
       "assumptions": [
-        "Las tasas de respuesta, las medias o la razón de riesgos (hazard ratio) supuestas son plausibles.",
+        "Las tasas de respuesta, las medias o la razón de riesgos instantáneos (hazard ratio) supuestas son plausibles.",
         "El número y el momento de los análisis se fijan de antemano. El momento se indica como la fracción de la información total, que termina en 1; en supervivencia es la fracción de los eventos necesarios.",
         "En un diseño de selección, todos los brazos tienen el mismo número de pacientes."
       ],

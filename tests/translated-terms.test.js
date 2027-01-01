@@ -55,6 +55,14 @@ test('the risk ratio is not called by the name of the hazard ratio', () => {
   psHazardRatio.forEach((name, i) => { for (const other of [psRiskRatio[i], riskRatio[i]]) assert.notEqual(other.toLowerCase(), name.toLowerCase()); });
 });
 
+test('the hazard ratio is one of instantaneous risks in Spanish, French and Portuguese', () => {
+  // Without the word it reads as the risk ratio.
+  const short = { es: /raz(ón|ones) de riesgos?\b(?! instantáneos)/i, fr: /rapports? des? risques?\b(?! instantanés)/i, 'pt-BR': /raz(ão|ões) de riscos?\b(?! instantâneos)/i };
+  const wrong = found.flatMap(([where, list]) => Object.entries(short).filter(([locale, name]) => name.test(of(list, locale))).map(([locale]) => `${where} (${locale}): ${of(list, locale)}`));
+  assert.deepEqual(wrong, []);
+  assert.deepEqual(['es', 'fr', 'pt-BR'].map((locale) => of(RESULT_TABLE_TEXTS.psHazardRatio, locale)), ['Razón de riesgos instantáneos', 'Rapport de risques instantanés', 'Razão de riscos instantâneos']);
+});
+
 test('the Chinese terms are those of the engine, whose help and references stand beside them', () => {
   // The odds ratio, the risk ratio and the link function by the names used before.
   const wrong = found.filter(([, list]) => /优势比|相对风险|链接函数|累积链接/.test(of(list, 'zh'))).map(([where, list]) => `${where}: ${of(list, 'zh')}`);

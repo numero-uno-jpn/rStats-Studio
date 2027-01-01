@@ -2442,16 +2442,16 @@
         "La censure, les événements concurrents et l’événement d’intérêt ont des codes distincts. Par défaut, 0 signifie censuré et, dans la régression, 1 est l’événement d’intérêt.",
         "La censure n’est liée au risque d’aucun des événements.",
         "Les sujets sont indépendants.",
-        "La régression de Fine–Gray suppose que les rapports de risques de sous-distribution sont constants dans le temps."
+        "La régression de Fine–Gray suppose que les rapports de risques instantanés de sous-distribution sont constants dans le temps."
       ],
       "interpretation": [
         "Une courbe d’incidence cumulée montre la probabilité que l’événement d’intérêt soit survenu à chaque temps, en tenant compte du fait que d’autres événements peuvent survenir avant.",
-        "Un rapport de risques de sous-distribution supérieur à 1 signifie une incidence cumulée plus élevée. Il donne le sens de l’effet, mais pas le rapport des probabilités.",
+        "Un rapport de risques instantanés de sous-distribution supérieur à 1 signifie une incidence cumulée plus élevée. Il donne le sens de l’effet, mais pas le rapport des probabilités.",
         "Si vous indiquez des groupes, le test de Gray compare leurs courbes pour chaque type d’événement."
       ],
       "cautions": [
         "Ne codez pas les événements concurrents comme censurés pour utiliser 1 − Kaplan–Meier. Cela surestime en général la probabilité de l’événement.",
-        "Un rapport de risques de sous-distribution n’est pas le rapport de risques instantanés spécifique à la cause d’un modèle de Cox.",
+        "Un rapport de risques instantanés de sous-distribution n’est pas le rapport de risques instantanés spécifique à la cause d’un modèle de Cox.",
         "Vérifiez que la régression a convergé ; les coefficients s’affichent même si ce n’est pas le cas."
       ],
       "alternatives": [

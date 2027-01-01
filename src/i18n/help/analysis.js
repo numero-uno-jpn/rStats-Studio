@@ -930,10 +930,10 @@ export const analysisHelp = {
    cautions: "La censura debe ser independiente del riesgo de que ocurra el evento. Si otro evento puede impedir el evento de interés, 1 − Kaplan–Meier sobrestima su probabilidad; use en su lugar el análisis de riesgos competitivos.",
   },
   "coxph": {
-   use: "Estima la asociación de covariables con la tasa de riesgo mediante Cox y presenta razones de riesgos y diagnósticos de riesgos proporcionales.",
+   use: "Estima la asociación de covariables con la tasa de riesgo mediante Cox y presenta razones de riesgos instantáneos y diagnósticos de riesgos proporcionales.",
    data: "Use el tiempo de seguimiento, un indicador de evento con el valor de evento seleccionado explícitamente y uno o más predictores numéricos o categóricos. Las variables de estrato permiten líneas de riesgo basal separadas.",
    assumptions: "La censura debe ser independiente del riesgo del evento condicionada al modelo, y las observaciones deben ser independientes. Sin una extensión del modelo, se supone que los efectos de los predictores son proporcionales en el tiempo.",
-   reading: "Lea cada razón de riesgos con su intervalo de confianza: un valor mayor que 1 indica una tasa de evento más alta en cualquier momento, manteniendo fijos los demás términos. Revise la prueba de riesgos proporcionales y el gráfico; una tendencia clara significa que la razón de riesgos cambia con el tiempo.",
+   reading: "Lea cada razón de riesgos instantáneos con su intervalo de confianza: un valor mayor que 1 indica una tasa de evento más alta en cualquier momento, manteniendo fijos los demás términos. Revise la prueba de riesgos proporcionales y el gráfico; una tendencia clara significa que la razón de riesgos instantáneos cambia con el tiempo.",
    cautions: "El modelo de Cox estima asociaciones con la tasa de riesgo, no incidencia acumulada ni riesgo absoluto. Si hay eventos competitivos, defina el evento de interés e interprete el riesgo específico por causa.",
   },
   "propensity": {
@@ -1358,10 +1358,10 @@ export const analysisHelp = {
    cautions: "La censure doit être indépendante du risque de l’événement. Si un autre événement peut empêcher l’événement d’intérêt, 1 − Kaplan–Meier surestime sa probabilité ; utilisez plutôt l’analyse en risques concurrents.",
   },
   "coxph": {
-   use: "Estime l’association des covariables au risque instantané avec un modèle de Cox et examine les rapports de risques et leur proportionnalité.",
+   use: "Estime l’association des covariables au risque instantané avec un modèle de Cox et examine les rapports de risques instantanés et leur proportionnalité.",
    data: "Utilisez le temps de suivi, un indicateur d’événement avec une valeur d’événement explicitement choisie et un ou plusieurs prédicteurs numériques ou catégoriels. Des strates facultatives autorisent des risques de base distincts.",
    assumptions: "La censure doit être indépendante du risque d’événement conditionnellement au modèle, et les observations doivent être indépendantes. Sans extension du modèle, les effets des prédicteurs sont supposés proportionnels dans le temps.",
-   reading: "Lisez chaque rapport de risques avec son intervalle de confiance : au-dessus de 1 signifie un taux d’événements plus élevé à tout instant, les autres termes étant fixés. Vérifiez le test et le graphique de l’hypothèse des risques proportionnels ; une tendance nette signifie que le rapport de risques varie dans le temps.",
+   reading: "Lisez chaque rapport de risques instantanés avec son intervalle de confiance : au-dessus de 1 signifie un taux d’événements plus élevé à tout instant, les autres termes étant fixés. Vérifiez le test et le graphique de l’hypothèse des risques proportionnels ; une tendance nette signifie que le rapport de risques instantanés varie dans le temps.",
    cautions: "Le modèle de Cox estime des associations avec le risque instantané, pas l’incidence cumulée ni le risque absolu. En présence d’événements concurrents, définissez l’événement étudié et interprétez le risque spécifique à sa cause.",
   },
   "propensity": {
@@ -1572,10 +1572,10 @@ export const analysisHelp = {
    cautions: "A censura deve ser independente do risco do evento. Se outro evento puder impedir o evento de interesse, 1 − Kaplan–Meier superestima a probabilidade dele; use a análise de riscos competitivos.",
   },
   "coxph": {
-   use: "Estima a associação de covariáveis com a taxa de risco usando Cox e verifica razões de risco e a hipótese de riscos proporcionais.",
+   use: "Estima a associação de covariáveis com a taxa de risco usando Cox e verifica razões de riscos instantâneos e a hipótese de riscos proporcionais.",
    data: "Use o tempo de acompanhamento, um indicador de evento com o valor do evento explicitamente escolhido e um ou mais preditores numéricos ou categóricos. Estratos opcionais permitem riscos basais distintos.",
    assumptions: "A censura deve ser independente do risco do evento condicionada ao modelo, e as observações devem ser independentes. Sem uma extensão do modelo, presume-se que os efeitos dos preditores sejam proporcionais ao longo do tempo.",
-   reading: "Leia cada razão de riscos com seu intervalo de confiança: valores acima de 1 indicam uma taxa de eventos maior em qualquer momento, mantendo os demais termos fixos. Verifique o teste e o gráfico de riscos proporcionais; uma tendência clara indica que a razão de riscos muda ao longo do tempo.",
+   reading: "Leia cada razão de riscos instantâneos com seu intervalo de confiança: valores acima de 1 indicam uma taxa de eventos maior em qualquer momento, mantendo os demais termos fixos. Verifique o teste e o gráfico de riscos proporcionais; uma tendência clara indica que a razão de riscos instantâneos muda ao longo do tempo.",
    cautions: "O modelo de Cox estima associações com a taxa de risco, não incidência acumulada nem risco absoluto. Com eventos competitivos, defina o evento de interesse e interprete o risco específico por causa.",
   },
   "propensity": {

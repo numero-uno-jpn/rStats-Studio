@@ -150,7 +150,7 @@ export default {
   'choice.gen.type.lp': ['Linear predictor', '線形予測子', '线性预测值', '선형예측자', 'Predictor lineal', 'Linearer Prädiktor', 'Prédicteur linéaire', 'Preditor linear'],
   'choice.gen.type.link': ['Scale used for fitting (link)', '計算に使う尺度 (リンク)', '拟合所用尺度 (连接)', '적합에 쓰는 척도(링크)', 'Escala del ajuste (enlace)', 'Skala der Anpassung (Link)', 'Échelle de l’ajustement (lien)', 'Escala do ajuste (ligação)'],
   'choice.gen.type.response': ['Original scale of the outcome', '結果の元の尺度', '结局的原始尺度', '결과의 원래 척도', 'Escala original del resultado', 'Ursprüngliche Skala der Zielgröße', 'Échelle d’origine du résultat', 'Escala original do desfecho'],
-  'choice.gen.type.risk': ['Hazard ratio', 'ハザード比', '风险比', '위험비', 'Razón de riesgos', 'Hazard Ratio', 'Rapport de risques', 'Razão de riscos'],
+  'choice.gen.type.risk': ['Hazard ratio', 'ハザード比', '风险比', '위험비', 'Razón de riesgos instantáneos', 'Hazard Ratio', 'Rapport de risques instantanés', 'Razão de riscos instantâneos'],
   'choice.gen.type.nonzero': ['Predictors that were kept', '残った説明変数', '保留的预测变量', '남은 설명변수', 'Predictores conservados', 'Verbliebene Prädiktoren', 'Prédicteurs conservés', 'Preditores mantidos'],
   'choice.gen.type.density': ['Density', '密度', '密度', '밀도', 'Densidad', 'Dichte', 'Densité', 'Densidade'],
   'choice.gen.type.probability': ['Probability', '確率', '概率', '확률', 'Probabilidad', 'Wahrscheinlichkeit', 'Probabilité', 'Probabilidade'],

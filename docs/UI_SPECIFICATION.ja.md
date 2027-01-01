@@ -2589,6 +2589,7 @@ ChatGPT による 9 分野の論文の立場からのレビュー (claude-code-w
 
 ## 98. 訳語と数字の書き方 (2027-01-01、8 言語の翻訳レビュー)
 - リスク比とハザード比は、どの言語でも別の言葉にする。リスク比は 相对危险度、상대위험도、riesgo relativo、relatives Risiko、risque relatif、risco relativo。ハザード比は 风险比、위험비、razón de riesgos、Hazard Ratio、rapport de risques、razão de riscos。説明文では `(hazard ratio)` を添えてよい
+- ハザード比は、スペイン語 razón de riesgos instantáneos、フランス語 rapport de risques instantanés、ポルトガル語 razão de riscos instantâneos。「瞬間の」に当たる語を省くとリスク比と読めるため、必ず付ける (rStats.js・Sheets と同じ。2027-01-01、ユーザーの決定)
 - オッズ比は 比值比、오즈비、razón de momios、Odds Ratio、rapport des cotes、razão de chances。用語集 (`docs/GLOSSARY.md`) が基準
 - 中国語は、設定の説明と参考文献の訳の元である rStats.js の決定に合わせる (Issue #283、2027-01-01)。オッズは 优势 のまま。リンク関数は 连接函数、2 値は 二分类 (2 変量は 二元)
 - スペイン語、ドイツ語、フランス語、ポルトガル語の文の小数はコンマで書く。数を並べるときは `;` で区切る (`0,2; 0,5; 0,8`)

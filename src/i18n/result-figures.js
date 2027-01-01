@@ -91,7 +91,7 @@ export const RESULT_FIGURE_TEXTS = {
   difference: ['Difference and confidence interval', '差と信頼区間', '差值与置信区间', '차이와 신뢰구간', 'Diferencia e intervalo de confianza', 'Differenz und Konfidenzintervall', 'Différence et intervalle de confiance', 'Diferença e intervalo de confiança'],
   estimateCi: ['Estimate and confidence interval', '推定値と信頼区間', '估计值与置信区间', '추정값과 신뢰구간', 'Estimación e intervalo de confianza', 'Schätzwert und Konfidenzintervall', 'Estimation et intervalle de confiance', 'Estimativa e intervalo de confiança'],
   hazard: ['Hazard ratio', 'ハザード比', '风险比', '위험비', 'Razón de riesgos instantáneos', 'Hazard Ratio', 'Rapport de risques instantanés', 'Razão de riscos instantâneos'],
-  subHazard: ['Subdistribution hazard ratio', '部分分布ハザード比', '亚分布风险比', '부분분포 위험비', 'Razón de riesgos de subdistribución', 'Subdistributions-Hazard-Ratio', 'Rapport de risques de sous-distribution', 'Razão de riscos de subdistribuição'],
+  subHazard: ['Subdistribution hazard ratio', '部分分布ハザード比', '亚分布风险比', '부분분포 위험비', 'Razón de riesgos instantáneos de subdistribución', 'Subdistributions-Hazard-Ratio', 'Rapport de risques instantanés de sous-distribution', 'Razão de riscos instantâneos de subdistribuição'],
   forecast: ['Forecast', '予測', '预测', '예측', 'Pronóstico', 'Prognose', 'Prévision', 'Previsão'],
   forecastNote: ['The bands are the prediction intervals ({levels}).', '帯は予測区間 ({levels}) です。', '色带为预测区间 ({levels})。', '띠는 예측구간 ({levels})입니다.', 'Las bandas son los intervalos de predicción ({levels}).', 'Die Bänder sind die Prognoseintervalle ({levels}).', 'Les bandes sont les intervalles de prévision ({levels}).', 'As faixas são os intervalos de previsão ({levels}).'],
   observed: ['Observed', '観測値', '观测值', '관측값', 'Observado', 'Beobachtet', 'Observé', 'Observado'],
