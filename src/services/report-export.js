@@ -169,11 +169,11 @@ function renderSection({ section, number, level }, locale, labels) {
       + '<dt>' + escapeHtml(labels.runAt) + '</dt><dd>' + escapeHtml(timeText(snapshot.runAt || snapshot.updatedAt || snapshot.createdAt, locale)) + '</dd>'
       + '</dl>'
     : '';
+  const notes = (snapshot.notes?.[locale] ?? snapshot.notes?.en ?? []).map((text) => '<p class="paper-note">' + escapeHtml(text) + '</p>').join('');
   const open = `<section class="report-section${level > 1 ? ' report-part' : ''}" id="${escapeHtml(reportSectionId(section))}">`;
   if (snapshot.kind) {
     // A single figure has the title of its section.
     const figures = snapshot.figures.map((figure, _, { length }) => '<figure class="report-plot">' + (length > 1 ? '<figcaption>' + escapeHtml(figure.title) + '</figcaption>' : '') + drawingOf(figure) + '</figure>').join('');
-    const notes = (snapshot.notes?.[locale] ?? snapshot.notes?.en ?? []).map((text) => '<p class="paper-note">' + escapeHtml(text) + '</p>').join('');
     const missing = snapshot.figuresFailed > 0 ? '<p class="plot-note">' + escapeHtml((figuresFailed[locale] ?? figuresFailed.en).replace('{n}', snapshot.figuresFailed)) + '</p>' : '';
     return open + heading + tables + figures + notes + missing + comment + provenance + '</section>';
   }
@@ -182,7 +182,7 @@ function renderSection({ section, number, level }, locale, labels) {
     const note = (text, n) => (n > 0 ? '<p class="plot-note">' + escapeHtml(text.replace('{n}', n)) + '</p>' : '');
     const skippedNote = note(labels.figuresSkipped, snapshot.figuresSkipped) + note(figuresFailed[locale] ?? figuresFailed.en, snapshot.figuresFailed);
     return open + heading
-      + result + figures + comment + options + code + provenance + skippedNote + '</section>';
+      + result + figures + notes + comment + options + code + provenance + skippedNote + '</section>';
   }
   // Reports saved before figures were stored: a simple drawing of the saved plot data.
   const plotItems = Array.isArray(snapshot.result?.plots) && snapshot.result.plots.length
@@ -196,7 +196,7 @@ function renderSection({ section, number, level }, locale, labels) {
     ? '<p class="plot-note">' + escapeHtml(labels.plotNote) + '</p>'
     : '';
   return open + heading
-    + result + plotSvgs + comment + options + code + provenance + plotNote + '</section>';
+    + result + plotSvgs + notes + comment + options + code + provenance + plotNote + '</section>';
 }
 
 export function serializeReportHtml(report, locale = 'en') {

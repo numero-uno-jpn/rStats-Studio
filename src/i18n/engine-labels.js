@@ -66,6 +66,34 @@ const WORDS = {
   residDev: ['residual deviance', '残差逸脱度', '残差偏差', '잔차 이탈도', 'devianza residual', 'Residualdevianz', 'déviance résiduelle', 'deviance residual'],
   bandLower: ['band lower', '帯の下限', '带下限', '밴드 하한', 'banda inferior', 'Band untere Grenze', 'bande inférieure', 'banda inferior'],
   bandUpper: ['band upper', '帯の上限', '带上限', '밴드 상한', 'banda superior', 'Band obere Grenze', 'bande supérieure', 'banda superior'],
+  'num Df': ['df (numerator)', '自由度 (分子)', '自由度 (分子)', '자유도 (분자)', 'gl (numerador)', 'FG (Zähler)', 'ddl (numérateur)', 'gl (numerador)'],
+  'den Df': ['df (denominator)', '自由度 (分母)', '自由度 (分母)', '자유도 (분모)', 'gl (denominador)', 'FG (Nenner)', 'ddl (dénominateur)', 'gl (denominador)'],
+  'ges': ['generalized η²', '一般化 η²', '广义 η²', '일반화 η²', 'η² generalizado', 'generalisiertes η²', 'η² généralisé', 'η² generalizado'],
+  'Error SS': ['error sum of squares', '誤差の平方和', '误差平方和', '오차 제곱합', 'suma de cuadrados del error', 'Fehlerquadratsumme', 'somme des carrés des erreurs', 'soma de quadrados do erro'],
+  'univariate': ['Univariate tests', '一変量の検定', '单变量检验', '일변량 검정', 'Pruebas univariadas', 'Univariate Tests', 'Tests univariés', 'Testes univariados'],
+  'corrections': ['Corrections for non-sphericity', '球面性からのずれの補正', '非球形性校正', '구형성 위반 보정', 'Correcciones por falta de esfericidad', 'Korrekturen bei verletzter Sphärizität', 'Corrections pour non-sphéricité', 'Correções para falta de esfericidade'],
+  'GG eps': ['ε (Greenhouse–Geisser)', 'ε (Greenhouse–Geisser)', 'ε (Greenhouse–Geisser)', 'ε (Greenhouse–Geisser)', 'ε (Greenhouse–Geisser)', 'ε (Greenhouse–Geisser)', 'ε (Greenhouse–Geisser)', 'ε (Greenhouse–Geisser)'],
+  'HF eps': ['ε (Huynh–Feldt)', 'ε (Huynh–Feldt)', 'ε (Huynh–Feldt)', 'ε (Huynh–Feldt)', 'ε (Huynh–Feldt)', 'ε (Huynh–Feldt)', 'ε (Huynh–Feldt)', 'ε (Huynh–Feldt)'],
+  'Pr(>F[GG])': ['p (Greenhouse–Geisser)', 'p 値 (Greenhouse–Geisser)', 'p 值 (Greenhouse–Geisser)', 'p값 (Greenhouse–Geisser)', 'p (Greenhouse–Geisser)', 'p (Greenhouse–Geisser)', 'p (Greenhouse–Geisser)', 'p (Greenhouse–Geisser)'],
+  'Pr(>F[HF])': ['p (Huynh–Feldt)', 'p 値 (Huynh–Feldt)', 'p 值 (Huynh–Feldt)', 'p값 (Huynh–Feldt)', 'p (Huynh–Feldt)', 'p (Huynh–Feldt)', 'p (Huynh–Feldt)', 'p (Huynh–Feldt)'],
+  'Test statistic': ['test statistic', '検定統計量', '检验统计量', '검정통계량', 'estadístico de prueba', 'Teststatistik', 'statistique de test', 'estatística de teste'],
+  'p-value': ['p value', 'p 値', 'p 值', 'p값', 'valor p', 'p-Wert', 'valeur p', 'valor p'],
+  'Residuals': ['Residuals', '残差', '残差', '잔차', 'Residuos', 'Residuen', 'Résidus', 'Resíduos'],
+  'no.par': ['number of parameters', 'パラメーターの数', '参数个数', '모수 개수', 'número de parámetros', 'Anzahl der Parameter', 'nombre de paramètres', 'número de parâmetros'],
+  'LR.stat': ['likelihood ratio χ²', '尤度比 χ²', '似然比 χ²', '가능도비 χ²', 'χ² de razón de verosimilitudes', 'Likelihood-Quotienten-χ²', 'χ² du rapport de vraisemblance', 'χ² da razão de verossimilhanças'],
+  'logLik': ['log-likelihood', '対数尤度', '对数似然', '로그가능도', 'log-verosimilitud', 'Log-Likelihood', 'log-vraisemblance', 'log-verossimilhança'],
+  'model term': ['term', '項', '项', '항', 'término', 'Term', 'terme', 'termo'],
+  'F.ratio': ['F', 'F', 'F', 'F', 'F', 'F', 'F', 'F'],
+  'approx F': ['F (approximate)', 'F (近似)', 'F (近似)', 'F (근사)', 'F (aproximado)', 'F (Näherung)', 'F (approché)', 'F (aproximado)'],
+  'mse': ['mean squared error', '平均二乗誤差', '均方误差', '평균제곱오차', 'error cuadrático medio', 'mittlerer quadratischer Fehler', 'erreur quadratique moyenne', 'erro quadrático médio'],
+  'amse': ['mean squared error, several steps ahead', '平均二乗誤差 (数期先までの平均)', '均方误差 (多步预测的平均)', '평균제곱오차 (여러 시점 앞 평균)', 'error cuadrático medio a varios pasos', 'mittlerer quadratischer Fehler über mehrere Schritte', 'erreur quadratique moyenne à plusieurs pas', 'erro quadrático médio vários passos à frente'],
+  'biasadj': ['bias adjustment', '偏りの補正', '偏倚校正', '편향 보정', 'corrección del sesgo', 'Verzerrungskorrektur', 'correction du biais', 'correção de viés'],
+  'TheilU': ['Theil’s U', 'Theil の U', 'Theil U', 'Theil의 U', 'U de Theil', 'Theils U', 'U de Theil', 'U de Theil'],
+  'stl.win': ['window', '窓の幅', '窗宽', '창 너비', 'ventana', 'Fensterbreite', 'fenêtre', 'janela'],
+  'stl.deg': ['degree', '次数', '次数', '차수', 'grado', 'Grad', 'degré', 'grau'],
+  'stl.jump': ['step', 'とばす幅', '跳步', '건너뛰는 간격', 'salto', 'Sprungweite', 'pas', 'salto'],
+  'stl.inner': ['inner iterations', '内側の反復', '内循环次数', '내부 반복', 'iteraciones internas', 'innere Iterationen', 'itérations internes', 'iterações internas'],
+  'stl.outer': ['outer iterations', '外側の反復', '外循环次数', '외부 반복', 'iteraciones externas', 'äußere Iterationen', 'itérations externes', 'iterações externas'],
   // The rows of a mediation analysis, which are named by letters.
   'mediate.d0': ['Indirect effect (control)', '間接効果 (対照)', '间接效应 (对照)', '간접효과 (대조)', 'Efecto indirecto (control)', 'Indirekter Effekt (Kontrolle)', 'Effet indirect (contrôle)', 'Efeito indireto (controle)'],
   'mediate.d1': ['Indirect effect (treated)', '間接効果 (処置)', '间接效应 (处理)', '간접효과 (처치)', 'Efecto indirecto (tratamiento)', 'Indirekter Effekt (Behandlung)', 'Effet indirect (traitement)', 'Efeito indireto (tratamento)'],
@@ -79,11 +107,15 @@ WORDS.CI_low = WORDS.ciLow;
 WORDS.CI_high = WORDS.ciHigh;
 WORDS.lrStat = WORDS.lrStatistic;
 
+const FILLED = ['Added study', '補った研究', '补充的研究', '보충된 연구', 'Estudio añadido', 'Ergänzte Studie', 'Étude ajoutée', 'Estudo acrescentado'];
+
 /** (label) => its words in one language; null without any. */
 export function engineLabel(locale) {
   const at = Math.max(0, RESULT_TABLE_LOCALES.indexOf(locale));
   return (label) => {
     if (Object.hasOwn(WORDS, label)) return WORDS[label][at];
+    const [, added] = /^Filled study (.+)$/.exec(label) ?? []; // by trim and fill
+    if (added) return `${FILLED[at]} ${added}`;
     const [, level, side] = /^(0?\.\d+)([LU])CL$/.exec(label) ?? []; // "0.95LCL" of a survival curve
     return side ? `${WORDS[side === 'L' ? 'ciLow' : 'ciHigh'][at]} (${Number((100 * level).toFixed(4))}%)` : null;
   };

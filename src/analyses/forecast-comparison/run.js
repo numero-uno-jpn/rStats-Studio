@@ -4,6 +4,7 @@ import { createTranslator, supportedLocales } from '../../i18n/messages.js';
 import { optionText } from '../../i18n/options/index.js';
 import { loadRStatsTimeSeries } from '../../services/rstats.js';
 import { orderedByTime } from '../../services/time-order.js';
+import { methodName, modelName } from './table.js';
 
 export async function run({ executionDataset, executionOptions, forecastCompareAvailableMethods, getOption, locale, numericColumnVariables, t }) {
   let result;
@@ -210,12 +211,12 @@ export async function run({ executionDataset, executionOptions, forecastCompareA
   const formattedByLocale=Object.fromEntries(supportedLocales.map(({code})=>{
     const tr=createTranslator(code),nf=new Intl.NumberFormat(code,{maximumFractionDigits:4});
     const lines=[tr('forecast-comparison'),tr('tscvInitialWindow')+': '+initialWindow,tr('etsForecastHorizon')+': '+horizon,
-      tr('etsFrequency')+': '+frequency,tr('arimaForecastLevel')+': '+level+'%',tr('forecastCompareReference')+': '+getOption('forecastCompareReference')];
+      tr('etsFrequency')+': '+frequency,tr('arimaForecastLevel')+': '+level+'%',tr('forecastCompareReference')+': '+methodName(getOption('forecastCompareReference'),code)];
     if(methods.some((method)=>method.forecast&&!method.intervalsAvailable))lines.push(tr('forecastCompareCrostonIntervals'));
     for(const method of methods){
-      lines.push(method.id+' ('+method.name+'): '+(method.error||tr('yes')));
+      lines.push(methodName(method.id,code)+(modelName(method)?' ('+modelName(method)+')':'')+': '+(method.error||tr('yes')));
       for(const row of method.accuracyByHorizon)lines.push('h='+row.horizon+' n='+row.n+' RMSE='+nf.format(row.RMSE??NaN)+' MAE='+nf.format(row.MAE??NaN)+' MASE='+nf.format(row.MASE??NaN)+' DM p='+nf.format(row.dm?.pValue??NaN));
-      if(method.forecast)method.forecast.mean.forEach((value,i)=>lines.push(method.id+' '+tr('arimaForecastStep')+' '+(i+1)+': '+nf.format(value)));
+      if(method.forecast)method.forecast.mean.forEach((value,i)=>lines.push(methodName(method.id,code)+' '+tr('arimaForecastStep')+' '+(i+1)+': '+nf.format(value)));
     }
     return [code,lines.join('\n')];
   }));

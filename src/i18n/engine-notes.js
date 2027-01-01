@@ -32,6 +32,7 @@ const TEXTS = {
   dependent: ['d: The numerator df was reduced because some comparisons depend on others.', 'd: ほかの行と重なる比較があるため、分子の自由度を減らしました。', 'd: 由于部分比较与其他比较线性相关，已减少分子自由度。', 'd: 다른 비교와 겹치는 비교가 있어 분자 자유도를 줄였습니다.', 'd: Se redujeron los gl del numerador porque algunas comparaciones dependen de otras.', 'd: Die Zählerfreiheitsgrade wurden verringert, weil einige Vergleiche von anderen abhängen.', 'd : Les ddl du numérateur ont été réduits, car certaines comparaisons dépendent d’autres.', 'd: Os gl do numerador foram reduzidos porque algumas comparações dependem de outras.'],
   notEstimable: ['e: The numerator df was reduced because some comparisons cannot be estimated.', 'e: 推定できない比較があるため、分子の自由度を減らしました。', 'e: 由于部分比较无法估计，已减少分子自由度。', 'e: 추정할 수 없는 비교가 있어 분자 자유도를 줄였습니다.', 'e: Se redujeron los gl del numerador porque algunas comparaciones no se pueden estimar.', 'e: Die Zählerfreiheitsgrade wurden verringert, weil einige Vergleiche nicht schätzbar sind.', 'e : Les ddl du numérateur ont été réduits, car certaines comparaisons ne sont pas estimables.', 'e: Os gl do numerador foram reduzidos porque algumas comparações não podem ser estimadas.'],
   averaged: ['Averaged over the levels of: {names}', '次の因子の水準で平均しています: {names}', '已对以下因子的水平取平均：{names}', '다음 요인의 수준에 대해 평균했습니다: {names}', 'Promediado sobre los niveles de: {names}', 'Gemittelt über die Ausprägungen von: {names}', 'Moyenne sur les modalités de : {names}', 'Média sobre os níveis de: {names}'],
+  singular: ['The fit is singular: a variance between the groups is (almost) 0, or a correlation is ±1. The model may be too complex for these data.', '特異な当てはめです。グループ間の分散がほぼ 0 か、相関が ±1 になっています。このデータには、モデルが複雑すぎるかもしれません。', '拟合为奇异：组间方差几乎为 0，或相关为 ±1。对这些数据而言，模型可能过于复杂。', '특이 적합입니다. 집단 간 분산이 거의 0이거나 상관이 ±1입니다. 이 데이터에는 모형이 너무 복잡할 수 있습니다.', 'El ajuste es singular: una varianza entre grupos es (casi) 0 o una correlación es ±1. El modelo puede ser demasiado complejo para estos datos.', 'Die Anpassung ist singulär: Eine Varianz zwischen den Gruppen ist (fast) 0 oder eine Korrelation ist ±1. Das Modell ist für diese Daten möglicherweise zu komplex.', 'L’ajustement est singulier : une variance entre groupes est (presque) nulle ou une corrélation vaut ±1. Le modèle est peut-être trop complexe pour ces données.', 'O ajuste é singular: uma variância entre grupos é (quase) 0 ou uma correlação é ±1. O modelo pode ser complexo demais para estes dados.'],
   dunnettx: ['Dunnett (approximate)', 'Dunnett (近似)', 'Dunnett (近似)', 'Dunnett (근사)', 'Dunnett (aproximado)', 'Dunnett (Näherung)', 'Dunnett (approché)', 'Dunnett (aproximado)'],
   mvt: ['Multivariate t', '多変量 t 分布', '多元 t 分布', '다변량 t 분포', 't multivariante', 'Multivariate t-Verteilung', 't multivariée', 't multivariada'],
   logOddsRatio: ['log odds ratio', '対数オッズ比', '对数比值比', '로그 오즈비', 'log de la razón de momios', 'Log-Odds-Ratio', 'log du rapport des cotes', 'log da razão de chances'],
@@ -42,6 +43,7 @@ const COUNT = String.raw`method for (?:comparing a family of )?(?<n>\d+) (?:esti
 const VARIES = String.raw`method (?:for varying .+|with rank \(varies\))$`;
 /** The note of the engine → the key of its words; the named groups are their places. */
 const NOTES = [
+  [/^boundary \(singular\) fit: see help\('isSingular'\)$/, 'singular'],
   [/^Confidence level used: (?<level>[\d.]+)$/, 'level'],
   [new RegExp(`^Conf-level adjustment: (?<method>.+) ${COUNT}`), 'levelAdjusted'],
   [new RegExp(`^P value adjustment: (?<method>.+) ${COUNT}`), 'pAdjusted'],
@@ -95,3 +97,6 @@ export function engineNote(note, locale) {
   }
   return note;
 }
+
+/** What is to be said with the estimated marginal means of a regression: that they average over an interaction. */
+export const meansCautions = (emm, locale) => (emm?.grid?.messages ?? []).filter((message) => /^NOTE: /.test(message)).map((message) => engineNote(message, locale));

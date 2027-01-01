@@ -6,7 +6,7 @@ import { withNames } from '../analyses/coefficient-names.js';
 import { columnsByName } from '../services/result-names.js';
 import { emmInteractionSpec, emmMeansSpec } from '../charts/emm.js';
 import { warningText } from '../services/engine-warnings.js';
-import { engineNote } from '../i18n/engine-notes.js';
+import { engineNote, meansCautions } from '../i18n/engine-notes.js';
 
 const props = defineProps({
   result: { type:Object, required:true },
@@ -35,7 +35,7 @@ const heads=computed(()=>{
 const warnings=computed(()=>[...(props.result?.summary?.warnings??[]),...(props.result?.plotData?.meta?.warnings??[]),...(props.result?.interactionData?.meta?.warnings??[])]);
 const messages=computed(()=>props.result?.summary?.messages??[]);
 // That the means average over an interaction is said with the means themselves, and not in their summary.
-const cautions=computed(()=>(props.result?.grid?.messages??[]).filter((message)=>/^NOTE: /.test(message)));
+const cautions=computed(()=>meansCautions(props.result,props.locale));
 function number(value){
   if(value===null||value===undefined||value==='')return '—';
   const n=Number(value);
@@ -82,7 +82,7 @@ const interactionChartTable=computed(()=>({
 <template>
   <section class="distribution-fit-panel emm-results" aria-labelledby="emm-results-title">
     <h3 id="emm-results-title">{{t('title')}}</h3>
-    <p v-for="message in cautions" :key="message" class="result-note" role="note">{{ engineNote(message, locale) }}</p>
+    <p v-for="message in cautions" :key="message" class="result-note" role="note">{{ message }}</p>
     <div class="emm-results-grid">
       <section>
         <h4>{{t('means')}}</h4>

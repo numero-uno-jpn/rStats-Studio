@@ -22,6 +22,13 @@ const unitOf = (limits, estimates) => {
   return Number.isFinite(width) && width > 0 ? width : smallestUnit(estimates);
 };
 
+/** The name of a test; the title of the analysis, which is in every language, for one the engine has in English alone. */
+function nameOf(method, { text, title, locale }) {
+  const raw = method.replace(/\s+/g, ' ').trim();
+  const name = text({ term: raw });
+  return locale !== 'en' && name === raw ? title : name;
+}
+
 // A few tests give their numbers without a name: the title of the analysis says what they are.
 const BY_FUNCTION = { kappa2: { estimate: 'κ', statistic: 'z' }, kappamFleiss: { estimate: 'κ', statistic: 'z' }, dmTest: { statistic: 'DM' }, checkresiduals: { statistic: 'χ²' } };
 const isTest = (x, fn) => (typeof x?.method === 'string' || Object.hasOwn(BY_FUNCTION, fn)) && isNumber(x.pValue) && !isNumber(x.power)
@@ -66,7 +73,7 @@ function testTable(x, blocks, ctx) {
     put(`df${i}`, label, /df$/.test(name ?? 'df') ? 'df' : 'measure', value);
   });
   put('p', t('p'), 'p', x.pValue);
-  const made = [{ kind: 'test', title: own ? ctx.title : text({ term: x.method.replace(/\s+/g, ' ').trim() }), columns, rows: [row], notes: [inside ? T('differenceIs', { a: estimates[0].label, b: estimates[1].label }) : '', isTost ? T(x.result === 'rejected' ? 'tostWithin' : 'tostOutside', { level: percent(level, locale), margin: new Intl.NumberFormat(locale, { maximumSignificantDigits: 6 }).format(x.epsilon) }) : ''].filter(Boolean) }];
+  const made = [{ kind: 'test', title: own ? ctx.title : nameOf(x.method, ctx), columns, rows: [row], notes: [inside ? T('differenceIs', { a: estimates[0].label, b: estimates[1].label }) : '', isTost ? T(x.result === 'rejected' ? 'tostWithin' : 'tostOutside', { level: percent(level, locale), margin: new Intl.NumberFormat(locale, { maximumSignificantDigits: 6 }).format(x.epsilon) }) : ''].filter(Boolean) }];
   if (wide) made.push({ kind: 'estimates', title: T('estimatesOf'), columns: [{ key: 'name', label: '', type: 'text' }, { key: 'value', label: t('estimate'), type: 'estimate' }], rows: estimates.map(({ value, label }) => ({ name: label, value, unit })), notes: [] });
   const used = new Set([...(isTost ? ['result', 'epsilon'] : []), 'method', 'statistic', 'statisticName', 'pValue', 'stdErr', 'stdError', 'parameter', 'parameterName', ...(isNumber(x.parameter) || listOf(x.parameter).length ? [] : ['df', 'dfResidual']), ...(['W', 'κ'].includes(estimates[0]?.label) ? ['value'] : [])]);
   const isStatistic = (block) => block.type === 'line' && Array.isArray(block.text?.join) && block.text.join.some((part) => part?.join?.[0]?.label === 'pValue');
@@ -96,7 +103,7 @@ function pairTable(x, blocks, ctx) {
   const simultaneous = SIMULTANEOUS.has(ctx.fn);
   const adjusted = simultaneous || (x.pAdjustMethod && x.pAdjustMethod !== 'none');
   const table = {
-    kind: 'pairs', title: text({ term: x.method.replace(/\s+/g, ' ').trim() }),
+    kind: 'pairs', title: nameOf(x.method, ctx),
     columns: [{ key: 'name', label: T('pair'), type: 'text' }, ...(isGrid(x.statistic) ? [{ key: 'statistic', label: DISTRIBUTIONS[x.dist] ?? t('statistic'), type: 'measure' }] : []), { key: 'p', label: adjusted ? T('pAdjusted') : t('p'), type: 'p' }],
     rows: cells,
     notes: [simultaneous ? T('adjusted') : x.pAdjustMethod ? (adjusted ? T('pAdjustedBy', { method: text({ term: x.pAdjustMethod }) }) : T('notAdjusted')) : ''].filter(Boolean),

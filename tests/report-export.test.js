@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { serializeReportHtml } from '../src/services/report-export.js';
+import { reportSection } from '../src/services/report-section.js';
 
 const report = {
   title: 'Clinical <report>',
@@ -140,4 +141,15 @@ test('reports saved before figures were stored keep the drawing of the saved plo
     sections: [{ sourceBlockId: 'a', title: 'Old', included: true, includeResult: false, snapshot: { result: { plotData: { layers: { points: [{ x: 1, y: 2 }, { x: 2, y: 3 }] } } } } }],
   }, 'en');
   assert.match(html, /viewBox="0 0 800 370"/);
+});
+
+test('estimated means over an interaction say so below their figures, in the language of the report', () => {
+  const record = { id: 'r', section: 'regression', title: 'Model', result: { kind: 'regression', emm: { grid: { messages: ['NOTE: Results may be misleading due to involvement in interactions'] } } } };
+  const section = reportSection(record, { dataset: { id: 'd', name: 'D', variables: [], rows: [] }, locale: 'ja' });
+  for (const figures of [undefined, [{ title: 'Means', svg: '<svg></svg>' }]]) {
+    const report = { title: 'R', sections: [{ ...section, snapshot: { ...section.snapshot, ...(figures ? { figures } : {}) } }] };
+    assert.match(serializeReportHtml(report, 'ja'), /class="paper-note">[^<]*交互作用/);
+    assert.match(serializeReportHtml(report, 'de'), /class="paper-note">[^<]*Interaktion/);
+  }
+  assert.equal(reportSection({ ...record, result: { kind: 'regression' } }, { dataset: { id: 'd', variables: [], rows: [] }, locale: 'ja' }).snapshot.notes, undefined);
 });

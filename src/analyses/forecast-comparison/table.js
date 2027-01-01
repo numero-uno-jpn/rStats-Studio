@@ -1,9 +1,16 @@
 // The accuracy of each method at each step ahead, and the forecasts of the methods. The values are those of rStats.js.
+import { optionText } from '../../i18n/options/index.js';
+
 const MOST_ROWS = 200;
 
-export function forecastComparisonTables({ result }, { T, t }) {
+/** The name of a method, as in the form. */
+export const methodName = (id, locale) => optionText(locale)(`choice.forecastMethod.${id}`) ?? id;
+/** The model a method chose, such as ETS(A,N,N); '' for the others, whose name says all. */
+export const modelName = ({ name }) => (/[A-Z]\([A-Z\d]/.test(name ?? '') ? name : '');
+
+export function forecastComparisonTables({ result, tableLocale }, { T, t }) {
   const { methods, reference, level } = result;
-  const named = ({ id, name }) => t(`forecastCompareMethod.${id}`) === `forecastCompareMethod.${id}` ? name : t(`forecastCompareMethod.${id}`);
+  const named = ({ id }) => methodName(id, tableLocale);
   const base = methods.find(({ id }) => id === reference);
   const tested = methods.some(({ accuracyByHorizon }) => accuracyByHorizon.some(({ dm }) => dm));
   const forecasts = methods.flatMap((method) => (method.forecast?.mean ?? []).map((value, i) => ({ name: named(method), step: i + 1, value, limits: method.intervalsAvailable ? [[method.forecast.lower[i]].flat()[0], [method.forecast.upper[i]].flat()[0]] : '' })));

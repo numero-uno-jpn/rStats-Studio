@@ -1,6 +1,8 @@
 // A Notebook card as a section of a report, for the report builder (components/ReportBuilder.vue) and for the report
 // of one analysis (composables/useResultExport.js): both say the same of a card.
+import { meansCautions } from '../i18n/engine-notes.js';
 import { reportStateText } from '../i18n/report-state.js';
+import { RESULT_TABLE_LOCALES } from '../i18n/result-tables.js';
 import { analysisTableTexts } from '../analyses/registry.js';
 import { classifyCard, contentKey } from './analysis-signature.js';
 import { reportColumns, reportOptions } from './report-options.js';
@@ -37,6 +39,8 @@ export function reportSection(record, { dataset, locale, records = null }) {
   if (result.emm && typeof result.emm === 'object') {
     for (const [name, value] of Object.entries(result.emm)) addPlot('emm.' + name, value);
   }
+  // Below the figures of the estimated means, which are in no table.
+  const cautions = meansCautions(result.emm, locale).length ? Object.fromEntries(RESULT_TABLE_LOCALES.map((code) => [code, meansCautions(result.emm, code)])) : null;
   const title = record.title || record.label || record.section || 'Analysis';
   const revision = record.inputRevision ?? record.datasetRevision ?? dataset.revision ?? null;
   const snapshot = {
@@ -54,6 +58,7 @@ export function reportSection(record, { dataset, locale, records = null }) {
     locale: record.locale || locale,
     // Without it: run before the code was kept.
     code: result.code ? { js: result.code.js, ...(result.code.r ? { r: result.code.r } : {}) } : null,
+    ...(cautions ? { notes: cautions } : {}),
     options: record.options ? reportOptions(clone({ ...record, result: null }), dataset) : null,
     result: {
       formattedByLocale: result.formattedByLocale ? clone(result.formattedByLocale) : null,

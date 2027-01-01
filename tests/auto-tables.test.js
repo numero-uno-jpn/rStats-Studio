@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { ref } from 'vue';
 import { autoTables, pack, unpack } from '../src/analyses/auto-tables/index.js';
 import { execute } from '../src/analyses/execute.js';
+import { methodName, modelName } from '../src/analyses/forecast-comparison/table.js';
 import { analysisTables, autoTablesOf } from '../src/analyses/registry.js';
 import { useAnalysisOptions } from '../src/composables/useAnalysisOptions.js';
 import { analysisPresets, applyPresetColumns, resolvePresetSettings } from '../src/data/analysis-presets.js';
@@ -169,4 +170,22 @@ test('equivalence, sample sizes and a network say in words how their numbers rea
   assert.equal(/lies within/.test(tost[0].notes.join(' ')), result.values.result === 'rejected');
   for (const [fn, words] of [['twoSampleMeanEquality', /group 1/], ['twoSampleSurvivalEquality', /group 2/], ['coxEquality', /both groups/]]) assert.match((await notes(fn))[0].notes[0], words, fn);
   assert.ok((await notes('netmeta')).some((table) => table.notes?.some((note) => /row ÷ column/.test(note))));
+});
+
+test('the tables of repeated measures, mixed models and comparisons of all pairs have no English heads in Japanese', async () => {
+  for (const fn of ['aovEz', 'gamesHowellTest', 'kwAllPairsDunnTest', 'scheffeTest', 'tukeyTest', 'clmmAnova', 'jointTests', 'stl', 'ets', 'glmer']) {
+    const { record } = await generated(fn);
+    const names = new Set(record.inputSnapshot.dataset.variables.flatMap(({ id, name }) => [id, name]));
+    const english = (text) => /[a-z]{3}/.test(text.replace(/Greenhouse|Geisser|Huynh|Feldt|Games|Howell|Dunn|Scheff\w*|Tukey/g, '')) && !/[぀-ヿ一-鿿]/.test(text) && !names.has(text);
+    const tables = analysisTables(record, 'ja');
+    assert.deepEqual(tables.flatMap(({ title, notes = [], columns }) => [title, ...notes, ...columns.map(({ label }) => label)]).filter((text) => text && english(text)), [], fn);
+  }
+});
+
+test('the methods of a comparison of forecasts are named as in its form', async () => {
+  const { forecastCompareAvailableMethods } = useAnalysisOptions(ref({ variables: [], rows: [] }));
+  for (const id of forecastCompareAvailableMethods) for (const locale of RESULT_TABLE_LOCALES) assert.notEqual(methodName(id, locale), id, `${id} (${locale})`);
+  assert.equal(methodName('snaive', 'ja'), '前の周期の同じ時期の値');
+  assert.equal(modelName({ name: 'ETS(A,N,N)' }), 'ETS(A,N,N)');
+  assert.equal(modelName({ name: "Croston's method" }), '');
 });

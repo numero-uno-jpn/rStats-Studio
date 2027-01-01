@@ -1,5 +1,6 @@
 <script setup>
 import { computed } from 'vue';
+import { methodName, modelName } from '../analyses/forecast-comparison/table.js';
 import { createTranslator } from '../i18n/messages.js';
 import { warningTexts } from '../services/engine-warnings.js';
 const props = defineProps({
@@ -10,10 +11,10 @@ const t = computed(() => createTranslator(props.locale));
 const nf = computed(() => new Intl.NumberFormat(props.locale, { maximumFractionDigits:4 }));
 const fmt = (value) => Number.isFinite(value) ? nf.value.format(value) : '—';
 const accuracyRows = computed(() => props.result.methods.flatMap((method) =>
-  method.accuracyByHorizon.map((row) => ({ ...row, method:method.id, methodName:method.name }))));
+  method.accuracyByHorizon.map((row) => ({ ...row, method:method.id }))));
 const forecastRows = computed(() => props.result.methods.flatMap((method) => method.forecast
   ? method.forecast.mean.map((mean, index) => ({
-      method:method.id, methodName:method.name, horizon:index + 1, mean,
+      method:method.id, horizon:index + 1, mean,
       lower:method.forecast.lower?.[index]?.[0], upper:method.forecast.upper?.[index]?.[0],
     }))
   : []));
@@ -33,7 +34,7 @@ const availableMethods = computed(() => props.result.methods.filter((method) => 
       <div><dt>{{ t('tscvInitialWindow') }}</dt><dd>{{ result.initialWindow }}</dd></div>
       <div><dt>{{ t('etsForecastHorizon') }}</dt><dd>{{ result.horizon }}</dd></div>
       <div><dt>{{ t('etsFrequency') }}</dt><dd>{{ result.frequency }}</dd></div>
-      <div><dt>{{ t('forecastCompareReference') }}</dt><dd>{{ result.reference }}</dd></div>
+      <div><dt>{{ t('forecastCompareReference') }}</dt><dd>{{ methodName(result.reference, locale) }}</dd></div>
       <div><dt>{{ t('forecastCompareStatus') }}</dt><dd>{{ availableMethods }} / {{ result.methods.length }}</dd></div>
       <div><dt>{{ t('arimaForecastLevel') }}</dt><dd>{{ result.level }}%</dd></div>
     </dl>
@@ -44,7 +45,7 @@ const availableMethods = computed(() => props.result.methods.filter((method) => 
         <thead><tr><th>{{ t('method') }}</th><th>{{ t('etsForecastHorizon') }}</th><th>N</th><th>RMSE</th><th>MAE</th><th>MASE</th><th>MAPE (%)</th><th>{{ t('forecastCompareDmStatistic') }}</th><th>{{ t('forecastComparePValue') }}</th><th>{{ t('forecastCompareDmStatus') }}</th><th>{{ t('forecastCompareBest') }}</th></tr></thead>
         <tbody>
           <tr v-for="row in accuracyRows" :key="row.method + '-' + row.horizon">
-            <th scope="row">{{ row.method }}</th><td>{{ row.horizon }}</td><td>{{ row.n }}</td>
+            <th scope="row">{{ methodName(row.method, locale) }}</th><td>{{ row.horizon }}</td><td>{{ row.n }}</td>
             <td>{{ fmt(row.RMSE) }}</td><td>{{ fmt(row.MAE) }}</td><td>{{ fmt(row.MASE) }}</td><td>{{ fmt(row.MAPE) }}</td>
             <td>{{ fmt(row.dm?.statistic) }}</td><td>{{ fmt(row.dm?.pValue) }}</td><td>{{ row.dmError || (row.method === result.reference ? t('forecastCompareReference') : '—') }}</td>
             <td>{{ bestByHorizon[row.horizon]?.method === row.method ? t('yes') : '—' }}</td>
@@ -57,12 +58,12 @@ const availableMethods = computed(() => props.result.methods.filter((method) => 
     <div class="forecast-comparison-table-wrap">
       <table class="forecast-comparison-table forecast-future-table">
         <thead><tr><th>{{ t('method') }}</th><th>{{ t('arimaForecastStep') }}</th><th>{{ t('arimaForecastValue') }}</th><th>{{ t('lowerCI') }}</th><th>{{ t('upperCI') }}</th></tr></thead>
-        <tbody><tr v-for="row in forecastRows" :key="row.method + '-' + row.horizon"><th scope="row">{{ row.method }}<small v-if="row.methodName && row.methodName.toLowerCase() !== row.method"> — {{ row.methodName }}</small></th><td>{{ row.horizon }}</td><td>{{ fmt(row.mean) }}</td><td>{{ fmt(row.lower) }}</td><td>{{ fmt(row.upper) }}</td></tr></tbody>
+        <tbody><tr v-for="row in forecastRows" :key="row.method + '-' + row.horizon" :data-method="row.method"><th scope="row">{{ methodName(row.method, locale) }}</th><td>{{ row.horizon }}</td><td>{{ fmt(row.mean) }}</td><td>{{ fmt(row.lower) }}</td><td>{{ fmt(row.upper) }}</td></tr></tbody>
       </table>
     </div>
     <h4>{{ t('forecastCompareStatus') }}</h4>
     <ul class="forecast-comparison-status">
-      <li v-for="method in result.methods" :key="method.id"><strong>{{ method.id }}</strong><span v-if="method.name && method.name.toLowerCase() !== method.id"> — {{ method.name }}</span>
+      <li v-for="method in result.methods" :key="method.id"><strong>{{ methodName(method.id, locale) }}</strong><span v-if="modelName(method)"> — {{ modelName(method) }}</span>
         <span>{{ method.status === 'ok' ? t('yes') : t('forecastCompareUnavailable') }}</span>
         <span v-if="method.error"> — {{ method.error }}</span>
         <span v-if="method.warnings?.length"> — {{ warningTexts(method.warnings, locale).join('; ') }}</span>

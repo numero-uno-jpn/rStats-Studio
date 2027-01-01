@@ -194,7 +194,7 @@ export function autoTablesOf(section, result, dataset, api) {
     return makeAutoTables({
       parts: own?.length ? own.map((value) => ({ value, options: {} })) : parts,
       lines: (locale) => (lines.length ? partsOf(format, result, locale, { api, options: formatOptionsFor(result) }).lines : []),
-      title: (locale) => createTranslator(locale)(section), fn: result.fn, inputs: result.inputs, level: result.levelMa, ciBy: result.ciBy, columns: columnsByName(variables), valuesOf, api,
+      title: (locale) => createTranslator(locale)(section), fn: result.fn, section, inputs: result.inputs, level: result.levelMa, ciBy: result.ciBy, columns: columnsByName(variables), valuesOf, api,
     });
   } catch (error) {
     console.warn('The result tables could not be made; the detailed output is shown instead.', error);

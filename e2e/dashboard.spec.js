@@ -2689,8 +2689,8 @@ test('rolling-origin forecast comparison evaluates baseline methods and DM tests
   await expect(results).toBeVisible({timeout:30000});
   await expect(results.locator('.forecast-accuracy-table tbody tr')).toHaveCount(30);
   await expect(results.locator('.forecast-future-table tbody tr').first()).toBeVisible();
-  await expect(results).toContainText('meanf');
-  await expect(results).toContainText('stlf');
+  await expect(results).toContainText('Average');
+  await expect(results).toContainText('Season removed, then smoothed');
   await expect(results).toContainText('DM statistic');
   await setUiLocale(page, 'ja');
   await expect(results).toContainText('ローリングオリジン予測精度');
@@ -2739,9 +2739,9 @@ test('Croston, SBA, and SBJ compare intermittent demand without fabricated inter
   const results=page.locator('.forecast-comparison-results');
   await expect(results).toBeVisible({timeout:30000});
   await expect(results.locator('.forecast-accuracy-table tbody tr')).toHaveCount(24);
-  await expect(results).toContainText('croston');
-  await expect(results).toContainText('croston-sba');
-  await expect(results).toContainText('croston-sbj');
+  await expect(results).toContainText('Croston');
+  await expect(results).toContainText('Croston, SBA correction');
+  await expect(results).toContainText('Croston, SBJ correction');
   await expect(results).toContainText('point forecasts only');
   await expect(results.locator('.forecast-future-table')).toContainText('—');
   await setUiLocale(page, 'ja');
@@ -2759,11 +2759,11 @@ test('TSLM trend and seasonal regression joins rolling-origin comparison with pr
   const results=page.locator('.forecast-comparison-results');
   await expect(results).toBeVisible({timeout:30000});
   await expect(results.locator('.forecast-accuracy-table tbody tr')).toHaveCount(18);
-  const tslmRows=results.locator('.forecast-future-table tbody tr').filter({hasText:'tslm'});
+  const tslmRows=results.locator('.forecast-future-table tr[data-method="tslm"]');
   await expect(tslmRows).toHaveCount(6);
   await expect(tslmRows.first().locator('td').nth(2)).not.toHaveText('—');
   await expect(tslmRows.first().locator('td').nth(3)).not.toHaveText('—');
-  await expect(results).toContainText('tslm');
+  await expect(results).toContainText('Linear regression on time');
   await setUiLocale(page, 'ja');
   await expect(results).toContainText('予測モデルの比較');
   await setUiLocale(page, 'en');
@@ -2779,7 +2779,7 @@ test('ETS joins rolling-origin comparison and preserves engine prediction interv
   const results=page.locator('.forecast-comparison-results');
   await expect(results).toBeVisible({timeout:30000});
   await expect(results.locator('.forecast-accuracy-table tbody tr')).toHaveCount(18);
-  const etsRows=results.locator('.forecast-future-table tbody tr').filter({hasText:'ets'});
+  const etsRows=results.locator('.forecast-future-table tr[data-method="ets"]');
   await expect(etsRows).toHaveCount(6);
   await expect(etsRows.first().locator('td').nth(2)).not.toHaveText('—');
   await expect(etsRows.first().locator('td').nth(3)).not.toHaveText('—');
@@ -2801,8 +2801,8 @@ test('fixed and automatic ARIMA join rolling-origin comparison with prediction i
   const results=page.locator('.forecast-comparison-results');
   await expect(results).toBeVisible({timeout:150000});
   await expect(results.locator('.forecast-accuracy-table tbody tr')).toHaveCount(18);
-  const arimaRows=results.locator('.forecast-future-table tbody tr').filter({hasText:/^arima\s/});
-  const autoRows=results.locator('.forecast-future-table tbody tr').filter({hasText:/^auto-arima\s/});
+  const arimaRows=results.locator('.forecast-future-table tr[data-method="arima"]');
+  const autoRows=results.locator('.forecast-future-table tr[data-method="auto-arima"]');
   await expect(arimaRows).toHaveCount(6);
   await expect(autoRows).toHaveCount(6);
   await expect(arimaRows.first().locator('td').nth(2)).not.toHaveText('—');
