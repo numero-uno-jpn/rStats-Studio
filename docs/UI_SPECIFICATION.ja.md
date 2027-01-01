@@ -2588,10 +2588,17 @@ ChatGPT による 9 分野の論文の立場からのレビュー (claude-code-w
   - 計算に使った値をすべて結果に並べる
 
 ## 98. 訳語と数字の書き方 (2027-01-01、8 言語の翻訳レビュー)
-- リスク比とハザード比は、どの言語でも別の言葉にする。リスク比は 相对风险、상대위험도、riesgo relativo、relatives Risiko、risque relatif、risco relativo。ハザード比は 风险比、위험비、razón de riesgos、Hazard Ratio、rapport de risques、razão de riscos。説明文では `(hazard ratio)` を添えてよい
-- オッズ比は 优势比、오즈비、razón de momios、Odds Ratio、rapport des cotes、razão de chances。用語集 (`docs/GLOSSARY.md`) が基準
+- リスク比とハザード比は、どの言語でも別の言葉にする。リスク比は 相对危险度、상대위험도、riesgo relativo、relatives Risiko、risque relatif、risco relativo。ハザード比は 风险比、위험비、razón de riesgos、Hazard Ratio、rapport de risques、razão de riscos。説明文では `(hazard ratio)` を添えてよい
+- オッズ比は 比值比、오즈비、razón de momios、Odds Ratio、rapport des cotes、razão de chances。用語集 (`docs/GLOSSARY.md`) が基準
+- 中国語は、設定の説明と参考文献の訳の元である rStats.js の決定に合わせる (Issue #283、2027-01-01)。オッズは 优势 のまま。リンク関数は 连接函数、2 値は 二分类 (2 変量は 二元)
 - スペイン語、ドイツ語、フランス語、ポルトガル語の文の小数はコンマで書く。数を並べるときは `;` で区切る (`0,2; 0,5; 0,8`)
 - 文字で打ち込む欄の説明では、点のまま書く (`0.2, 0.3, 0.5`)。欄が点しか受け付けないため。版の番号、コード、入力例も変えない
 - ドイツ語とフランス語は `%` の前に空白を入れる (`95 %`、複合語は `95-%-Intervall`)
 - `tests/translated-terms.test.js` と `tests/generated-help.test.js` が見張る。生成フォームは、欄の種類 (文字で打ち込むか、数の欄か) で点とコンマを確かめる
 - 反復測定で、差が全員同じ組は `—` にして注を付け、ほかの組は計算する。p 値の調整と区間は、検定できた組の数で決める
+
+## 99. 計算の部品の警告は、結果の言語で出す (2027-01-01、ユーザーの決定)
+- 表の注、結果の画面、多変量の「詳しい出力」、レポートの警告は、`src/services/engine-warnings.js` の `warningText`・`warningTexts` を通して、結果の言語で出す
+- 訳は計算の部品の `translateWarning` を使う。Studio で訳を書き起こさない。訳のない文は英語のまま出す
+- 結果オブジェクトの警告は英語のまま残す。訳すのは表示のときだけ (警告を文で選り分ける所があるため)
+- `tests/engine-warnings.test.js` が見張る。ファイルの取り込みで出る警告は対象外で、英語のまま

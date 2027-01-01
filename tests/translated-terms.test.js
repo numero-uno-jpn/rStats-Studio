@@ -55,6 +55,14 @@ test('the risk ratio is not called by the name of the hazard ratio', () => {
   psHazardRatio.forEach((name, i) => { for (const other of [psRiskRatio[i], riskRatio[i]]) assert.notEqual(other.toLowerCase(), name.toLowerCase()); });
 });
 
+test('the Chinese terms are those of the engine, whose help and references stand beside them', () => {
+  // The odds ratio, the risk ratio and the link function by the names used before.
+  const wrong = found.filter(([, list]) => /优势比|相对风险|链接函数|累积链接/.test(of(list, 'zh'))).map(([where, list]) => `${where}: ${of(list, 'zh')}`);
+  assert.deepEqual(wrong, []);
+  const { psRiskRatio, riskRatio } = RESULT_TABLE_TEXTS;
+  for (const list of [psRiskRatio, riskRatio]) assert.match(of(list, 'zh'), /相对危险度/);
+});
+
 // Numbers that are shown as they are typed or stand in a file, and versions.
 const AS_TYPED = /\[|\d\.\d+, ?\d+(\.\d+)?, ?\d/;
 const KEPT = /schemaVersion|manual_?\w*2026|parseNote|aboutMessages icons|codesHelp|decimal\.comma|paste\.means\.hint|sampleKind|spectrumKernelCoefficients/;
