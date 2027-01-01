@@ -1,5 +1,6 @@
 // The hand of the autopilot: moves, presses, types, chooses and drags as a person does, with the events of a mouse and a
 // keyboard on what is really at that place. What a person could not press it does not press either: it says why (HandError).
+import { TIME, createMotion } from './motion.js';
 import { frame, pause, settled } from './settled.js';
 import { CONTROLS, FORBIDDEN, HOST_ID, findAll, nameOf, reachable, selectorOf } from './targets.js';
 
@@ -31,21 +32,11 @@ function keyEvent(type, options) {
 }
 const announce = (element, ...names) => { for (const name of names) element.dispatchEvent(new Event(name, { bubbles: true })); };
 
-const calm = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
-const smooth = () => (calm?.matches ? 'instant' : 'smooth');
-
-/** `pace()`: 'show' (to be watched) or 'fast'. `rate()`: 2 is half the time; `held()`: paused, also within a step. */
+/** `pace()`: 'show' (to be watched, as motion.js says) or 'fast'. `rate()`: 2 is twice as fast; `held()`: paused, also within a step. */
 export function createHand(stage, pace, { rate = () => 1, held: stopped = () => false } = {}) {
   const slow = () => pace() === 'show';
-  async function wait(ms) {
-    if (!slow()) return;
-    for (let left = ms; left > 0 || stopped();) {
-      const part = Math.min(50, Math.max(left, 10));
-      const start = performance.now();
-      await pause(part);
-      if (!stopped()) left -= (performance.now() - start) * rate();
-    }
-  }
+  const motion = createMotion({ watched: slow, rate, held: stopped });
+  const { wait } = motion;
   let over = null;
   let held = 0; // the pressed buttons
 
@@ -72,8 +63,7 @@ export function createHand(stage, pace, { rate = () => 1, held: stopped = () => 
     return target;
   }
   async function glide(x, y) {
-    const distance = Math.hypot(x - stage.at.x, y - stage.at.y);
-    await stage.glide(x, y, slow() && distance > 2 && !calm?.matches ? Math.min(900, 250 + distance * 0.7) / rate() : 0, pass);
+    await stage.glide(x, y, motion.way, pass);
     return pass();
   }
 
@@ -94,6 +84,7 @@ export function createHand(stage, pace, { rate = () => 1, held: stopped = () => 
     return null;
   }
   async function steady(element) {
+    await motion.still();
     let before = '';
     for (let tries = 0; tries < 60; tries += 1) {
       const { x, y, width, height } = element.getBoundingClientRect();
@@ -112,8 +103,7 @@ export function createHand(stage, pace, { rate = () => 1, held: stopped = () => 
     let spot = spotOf(element);
     for (const block of ['nearest', 'center']) {
       if (spot) break;
-      element.scrollIntoView({ block, inline: 'nearest', behavior: slow() ? smooth() : 'instant' });
-      if (slow()) await pause(120);
+      await motion.reveal(element, { block, inline: 'nearest' });
       await steady(element);
       spot = spotOf(element);
     }
@@ -159,16 +149,18 @@ export function createHand(stage, pace, { rate = () => 1, held: stopped = () => 
     async click(wanted, { button = 0, times = 1 } = {}) {
       if (wanted.disabled || wanted.getAttribute('aria-disabled') === 'true') throw new HandError('disabled', `${selectorOf(wanted)} (${nameOf(wanted)})`);
       await reach(wanted);
-      await wait(180);
+      await wait(TIME.beforePress);
       for (let time = 1; time <= times; time += 1) {
         const pressed = down(button);
-        if (slow()) { stage.ring(); await pause(90); }
+        if (slow()) { stage.ring(); await wait(90); }
         up(button);
         const on = pressed.isConnected ? pressed : under(stage.at.x, stage.at.y);
         if (button === 2) send('contextmenu', on, { button: 2 });
         else send('click', on, { detail: time });
         if (time === 2) send('dblclick', on, { detail: 2 });
       }
+      // What the press opened or changed is seen before the pointer goes on.
+      await wait(TIME.afterPress);
     },
     hover: (element) => reach(element),
     async check(box, on = true) {
@@ -208,7 +200,7 @@ export function createHand(stage, pace, { rate = () => 1, held: stopped = () => 
       if (!option || option.disabled) throw new HandError('choice', `${selectorOf(select)} has no ${value}`);
       await reach(select);
       select.focus({ preventScroll: true });
-      if (slow()) { stage.ring(); await stage.list(select, option, glide); }
+      if (slow()) { await wait(TIME.beforePress); stage.ring(); await stage.list(select, option, { glide, wait, motion }); }
       if (option.selected && !select.multiple) return;
       setValue(select, option.value);
       announce(select, 'input', 'change');
@@ -220,11 +212,11 @@ export function createHand(stage, pace, { rate = () => 1, held: stopped = () => 
       const held = { ctrlKey: parts.includes('Control'), shiftKey: parts.includes('Shift'), altKey: parts.includes('Alt'), metaKey: parts.includes('Meta') };
       const on = document.activeElement ?? document.body;
       const code = /^[a-z]$/i.test(key) ? 'Key' + key.toUpperCase() : key === ' ' ? 'Space' : key;
-      if (slow()) { stage.keys(keys.replaceAll('+', ' + ').replace('Control', 'Ctrl')); await pause(350); }
+      if (slow()) { stage.keys(keys.replaceAll('+', ' + ').replace('Control', 'Ctrl')); await wait(TIME.beforePress); }
       const taken = !on.dispatchEvent(keyEvent('keydown', { key, code, ...held }));
       if (!taken && !held.ctrlKey && !held.altKey && !held.metaKey) hand.byItself(key, on, held);
       (on.isConnected ? on : document.body).dispatchEvent(keyEvent('keyup', { key, code, ...held }));
-      if (slow()) { await pause(350); stage.keys(''); }
+      if (slow()) { await wait(TIME.afterPress); stage.keys(''); }
     },
     byItself(key, on, { shiftKey }) {
       if (key === 'Escape') {
@@ -244,7 +236,7 @@ export function createHand(stage, pace, { rate = () => 1, held: stopped = () => 
     /** Drags an element by (x, y) pixels or onto another element. */
     async drag(element, { by, to }) {
       await reach(element);
-      await wait(200);
+      await wait(TIME.beforePress);
       down();
       if (slow()) stage.ring();
       const end = to ? to.getBoundingClientRect() : null;
@@ -257,7 +249,7 @@ export function createHand(stage, pace, { rate = () => 1, held: stopped = () => 
       up();
     },
     async scroll(element) {
-      element.scrollIntoView({ block: 'center', behavior: slow() ? smooth() : 'instant' });
+      await motion.reveal(element, { block: 'center' });
       await steady(element);
       stage.clear(element);
     },

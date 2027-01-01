@@ -86,6 +86,39 @@ test('pause, one step, from the start, and Esc; the keys work while the demo has
   await expect(card(page, 'compare-groups')).toBeFocused();
 });
 
+test('the pointer and the page move at a speed that can be followed, also where the system asks for less motion', async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await play(page, 'table-one');
+  await page.evaluate(() => {
+    const inside = document.querySelector('.demo-player iframe').contentWindow;
+    const most = window.most = { pointer: 0, scroll: 0, way: 0 };
+    let before = null;
+    const look = () => {
+      const pointer = inside.document.getElementById('autopilot')?.shadowRoot.querySelector('.pointer');
+      const pane = inside.document.querySelector('.centre-pane');
+      if (pointer && pane) {
+        const [x, y] = pointer.style.transform.match(/-?[\d.]+/g).map(Number);
+        const now = { x, y, top: pane.scrollTop };
+        if (before) {
+          most.pointer = Math.max(most.pointer, Math.hypot(x - before.x, y - before.y));
+          most.scroll = Math.max(most.scroll, Math.abs(now.top - before.top));
+          most.way += Math.abs(now.top - before.top);
+        }
+        before = now;
+      }
+      inside.requestAnimationFrame(look);
+    };
+    look();
+  });
+  await expect(button(page, 'replay')).toBeVisible({ timeout: 70_000 });
+  const most = await page.evaluate(() => window.most);
+  expect(most.way).toBeGreaterThan(50); // it did scroll
+  expect(most.pointer).toBeLessThan(120); // it jumped by 500 before
+  expect(most.scroll).toBeLessThan(100);
+});
+
 test('a demo that does not come says so, and can be tried again', async ({ page }) => {
   await page.goto('/');
   await page.route('**/demos/**', (route) => route.abort());

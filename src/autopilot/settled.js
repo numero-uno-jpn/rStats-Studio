@@ -1,4 +1,5 @@
 // When the page has done what the last action asked for: no calculation, no figure being drawn, and no change for a moment.
+import { scrolling } from './motion.js';
 import { HOST_ID } from './targets.js';
 
 const BUSY = '[aria-busy="true"], [data-chart-status="loading"]';
@@ -23,7 +24,7 @@ function inSight(element) {
   return right > left && bottom > top;
 }
 // A question that waits for its answer is not busy.
-const busy = () => !document.querySelector('.app-dialog[open]') && (Boolean(window.__rStatsStudioTest?.busy())
+const busy = () => scrolling() || !document.querySelector('.app-dialog[open]') && (Boolean(window.__rStatsStudioTest?.busy())
   || [...document.querySelectorAll(BUSY)].some((element) => !element.closest('.account-panel, .account-dialog') && (element.matches('[data-chart-status]') || inSight(element))));
 
 /** True when it is done; false when it is still busy after `limit` ms. */

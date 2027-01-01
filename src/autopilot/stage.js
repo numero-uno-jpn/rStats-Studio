@@ -1,6 +1,6 @@
 // What the autopilot draws over the page: the pointer, the ring of a press, the frame and number around a thing, the caption
 // and the open list of a <select> (a page cannot open the real one). Nothing here can be pressed, except the panel (panel.js).
-import { frame, pause } from './settled.js';
+import { TIME } from './motion.js';
 import { HOST_ID } from './targets.js';
 
 const STYLE = `
@@ -47,25 +47,24 @@ export function createStage() {
   // The page does not get to see what is pressed or typed in the panel.
   for (const name of ['pointerdown', 'mousedown', 'click', 'keydown', 'input', 'change', 'focusin']) host.addEventListener(name, (event) => event.stopPropagation());
 
+  // The frames stay on their things while the page scrolls.
+  const marked = new Map();
+  window.addEventListener('scroll', () => { for (const frameIt of marked.values()) frameIt(); }, true);
+
   let outlet = null;
   const place = () => { pointer.style.transform = `translate(${at.x - 5}px, ${at.y - 3}px)`; };
   const stage = {
     host, root, at, toFront,
     show(on) { pointer.hidden = !on; place(); },
-    /** Moves the pointer; `passing(x, y)` is called on the way. */
-    async glide(x, y, ms, passing = () => {}) {
+    /** Moves the pointer as `way` (motion.js) says; `passing()` is called on the way. */
+    async glide(x, y, way, passing = () => {}) {
       const from = { ...at };
-      const start = performance.now();
-      for (;;) {
-        const share = ms ? Math.min(1, (performance.now() - start) / ms) : 1;
-        const eased = share < 0.5 ? 2 * share * share : 1 - (-2 * share + 2) ** 2 / 2;
-        at.x = from.x + (x - from.x) * eased;
-        at.y = from.y + (y - from.y) * eased;
+      await way(Math.hypot(x - from.x, y - from.y), (share) => {
+        at.x = from.x + (x - from.x) * share;
+        at.y = from.y + (y - from.y) * share;
         place();
-        if (share >= 1) return;
-        passing(at.x, at.y);
-        await frame();
-      }
+        if (share < 1) passing();
+      });
     },
     ring() {
       const ring = make('div', 'ring');
@@ -94,16 +93,20 @@ export function createStage() {
     /** A frame around an element, with a number or without. It stays until unmark(). */
     mark(element, number = '') {
       stage.clear(element);
-      const box = element.getBoundingClientRect();
       const mark = make('div', 'mark', number === '' ? '' : '<b></b>');
       if (number !== '') mark.firstChild.textContent = number;
-      const [left, top] = [Math.max(2, box.left - 6), Math.max(2, box.top - 6)];
-      Object.assign(mark.style, { left: left + 'px', top: top + 'px', width: Math.min(innerWidth - 2, box.right + 6) - left + 'px', height: Math.min(innerHeight - 2, box.bottom + 6) - top + 'px' });
+      const frameIt = () => {
+        const box = element.getBoundingClientRect();
+        const [left, top] = [Math.max(2, box.left - 6), Math.max(2, box.top - 6)];
+        Object.assign(mark.style, { left: left + 'px', top: top + 'px', width: Math.min(innerWidth - 2, box.right + 6) - left + 'px', height: Math.min(innerHeight - 2, box.bottom + 6) - top + 'px' });
+      };
+      frameIt();
+      marked.set(mark, frameIt);
       root.append(mark);
     },
-    unmark() { for (const mark of root.querySelectorAll('.mark')) mark.remove(); },
+    unmark() { for (const mark of marked.keys()) mark.remove(); marked.clear(); },
     /** The list of a <select>, from its present choice to the wanted one. */
-    async list(select, wanted, glide) {
+    async list(select, wanted, { glide, wait, motion }) {
       const box = select.getBoundingClientRect();
       const look = getComputedStyle(select);
       const dark = getComputedStyle(document.documentElement).colorScheme.includes('dark') || document.documentElement.dataset.theme === 'dark';
@@ -114,15 +117,19 @@ export function createStage() {
       if (box.bottom + list.offsetHeight > innerHeight) list.style.top = Math.max(0, box.top - list.offsetHeight) + 'px';
       const items = [...list.children];
       const options = [...select.options].filter((option) => !option.hidden);
-      items[options.findIndex((option) => option.selected)]?.classList.add('is-at');
-      await pause(350);
+      const present = items[options.findIndex((option) => option.selected)];
+      present?.classList.add('is-at');
+      const middle = (item) => Math.max(0, Math.min(list.scrollHeight - list.clientHeight, item.offsetTop - list.clientHeight / 2));
+      if (present) list.scrollTop = middle(present);
+      await wait(TIME.inList);
       const item = items[options.indexOf(wanted)];
-      list.scrollTop = item.offsetTop - list.offsetHeight / 2;
+      await motion.scrollAll([{ element: list, top: middle(item), left: 0 }]);
       const spot = item.getBoundingClientRect();
       await glide(spot.left + Math.min(60, spot.width / 2), spot.top + spot.height / 2);
       for (const other of items) other.classList.toggle('is-at', other === item);
+      await wait(TIME.beforePress);
       stage.ring();
-      await pause(250);
+      await wait(TIME.beforePress);
       list.remove();
     },
   };
