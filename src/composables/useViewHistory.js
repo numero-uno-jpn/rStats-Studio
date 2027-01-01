@@ -1,6 +1,8 @@
 // The browser's Back and Forward between the views, and the result that is still there on return (docs/UI_SPECIFICATION.ja.md §83).
 import { nextTick, onBeforeUnmount, toRaw, watch } from 'vue';
 
+import { demoOn } from '../autopilot/gate.js';
+
 const MARK = 'rStatsStudio';
 const ANALYSES_OF_TYPED_TABLES = ['contingency', 'summary-means'];
 const pane = () => document.querySelector('.centre-pane');
@@ -31,7 +33,8 @@ export function useViewHistory({ analysisHistory, analysisResult, analysisStatus
     source,
   });
   const write = (entry, how = 'replaceState') => {
-    try { window.history[how]({ [MARK]: entry }, ''); } catch { /* the views still work, without Back */ }
+    // The views of a demo are no steps for the Back button of the page around it.
+    try { window.history[demoOn ? 'replaceState' : how]({ [MARK]: entry }, ''); } catch { /* the views still work, without Back */ }
   };
   function leave(id) {
     const entry = shown(id);

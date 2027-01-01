@@ -57,7 +57,8 @@ import TextExportDialog from './components/TextExportDialog.vue';
 import { createEmptyDataset, hasNoData } from './data/empty.js';
 import { dataFileText } from './i18n/data-files.js';
 import { RSTATS_ENGINE_NAME, RSTATS_ENGINE_VERSION, STUDIO_VERSION } from './services/rstats.js';
-import { autopilotOn } from './autopilot/gate.js';
+import { autopilotOn, demoOn } from './autopilot/gate.js';
+import { demoCopy } from './i18n/demos.js';
 import AppDialogHost from './components/AppDialogHost.vue';
 import ChartBuilder from './components/ChartBuilder.vue';
 import TableOneBuilder from './components/TableOneBuilder.vue';
@@ -394,6 +395,16 @@ const primaryNavigationRef = ref(null);
 const importDialogRef = ref(null);
 const importDialogOpener = ref(null);
 const notebookOpen = ref(false);
+// The right pane: the analysis log, or the demos (components/DemoPane.vue).
+const DemoPane = defineAsyncComponent(() => import('./components/DemoPane.vue'));
+const demosShown = ref(false);
+const rightTabs = ref(null);
+function onRightTabKeydown(event) {
+  if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+  event.preventDefault();
+  demosShown.value = event.key === 'Home' ? false : event.key === 'End' ? true : !demosShown.value;
+  void nextTick(() => rightTabs.value?.querySelector('[aria-selected="true"]')?.focus());
+}
 const notebookDrawerViewport = ref(false);
 const notebookMobileToggleRef = ref(null);
 const notebookInspectorRef = ref(null);
@@ -578,7 +589,7 @@ function openProjectFile(event) { return workSession.startFromFile(() => readPro
 // Automated browsers (Playwright sets navigator.webdriver) and the autopilot (autopilot/) only: a read-only copy of the work for e2e checks, and a
 // rerun of the open card with its saved settings (the reproducibility checks; the app offers a rerun only after a data change),
 // and the details of the selected column (the app opens them from the column's right-click menu).
-if (autopilotOn || (typeof navigator !== 'undefined' && navigator.webdriver)) window.__rStatsStudioTest = { busy: () => analysisStatus.value === 'running' || presetBusy.value || analysisHistory.value.some(({ status }) => status === 'running'), project: () => JSON.parse(JSON.stringify(currentProject())), rerun: () => rerunNotebookBlock(), inspectSelected: () => selectedVariable.value && openVariableInspector(selectedVariable.value.id), selectedColumn: () => selectedVariable.value?.label || selectedVariable.value?.name };
+if (autopilotOn || demoOn || (typeof navigator !== 'undefined' && navigator.webdriver)) window.__rStatsStudioTest = { busy: () => analysisStatus.value === 'running' || presetBusy.value || analysisHistory.value.some(({ status }) => status === 'running'), project: () => JSON.parse(JSON.stringify(currentProject())), rerun: () => rerunNotebookBlock(), inspectSelected: () => selectedVariable.value && openVariableInspector(selectedVariable.value.id), selectedColumn: () => selectedVariable.value?.label || selectedVariable.value?.name };
 const {
   pendingDataset, importMixed, numberColumns, readAsNumbers, importTooWide, pendingImportFile, importOptionsJson, appliedImportOptionsJson, importSettingsError,
   importSettingsBusy, importOptionsDirty, importReaderLabels, parsedImportOptions, importFileExtension,
@@ -1261,7 +1272,13 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
   </main>
   <div v-if="notebookOpen" class="notebook-mobile-scrim" @click="closeNotebookPanel(true)"></div>
   <aside id="research-notebook" ref="notebookInspectorRef" tabindex="-1" class="inspector notebook-inspector" data-history-pane-host :aria-hidden="(notebookDrawerViewport && !notebookOpen) || Boolean(pendingDataset) || settingsOpen ? 'true' : undefined" :inert="(notebookDrawerViewport && !notebookOpen) || Boolean(pendingDataset) || settingsOpen" :aria-label="notebookCopy.heading" :class="{'notebook-open':notebookOpen}">
-    <div class="inspector-heading"><span class="eyebrow">rStats Studio</span><h2>{{ notebookCopy.heading }}</h2></div>
+    <h2 class="sr-only">{{ notebookCopy.heading }}</h2>
+    <div ref="rightTabs" class="left-pane-tabs right-pane-tabs" role="tablist" :aria-label="demoCopy(locale).tabs" @keydown="onRightTabKeydown">
+      <button id="right-tab-records" type="button" role="tab" aria-controls="right-panel-records" :aria-selected="demosShown ? 'false' : 'true'" :tabindex="demosShown ? -1 : 0" @click="demosShown = false">{{ notebookCopy.heading }}</button>
+      <button id="right-tab-demos" type="button" role="tab" aria-controls="right-panel-demos" :aria-selected="demosShown ? 'true' : 'false'" :tabindex="demosShown ? 0 : -1" @click="demosShown = true">{{ demoCopy(locale).tab }}</button>
+    </div>
+    <div v-if="demosShown" id="right-panel-demos" class="right-pane-panel" role="tabpanel" aria-labelledby="right-tab-demos"><DemoPane :locale="locale" :narrow="mobileViewport" /></div>
+    <div v-show="!demosShown" id="right-panel-records" class="right-pane-panel" role="tabpanel" aria-labelledby="right-tab-records">
     <WorkMenu :locale="locale" :dirty="workDirty" :saved-at="workSavedAt" :autosave="workAutosave" :saving="workSaving"
       @resume="workSession.openResume()" @save="workSession.saveToBrowser()" @export="exportProjectFile" @import-project="openProjectFile" @update:autosave="workSession.setAutosave($event)" />
     <div class="notebook-order-controls">
@@ -1290,6 +1307,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
       </div>
       </template>
     </SortableList>
+    </div>
     <component :is="AccountArea" v-if="AccountArea" :locale="locale" :settings-open="settingsOpen" @close-settings="closeSettings(true)" />
   </aside>
   <div v-if="pendingDataset" class="modal-scrim" role="presentation" @click.self="cancelImport">

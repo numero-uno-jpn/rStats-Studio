@@ -236,5 +236,8 @@ e2e/                      Playwright のテスト
 - **結果の関数を画面の側で呼ばない**。図などに要る値は、計算のとき一緒に求めて結果に入れる (例: `generated/run.js` の `gridIntervals`、`generated/slopes.js`)。`tests/generated-examples.test.js` が、全分析の例の図を、関数を落とした結果から描いて確かめる
 - 続けたままの計算は `useAnalysisNotebook.js` の `detachedRuns` が持つ
 
+## デモの自動再生 (仕様書 §106)
+`components/DemoPane.vue` (右ペインのカード) → `services/demos.js` (押したときに `public/demos/<id>/` を取る) → `components/DemoPlayer.vue` (全画面の枠と帯) → 枠の中の `autopilot/demo.js`。枠の中では `gate.js` の `demoOn` が真になり、保存先と通信を切り離す。閉じると `clearDemo` が保存先を消す。
+
 ## オートパイロット (`src/autopilot/`、仕様書 §104)
 `#autopilot` のときだけ動く。`gate.js` は `main.js` の先頭で読み、保存先と通信を切り離す。`hand.js` (操作)、`targets.js` (探す)、`settled.js` (終わりを待つ)、`stage.js` (ポインターと字幕)、`runner.js` (手を順に行う)、`panel.js` (操作盤)、`scripts/` (台本)。アプリから見えるのは `gate.js` だけで、ほかは別のファイルとして必要なときに読む。

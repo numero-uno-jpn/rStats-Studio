@@ -1,5 +1,6 @@
 // The panel of the autopilot, for the people who make the app: in Japanese only. Alt+Shift+A hides it and brings it back.
-import { SCRIPTS } from './scripts/index.js';
+import { DEMOS } from '../data/demos.js';
+import { demoCopy } from '../i18n/demos.js';
 
 const STYLE = `
 .panel { position: absolute; left: 12px; bottom: 12px; width: 290px; box-sizing: border-box; padding: 10px 12px; border-radius: 10px; background: #111827; color: #f9fafb; font-size: 14px; line-height: 1.5; box-shadow: 0 8px 28px rgb(0 0 0 / .4); pointer-events: auto; z-index: 6; }
@@ -25,11 +26,11 @@ export function createPanel({ stage, runner, pace, setPace, startScript, explore
   const panel = Object.assign(document.createElement('div'), { className: 'panel', innerHTML: HTML });
   stage.root.append(Object.assign(document.createElement('style'), { textContent: STYLE }), panel);
   const part = Object.fromEntries([...panel.querySelectorAll('[data-id]')].map((element) => [element.dataset.id, element]));
-  part.script.append(...SCRIPTS.map(({ id, title }) => new Option(title.ja, id)));
+  part.script.append(...DEMOS.map(({ id }) => new Option(demoCopy('ja').demos[id].title, id)));
   part.start.onclick = () => startScript(part.script.value);
   part.explore.onclick = () => explore(Number(part.seed.value) || 1);
-  part.pause.onclick = () => { runner.state.paused = !runner.state.paused; refresh(); };
-  part.next.onclick = () => { Object.assign(runner.state, { paused: true, one: true }); refresh(); };
+  part.pause.onclick = () => runner.pause(!runner.state.paused);
+  part.next.onclick = () => runner.next();
   const stop = () => { Object.assign(runner.state, { stopped: true, paused: false }); refresh(); };
   part.stop.onclick = stop;
   part.pace.onchange = () => setPace(part.pace.value);

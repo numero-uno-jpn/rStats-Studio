@@ -31,10 +31,21 @@ function keyEvent(type, options) {
 }
 const announce = (element, ...names) => { for (const name of names) element.dispatchEvent(new Event(name, { bubbles: true })); };
 
-/** `pace()`: 'show' (to be watched) or 'fast'. */
-export function createHand(stage, pace) {
+const calm = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
+const smooth = () => (calm?.matches ? 'instant' : 'smooth');
+
+/** `pace()`: 'show' (to be watched) or 'fast'. `rate()`: 2 is half the time; `held()`: paused, also within a step. */
+export function createHand(stage, pace, { rate = () => 1, held: stopped = () => false } = {}) {
   const slow = () => pace() === 'show';
-  const wait = (ms) => (slow() ? pause(ms) : Promise.resolve());
+  async function wait(ms) {
+    if (!slow()) return;
+    for (let left = ms; left > 0 || stopped();) {
+      const part = Math.min(50, Math.max(left, 10));
+      const start = performance.now();
+      await pause(part);
+      if (!stopped()) left -= (performance.now() - start) * rate();
+    }
+  }
   let over = null;
   let held = 0; // the pressed buttons
 
@@ -62,7 +73,7 @@ export function createHand(stage, pace) {
   }
   async function glide(x, y) {
     const distance = Math.hypot(x - stage.at.x, y - stage.at.y);
-    await stage.glide(x, y, slow() && distance > 2 ? Math.min(900, 250 + distance * 0.7) : 0, pass);
+    await stage.glide(x, y, slow() && distance > 2 && !calm?.matches ? Math.min(900, 250 + distance * 0.7) / rate() : 0, pass);
     return pass();
   }
 
@@ -101,7 +112,7 @@ export function createHand(stage, pace) {
     let spot = spotOf(element);
     for (const block of ['nearest', 'center']) {
       if (spot) break;
-      element.scrollIntoView({ block, inline: 'nearest', behavior: slow() ? 'smooth' : 'instant' });
+      element.scrollIntoView({ block, inline: 'nearest', behavior: slow() ? smooth() : 'instant' });
       if (slow()) await pause(120);
       await steady(element);
       spot = spotOf(element);
@@ -183,7 +194,7 @@ export function createHand(stage, pace) {
       for (const piece of slow() ? value : value ? [value] : []) {
         if (slow()) field.dispatchEvent(keyEvent('keydown', { key: piece }));
         document.execCommand('insertText', false, piece);
-        if (slow()) { field.dispatchEvent(keyEvent('keyup', { key: piece })); await pause(value.length > 40 ? 15 : 55); }
+        if (slow()) { field.dispatchEvent(keyEvent('keyup', { key: piece })); await wait(value.length > 40 ? 15 : 55); }
       }
       if (field.isConnected && 'value' in field && field.value !== value && !(field.type === 'number' && Number(field.value) === Number(value))) {
         setValue(field, value); // the browser does not take typing here
@@ -246,7 +257,7 @@ export function createHand(stage, pace) {
       up();
     },
     async scroll(element) {
-      element.scrollIntoView({ block: 'center', behavior: slow() ? 'smooth' : 'instant' });
+      element.scrollIntoView({ block: 'center', behavior: slow() ? smooth() : 'instant' });
       await steady(element);
       stage.clear(element);
     },

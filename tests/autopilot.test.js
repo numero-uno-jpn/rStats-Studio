@@ -4,7 +4,10 @@ import { SAMPLE_DATA, autopilotOn, mayAsk, storageApart } from '../src/autopilot
 import { brokenText, differences } from '../src/autopilot/checks.js';
 import { createRandom } from '../src/autopilot/random.js';
 import { shorten } from '../src/autopilot/shorten.js';
-import { SCRIPTS } from '../src/autopilot/scripts/index.js';
+import { readFileSync, readdirSync } from 'node:fs';
+import { DEMOS } from '../src/data/demos.js';
+import { DEMO_LOCALES, demoCopy } from '../src/i18n/demos.js';
+import { loadDemo } from '../src/services/demos.js';
 import { SAMPLE_DATASETS_BASE } from '../src/services/sample-datasets.js';
 
 // The browser parts are in e2e/autopilot.spec.js.
@@ -35,13 +38,39 @@ test('only the app itself and the sample data may be asked', () => {
   for (const address of ['/__license?action=account', 'https://api.emuyn.net/rstats/license.php?action=account', 'https://identitytoolkit.googleapis.com/v1/accounts', 'https://numero-uno-jpn.github.io/other', origin + '.example.com/']) assert.ok(!mayAsk(address, origin), address);
 });
 
-test('the scripts: their names differ, and every caption is in Japanese and English', () => {
-  assert.equal(new Set(SCRIPTS.map(({ id }) => id)).size, SCRIPTS.length);
-  for (const { id, title, steps } of SCRIPTS) {
-    for (const text of [title, ...steps.map(({ say }) => say).filter(Boolean)]) assert.ok(text.ja && text.en, id);
+const demoFile = (id, name) => readFileSync(new URL('../public/demos/' + id + '/' + name, import.meta.url), 'utf8');
+test('the demos: each has its files and its card, and every caption is in Japanese and English', () => {
+  const ids = DEMOS.map(({ id }) => id);
+  assert.equal(new Set(ids).size, ids.length);
+  assert.deepEqual(readdirSync(new URL('../public/demos/', import.meta.url)).sort(), [...ids].sort());
+  for (const { id, seconds } of DEMOS) {
+    const { steps, files = [] } = JSON.parse(demoFile(id, 'demo.json'));
+    for (const text of steps.map(({ say }) => say).filter(Boolean)) assert.ok(text.ja && text.en, id);
     const shots = steps.map(({ shot }) => shot).filter(Boolean);
     assert.ok(shots.length && new Set(shots).size === shots.length, id);
+    for (const name of files) assert.ok(demoFile(id, name), name);
+    assert.ok(seconds > 0);
   }
+});
+
+test('the words of the demos are in all 8 languages, and do not name the autopilot', () => {
+  const shape = (value) => (typeof value === 'object' ? Object.fromEntries(Object.entries(value).map(([key, inner]) => [key, shape(inner)])) : typeof value);
+  assert.equal(DEMO_LOCALES.length, 8);
+  for (const locale of DEMO_LOCALES) {
+    assert.deepEqual(shape(demoCopy(locale)), shape(demoCopy('en')), locale);
+    assert.deepEqual(Object.keys(demoCopy(locale).demos).sort(), DEMOS.map(({ id }) => id).sort());
+    assert.doesNotMatch(JSON.stringify(demoCopy(locale)), /auto ?pilot|オートパイロット/i);
+  }
+});
+
+test('a demo comes with its data, or not at all', async () => {
+  const answers = { 'demo.json': '{"steps":[{"do":"say"}],"files":["a.csv"]}', 'a.csv': 'x' };
+  const ask = (missing) => async (address) => {
+    const [, name] = /([^/]+)\?v=\d/.exec(address);
+    return new Response(answers[name], { status: name === missing ? 404 : 200 });
+  };
+  assert.deepEqual(await loadDemo('any', ask()), { steps: [{ do: 'say' }], files: { 'a.csv': 'x' } });
+  for (const name of Object.keys(answers)) await assert.rejects(loadDemo('any', ask(name)), /404/);
 });
 
 test('chance is the same for the same number, and goes on from its state', () => {

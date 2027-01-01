@@ -90,9 +90,9 @@ if (what === 'explore') {
   const result = await session('replay', item.trail, Number(values.minutes));
   console.log(JSON.stringify(result?.problems, null, 1));
 } else if (what === 'film') {
-  const { SCRIPTS } = await import('../src/autopilot/scripts/index.js');
-  const wanted = values.script?.split(',') ?? SCRIPTS.map(({ id }) => id);
-  const unknown = wanted.filter((id) => !SCRIPTS.some((script) => script.id === id));
+  const { DEMOS } = await import('../src/data/demos.js');
+  const wanted = values.script?.split(',') ?? DEMOS.map(({ id }) => id);
+  const unknown = wanted.filter((id) => !DEMOS.some((script) => script.id === id));
   if (unknown.length) throw new Error(`台本がありません: ${unknown.join(', ')}`);
   await mkdir(values.out, { recursive: true });
   const size = { width: Number(values.width), height: Number(values.height) };

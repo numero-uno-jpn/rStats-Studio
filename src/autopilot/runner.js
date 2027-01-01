@@ -79,9 +79,10 @@ const WITHOUT = new Set(['view', 'analysis', 'chart', 'column', 'columns', 'run'
 
 export function createRunner({ stage, hand, language = () => 'en', after = async () => [], verifying = () => async () => [], onChange = () => {} }) {
   const log = [];
-  const state = { paused: false, one: false, stopped: false, running: false };
+  const state = { paused: false, one: false, stepping: false, stopped: false, running: false };
   let marks = 0;
-  const words = (text) => (typeof text === 'object' ? text?.[language()] ?? text?.en ?? '' : text);
+  let midway = false;
+  const words = (text) => (typeof text === 'object' ? text?.[language()] ?? text?.[language().split('-')[0]] ?? text?.en ?? '' : text);
   // Long enough to be read: about 8 Japanese characters or 3 English words a second.
   const reading = (text) => Math.max(1400, text.length * (/[\u3040-\u9fff\uac00-\ud7af]/.test(text) ? 125 : 60));
 
@@ -103,13 +104,20 @@ export function createRunner({ stage, hand, language = () => 'en', after = async
 
   const runner = {
     log, state,
+    /** Paused, but not on the one step that was asked for. */
+    held: () => state.paused && !state.stepping && !state.stopped,
+    pause(on) { Object.assign(state, { paused: on, stepping: false }); onChange(); },
+    /** One step further; in the middle of a step: to its end. */
+    next() { Object.assign(state, { paused: true }, midway ? { stepping: true } : { one: true }); onChange(); },
     /** Waits while it is paused, until it goes on, one step further, or is stopped. */
     async turn() {
       while (state.paused && !state.one && !state.stopped) await pause(100);
+      state.stepping = state.one;
       state.one = false;
     },
     /** One step. Its entry in the log: { step, at, ms, ok, error?, problems } */
     async perform(step) {
+      midway = true;
       const said = step.say ? words(step.say) : '';
       if (step.say !== undefined) { stage.say(said); if (said) await hand.wait(reading(said)); }
       const start = performance.now();
@@ -123,10 +131,11 @@ export function createRunner({ stage, hand, language = () => 'en', after = async
       log.push(entry);
       onChange();
       await hand.wait(step.rest ?? 250);
+      midway = false;
       return entry;
     },
-    /** All steps, until one cannot be done. `shot(name)` is called at a step with `shot`. */
-    async run(steps, { shot = async () => {} } = {}) {
+    /** All steps, until one cannot be done. `shot(name)` is called at a step with `shot`, `before(step)` at each. */
+    async run(steps, { shot = async () => {}, before = () => {} } = {}) {
       Object.assign(state, { running: true, stopped: false });
       marks = 0;
       onChange();
@@ -135,6 +144,7 @@ export function createRunner({ stage, hand, language = () => 'en', after = async
         for (const step of steps) {
           await runner.turn();
           if (state.stopped) break;
+          before(step);
           const entry = await runner.perform(step);
           done.push(entry);
           if (step.shot) await shot(step.shot);

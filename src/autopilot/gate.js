@@ -1,5 +1,5 @@
 // The autopilot (docs/AUTOPILOT.ja.md): the app operated by itself, at the address …/#autopilot only. Nothing in the app
-// leads there. This file is read before all others (main.js): with the autopilot on, what the page keeps in the browser goes
+// leads there. A demo (demo.js) is the same app in a frame over the page, and as much apart. This file is read before all others (main.js): with the autopilot on, what the page keeps in the browser goes
 // to a place of its own, and nothing is sent, saved, copied or printed. So the works and settings of the user are never touched,
 // whatever the autopilot presses. Otherwise it does nothing.
 
@@ -11,6 +11,10 @@ const PENDING_KEY = PREFIX + 'pending';
 export const SAMPLE_DATA = 'https://numero-uno-jpn.github.io/rStats.js/datasets/';
 
 export const autopilotOn = globalThis.location?.hash === HASH;
+/** The frame in which the app shows a demo (components/DemoPlayer.vue), or null; the address alone starts none. */
+const demoFrame = (() => { try { return globalThis.frameElement?.dataset.demo ? globalThis.frameElement : null; } catch { return null; } })();
+export const demoOn = Boolean(demoFrame);
+const demoPrefix = (place) => `${PREFIX}demo-${place}:`;
 /** What the page tried to do outside itself: { kind, name, text? }. And the errors it met. */
 export const outside = [];
 export const errors = [];
@@ -40,9 +44,13 @@ const keep = (kind, name, text) => { outside.push({ kind, name: String(name), ..
 
 function setApart() {
   const { localStorage: local, sessionStorage: session, indexedDB: databases } = window;
-  const tab = session.getItem(TAB_KEY) || crypto.randomUUID();
-  session.setItem(TAB_KEY, tab);
-  const prefix = `${PREFIX}${tab}:`;
+  let prefix;
+  if (demoOn) prefix = demoPrefix(demoFrame.dataset.demo);
+  else {
+    const tab = session.getItem(TAB_KEY) || crypto.randomUUID();
+    session.setItem(TAB_KEY, tab);
+    prefix = `${PREFIX}${tab}:`;
+  }
   Object.defineProperty(window, 'localStorage', { configurable: true, value: storageApart(local, prefix) });
   Object.defineProperty(window, 'sessionStorage', { configurable: true, value: storageApart(session, prefix) });
   const drop = IDBFactory.prototype.deleteDatabase;
@@ -71,7 +79,7 @@ function setApart() {
     })().catch(() => {});
   }
   // Of startAfresh, before the app reads them.
-  const { preferences = {} } = JSON.parse(session.getItem(PENDING_KEY) ?? '{}');
+  const { preferences = {} } = JSON.parse((demoOn ? demoFrame.dataset.given : session.getItem(PENDING_KEY)) ?? '{}');
   for (const [key, value] of Object.entries(preferences)) window.localStorage.setItem(key, value);
   return { session };
 }
@@ -124,11 +132,23 @@ function listen() {
 }
 
 let place = null;
-if (autopilotOn) {
+if (demoOn) {
+  setApart();
+  shutOff();
+  // The demo has unsaved work of its own: it must not hold up whoever closes the tab.
+  window.addEventListener('beforeunload', (event) => event.stopImmediatePropagation(), true);
+} else if (autopilotOn) {
   place = setApart();
   shutOff();
   listen();
 } else globalThis.addEventListener?.('hashchange', () => { if (location.hash === HASH) location.reload(); });
+
+/** After a demo, once its frame is gone: nothing of it stays in the browser. */
+export async function clearDemo(demo) {
+  const prefix = demoPrefix(demo);
+  for (const storage of [localStorage, sessionStorage]) storageApart(storage, prefix).clear();
+  for (const { name } of await indexedDB.databases?.() ?? []) if (name.startsWith(prefix)) indexedDB.deleteDatabase(name);
+}
 
 const KEPT = ['rStatsStudioLocale', 'rStatsStudioTheme'];
 /** The app as a new visitor meets it, in the same language and colours; `pending`: what to go on with there. */

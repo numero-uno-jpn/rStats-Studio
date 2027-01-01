@@ -6,33 +6,34 @@ import { createHand } from './hand.js';
 import { look } from './look.js';
 import { createPanel } from './panel.js';
 import { createRunner } from './runner.js';
-import { SCRIPTS } from './scripts/index.js';
 import { settled } from './settled.js';
 import { createStage } from './stage.js';
 import { createVerify } from './verify.js';
+import { DEMOS } from '../data/demos.js';
+import { loadDemo } from '../services/demos.js';
 
 export async function start() {
   let speed = 'show';
+  let runner;
   const stage = createStage();
-  const hand = createHand(stage, () => speed);
-  const language = () => document.documentElement.lang.split('-')[0];
+  const hand = createHand(stage, () => speed, { held: () => runner?.held() });
+  const language = () => document.documentElement.lang;
   let panel;
   const checks = createChecks(errors);
   let explorer;
-  const runner = createRunner({
+  runner = createRunner({
     stage, hand, language, after: checks.after, onChange: () => panel?.refresh(),
     verifying: (go) => createVerify({ go, outside, reload: (expected) => explorer.reload(expected) }),
   });
   explorer = createExplorer({ runner, reloadWith: (pending) => reloadWith({ ...pending, pace: speed }), onChange: () => panel?.refresh() });
   const scriptOf = (id) => {
-    const script = SCRIPTS.find((item) => item.id === id);
-    if (!script) throw new Error(`There is no script "${id}"; there are ${SCRIPTS.map((item) => item.id).join(', ')}`);
-    return script;
+    if (!DEMOS.some((item) => item.id === id)) throw new Error(`There is no script "${id}"; there are ${DEMOS.map((item) => item.id).join(', ')}`);
+    return loadDemo(id);
   };
   const setPace = (value) => { speed = value === 'fast' ? 'fast' : 'show'; stage.show(speed === 'show'); };
 
   const autopilot = {
-    scripts: SCRIPTS.map(({ id, title }) => ({ id, title })),
+    scripts: DEMOS.map(({ id }) => ({ id })),
     get pace() { return speed; },
     set pace(value) { setPace(value); panel.refresh(); },
     panel: (on) => panel.show(on),
@@ -43,7 +44,10 @@ export async function start() {
     /** One step, or several. */
     do: (steps) => (Array.isArray(steps) ? runner.run(steps) : runner.perform(steps)),
     /** A script, by its name or as { steps }; from the app as it is now. `shot(name)` may take a picture. */
-    run: (script, options) => runner.run((typeof script === 'string' ? scriptOf(script) : script).steps, options),
+    async run(script, options) {
+      const { steps, files } = typeof script === 'string' ? await scriptOf(script) : script;
+      return runner.run(steps, { files, ...options });
+    },
     /** Goes on by itself: { seed, steps }. It may load the page anew; `session` then goes on there, until it is `finished`. */
     explore: (options) => explorer.start(options),
     /** The steps of a session again, with its checks. */

@@ -1122,7 +1122,13 @@ details.rstats-output>summary{width:fit-content;min-height:32px;padding:4px 0;co
 .direct-keep p{margin:0}
 .contingency-source{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}
 .contingency-source p{margin:0}
-@media print{.left-pane-tab-row{display:none}}
+@media print{.left-pane-tab-row,.right-pane-tabs{display:none}}
+/* The right pane's tabs: the analysis log, or the demos. The account panel stays below both. */
+.right-pane-tabs{flex:none;margin:0 0 10px;border-bottom:1px solid var(--line)}
+.right-pane-tabs [role="tab"]{padding:0 8px;line-height:1.4}
+/* The pane begins under the top bar. */
+@media(min-width:1181px){.app-frame-analysis>.notebook-inspector>.right-pane-tabs{margin-top:30px}}
+.right-pane-panel{flex:1 0 auto;display:flex;flex-direction:column}
 /* Under the run button: the result shown is not of the settings above it. */
 .settings-changed{margin:8px 0 0;padding:8px 10px;border-left:4px solid var(--theme-warning);border-radius:4px;background:var(--theme-warning-bg);color:var(--theme-warning-text);font-size:14px;line-height:1.5}
 /* The small arrows of the browser would count in steps of 1 from the least value; the arrow keys are ours (services/number-keys.js). */
