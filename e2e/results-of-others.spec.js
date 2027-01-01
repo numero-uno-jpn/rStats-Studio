@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import { chooseColumns } from './helpers/choose-columns.js';
 import { pickColumn } from './helpers/pick-column.js';
 import { foundAnalysis } from './helpers/found-analysis.js';
+import { openModelMore } from './helpers/write-formula.js';
 
 // The fields that take the result of another analysis (generated/GeneratedControl.vue), in each state of the log.
 async function openGenerated(page, fn) {
@@ -109,4 +110,26 @@ test('a message does not cover the button that runs the analysis', async ({ page
   expect(a.y + a.height).toBeLessThan(b.y);
   await button.click();
   await expect(page.locator('.results-card .rstats-formatted-output').first()).not.toBeEmpty({ timeout: 20000 });
+});
+
+test('means over a factor of an interaction: the warning stands with them and with their comparisons', async ({ page }) => {
+  await page.goto('/');
+  await openGenerated(page, 'lm');
+  await pickColumn(page, 'generated-slot-response', 'Outcome score');
+  await chooseColumns(page, 'generated-slot-predictors', ['group', 'severity']);
+  await openModelMore(page);
+  await page.locator('.model-add-product').click();
+  await page.locator('.model-part .part-take').click();
+  await run(page);
+  await openGenerated(page, 'emmeans');
+  await page.locator('#generated-object').selectOption({ index: 1 });
+  await chooseColumns(page, 'generated-specs', ['group']);
+  await run(page);
+  const warning = page.locator('.result-note', { hasText: 'These results average over a factor that is part of an interaction.' });
+  await expect(warning).toHaveCount(1);
+  await openGenerated(page, 'pairs');
+  await page.locator('#generated-grid').selectOption({ index: 1 });
+  await run(page);
+  await expect(page.locator('#research-notebook .notebook-block')).toHaveCount(3);
+  await expect(warning).toHaveCount(1);
 });

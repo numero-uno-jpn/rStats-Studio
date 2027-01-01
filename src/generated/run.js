@@ -142,6 +142,13 @@ export function inputsOf({ fn, area }, value, [first] = []) {
   if (!(EACH.has(fn) || (area === 'distributions' && /^[dpq]/.test(fn)))) return null;
   return [first, value].every((list) => Array.isArray(list) || ArrayBuffer.isView(list)) && first.length === value.length && Array.from(first).every((item) => typeof item === 'number') ? Array.from(first) : null;
 }
+/**
+ * Whether estimated means average over a factor that is part of an interaction. The engine says so among the messages of the
+ * means, which its own output leaves out, and not in what is made of them: `records` are the results this one goes on from.
+ */
+export const averagesInteraction = (value, records = []) => [value, value?.emmeans, ...records.map(({ result }) => result?.values)]
+  .some((item) => Array.isArray(item?.messages) && item.messages.some((text) => /involvement in interactions/.test(text)))
+  || records.some(({ result }) => result?.dataNotes?.some(({ key }) => key === 'interactionAveraged'));
 const MOST_INTERVALS = 60; // more lines than a figure can show
 /** The effects of what was added to the chosen columns, as the other analyses of models have them. `given`: the arguments of the call. */
 async function effectsFor(fn, fit, [formula, data, options = {}], asked) {
@@ -212,6 +219,6 @@ export async function run({ executionDataset, executionOptions, executionSection
   const sample = sampleOf(binding.fn, outcome.value, given, { columns: items, rows: executionDataset.rows, quantile: (values, p) => core.quantile(values, p) });
   const beside = BESIDE.has(binding.fn) ? besideOf(binding.fn, outcome.value, given ?? [], { names: chosenNames(state, executionDataset), level, tests: await loadRStatsArea('tests'), qnorm: core.qnorm }) : undefined;
   const drawn = binding.fn === 'match' ? outcome.value.tieSizes.length : 0;
-  const dataNotes = [...(missingKept ? [{ key: 'missingKept' }] : []), ...(drawn ? [{ key: 'matchDrawn', values: { count: drawn } }] : [])];
+  const dataNotes = [...(missingKept ? [{ key: 'missingKept' }] : []), ...(drawn ? [{ key: 'matchDrawn', values: { count: drawn } }] : []), ...(averagesInteraction(outcome.value, notebookRecords) ? [{ key: 'interactionAveraged' }] : [])];
   return { kind: 'generated', fn: binding.fn, ...(slopes ? { slopes } : {}), ...(effects ? { effects, formula: given[0] } : {}), ...(intervals ? { intervals } : {}), ...(inputs ? { inputs } : {}), ...(sample ? { sample } : {}), ...(beside ? { beside } : {}), ...(given?.some((item) => item?.contrasts) ? { contrasts: true } : {}), overloadId: definition.overloadId, values: readable(outcome.value, given), ...(dataNotes.length ? { dataNotes } : {}), further: await furtherResults(binding.fn, outcome.value, given, level), leftOut: call.leftOut, rowCount: executionDataset.rows.length };
 }

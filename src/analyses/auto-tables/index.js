@@ -4,6 +4,7 @@
 // and kept in the result, in every language.
 import { createTranslator } from '../../i18n/messages.js';
 import { engineLabel, spacedLabel } from '../../i18n/engine-labels.js';
+import { engineNote } from '../../i18n/engine-notes.js';
 import { RESULT_TABLE_LOCALES, resultTableText } from '../../i18n/result-tables.js';
 import { createResultFormatter } from '../../services/result-table.js';
 import { withNames } from '../coefficient-names.js';
@@ -122,6 +123,7 @@ function tablesIn(locale, { parts, lines, title, fn, inputs, level, ciBy, column
     if (count > 1) table.title += ` (${count})`;
   }
   tables[0].notes = [...new Set([...tables[0].notes, ...notes].filter(Boolean))];
+  for (const table of tables) if (table.notes) table.notes = table.notes.map((note) => engineNote(note, locale));
   return tables.map(({ kind, ...table }, i) => ({ ...table, id: kind && tables.findIndex((item) => item.kind === kind) === i ? kind : `table-${i + 1}` }));
 }
 // The estimates of a model as one list, which the engine writes among the measures of its fit.

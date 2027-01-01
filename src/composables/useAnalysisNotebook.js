@@ -257,7 +257,7 @@ export function useAnalysisNotebook(ctx) {
   const jobOf = ({ section: id, dataset: data, options, sourceRows, executionLocale, records }) => ({
     section: id, dataset: { ...toRaw(data), variables: toRaw(data.variables), rows: toRaw(data.rows) }, options, sourceRows: toRaw(sourceRows), locale: locale.value, executionLocale,
     numericColumns: toRaw(numericColumnVariables.value), methods: forecastCompareAvailableMethods,
-    records: records.map((record) => ({ record, model: handedOn(record) })).map(({ record, model }) => ({ id: record.id, section: record.section, title: record.title, handed: model?.fn ?? null, result: { values: toRaw(model?.value) }, code: toRaw(record.result?.code) ?? null, dependencies: { columnIds: record.dependencies?.columnIds ?? [] } })),
+    records: records.map((record) => ({ record, model: handedOn(record) })).map(({ record, model }) => ({ id: record.id, section: record.section, title: record.title, handed: model?.fn ?? null, result: { values: toRaw(model?.value), dataNotes: (record.result?.dataNotes ?? []).map(({ key }) => ({ key })) }, code: toRaw(record.result?.code) ?? null, dependencies: { columnIds: record.dependencies?.columnIds ?? [] } })),
   });
   /** The card with its model as it can be calculated with. */
   const withModel = (card, values) => ({ ...toRaw(card), handed: handedOn(card).fn, result: { ...toRaw(card.result), values } });
@@ -281,7 +281,9 @@ export function useAnalysisNotebook(ctx) {
       }
       const { result } = await runJob(jobOf({ section: card.section, dataset: buildAnalysisDataset(data).dataset, options, sourceRows: data.rows, executionLocale: card.locale || locale.value, records }), { keep: true });
       // The same model, or none: a random part or another version of the engine would give other numbers than the card shows.
-      if (result.formattedByLocale.en !== card.result.formattedByLocale?.en) return null;
+      // A note below the output that the version which made the card did not write yet is no difference.
+      const [now, then] = [result, card.result].map(({ formattedByLocale }) => formattedByLocale?.en);
+      if (now !== then && !now.startsWith(`${then}\n\n`)) return null;
       const live = { of: saved, values: toRaw(handedOn({ section: card.section, result })?.value) };
       for (const id of revivedModels.keys()) if (!cardOf(id)) revivedModels.delete(id); // cards deleted since
       revivedModels.set(card.id, live);

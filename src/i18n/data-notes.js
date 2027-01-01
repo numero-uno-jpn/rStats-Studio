@@ -52,6 +52,16 @@ export const DATA_NOTES = {
     'Les colonnes choisies contiennent des valeurs manquantes qui n’ont pas été exclues : les résultats affichés NaN n’ont pas pu être calculés pour cette raison. Activez l’option qui retire les valeurs manquantes, puis relancez.',
     'As colunas escolhidas têm valores ausentes que não foram excluídos: os resultados mostrados como NaN não puderam ser calculados por isso. Ative a opção que remove os valores ausentes e execute novamente.',
   ],
+  interactionAveraged: [
+    'These results average over a factor that is part of an interaction. Also check the results within each level of that factor.',
+    '交互作用のある因子で平均しています。その因子の水準ごとに分けた結果も確かめてください。',
+    '结果对参与交互作用的因子取了平均。请同时查看该因子各水平下的结果。',
+    '상호작용이 있는 요인에 대해 평균했습니다. 그 요인의 수준별 결과도 확인하세요.',
+    'Estos resultados promedian sobre un factor que participa en una interacción. Revise también los resultados en cada nivel de ese factor.',
+    'Hier wurde über einen Faktor gemittelt, der an einer Interaktion beteiligt ist. Prüfen Sie auch die Ergebnisse für jede Ausprägung dieses Faktors.',
+    'Ces résultats sont moyennés sur un facteur qui intervient dans une interaction. Vérifiez aussi les résultats pour chaque modalité de ce facteur.',
+    'Estes resultados são médias sobre um fator que participa de uma interação. Confira também os resultados em cada nível desse fator.',
+  ],
   matchDrawn: [
     'Several partners were at the same distance {count} times; each time the partner was drawn at random. The draw is fixed, so the same data and settings always give the same pairs.',
     '同じ距離の相手が複数いた場面が {count} 回あり、そのつど、くじで選びました。くじの結果は固定しているので、データと設定が同じなら、いつも同じ組になります。',

@@ -6,6 +6,7 @@ import { withNames } from '../analyses/coefficient-names.js';
 import { columnsByName } from '../services/result-names.js';
 import { emmInteractionSpec, emmMeansSpec } from '../charts/emm.js';
 import { warningText } from '../services/engine-warnings.js';
+import { engineNote } from '../i18n/engine-notes.js';
 
 const props = defineProps({
   result: { type:Object, required:true },
@@ -93,7 +94,7 @@ const interactionChartTable=computed(()=>({
         </tbody>
       </table>
     </div>
-    <section v-if="messages.length" class="emm-messages"><h4>{{t('notes')}}</h4><ul><li v-for="(message,index) in messages" :key="index">{{message}}</li></ul></section>
+    <section v-if="messages.length" class="emm-messages"><h4>{{t('notes')}}</h4><ul><li v-for="(message,index) in messages" :key="index">{{ engineNote(message, locale) }}</li></ul></section>
     <section v-if="warnings.length" class="emm-warnings"><h4>{{t('warnings')}}</h4><ul><li v-for="(warning,index) in warnings" :key="index">{{ warningText(warning, locale) }}</li></ul></section>
   </section>
 </template>
