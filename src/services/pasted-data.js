@@ -29,8 +29,8 @@ function cellCounts(text, separator, limit = 50) {
   return counts;
 }
 
-/** What separates the columns: the one that is in every line, or else in the first; null for a single column. */
-export function separatorOf(text) {
+/** What separates the columns: the one that is in every line, or else (unless `everywhere`) in the first; null for a single column. */
+export function separatorOf(text, { everywhere: strict = false } = {}) {
   const found = ['\t', ',', ';'].map((separator) => {
     const counts = cellCounts(text, separator);
     return { separator, first: counts[0] ?? 1, least: limitsOf(counts)[0], even: new Set(counts).size === 1 };
@@ -38,6 +38,7 @@ export function separatorOf(text) {
   const everywhere = found.filter(({ least }) => least > 1);
   // "1,5;2,5": both are in every line, but the header tells how many columns there are.
   const [best] = everywhere.sort((a, b) => b.even - a.even || b.first - a.first);
+  if (strict) return best?.separator ?? null;
   return (best ?? found.filter(({ first }) => first > 1).sort((a, b) => b.first - a.first)[0])?.separator ?? null;
 }
 
@@ -174,7 +175,10 @@ export function pastedFormat(input) {
     if (parseJson(text) === undefined) return { problem: 'badJson' };
     return readJsonTable(text) ? { extension: 'json', options: {} } : { problem: 'noTable' };
   }
-  const separator = separatorOf(text);
+  return formatOfSeparator(separatorOf(text), text);
+}
+/** The format of a text whose columns have this between them. */
+export function formatOfSeparator(separator, text) {
   if (separator === ',') return { extension: 'csv', options: {} };
   // As spreadsheets write CSV where the comma is the decimal point.
   if (separator === ';') return /(^|;)\s*-?\d+,\d+\s*(;|\r?$)/m.test(text) ? { extension: 'csv2', options: {} } : { extension: 'csv', options: { delimited: { sep: ';' } } };

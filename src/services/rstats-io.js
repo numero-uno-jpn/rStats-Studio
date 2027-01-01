@@ -1,6 +1,6 @@
 import { isReservedName } from '../data/reserved-names.js';
 import { defaultNumericRole } from './column-role.js';
-import { parseJson, readTableOf } from './pasted-data.js';
+import { formatOfSeparator, parseJson, readTableOf, separatorOf } from './pasted-data.js';
 import { readYaml } from './yaml.js';
 import { readInLanguage } from './file-encoding.js';
 import { excelDateLayout, mixedExcelDates, timesOfDay } from './xlsx-dates.js';
@@ -185,12 +185,42 @@ function widerLines(text, { sep, quote = '"', header = true, skip = 0, commentCh
   return wide.length && wide.length < lines.length - 1 ? wide.map(([number]) => number) : null;
 }
 
+const SEPARATORS = { csv: ',', csv2: ';', tsv: '\t', tab: '\t', txt: null };
+/**
+ * How a delimited file is read when its columns are not separated by what the ending of its name says: ".csv" with
+ * semicolons (Excel where the comma is the decimal sign) or tabs, and ".txt" with any of the three. As text that is pasted.
+ * { extension, options }; what was asked for is left alone.
+ */
+export function readAsSeparated(bytes, extension, options = {}) {
+  const same = { extension, options };
+  if (!(extension in SEPARATORS) || options.delimited?.sep !== undefined) return same;
+  const whole = bytes.byteLength <= 262144;
+  const start = new Uint8Array(bytes, 0, Math.min(bytes.byteLength, 262144));
+  // The separators are the same bytes in every encoding but UTF-16.
+  const encoding = start[0] === 0xFF && start[1] === 0xFE ? 'utf-16le' : start[0] === 0xFE && start[1] === 0xFF ? 'utf-16be' : 'utf-8';
+  const decoded = new TextDecoder(encoding).decode(start);
+  const text = whole ? decoded : decoded.slice(0, decoded.lastIndexOf('\n') + 1);
+  const separator = separatorOf(text, { everywhere: true });
+  const usual = SEPARATORS[extension];
+  const [header = ''] = text.split(/\r?\n/).filter((line) => line.trim());
+  if (!separator || separator === usual || (usual && header.includes(usual))) return same;
+  // "1,5 2,5" in a text table: blanks between the columns, and the comma is the decimal sign.
+  const blanks = text.split(/\r?\n/).filter((line) => line.trim()).slice(0, 50).map((line) => line.replace(/\s*([,;])\s*/g, '$1').trim().split(/\s+/).length);
+  if (!usual && separator !== '\t' && blanks[0] > 1 && blanks.every((count) => count === blanks[0])) return same;
+  const meant = formatOfSeparator(separator, text);
+  // A text table need not have names: a number among them is a value.
+  const unnamed = extension === 'txt' && options.delimited?.header === undefined
+    && header.split(separator).some((cell) => /^"?\s*[-+]?(\d+[.,]?\d*|[.,]\d+)(e[-+]?\d+)?\s*"?$/i.test(cell));
+  return { extension: meant.extension, options: { ...options, delimited: { ...meant.options.delimited, ...(unnamed ? { header: false } : {}), ...options.delimited } } };
+}
+
 const DELIMITED = ['csv', 'csv2', 'tsv', 'tab', 'txt'];
 /**
  * A delimited file read again where R's rules would change the data without a word:
  * - every row ends with a separator too many ("1,2,3,"), or one of the first rows has a value too many: R takes the first
  *   column as row names and moves the names by one;
  * - whole numbers that are names: with leading zeros (0012), or longer than a number can hold (16 digits and more).
+ * - T and F alone are read as TRUE and FALSE: F may be female.
  * What the reader was told (row names, column classes) is left alone. Returns the result, with a warning for each, and with
  * `naText` where a column of text has the letters NA, which are missing values unless `options.naText` keeps them.
  */
@@ -234,6 +264,17 @@ export function readDelimitedSafely(io, bytes, extension, options, first) {
     return warnings.length ? { ...result, warnings: [...(result.warnings || []), ...warnings] } : result;
   };
   if (delimited.colClasses !== undefined) return done();
+  const logical = result.columns.filter(({ type }) => type === 'logical').map(({ name }) => name);
+  if (logical.length) {
+    const texts = read({ colClasses: 'character' }).data;
+    const letters = logical.map((name) => [name, texts[source?.[name] ?? name] ?? []]).filter(([, values]) => values.some((value) => /^\s*[TF]\s*$/.test(value ?? '')));
+    const lettered = new Set(letters.map(([name]) => name));
+    result = {
+      ...result,
+      columns: result.columns.map((column) => (lettered.has(column.name) ? { ...column, type: 'character' } : column)),
+      data: { ...result.data, ...Object.fromEntries(letters.map(([name, values]) => [name, values.map((value) => (value?.trim() ? value.trim() : null))])) },
+    };
+  }
   const numeric = result.columns.filter(({ type }) => type === 'integer' || type === 'numeric');
   // Quick look first: most files have no such number.
   if (!numeric.length || !/(^|[^\d.])0\d|\d{16}/m.test(plainDigits(bytes, result.encoding))) return done();
@@ -410,17 +451,19 @@ export function effectiveImportOptions(extension, options = {}) {
 /** `locale`: the language of the screen, for text files that do not say their encoding. */
 export async function readDataFile(file, options = {}, { locale } = {}) {
   if (!file) throw new Error('Choose a file to import.');
-  const extension = extensionOf(file.name);
+  let extension = extensionOf(file.name);
   // JSON and YAML are read here, without the readers.
   const isYaml = ['yaml', 'yml'].includes(extension);
   const io = isYaml || extension === 'json' ? null : await loadIo();
   const bytes = await file.arrayBuffer();
+  const asked = options;
+  ({ extension, options } = readAsSeparated(bytes, extension, options));
   const availableSheets = extension === 'xlsx' ? io.excelSheets(bytes) : null;
   let readOptions = extension === 'xlsx' && options.xlsx?.sheet === undefined && availableSheets?.length ? { ...options, xlsx: { ...options.xlsx, sheet: availableSheets[0] } } : options;
   const { result: read, format, kind } = isYaml ? await readYamlBytes(bytes) : readByExtension(io, bytes, extension, readOptions);
   const withEncoding = (encoding) => ({ ...readOptions, delimited: { ...readOptions.delimited, encoding } });
   const meant = kind === 'table'
-    ? readInLanguage(bytes, read, { asked: options.delimited?.encoding, locale, read: (encoding) => readByExtension(io, bytes, extension, withEncoding(encoding)).result })
+    ? readInLanguage(bytes, read, { asked: asked.delimited?.encoding, locale, read: (encoding) => readByExtension(io, bytes, extension, withEncoding(encoding)).result })
     : { result: read };
   const first = meant.result;
   if (meant.encoding) readOptions = withEncoding(meant.encoding);

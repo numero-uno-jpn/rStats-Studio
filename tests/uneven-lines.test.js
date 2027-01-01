@@ -59,3 +59,32 @@ test('what the readers say is in every language, with the lines and names', asyn
   assert.match(importText(messages[1], 'ja'), /2, 3, 4, 5, 6, … 行目.*V3–V4/);
   assert.equal(importText('something else', 'ja'), 'something else');
 });
+
+test('a file is read by what separates its columns, whatever the ending of its name says', async () => {
+  const same = { names: ['id', 'x'], types: ['integer', 'number'], rows: [[1, 2.5], [2, 3.5]], rowNames: null, warnings: [] };
+  for (const [name, text] of [
+    ['a.csv', 'id;x\n1;2,5\n2;3,5\n'], ['a.csv', 'id;x\n1;2.5\n2;3.5\n'], ['a.csv', 'id\tx\n1\t2.5\n2\t3.5\n'], ['a.tsv', 'id,x\n1,2.5\n2,3.5\n'],
+    ['a.txt', 'id\tx\n1\t2.5\n2\t3.5\n'], ['a.txt', 'id,x\n1,2.5\n2,3.5\n'], ['a.txt', 'id;x\n1;2,5\n2;3,5\n'], ['a.csv2', 'id,x\n1,2.5\n2,3.5\n'],
+  ]) assert.deepEqual(await read(text, name), same, `${name} ${text}`);
+  // An empty cell between tabs is a missing value, not a shorter line.
+  assert.deepEqual((await read('id\tx\ty\n1\t\t3\n2\t4\t5\n', 'a.txt')).rows, [[1, null, 3], [2, 4, 5]]);
+  // Without names the first line is data.
+  const unnamed = await read('1\t2\n3\t4\n', 'a.txt');
+  assert.deepEqual([unnamed.names, unnamed.rows], [['V1', 'V2'], [[1, 2], [3, 4]]]);
+});
+
+test('files that fit the ending of their name, and what was asked for, are read as before', async () => {
+  assert.deepEqual((await read('id,note\n1,a;b\n2,c;d\n')).rows, [[1, 'a;b'], [2, 'c;d']]);
+  assert.deepEqual((await read('id,x;y\n1,2;3\n')).names, ['id', 'x;y']);
+  assert.deepEqual((await read('1 2\n3 4\n', 'a.txt')).rows, [[1, 2], [3, 4]]);
+  assert.deepEqual((await read('1,5 2,5\n3,5 4,5\n', 'a.txt')).names, ['V1', 'V2']);
+  assert.deepEqual((await read('name\nx\ny\n')).rows, [['x'], ['y']]);
+  assert.deepEqual((await read('id;x\n1;2\n', 'a.csv', { delimited: { sep: ',' } })).names, ['id;x']);
+});
+
+test('the letters F and T stay letters', async () => {
+  assert.deepEqual((await read('sex,x\nF,1\nF,2\n')).rows, [['F', 1], ['F', 2]]);
+  assert.deepEqual((await read('group,x\nT,1\nF,2\n,3\n')).rows, [['T', 1], ['F', 2], [null, 3]]);
+  assert.deepEqual((await read('sex,x\nF,1,\nF,2,\n')).rows, [['F', 1], ['F', 2]]);
+  assert.deepEqual((await read('done,x\nTRUE,1\nFALSE,2\n')).rows, [['TRUE', 1], ['FALSE', 2]]);
+});
