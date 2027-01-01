@@ -28,6 +28,8 @@ const rows=computed(()=>props.result?.plotData?.layers?.means??[]);
 const columns=computed(()=>props.result?.summary?.columns??[]);
 const warnings=computed(()=>[...(props.result?.summary?.warnings??[]),...(props.result?.plotData?.meta?.warnings??[]),...(props.result?.interactionData?.meta?.warnings??[])]);
 const messages=computed(()=>props.result?.summary?.messages??[]);
+// That the means average over an interaction is said with the means themselves, and not in their summary.
+const cautions=computed(()=>(props.result?.grid?.messages??[]).filter((message)=>/^NOTE: /.test(message)));
 function number(value){
   if(value===null||value===undefined||value==='')return '—';
   const n=Number(value);
@@ -74,6 +76,7 @@ const interactionChartTable=computed(()=>({
 <template>
   <section class="distribution-fit-panel emm-results" aria-labelledby="emm-results-title">
     <h3 id="emm-results-title">{{t('title')}}</h3>
+    <p v-for="message in cautions" :key="message" class="result-note" role="note">{{ engineNote(message, locale) }}</p>
     <div class="emm-results-grid">
       <section>
         <h4>{{t('means')}}</h4>

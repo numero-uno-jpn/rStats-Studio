@@ -3825,6 +3825,12 @@ test('linear regression exposes EMM tables, intervals, interaction plot, and rep
   expect(replay.options.regressionEmmVariables).toEqual(['group']);
   expect(JSON.parse(replay.options.regressionEmmAt)).toEqual({ Age: '45' });
   expect(replay.result.emm.plotData.layers.means).toEqual(originalMeans);
+  // Averaged over a factor of an interaction: the warning stands with the means.
+  const caution = emm.locator('.result-note');
+  await expect(caution).toHaveCount(0);
+  await writeFormula(page, 'regression-formula', 'Score ~ Group * Severity');
+  await page.getByRole('button', { name:/Run analysis/ }).click();
+  await expect(caution).toContainText('These results average over a factor that is part of an interaction.', { timeout:15000 });
 });
 
 test('supported statistical binary formats import real survey fixtures with source metadata', async ({ page }) => {
