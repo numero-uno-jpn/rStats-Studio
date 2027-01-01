@@ -97,6 +97,7 @@ function configData() {
         const renderTemporal = !numeric && ['date', 'datetime', 'time'].includes(temporalType);
         return {
           type: numeric ? 'numeric' : 'text',
+          allowEmpty: true, // otherwise the library makes an emptied number 0, not missing
           title: titleOf(v),
           width: layoutOf(v).width,
           readOnly: isComputed(v),

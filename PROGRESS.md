@@ -5434,3 +5434,9 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - 利用者の保存が変わらないこと、外への通信が 0 件であることを `e2e/autopilot.spec.js` で確かめた (6 件成功)。単体テスト 1,667 件も成功
 - アプリの側の変更: `main.js` の先頭で `gate.js` を読む、`__rStatsStudioTest` に `busy` を足す、Table 1 の「すべて追加」に `data-action`
 - 見つけて、まだ直していないもの (開発中だけ出る Vue の警告): `AnalysisResultsPanels` に使わない `format-pvalue` を渡している。`ResultFigure` の中の `PlotChart` が、描く前に `spec` と `title` なしで作られる
+
+### 2027-01-01 数値のセルを空にすると 0 になる不具合を直した (1.0.0 の本番にある)
+- 数値のセルを開いて (ダブルクリック、F2) 中身を消し Enter を押すと、欠測でなく 0 が入っていた。Delete キー、Backspace キー、切り取りでは正しく欠測だった。オートパイロットの探索で見つけ、本番でも本物のキー操作で再現した
+- 原因: 表の部品は、数値の列に `allowEmpty` がないと、空の入力を 0 に変える。`Worksheet.vue` の列の設定に `allowEmpty: true` を足した
+- すでに 0 になって保存された値は、元から 0 の値と見分けられないので、自動では戻せない
+- テスト: `e2e/worksheet-sync.spec.js` に 1 件追加 (直す前のビルドでは失敗、直した後は成功)。表を使うほかの spec と、単体テスト 1,671 件も成功 (Chromium)。E2E の全件は push 後の CI

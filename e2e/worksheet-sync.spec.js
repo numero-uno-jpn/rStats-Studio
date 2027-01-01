@@ -216,3 +216,21 @@ test('a row filter that was typed and not applied does not stay beside other dat
   await expect(page.locator('.import-dialog')).toHaveCount(0);
   await expect(field).toHaveValue('');
 });
+
+test('a number that is emptied is missing, not 0, however it is emptied', async ({ page }) => {
+  await load(page, 'g,x,y\nA,3,1.5\nB,1,2.5\nC,0,3.5\nD,4,4.5\n');
+  const empty = async (open) => { await open(); await page.keyboard.press('Control+a'); await page.keyboard.press('Backspace'); await page.keyboard.press('Enter'); };
+  await empty(() => cell(page, 2, 0).dblclick());
+  await expectRows(page, ['A,,1.5', 'B,1,2.5', 'C,0,3.5', 'D,4,4.5']);
+  await empty(async () => { await cell(page, 3, 1).click(); await page.keyboard.press('F2'); });
+  await expectRows(page, ['A,,1.5', 'B,1,', 'C,0,3.5', 'D,4,4.5']);
+  await cell(page, 2, 3).click();
+  await page.keyboard.press('Delete');
+  await expectRows(page, ['A,,1.5', 'B,1,', 'C,0,3.5', 'D,,4.5']);
+  expect((await project(page)).dataset.rows.map(({ x }) => x)).toEqual([null, 1, 0, null]);
+  // An empty cell that is opened and left stays missing, and a 0 that is typed is 0.
+  await cell(page, 2, 0).dblclick();
+  await page.keyboard.press('Enter');
+  await edit(page, 2, 3, '0');
+  await expectRows(page, ['A,,1.5', 'B,1,', 'C,0,3.5', 'D,0,4.5']);
+});
