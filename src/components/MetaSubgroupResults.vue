@@ -1,4 +1,5 @@
 <script setup>
+import { oneSign } from '../services/statistical-format.js';
 import { computed } from 'vue';
 import { createTranslator } from '../i18n/messages.js';
 import { warningText } from '../services/engine-warnings.js';
@@ -43,8 +44,8 @@ const totalStudies = computed(() => props.fit['k.w'].reduce((sum, value) => sum 
     </div>
     <h3 class="meta-subgroup-diagnostics-title">{{ t('metaSubgroupBetweenTitle') }}</h3>
     <dl class="meta-subgroup-stats">
-      <div><dt>{{ t('metaBetweenSubgroupCommon') }}</dt><dd>Q = {{ raw(fit['Q.b.common']) }}; df = {{ fit['df.Q.b'] }}; p = {{ fmtP(fit['pval.Q.b.common']) }}</dd></div>
-      <div><dt>{{ t('metaBetweenSubgroupRandom') }}</dt><dd>Q = {{ raw(fit['Q.b.random']) }}; df = {{ fit['df.Q.b'] }}; p = {{ fmtP(fit['pval.Q.b.random']) }}</dd></div>
+      <div><dt>{{ t('metaBetweenSubgroupCommon') }}</dt><dd>Q = {{ raw(fit['Q.b.common']) }}; df = {{ fit['df.Q.b'] }}; {{ oneSign(`p = ${fmtP(fit['pval.Q.b.common'])}`) }}</dd></div>
+      <div><dt>{{ t('metaBetweenSubgroupRandom') }}</dt><dd>Q = {{ raw(fit['Q.b.random']) }}; df = {{ fit['df.Q.b'] }}; {{ oneSign(`p = ${fmtP(fit['pval.Q.b.random'])}`) }}</dd></div>
       <div><dt>{{ t('metaWithinSubgroupQ') }}</dt><dd>{{ raw(fit['Q.w.common']) }} (df = {{ fit['df.Q.w'] }})</dd></div>
       <div><dt>{{ t('tauSquared') }}</dt><dd>{{ raw(fit.tau2) }}</dd></div>
     </dl>

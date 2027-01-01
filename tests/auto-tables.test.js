@@ -31,6 +31,7 @@ function assertReadable(name, record) {
     assert.equal(new Set(tables.map(({ id }) => id)).size, tables.length, `${name}: ids`);
     const text = said(tables, locale);
     assert.equal(INTERNAL.exec(text)?.[0], undefined, `${name} (${locale})`);
+    assert.deepEqual(tables.flatMap(({ notes = [] }) => notes).filter((note) => /= ?</.test(note)), [], `${name} (${locale})`);
   }
 }
 

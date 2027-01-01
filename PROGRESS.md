@@ -5509,3 +5509,8 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - 原因: 表の部品は、編集の前と後の値を `==` で比べる。数の 0 と空の文字が等しいとされ、変更が捨てられていた
 - 直し方: 表に渡すときだけ 0 を文字の `'0'` にする (`src/components/Worksheet.vue`)。データに入る値は今までどおり数の 0
 - テスト: `e2e/worksheet-sync.spec.js` に追加 (直す前のビルドでは失敗)
+
+### 2027-01-02 「p = < 0.0001」を「p < 0.0001」にした
+- 生存時間の log-rank と傾向の検定、メタ回帰、サブグループ、ほかの専用の表の注で、等号と不等号が並んでいた
+- `src/services/statistical-format.js` の `oneSign` を、表の注 (`analysisTables`) と 2 つのメタ分析の画面で使う
+- テスト: `tests/auto-tables.test.js` に、注に「= <」がないことの確認を追加。単体テスト 1,676 件成功。5 つの分析の画面でも確かめた

@@ -78,6 +78,7 @@ import { createTranslator } from '../i18n/messages.js';
 import { RESULT_TABLE_LOCALES, resultTableText } from '../i18n/result-tables.js';
 import { resultFigureText } from '../i18n/result-figures.js';
 import { dataNoteTexts } from '../services/data-notes.js';
+import { oneSign } from '../services/statistical-format.js';
 import { createResultFormatter, resultMatrix } from '../services/result-table.js';
 
 // The effects by condition and the curves of a model stand above its coefficients.
@@ -168,7 +169,8 @@ export function analysisTables(record, locale, variables = []) {
   if ((!tables || !record.result?.values) && !record?.result?.autoTables) return [];
   try {
     const made = (from) => (from && record.result.values ? from({ ...record, tableLocale: locale, tableVariables: variables }, { T: resultTableText(locale), t: createTranslator(locale), format: createResultFormatter(locale) }) : []);
-    return plain(record, [...made(tables), ...autoTables(record.result, locale), ...made(below)]);
+    return plain(record, [...made(tables), ...autoTables(record.result, locale), ...made(below)]
+      .map((table) => (table.notes?.length ? { ...table, notes: table.notes.map(oneSign) } : table)));
   } catch (error) {
     console.warn('The result tables could not be made; the detailed output is shown instead.', error);
     return [];

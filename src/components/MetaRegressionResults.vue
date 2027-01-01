@@ -1,4 +1,5 @@
 <script setup>
+import { oneSign } from '../services/statistical-format.js';
 import { computed } from 'vue';
 import { createTranslator } from '../i18n/messages.js';
 import { warningText } from '../services/engine-warnings.js';
@@ -44,8 +45,8 @@ const rows = computed(() => {
     <h3 class="meta-regression-diagnostics-title">{{ t('metaRegressionDiagnostics') }}</h3>
     <dl class="meta-regression-stats">
       <div><dt>{{ t('studies') }}</dt><dd>{{ fit.k }}</dd></div>
-      <div><dt>{{ t('metaResidualHeterogeneity') }}</dt><dd>Q = {{ fmtRaw(fit.QE) }}; p = {{ fmtP(fit.QEp) }}</dd></div>
-      <div><dt>{{ t('metaModeratorTest') }}</dt><dd>QM = {{ fmtRaw(fit.QM) }}; p = {{ fmtP(fit.QMp) }}</dd></div>
+      <div><dt>{{ t('metaResidualHeterogeneity') }}</dt><dd>Q = {{ fmtRaw(fit.QE) }}; {{ oneSign(`p = ${fmtP(fit.QEp)}`) }}</dd></div>
+      <div><dt>{{ t('metaModeratorTest') }}</dt><dd>QM = {{ fmtRaw(fit.QM) }}; {{ oneSign(`p = ${fmtP(fit.QMp)}`) }}</dd></div>
       <div><dt>{{ t('tauSquared') }}</dt><dd>{{ fmtRaw(fit.tau2) }}</dd></div>
       <div><dt>{{ t('iSquared') }}</dt><dd>{{ fmtRaw(fit.I2) }}%</dd></div>
       <div><dt>{{ t('metaR2') }}</dt><dd>{{ Number.isFinite(fit.R2) ? fmtRaw(fit.R2) + '%' : '—' }}</dd></div>
