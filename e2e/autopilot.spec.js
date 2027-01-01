@@ -184,3 +184,31 @@ test('a view is found also while the data take the whole width, and a notice in 
   const does = (step) => page.evaluate((given) => window.rStatsAutopilot.do(given), step);
   expect(await does([{ do: 'click', at: '.analysis-worksheet-heading .pane-expand-button' }, { do: 'chart', id: 'bar' }, { do: 'click', at: '.add-to-report' }, { do: 'verify', what: 'file' }, { do: 'analysis', id: 'groups' }])).toMatchObject({ ok: true, problems: [] });
 });
+
+test('going on by itself it can be paused, taken one step further and stopped, in the panel or with Esc', async ({ page }) => {
+  await open(page);
+  const count = () => page.evaluate(() => window.rStatsAutopilot?.session?.trail.length ?? 0).catch(() => 0);
+  const finished = () => page.evaluate(() => window.rStatsAutopilot?.session?.finished ?? false).catch(() => false);
+  const button = (id) => page.locator(`#autopilot [data-id="${id}"]`);
+  const begin = () => page.evaluate(() => { void window.rStatsAutopilot.explore({ seed: 5, steps: 200 }); });
+  await expect(button('stop')).toBeDisabled();
+  await begin();
+  await expect.poll(count).toBeGreaterThan(1);
+  await button('pause').click();
+  await expect(button('pause')).toHaveText('続ける');
+  await page.waitForTimeout(2500); // the step that was on its way
+  const paused = await count();
+  await page.waitForTimeout(1200);
+  expect(await count()).toBe(paused);
+  await button('next').click();
+  await expect.poll(count).toBe(paused + 1);
+  await button('stop').click();
+  await expect.poll(finished).toBe(true);
+  await expect(button('stop')).toBeDisabled();
+  await expect(button('explore')).toBeEnabled();
+  await begin();
+  await expect.poll(count).toBeGreaterThan(1);
+  await page.keyboard.press('Escape');
+  await expect.poll(finished).toBe(true);
+  expect(await count()).toBeLessThan(200);
+});

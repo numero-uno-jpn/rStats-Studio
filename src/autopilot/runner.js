@@ -102,6 +102,11 @@ export function createRunner({ stage, hand, language = () => 'en', after = async
 
   const runner = {
     log, state,
+    /** Waits while it is paused, until it goes on, one step further, or is stopped. */
+    async turn() {
+      while (state.paused && !state.one && !state.stopped) await pause(100);
+      state.one = false;
+    },
     /** One step. Its entry in the log: { step, at, ms, ok, error?, problems } */
     async perform(step) {
       const said = step.say ? words(step.say) : '';
@@ -127,8 +132,7 @@ export function createRunner({ stage, hand, language = () => 'en', after = async
       const done = [];
       try {
         for (const step of steps) {
-          while (state.paused && !state.one && !state.stopped) await pause(100);
-          state.one = false;
+          await runner.turn();
           if (state.stopped) break;
           const entry = await runner.perform(step);
           done.push(entry);

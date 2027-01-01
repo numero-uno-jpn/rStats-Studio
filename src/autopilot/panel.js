@@ -16,7 +16,7 @@ const HTML = `
 <h2>オートパイロット</h2>
 <div class="row"><select data-id="script" aria-label="台本"></select><button data-id="start">開始</button></div>
 <div class="row"><input data-id="seed" type="number" value="1" aria-label="探索の番号"><button data-id="explore">ひとりで探索</button></div>
-<div class="row"><button data-id="pause">一時停止</button><button data-id="next">1 手進む</button><button data-id="stop">止める</button></div>
+<div class="row"><button data-id="pause">一時停止</button><button data-id="next">1 手進む</button><button data-id="stop" title="Esc でも止まります">止める (Esc)</button></div>
 <div class="row"><select data-id="pace" aria-label="速さ"><option value="show">見せる</option><option value="fast">速い</option></select><button data-id="save">記録を保存</button><button data-id="hide" title="Alt+Shift+A で戻す">隠す</button></div>
 <div class="row"><input data-id="command" aria-label="命令" placeholder='命令 {"do":"view","id":"chart"}' spellcheck="false"></div>
 <output data-id="say" aria-live="polite"></output>`;
@@ -30,7 +30,8 @@ export function createPanel({ stage, runner, pace, setPace, startScript, explore
   part.explore.onclick = () => explore(Number(part.seed.value) || 1);
   part.pause.onclick = () => { runner.state.paused = !runner.state.paused; refresh(); };
   part.next.onclick = () => { Object.assign(runner.state, { paused: true, one: true }); refresh(); };
-  part.stop.onclick = () => { Object.assign(runner.state, { stopped: true, paused: false }); refresh(); };
+  const stop = () => { Object.assign(runner.state, { stopped: true, paused: false }); refresh(); };
+  part.stop.onclick = stop;
   part.pace.onchange = () => setPace(part.pace.value);
   part.save.onclick = save;
   part.hide.onclick = () => show(false);
@@ -41,14 +42,16 @@ export function createPanel({ stage, runner, pace, setPace, startScript, explore
   };
   const show = (on) => { panel.hidden = !on; };
   window.addEventListener('keydown', (event) => {
+    // Pressed by a person, not by the autopilot: it stops, and the app does not get the key.
+    if (event.key === 'Escape' && event.isTrusted && runner.state.running) { event.preventDefault(); event.stopImmediatePropagation(); stop(); return; }
     if (event.altKey && event.shiftKey && event.code === 'KeyA') { event.preventDefault(); show(panel.hidden); }
   }, true);
 
   function refresh() {
-    const { running, paused } = runner.state;
+    const { running, paused, stopped } = runner.state;
     part.pace.value = pace();
-    part.start.disabled = running;
-    for (const name of ['pause', 'next', 'stop']) part[name].disabled = !running;
+    for (const name of ['start', 'explore']) part[name].disabled = running;
+    for (const name of ['pause', 'next', 'stop']) part[name].disabled = !running || stopped;
     part.pause.textContent = paused ? '続ける' : '一時停止';
     const last = runner.log.at(-1);
     if (last) part.say.textContent = `${runner.log.length}. ${JSON.stringify(last.step)}\n${last.ok ? '' : '✕ ' + last.error.text}${last.problems.map(({ text }) => '\n⚠ ' + text).join('')}`;

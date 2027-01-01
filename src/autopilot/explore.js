@@ -93,11 +93,14 @@ export function createExplorer({ runner, reloadWith, onChange = () => {} }) {
       random = createRandom(session.state ?? session.seed ?? 1);
       const note = (problems, step) => { for (const problem of problems) session.problems.push({ ...problem, step, at: session.trail.length }); };
       if (returned) note(sameWork(returned), session.trail.at(-1));
-      runner.state.stopped = false;
+      Object.assign(runner.state, { stopped: false, running: true });
+      onChange();
       const waiting = session.waiting ?? [];
       while (!runner.state.stopped && (session.queue ? session.queue.length : session.left > 0 || waiting.length)) {
         const steps = session.queue ? [session.queue.shift()] : waiting.length ? waiting.splice(0) : invent();
-        while (steps.length && !runner.state.stopped) {
+        while (steps.length) {
+          await runner.turn();
+          if (runner.state.stopped) break;
           const step = steps.shift();
           session.trail.push(step);
           session.left -= 1;
@@ -115,6 +118,7 @@ export function createExplorer({ runner, reloadWith, onChange = () => {} }) {
         onChange();
       }
       session.finished = true;
+      runner.state.running = false;
       onChange();
       return session;
     },

@@ -61,7 +61,7 @@ JSON で書く。`at` は CSS セレクター。**画面の言葉は使わない
 できなかった理由: `missing` (見つからない)、`behind` (開いている窓の後ろか、使えなくしてある場所)、`covered` (ほかのものに隠れている)、`disabled` (押せない)、`forbidden` (契約と共有の欄)、`choice` (その選択肢がない)、`unchanged` (押しても変わらない)、`busy` (計算が終わらない)。
 
 ## 探索
-操作盤に番号を入れて「ひとりで探索」を押すと、200 手動く。番号が同じなら、手順も同じになる。まとめて回すのは次のとおり (`npm run build` と 4173 のプレビューが要る)。
+操作盤に番号を入れて「ひとりで探索」を押すと、200 手動く。番号が同じなら、手順も同じになる。途中でやめるには、操作盤の「止める」か Esc キーを押す (今の 1 手が終わったところで止まる)。「一時停止」と「1 手進む」も使える。まとめて回すのは次のとおり (`npm run build` と 4173 のプレビューが要る)。
 
     node scripts/autopilot.mjs explore --seeds 1-10 --steps 100 --minutes 1 --workers 5 --shorten
     node scripts/autopilot.mjs replay --file autopilot-found/found.json --nth 0
