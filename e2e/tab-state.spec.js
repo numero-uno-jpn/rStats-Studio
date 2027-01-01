@@ -68,6 +68,22 @@ test('a reload keeps the settings of Table 1 of data nobody has changed', async 
   await expect(page.locator('.table-one-target-name')).toHaveText(['Outcome score']);
 });
 
+test('the data are kept for a reload as soon as the app is open, not after the pause of an edit', async ({ page }) => {
+  // That pause never ends here.
+  await page.addInitScript(() => {
+    const wait = window.setTimeout;
+    window.setTimeout = (run, time, ...rest) => wait(run, time === 400 ? 1e6 : time, ...rest);
+  });
+  await page.goto('/');
+  await page.locator('.centre-view-switch [data-view="table-one"]').click();
+  await page.locator('.table-one-builder').getByRole('button', { name: 'Add all' }).click();
+  const rows = page.locator('.table-one-table tbody tr');
+  await expect(rows).not.toHaveCount(0);
+  await page.waitForTimeout(1000);
+  await page.reload();
+  await expect(rows).not.toHaveCount(0);
+});
+
 test('Ctrl+Shift+R answered with "cancel" is over: a later reload keeps the state', async ({ page }) => {
   await page.goto('/');
   await selectAnalysis(page, 'coxph');

@@ -175,7 +175,11 @@ export function useTabState(ctx) {
     await nextTick();
     ready = true;
     // Also data nobody has changed: the settings of Table 1 belong to the id of the data, which a new start would draw again.
-    if (edits.value !== now || !changed || copied) projectSoon();
+    // At once: reloaded before it is written, the data would have another id, and the settings would be lost.
+    if (edits.value !== now || !changed || copied) {
+      changed = true;
+      void writeProject();
+    }
     writeView();
     return restored;
   }

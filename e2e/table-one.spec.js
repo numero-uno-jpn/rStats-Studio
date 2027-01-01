@@ -22,6 +22,19 @@ async function openTableOne(page, { pValues = true } = {}) {
   await display.click();
 }
 
+// The data of the tab are written for a reload: the settings of Table 1 belong to their id.
+async function dataKept(page) {
+  await expect.poll(() => page.evaluate(() => new Promise((resolve) => {
+    const { id } = JSON.parse(sessionStorage.getItem('rStatsStudioTab') ?? '{}');
+    const opening = indexedDB.open('rStatsStudioTab');
+    opening.onsuccess = () => {
+      const db = opening.result;
+      const reading = db.transaction('tabs').objectStore('tabs').getKey(id ?? '');
+      reading.onsuccess = () => { resolve(Boolean(reading.result)); db.close(); };
+    };
+  }))).toBe(true);
+}
+
 // Copy or save the table in a format, from the menu.
 async function exportTable(page, action, format) {
   await page.locator('.table-one-export').click();
@@ -641,6 +654,7 @@ test('a new table shows no p-values; ticking them brings the column, which is ke
   await page.locator('.table-one-settings summary', { hasText: 'Display' }).click();
   await page.locator('.table-one-settings').getByRole('checkbox', { name: 'p-values', exact: true }).check();
   await expect(headings.last()).toHaveText('p');
+  await dataKept(page);
   await page.reload();
   await page.locator('.centre-view-switch [data-view="table-one"]').click();
   await expect(headings.last()).toHaveText('p');
