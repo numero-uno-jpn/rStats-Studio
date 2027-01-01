@@ -47,6 +47,29 @@ async function generated(fn) {
   return { data, result, record: { section: `rs:${fn}`, result: { ...result, autoTables: tables }, inputSnapshot: { dataset: data } } };
 }
 
+test('only p values without regard to the number of comparisons are called unadjusted', async () => {
+  const pairs = ({ record, result }, values = result.values) => {
+    const tables = JSON.parse(JSON.stringify(autoTablesOf(record.section, { ...result, values }, record.inputSnapshot.dataset, api)));
+    return analysisTables({ ...record, result: { ...record.result, values, autoTables: tables } }, 'en').find(({ columns }) => columns.some(({ key }) => key === 'p'));
+  };
+  const seen = (table) => [table.columns.find(({ key }) => key === 'p').label, table.notes[0]];
+  for (const fn of ['gamesHowellTest', 'scheffeTest']) {
+    const made = await generated(fn);
+    assert.equal(made.result.values.pAdjustMethod, 'none', fn);
+    assert.deepEqual(seen(pairs(made)), ['Adjusted p', 'p adjusted for multiple comparisons'], fn);
+  }
+  // Scheffé's p value is that of F over the number of groups less one: larger than that of the pair alone.
+  const x = [1, 3, 2, 5, 4, 6, 5, 8, 2, 9, 4, 7];
+  const g = x.map((_, i) => 'abc'[Math.floor(i / 4)]);
+  const grid = (result) => result.pValue.flat().filter(Number.isFinite);
+  const plain = grid(api.tests.pairwiseTTest(x, g, { pAdjustMethod: 'none' }));
+  grid(api.tests.scheffeTest(x, g)).forEach((p, i) => assert.ok(p > plain[i]));
+  const without = await generated('pairwiseTTest');
+  const [label, note] = seen(pairs(without, { ...without.result.values, pAdjustMethod: 'none' }));
+  assert.notEqual(label, 'Adjusted p');
+  assert.equal(note, 'p not adjusted for multiple comparisons');
+});
+
 test('every example of the generated analyses gives tables', async () => {
   for (const { fn } of Object.values(bindings).flat()) {
     if (!generatedPresets(`rs:${fn}`)[0]) continue;

@@ -86,16 +86,20 @@ export function withoutFields(blocks, used) {
 }
 
 const DISTRIBUTIONS = { q: 'q', t: 't', z: 'z', F: 'F' };
+// Their p values come from a distribution for all the pairs together. The engine names no adjustment ("none"), for none was
+// made afterwards: it does not mean that the number of comparisons was left out.
+const SIMULTANEOUS = new Set(['gamesHowellTest', 'scheffeTest']);
 /** Comparisons of all pairs of groups come as two triangles, of the statistics and of the p values. */
 function pairTable(x, blocks, ctx) {
   const { T, t, text } = ctx;
   const cells = x.rowNames.flatMap((row, i) => x.colNames.map((column, j) => ({ name: `${row} / ${column}`, statistic: x.statistic?.[i]?.[j], p: x.pValue[i]?.[j] }))).filter(({ p }) => Number.isFinite(p));
-  const adjusted = x.pAdjustMethod && x.pAdjustMethod !== 'none';
+  const simultaneous = SIMULTANEOUS.has(ctx.fn);
+  const adjusted = simultaneous || (x.pAdjustMethod && x.pAdjustMethod !== 'none');
   const table = {
     kind: 'pairs', title: text({ term: x.method.replace(/\s+/g, ' ').trim() }),
     columns: [{ key: 'name', label: T('pair'), type: 'text' }, ...(isGrid(x.statistic) ? [{ key: 'statistic', label: DISTRIBUTIONS[x.dist] ?? t('statistic'), type: 'measure' }] : []), { key: 'p', label: adjusted ? T('pAdjusted') : t('p'), type: 'p' }],
     rows: cells,
-    notes: [x.pAdjustMethod ? (adjusted ? T('pAdjustedBy', { method: text({ term: x.pAdjustMethod }) }) : T('notAdjusted')) : ''].filter(Boolean),
+    notes: [simultaneous ? T('adjusted') : x.pAdjustMethod ? (adjusted ? T('pAdjustedBy', { method: text({ term: x.pAdjustMethod }) }) : T('notAdjusted')) : ''].filter(Boolean),
   };
   const rest = blocks.filter((block) => block.type !== 'title' && !(block.type === 'table' && ['statistic', 'pValue'].includes(block.title?.label)));
   return { tables: [table], rest: withoutFields(rest, new Set(['method', 'pAdjustMethod', ...(DISTRIBUTIONS[x.dist] ? ['dist'] : [])])) };
