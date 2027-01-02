@@ -5602,3 +5602,8 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - rstats-ui は 0.7.0 のまま。`pairedPropDiffCI` だけの入力画面はない
 - 単体テスト 1,690 件と、デモ 8 本を含む E2E 116 件 (Chromium) が成功
 - `c144beab` の CI は、探索のテストが 1 件失敗した。生成フォームの読み込みが 80 ミリ秒を超えると、終わる前に次の手へ進んでいた (前からの弱点で、通信が遅いとデモでも起こりうる)。「読み込み中」の文に `aria-busy` を付け、終わるまで待つようにした (`src/generated/GeneratedForm.vue`)
+
+### 2027-01-02 1.0.1 を本番に公開した (ユーザーの許可)
+- `f30ad8e5` を `main` に push。CI は全件成功し、https://rstats-studio.emuyn.net/ が 1.0.1 に替わった
+- 本番の画面を Chromium・Firefox・WebKit で確かめた: 版の表示、「;」区切りの CSV の読み込み、デモ「はじめての操作」の再生の始まり、デモ中に契約の欄が出ないこと。エラーはなく、外への通信もなかった。ログインと購入はしていない
+- 確かめていないこと: 新しい 8 言語の文の、話者による確認。デモ 8 本を Firefox と WebKit で最後まで流すこと
