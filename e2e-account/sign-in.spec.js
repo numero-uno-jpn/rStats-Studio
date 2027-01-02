@@ -271,6 +271,17 @@ test('what commercial use means: beside the message, with the page about it', as
   await expect(pricing.getByRole('row', { name: /^Education/ })).toContainText('public or private');
 });
 
+test('a licence that ended: only commercial use needs one, beside the button to buy', async ({ page }) => {
+  await fake(page, { account: { email: 'a@example.com', state: 'expired', until: Date.UTC(2026, 11, 30), renews: false, problem: false, hasBilling: true } });
+  await page.goto('/');
+  await signIn(page);
+  await expect(panel(page)).toHaveAttribute('data-account', 'expired');
+  await expect(panel(page)).toContainText('Only commercial use needs a licence; all other use is free.');
+  await expect(panel(page).getByRole('button', { name: 'Buy (US$10 a year + tax)' })).toBeVisible();
+  await panel(page).getByRole('button', { name: 'About: Commercial use requires payment' }).click();
+  await expect(page.locator('.info-tip-panel.is-open').getByRole('link', { name: 'Pricing and license' })).toBeVisible();
+});
+
 test('telling others about the app: only without a licence, and nothing is contacted before a press', async ({ page, context }) => {
   const world = await fake(page, { account: { email: 'a@example.com', state: 'paid', until: Date.UTC(2027, 11, 30), renews: true, problem: false, hasBilling: true } });
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);

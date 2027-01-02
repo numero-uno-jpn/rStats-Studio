@@ -28,7 +28,7 @@ const view = computed(() => accountView(props));
 const day = computed(() => (view.value.until ? new Intl.DateTimeFormat(props.locale, { dateStyle: 'long' }).format(new Date(view.value.until)) : ''));
 const message = computed(() => text.value.kinds[view.value.kind].replace('{date}', day.value));
 // Beside the price or "Commercial use requires payment": what counts as commercial, and the page with the details.
-const pricing = computed(() => (['signedOut', 'none'].includes(view.value.kind) ? accountPageLinks(props.locale, ['pricing'])[0] : null));
+const pricing = computed(() => (['signedOut', 'none', 'expired'].includes(view.value.kind) ? accountPageLinks(props.locale, ['pricing'])[0] : null));
 const urgent = computed(() => ['problem', 'expired', 'failed'].includes(view.value.kind));
 const links = computed(() => (offersSharing(view.value.kind) ? shareLinks(props.locale, text.value.share.text) : []));
 async function copyLink() {
@@ -50,7 +50,7 @@ watch(() => props.account?.photo, () => { photoBroken.value = false; });
     </p>
     <div class="account-message">
       <p role="status"><AppIcon v-if="urgent" name="stale" /> {{ message }}</p>
-      <InfoTip v-if="pricing" hover placement="top" :label="optionText(locale)('about', { name: message })">
+      <InfoTip v-if="pricing" hover placement="top" :label="optionText(locale)('about', { name: view.kind === 'expired' ? text.kinds.none : message })">
         <dl class="account-commercial">
           <div><dt>{{ text.commercial.paid }}</dt><dd>{{ text.commercial.paidUse }}</dd></div>
           <div><dt>{{ text.commercial.free }}</dt><dd>{{ text.commercial.freeUse }}</dd></div>
