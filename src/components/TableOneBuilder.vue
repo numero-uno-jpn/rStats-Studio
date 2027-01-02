@@ -439,7 +439,7 @@ const headingOf = (index) => (index === 0 ? L('tableOneNameColumn') : screenKeys
 .table-one-settings { display: grid; gap: 10px; align-content: start; min-width: 0; font-size: 14px; }
 .table-one-section { border-bottom: 1px solid var(--line); padding-bottom: 8px; display: grid; gap: 8px; }
 .table-one-section > summary { cursor: pointer; padding: 4px 0; font-weight: 700; }
-.table-one-field { display: grid; gap: 4px; }
+.table-one-field { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; } /* or the row of the confidence level widens the pane in Firefox */
 .table-one-field > span, .table-one-field > label { color: var(--theme-text-secondary); }
 .table-one-field select, .table-one-field input {
   min-width: 0; min-height: 36px; padding: 6px 8px; border: 1px solid var(--theme-input-border); border-radius: 6px;
@@ -452,7 +452,7 @@ const headingOf = (index) => (index === 0 ? L('tableOneNameColumn') : screenKeys
 .table-one-level { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .table-one-add { display: grid; gap: 6px; }
 .table-one-with-tip { display: flex; align-items: flex-start; gap: 4px; }
-.table-one-with-tip > label { flex: 1; min-width: 0; }
+.table-one-with-tip > :is(label, .table-one-field) { flex: 1; min-width: 0; }
 .table-one-add .ui-button { justify-self: start; }
 :deep(.table-one-target-item) { align-items: flex-start; border: 1px solid var(--line); border-radius: 6px; padding: 2px 6px 2px 2px; }
 :deep(.table-one-target-item) > .sortable-handle { margin-top: 2px; }

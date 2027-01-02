@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { test, expect } from '@playwright/test';
 import { pickColumn } from './helpers/pick-column.js';
@@ -722,4 +723,23 @@ test('Table 1: the confidence level is any number between 0 and 1', async ({ pag
   await page.locator('.level-input').getByRole('button', { name: '99%' }).click();
   await expect(level).toHaveValue('0.99');
   await expect(level).not.toHaveAttribute('aria-invalid');
+});
+
+// Firefox counts the buttons beside the confidence level in the least width of the row. CI has only Chromium: skipped there.
+for (const name of ['chromium', 'firefox', 'webkit']) test(`Table 1: the settings stay inside their pane in ${name}`, async ({ playwright, baseURL }) => {
+  test.skip(!existsSync(playwright[name].executablePath()), `${name} is not installed`);
+  const browser = await playwright[name].launch();
+  try {
+    for (const width of [1440, 1100]) {
+      const page = await browser.newPage({ viewport: { width, height: 860 }, locale: 'de-DE' });
+      await page.goto(baseURL);
+      await page.locator('.centre-view-switch [data-view="table-one"]:visible').first().click();
+      const settings = page.locator('.table-one-settings');
+      await expect(settings).toBeVisible();
+      await settings.locator('details').evaluateAll((all) => all.forEach((details) => { details.open = true; }));
+      await expect(page.locator('#table-one-confidence')).toBeVisible();
+      await expect.poll(() => settings.evaluate((pane) => pane.scrollWidth - pane.clientWidth)).toBe(0);
+      await page.close();
+    }
+  } finally { await browser.close(); }
 });
