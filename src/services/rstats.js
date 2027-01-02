@@ -1,6 +1,6 @@
 export const RSTATS_ENGINE_NAME = 'rStats.js';
 export const RSTATS_ENGINE_VERSION = '1.52.3';
-export const STUDIO_VERSION = '1.0.1';
+export const STUDIO_VERSION = '1.0.2';
 
 import { loadRStatsArea, loadRStatsAreas } from './rstats-areas.js';
 export { loadRStatsArea, loadRStatsAreas } from './rstats-areas.js';

@@ -81,8 +81,8 @@ test('Settings > About shows the versions and links to the rStats.js demo and th
   const about = page.locator('.settings-about');
   await expect(about).toContainText('About this app');
   await expect(about).toContainText('rStats.js 1.52.3');
-  await expect(about.locator('dd').first()).toHaveText('1.0.1');
-  await expect(page.locator('.topbar .app-version')).toHaveText('1.0.1'); // also next to the app's name
+  await expect(about.locator('dd').first()).toHaveText('1.0.2');
+  await expect(page.locator('.topbar .app-version')).toHaveText('1.0.2'); // also next to the app's name
   await expect(about).toContainText('PolyForm Noncommercial');
   await expect(about).toContainText('emuyn.llc@emuyn.net');
   await expect(about.getByRole('link', { name: /rStats\.js demo/ })).toHaveAttribute('href', 'https://numero-uno-jpn.github.io/rStats.js/demo/');
