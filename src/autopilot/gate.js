@@ -11,7 +11,7 @@ const PENDING_KEY = PREFIX + 'pending';
 export const SAMPLE_DATA = 'https://numero-uno-jpn.github.io/rStats.js/datasets/';
 
 export const autopilotOn = globalThis.location?.hash === HASH;
-/** The frame in which the app shows a demo (components/DemoPlayer.vue), or null; the address alone starts none. */
+/** The frame in which the app shows a demo (components/DemoPlayer.vue), or null. Not by the address: a link with ?demo= opens the page around the frame (services/demos.js). */
 const demoFrame = (() => { try { return globalThis.frameElement?.dataset.demo ? globalThis.frameElement : null; } catch { return null; } })();
 export const demoOn = Boolean(demoFrame);
 const demoPrefix = (place) => `${PREFIX}demo-${place}:`;

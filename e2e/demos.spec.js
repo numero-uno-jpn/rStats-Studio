@@ -139,10 +139,55 @@ test('a demo that does not come says so, and can be tried again', async ({ page 
   await expect(page.locator('.demo-failed')).toHaveCount(0);
 });
 
-test('its address alone plays nothing; the tabs answer to the arrow keys; a phone shows why it cannot play', async ({ page }) => {
+test('a link plays its demo at once; closed, the list is there and a reload plays nothing', async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.goto('/?demo=compare-groups');
+  await expect(button(page, 'pause')).toBeEnabled({ timeout: 30_000 });
+  await expect.poll(() => progress(page)).toBeGreaterThan(0);
+  await page.reload();
+  await expect(button(page, 'pause')).toBeEnabled({ timeout: 30_000 });
+  await button(page, 'close').click();
+  await expect(player(page)).toHaveCount(0);
+  await expect(card(page, 'compare-groups')).toBeFocused();
+  await expect(tab(page)).toHaveAttribute('aria-selected', 'true');
+  expect(new URL(page.url()).search).toBe('');
+  await page.reload();
+  await expect(tab(page)).toHaveAttribute('aria-selected', 'false');
+  await page.waitForTimeout(1500);
+  await expect(player(page)).toHaveCount(0);
+});
+
+test('a link plays beside other words of the address and leaves the work that was open', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('.centre-view-switch [data-view="table-one"]:visible').first().click();
+  await page.waitForTimeout(1500);
+  await page.goto('/?a=1&demo=chart');
+  await expect(button(page, 'pause')).toBeEnabled({ timeout: 30_000 });
+  await page.keyboard.press('Escape');
+  await expect(player(page)).toHaveCount(0);
+  expect(new URL(page.url()).search).toBe('?a=1');
+  await expect(page.locator('.table-one-builder')).toBeVisible();
+});
+
+test('a link to no demo shows the list; on a phone the list says why nothing plays; on a tablet it plays', async ({ page }) => {
+  await page.goto('/?demo=nothing');
+  await expect(card(page, 'chart')).toBeVisible();
+  await expect.poll(() => new URL(page.url()).search).toBe('');
+  await expect(player(page)).toHaveCount(0);
+  await page.setViewportSize({ width: 390, height: 800 });
   await page.goto('/?demo=chart');
-  await page.waitForLoadState('networkidle');
-  expect(await page.evaluate(() => document.getElementById('autopilot'))).toBe(null);
+  await expect(page.locator('.demo-narrow')).toBeInViewport();
+  await page.waitForTimeout(1000);
+  await expect(player(page)).toHaveCount(0);
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await page.goto('/?demo=chart');
+  await expect(button(page, 'pause')).toBeEnabled({ timeout: 30_000 });
+  await button(page, 'close').click();
+  await expect(card(page, 'chart')).toBeFocused();
+});
+
+test('the tabs answer to the arrow keys; a phone shows why it cannot play', async ({ page }) => {
+  await page.goto('/');
   await page.locator('#right-tab-records').focus();
   await page.keyboard.press('ArrowRight');
   await expect(tab(page)).toBeFocused();

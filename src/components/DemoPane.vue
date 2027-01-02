@@ -1,9 +1,10 @@
 <script setup>
 // The demos of the right pane: one card each. Its steps and data are fetched when the card is pressed; then it plays over the page.
-import { computed, defineAsyncComponent, nextTick, ref, shallowRef } from 'vue';
+// A link with ?demo=<id> plays it at once.
+import { computed, defineAsyncComponent, nextTick, onMounted, ref, shallowRef } from 'vue';
 import { DEMOS } from '../data/demos.js';
 import { demoCopy } from '../i18n/demos.js';
-import { loadDemo } from '../services/demos.js';
+import { forgetLinkedDemo, linkedDemo, loadDemo } from '../services/demos.js';
 import AppIcon from './AppIcon.vue';
 
 const DemoPlayer = defineAsyncComponent(() => import('./DemoPlayer.vue'));
@@ -23,9 +24,15 @@ async function play(id) {
 async function close() {
   const { id } = playing.value;
   playing.value = null;
+  forgetLinkedDemo();
   await nextTick();
   list.value?.querySelector(`[data-demo-card="${id}"]`)?.focus();
 }
+onMounted(() => {
+  const id = linkedDemo();
+  if (!DEMOS.some((demo) => demo.id === id)) forgetLinkedDemo();
+  else if (!props.narrow) void play(id);
+});
 /** From two minutes on in minutes, to the half. */
 const lengthOf = (seconds) => (seconds < 120 ? copy.value.seconds.replace('{n}', seconds) : copy.value.minutes.replace('{n}', (Math.round(seconds / 30) / 2).toLocaleString(props.locale)));
 </script>

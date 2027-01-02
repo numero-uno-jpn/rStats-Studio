@@ -59,6 +59,7 @@ import { dataFileText } from './i18n/data-files.js';
 import { RSTATS_ENGINE_NAME, RSTATS_ENGINE_VERSION, STUDIO_VERSION } from './services/rstats.js';
 import { autopilotOn, demoOn } from './autopilot/gate.js';
 import { demoCopy } from './i18n/demos.js';
+import { linkedDemo } from './services/demos.js';
 import AppDialogHost from './components/AppDialogHost.vue';
 import ChartBuilder from './components/ChartBuilder.vue';
 import TableOneBuilder from './components/TableOneBuilder.vue';
@@ -397,7 +398,7 @@ const importDialogOpener = ref(null);
 const notebookOpen = ref(false);
 // The right pane: the analysis log, or the demos (components/DemoPane.vue).
 const DemoPane = defineAsyncComponent(() => import('./components/DemoPane.vue'));
-const demosShown = ref(false);
+const demosShown = ref(linkedDemo() !== null);
 const rightTabs = ref(null);
 function onRightTabKeydown(event) {
   if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
@@ -1030,7 +1031,7 @@ provide('analysisContext', {
   regressionFactorVariables, cumincStatusLevels, coxProfileVariables, coxProfileLevels, coxProfileFormulaSupported,
   addCoxSurvivalProfile, removeCoxSurvivalProfile, buildCoxFormula, buildGlmFormula, glmFormulaOfChoice, coxFormulaOfChoice, section, analysisHistory,
 });
-onMounted(()=>{document.documentElement.lang=locale.value;updateMobileViewport();window.addEventListener('resize',updateMobileViewport);window.addEventListener('keydown',handleGlobalKeydown);void tabState.start().then(async(restored)=>{if(!restored&&!analysisResult.value&&analysisHistory.value.length)openHistory(analysisHistory.value[0]);viewHistory.start();if(!workId.value)savedWorks.value=await listWorks().catch(()=>[]);startReady.value=true;});});
+onMounted(()=>{document.documentElement.lang=locale.value;updateMobileViewport();if(demosShown.value&&notebookDrawerViewport.value)openNotebookPanel();window.addEventListener('resize',updateMobileViewport);window.addEventListener('keydown',handleGlobalKeydown);void tabState.start().then(async(restored)=>{if(!restored&&!analysisResult.value&&analysisHistory.value.length)openHistory(analysisHistory.value[0]);viewHistory.start();if(!workId.value)savedWorks.value=await listWorks().catch(()=>[]);startReady.value=true;});});
 onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);window.removeEventListener('resize',updateMobileViewport);});
 </script>
 
