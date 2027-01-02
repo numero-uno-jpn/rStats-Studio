@@ -26,7 +26,7 @@
 6. さくらのドメインの設定で、`emuyn.net` に CNAME を足す: `rstats-studio` → 5 の画面に出る `pages.dev` の名前。5 より先にすると開けない。ほかの行とネームサーバーは変えない。操作は、さくらのコントロールパネルのドメイン一覧で `emuyn.net` の「設定 → DNSレコード設定」を開き、一番下の「新規エントリー」から。値は `rstats-studio.pages.dev.` (最後に点)
 7. `main` へ反映する (時期はユーザーが決める)
 
-**今の段階 (2026-12-26)**: 1 から 7 まで済み。`main` = `54ab26b4` を本番に公開し、前の URL は案内ページに替わった。いまの本番は `f30ad8e5` (1.0.1、2027-01-02)。試し用の URL は https://preview.rstats-studio.pages.dev/ 。
+**今の段階 (2026-12-26)**: 1 から 7 まで済み。`main` = `54ab26b4` を本番に公開し、前の URL は案内ページに替わった。いまの本番は `b2f7ded0` (1.0.2、2027-01-02)。試し用の URL は https://preview.rstats-studio.pages.dev/ 。
 
 ## 元に戻す
 - 本番: Cloudflare のプロジェクトの Deployments で、前の公開を選んで戻す (Rollback)
