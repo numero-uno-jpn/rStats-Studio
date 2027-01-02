@@ -4,8 +4,8 @@ import { frame, pause } from './settled.js';
 
 /** On average, in pixels a second. */
 export const SPEED = { pointer: 650, scroll: 550 };
-/** In milliseconds: the shortest way, the longest scroll, and the rests before and after a press and in an open list. */
-export const TIME = { least: 400, longestScroll: 3500, beforePress: 350, afterPress: 800, inList: 800 };
+/** In milliseconds: the rest before a demo begins (at every speed), the shortest way, the longest scroll, and the rests before and after a press and in an open list. */
+export const TIME = { beforeStart: 1000, least: 400, longestScroll: 3500, beforePress: 350, afterPress: 800, inList: 800 };
 const LONGEST_FRAME = 40; // a page that is busy for a moment makes the way longer, not a jump
 
 const native = globalThis.Element?.prototype.scrollIntoView;

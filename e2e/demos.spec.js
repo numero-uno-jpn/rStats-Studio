@@ -91,6 +91,19 @@ test('pause, one step, from the start, and Esc; the keys work while the demo has
   await expect(card(page, 'compare-groups')).toBeFocused();
 });
 
+test('a demo shows the screen for a second before it begins, at the fast speed too', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => {
+    window.addEventListener('message', ({ data }) => { if (data?.demo && !window[data.type]) window[data.type] = performance.now(); });
+  });
+  await play(page, 'compare-groups');
+  await page.locator('[data-demo-action="speed"]').selectOption('2');
+  await expect.poll(() => progress(page), { timeout: 15_000 }).toBeGreaterThan(0);
+  const waited = await page.evaluate(() => window.step - window.ready);
+  expect(waited).toBeGreaterThan(950);
+  expect(waited).toBeLessThan(2500);
+});
+
 test('the pointer and the page move at a speed that can be followed, also where the system asks for less motion', async ({ page }) => {
   test.setTimeout(120_000);
   await page.emulateMedia({ reducedMotion: 'reduce' });
