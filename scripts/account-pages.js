@@ -15,6 +15,7 @@ body{margin:0;padding:24px 16px 64px;font:16px/1.8 system-ui,sans-serif;color:va
 header,main{max-width:760px;margin:0 auto}a{color:var(--link);overflow-wrap:anywhere}
 nav{display:flex;flex-wrap:wrap;gap:4px 20px;padding:12px 0;border-bottom:1px solid var(--line)}nav [aria-current]{color:inherit;font-weight:700;text-decoration:none}
 h1{margin:32px 0 16px;font-size:28px;line-height:1.4}h2{margin:36px 0 8px;font-size:20px;line-height:1.5}
+.price{margin:16px 0;font-size:24px;font-weight:700;line-height:1.6}
 .table{overflow-x:auto}table{width:100%;border-collapse:collapse}th,td{padding:8px 12px;border:1px solid var(--line);text-align:left;vertical-align:top}th{background:var(--head)}td:first-child{min-width:8em}`;
 
 const escape = (text) => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
@@ -23,11 +24,12 @@ const inline = (text) => escape(text)
   .replace(/(^|[\s:|])([\w.]+@[\w.]+\w)/g, '$1<a href="mailto:$2">$2</a>');
 const cells = (line, tag) => `<tr>${line.split('|').slice(1, -1).map((cell) => `<${tag}>${inline(cell.trim())}</${tag}>`).join('')}</tr>`;
 
-/** The Markdown of these texts: headings, paragraphs, lists and tables. */
+/** The Markdown of these texts: headings, paragraphs, lists, tables, and the price in large letters (`> `). */
 function block(text) {
   const lines = text.split('\n');
   const heading = /^(#{1,2}) (.+)$/.exec(text);
   if (heading) return `<h${heading[1].length}>${inline(heading[2])}</h${heading[1].length}>`;
+  if (lines.every((line) => line.startsWith('> '))) return `<p class="price">${lines.map((line) => inline(line.slice(2))).join('<br>')}</p>`;
   if (lines.every((line) => line.startsWith('- '))) return `<ul>\n${lines.map((line) => `<li>${inline(line.slice(2))}</li>`).join('\n')}\n</ul>`;
   if (lines.every((line) => line.startsWith('|'))) return `<div class="table" tabindex="0"><table>\n<thead>${cells(lines[0], 'th')}</thead>\n<tbody>${lines.slice(2).map((line) => cells(line, 'td')).join('\n')}</tbody>\n</table></div>`;
   return `<p>${lines.map(inline).join('<br>')}</p>`;

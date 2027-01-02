@@ -7,6 +7,9 @@
 
 # Pricing and license
 
+> Commercial use: US$10 per person per year
+> All other use: free
+
 Commercial use costs US$10 per person per year, plus tax where applicable. All other use is free. Everyone gets the same features.
 
 ## What commercial use means

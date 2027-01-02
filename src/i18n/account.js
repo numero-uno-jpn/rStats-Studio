@@ -3,7 +3,7 @@ export const ACCOUNT_TEXTS = {
   en: {
     label: 'Licence for commercial use',
     kinds: {
-      signedOut: 'Commercial use requires payment',
+      signedOut: 'Commercial use: US$10 a year + tax',
       unverified: 'Open the link in the confirmation email.',
       loading: 'Checking your licence…',
       none: 'Commercial use requires payment',
@@ -86,7 +86,7 @@ export const ACCOUNT_TEXTS = {
   ja: {
     label: '商用利用の契約',
     kinds: {
-      signedOut: '商用利用は有料です',
+      signedOut: '商用利用は年 10 米ドル + 税',
       unverified: '確認のメールを開いて、リンクを押してください。',
       loading: '契約を確かめています…',
       none: '商用利用は有料です',
@@ -169,7 +169,7 @@ export const ACCOUNT_TEXTS = {
   zh: {
     label: '商业使用许可',
     kinds: {
-      signedOut: '商业使用需付费',
+      signedOut: '商业使用：每年 10 美元 + 税',
       unverified: '请打开确认邮件中的链接。',
       loading: '正在核对您的许可…',
       none: '商业使用需付费',
@@ -252,7 +252,7 @@ export const ACCOUNT_TEXTS = {
   ko: {
     label: '상업적 이용 라이선스',
     kinds: {
-      signedOut: '상업적 이용은 유료입니다',
+      signedOut: '상업적 이용: 연 10 미국 달러 + 세금',
       unverified: '확인 이메일의 링크를 열어 주세요.',
       loading: '라이선스를 확인하는 중…',
       none: '상업적 이용은 유료입니다',
@@ -335,7 +335,7 @@ export const ACCOUNT_TEXTS = {
   es: {
     label: 'Licencia para uso comercial',
     kinds: {
-      signedOut: 'El uso comercial es de pago',
+      signedOut: 'Uso comercial: 10 US$ al año + impuestos',
       unverified: 'Abra el enlace del correo de confirmación.',
       loading: 'Comprobando su licencia…',
       none: 'El uso comercial es de pago',
@@ -418,7 +418,7 @@ export const ACCOUNT_TEXTS = {
   de: {
     label: 'Lizenz für die kommerzielle Nutzung',
     kinds: {
-      signedOut: 'Die kommerzielle Nutzung ist kostenpflichtig',
+      signedOut: 'Kommerzielle Nutzung: 10 US$ pro Jahr + Steuer',
       unverified: 'Öffnen Sie den Link in der Bestätigungs-E-Mail.',
       loading: 'Ihre Lizenz wird geprüft…',
       none: 'Die kommerzielle Nutzung ist kostenpflichtig',
@@ -501,7 +501,7 @@ export const ACCOUNT_TEXTS = {
   fr: {
     label: 'Licence pour un usage commercial',
     kinds: {
-      signedOut: 'L’usage commercial est payant',
+      signedOut: 'Usage commercial : 10 $ US par an + taxes',
       unverified: 'Ouvrez le lien dans l’e-mail de confirmation.',
       loading: 'Vérification de votre licence…',
       none: 'L’usage commercial est payant',
@@ -584,7 +584,7 @@ export const ACCOUNT_TEXTS = {
   'pt-BR': {
     label: 'Licença para uso comercial',
     kinds: {
-      signedOut: 'O uso comercial é pago',
+      signedOut: 'Uso comercial: US$ 10 por ano + impostos',
       unverified: 'Abra o link no e-mail de confirmação.',
       loading: 'Verificando sua licença…',
       none: 'O uso comercial é pago',

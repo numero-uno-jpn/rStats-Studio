@@ -262,7 +262,7 @@ test('closing the account: what it means first, the focus on "Close", then signe
 test('what commercial use means: beside the message, with the page about it', async ({ page, context }) => {
   await fake(page);
   await page.goto('/');
-  await panel(page).getByRole('button', { name: 'About: Commercial use requires payment' }).click();
+  await panel(page).getByRole('button', { name: 'About: Commercial use: US$10 a year + tax' }).click();
   const tip = page.locator('.info-tip-panel.is-open');
   await expect(tip).toContainText('directly earns payment');
   await expect(tip).toContainText('noncommercial organizations');
