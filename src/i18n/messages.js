@@ -2401,15 +2401,15 @@ Object.assign(translations['pt-BR'], {
 });
 
 
-// The product mark is also the keyboard-accessible home/project entry.
-Object.assign(translations.en, { home: 'Home / project' });
-Object.assign(translations.ja, { home: 'ホーム／プロジェクト' });
-Object.assign(translations.zh, { home: '主页／项目' });
-Object.assign(translations.ko, { home: '홈／프로젝트' });
-Object.assign(translations.es, { home: 'Inicio / proyecto' });
-Object.assign(translations.de, { home: 'Start / Projekt' });
-Object.assign(translations.fr, { home: 'Accueil / projet' });
-Object.assign(translations['pt-BR'], { home: 'Início / projeto' });
+// The product mark leads to the page that presents the app (scripts/landing-pages.js).
+Object.assign(translations.en, { home: 'About rStats Studio and demos' });
+Object.assign(translations.ja, { home: '紹介とデモのページ' });
+Object.assign(translations.zh, { home: '介绍与演示页面' });
+Object.assign(translations.ko, { home: '소개와 데모 페이지' });
+Object.assign(translations.es, { home: 'Presentación y demostraciones' });
+Object.assign(translations.de, { home: 'Vorstellung und Demos' });
+Object.assign(translations.fr, { home: 'Présentation et démos' });
+Object.assign(translations['pt-BR'], { home: 'Apresentação e demonstrações' });
 
 // The heading of what a time series chart does with missing values.
 Object.assign(translations.en, { missingValues: 'Missing values' });

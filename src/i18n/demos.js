@@ -131,3 +131,8 @@ const demoMessages = {
 };
 export const DEMO_LOCALES = Object.keys(demoMessages);
 export const demoCopy = (locale) => demoMessages[locale] ?? demoMessages.en;
+/** From two minutes on in minutes, to the half. */
+export function demoLength(locale, seconds) {
+  const copy = demoCopy(locale);
+  return seconds < 120 ? copy.seconds.replace('{n}', seconds) : copy.minutes.replace('{n}', (Math.round(seconds / 30) / 2).toLocaleString(locale));
+}

@@ -36,3 +36,5 @@
 - さくらの DNS の CNAME `rstats-studio`。証明書は Cloudflare が自動で取得・更新するが、この行が要る
 - さくらのドメイン一覧に `rstats-studio.emuyn.net` を足さない (行き先がさくらのサーバーになるおそれがある)。さくらの SSL の設定も要らない
 - URL (ドメイン名)。変えると、利用者がブラウザに保存した作業と設定が読めなくなる
+## 紹介ページの写真
+画面の見た目やデモを大きく変えたら、紹介ページ (仕様書 §107) の写真を撮り直す。ffmpeg が要る。`npm run build` と `npm run preview` の後に `node scripts/landing-shots.mjs` (8 言語で約 8 分。`--languages ja --demos chart` のように絞れる)。写真は `public/welcome/` に入る。

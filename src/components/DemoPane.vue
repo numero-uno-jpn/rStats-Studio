@@ -3,7 +3,7 @@
 // A link with ?demo=<id> plays it at once.
 import { computed, defineAsyncComponent, nextTick, onMounted, ref, shallowRef } from 'vue';
 import { DEMOS } from '../data/demos.js';
-import { demoCopy } from '../i18n/demos.js';
+import { demoCopy, demoLength } from '../i18n/demos.js';
 import { forgetLinkedDemo, linkedDemo, loadDemo } from '../services/demos.js';
 import AppIcon from './AppIcon.vue';
 
@@ -33,8 +33,6 @@ onMounted(() => {
   if (!DEMOS.some((demo) => demo.id === id)) forgetLinkedDemo();
   else if (!props.narrow) void play(id);
 });
-/** From two minutes on in minutes, to the half. */
-const lengthOf = (seconds) => (seconds < 120 ? copy.value.seconds.replace('{n}', seconds) : copy.value.minutes.replace('{n}', (Math.round(seconds / 30) / 2).toLocaleString(props.locale)));
 </script>
 
 <template>
@@ -45,7 +43,7 @@ const lengthOf = (seconds) => (seconds < 120 ? copy.value.seconds.replace('{n}',
       <button type="button" class="notebook-block-open" :data-demo-card="id" :disabled="narrow" :aria-busy="loading === id" @click="play(id)">
         <strong>{{ copy.demos[id].title }}</strong>
         <small>{{ copy.demos[id].text }}</small>
-        <small class="demo-play"><AppIcon name="play" /> {{ loading === id ? copy.loading : failed === id ? copy.again : `${copy.play} · ${lengthOf(seconds)}` }}</small>
+        <small class="demo-play"><AppIcon name="play" /> {{ loading === id ? copy.loading : failed === id ? copy.again : `${copy.play} · ${demoLength(locale, seconds)}` }}</small>
       </button>
       <p v-if="failed === id" class="demo-failed" role="alert">{{ copy.failed }}</p>
     </li>

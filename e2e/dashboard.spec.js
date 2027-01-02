@@ -4535,8 +4535,8 @@ test('the Data menu works from the keyboard, and the centre switches between ove
   await page.keyboard.press('Escape');
   await expect(menu).toBeHidden();
   await expect(button).toBeFocused();
-  // The header has no Data/Analysis tabs; the demo for developers is linked from "About this app" only.
-  await expect(page.locator('.topbar a')).toHaveCount(0);
+  // The header has no Data/Analysis tabs, and no link but the name of the app; the demo for developers is linked from "About this app" only.
+  await expect(page.locator('.topbar a:not(.topbar-home)')).toHaveCount(0);
   await page.locator('.settings-button').click();
   const demo = page.locator('.settings-about a[href="https://numero-uno-jpn.github.io/rStats.js/demo/"]');
   await expect(demo).toHaveAttribute('target', '_blank');

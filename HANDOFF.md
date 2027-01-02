@@ -21,6 +21,7 @@ Working branch: `work/vue3-dashboard-foundation` (and `work/rstats-ui` for the r
 
 7. デモの自動再生 (仕様書 §106、計画はユーザーが承認済み): 8 本とも作り、字幕も 8 言語にした。残りは、訳の話者による確認
 8. (済) 1.0.1 を公開した (2027-01-02)
+9. 紹介ページ (仕様書 §107) とデモへのリンクを作った。まだ公開していない。次は版を 1.0.2 に上げて push し、CI の成功の後に公開を相談する
 
 **返事を待っているもの**
 - (済) #284 (rStats.js): `pairedPropDiffCI` は 1.52.3 で公開され、`src/services/paired-share.js` の自前の計算と差し替えた (2027-01-02)

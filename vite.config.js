@@ -2,6 +2,7 @@ import { defineConfig } from 'vite';
 import vue from '@vitejs/plugin-vue';
 import tailwindcss from '@tailwindcss/vite';
 import { accountPagesPlugin } from './scripts/account-pages.js';
+import { landingPagesPlugin } from './scripts/landing-pages.js';
 import { thirdPartyLicensesPlugin } from './scripts/third-party-licenses.js';
 
 // Development server only: the server of the licences answers the published address, not this one, so it is asked from here.
@@ -30,7 +31,7 @@ const licenseRelay = {
 
 export default defineConfig({
   base: '/',
-  plugins: [vue(), tailwindcss(), thirdPartyLicensesPlugin(), accountPagesPlugin(), licenseRelay],
+  plugins: [vue(), tailwindcss(), thirdPartyLicensesPlugin(), accountPagesPlugin(), landingPagesPlugin(), licenseRelay],
   server: { port: 8770, strictPort: true },
   worker: { format: 'es' },
   build: { target: 'es2022', sourcemap: true, emptyOutDir: true },

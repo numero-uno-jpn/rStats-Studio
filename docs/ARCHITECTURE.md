@@ -241,3 +241,5 @@ e2e/                      Playwright のテスト
 
 ## オートパイロット (`src/autopilot/`、仕様書 §104)
 `#autopilot` のときだけ動く。`gate.js` は `main.js` の先頭で読み、保存先と通信を切り離す。`hand.js` (操作)、`targets.js` (探す)、`settled.js` (終わりを待つ)、`stage.js` (ポインターと字幕)、`runner.js` (手を順に行う)、`panel.js` (操作盤)、`scripts/` (台本)。アプリから見えるのは `gate.js` だけで、ほかは別のファイルとして必要なときに読む。
+## 紹介ページ (仕様書 §107)
+`scripts/landing-pages.js` (Vite のプラグイン) が、ビルドと開発サーバーで `/<言語>/` と `/welcome/` の静的な HTML を作る。文は `src/i18n/landing.js`、デモは `src/data/demos.js`・`src/i18n/demos.js`、写真は `public/welcome/<言語>/` (`scripts/landing-shots.mjs` が撮る)。
