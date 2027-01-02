@@ -5601,3 +5601,4 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - 予告のあったほかの 2 つのうち、`lsMeans` は Studio では使っていない。`predictRmaMv` は例では変わらなかった。水準ごとに分散のあるモデルで説明変数も水準も指定しないときは、`NaN` の 1 行でなく水準ごとの行が出る (計算側の直し)
 - rstats-ui は 0.7.0 のまま。`pairedPropDiffCI` だけの入力画面はない
 - 単体テスト 1,690 件と、デモ 8 本を含む E2E 116 件 (Chromium) が成功
+- `c144beab` の CI は、探索のテストが 1 件失敗した。生成フォームの読み込みが 80 ミリ秒を超えると、終わる前に次の手へ進んでいた (前からの弱点で、通信が遅いとデモでも起こりうる)。「読み込み中」の文に `aria-busy` を付け、終わるまで待つようにした (`src/generated/GeneratedForm.vue`)

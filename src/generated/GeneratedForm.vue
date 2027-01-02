@@ -206,7 +206,7 @@ const variablesFor = (accepted) => compatibleVariables(dataset.value, scales.val
 <template>
   <div class="generated-form" :data-function="binding?.fn">
     <p v-if="loadError" class="error-banner" role="alert">{{ loadError }}</p>
-    <p v-else-if="!definition" class="form-hint">{{ copy.loading }}</p>
+    <p v-else-if="!definition" class="form-hint" aria-busy="true">{{ copy.loading }}</p>
     <template v-else-if="state">
       <div v-if="binding.overloads.length > 1" class="form-field">
         <label :for="fieldId('overload')">{{ copy.overload }}</label>

@@ -184,6 +184,15 @@ test('it goes on by itself: the same number, the same steps', async ({ page, con
   expect(plain(sessions[1])).toEqual(plain(sessions[0]));
 });
 
+test('it waits for a form that is slow to load', async ({ page, context }) => {
+  await open(page);
+  await page.waitForLoadState('networkidle');
+  await context.route('**/assets/**', async (route) => { await new Promise((resolve) => { setTimeout(resolve, 900); }); await route.continue(); });
+  const told = await page.evaluate(() => window.rStatsAutopilot.do([{ do: 'view', id: 'analysis' }, { do: 'type', at: '#analysis-picker-search', text: 'tost' }, { do: 'click', at: '[data-section="rs:tost"]' }]));
+  expect(told).toMatchObject({ ok: true });
+  expect(await page.locator('.generated-form .option-field').count()).toBeGreaterThan(0); // at once, not in a while
+});
+
 test('it finds what is made wrong on purpose', async ({ page }) => {
   await open(page);
   const problems = (step, harm) => page.evaluate(async ([given, name]) => {
