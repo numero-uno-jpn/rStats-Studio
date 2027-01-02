@@ -217,7 +217,7 @@ export async function run({ executionDataset, executionOptions, executionSection
   const { core } = await loadRStats();
   const items = executionDataset.variables.filter(({ id }) => state.values?.x?.columns?.includes(id));
   const sample = sampleOf(binding.fn, outcome.value, given, { columns: items, rows: executionDataset.rows, quantile: (values, p) => core.quantile(values, p) });
-  const beside = BESIDE.has(binding.fn) ? besideOf(binding.fn, outcome.value, given ?? [], { names: chosenNames(state, executionDataset), level, tests: await loadRStatsArea('tests'), qnorm: core.qnorm }) : undefined;
+  const beside = BESIDE.has(binding.fn) ? besideOf(binding.fn, outcome.value, given ?? [], { names: chosenNames(state, executionDataset), level, tests: await loadRStatsArea('tests') }) : undefined;
   const drawn = binding.fn === 'match' ? outcome.value.tieSizes.length : 0;
   const dataNotes = [...(missingKept ? [{ key: 'missingKept' }] : []), ...(drawn ? [{ key: 'matchDrawn', values: { count: drawn } }] : []), ...(averagesInteraction(outcome.value, notebookRecords) ? [{ key: 'interactionAveraged' }] : [])];
   return { kind: 'generated', fn: binding.fn, ...(slopes ? { slopes } : {}), ...(effects ? { effects, formula: given[0] } : {}), ...(intervals ? { intervals } : {}), ...(inputs ? { inputs } : {}), ...(sample ? { sample } : {}), ...(beside ? { beside } : {}), ...(given?.some((item) => item?.contrasts) ? { contrasts: true } : {}), overloadId: definition.overloadId, values: readable(outcome.value, given), ...(dataNotes.length ? { dataNotes } : {}), further: await furtherResults(binding.fn, outcome.value, given, level), leftOut: call.leftOut, rowCount: executionDataset.rows.length };

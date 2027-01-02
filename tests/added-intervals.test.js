@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { analysisTables, autoTablesOf } from '../src/analyses/registry.js';
 import { runAnovaAnalysis } from '../src/services/anova-analysis.js';
 import { contingencySettings, runContingency } from '../src/services/contingency.js';
-import { pairedDifference, pairedShares } from '../src/services/paired-share.js';
+import { pairedShares } from '../src/services/paired-share.js';
 import { loadRStats } from '../src/services/rstats.js';
 import { besideOf } from '../src/generated/beside.js';
 import { asksLevel } from '../src/generated/run.js';
@@ -13,7 +13,9 @@ import { resultMatrix } from '../src/services/result-table.js';
 import { RESULT_TABLE_LOCALES } from '../src/i18n/result-tables.js';
 
 const api = await loadRStats();
-const { qnorm } = api.core;
+const { pairedPropDiffCI } = api.tests;
+/** The change of the first category. `b`: in it at the first answer only, `c`: at the second only. */
+const change = (b, c, rest, confLevel = 0.95) => pairedShares([[rest, b], [c, 0]], ['yes', 'no'], confLevel, pairedPropDiffCI).rows[0];
 const near = (found, expected, tolerance, message) => found.forEach((value, i) => assert.ok(Math.abs(value - expected[i]) < tolerance, `${message}: ${found} / ${expected}`));
 const saved = (value) => JSON.parse(JSON.stringify(value));
 const tablesOf = (record, locale = 'en') => analysisTables({ options: {}, ...saved(record) }, locale);
@@ -24,14 +26,14 @@ test('the interval of a paired difference is that of PropCIs::scoreci.mp', () =>
     [53, 16, 300, 0.95, -0.17754002313, -0.07133679966], [1, 0, 44, 0.95, -0.11807715351, 0.05939325013], [0, 6, 20, 0.95, 0.09053726196, 0.51897288561],
     [86, 150, 1600, 0.99, 0.01547684669, 0.0651326561], [2, 9, 15, 0.9, 0.1099309285, 0.7083392461], [3, 0, 3, 0.95, -1, 0.1229940057], [5, 5, 10, 0.99, -0.6315488815, 0.6315489411],
   ];
-  for (const [b, c, n, level, low, high] of R) near(pairedDifference(c, b, n, qnorm((1 + level) / 2)).confInt, [low, high], 1e-6, `${b} ${c} ${n}`);
-  for (const [b, c] of [[4, 0], [0, 4]]) { const { estimate, confInt: [low, high] } = pairedDifference(b, c, 4, 1.96); assert.ok(low <= estimate && estimate <= high && low >= -1 && high <= 1); }
+  for (const [b, c, n, level, low, high] of R) near(change(c, b, n - b - c, level).confInt, [low, high], 1e-6, `${b} ${c} ${n}`);
+  for (const [b, c] of [[4, 0], [0, 4]]) { const { estimate, confInt: [low, high] } = change(b, c, 0); assert.ok(low <= estimate && estimate <= high && low >= -1 && high <= 1); }
 });
 
 test('the interval leaves out 0 just where McNemar’s test without correction is below the level', () => {
   for (let b = 0; b <= 14; b += 1) for (let c = 0; c <= 14; c += 1) if (b + c) {
     const { pValue } = api.tests.mcnemarTest([[20, b], [c, 9]], { correct: false });
-    const { confInt: [low, high] } = pairedDifference(b, c, 29 + b + c, qnorm(0.975));
+    const { confInt: [low, high] } = change(b, c, 29);
     assert.equal(low > 0 || high < 0, pValue < 0.05, `${b} ${c}`);
   }
 });
@@ -53,7 +55,7 @@ test('the tests of change show the share of every category, at the chosen level'
   assert.equal(runContingency(two, 'n-1-chisq', api).changes, null);
   const three = { rows: ['a', 'b', 'c'], columns: ['a', 'b', 'c'], counts: [[20, 10, 5], [3, 30, 15], [0, 5, 40]] };
   assert.equal(runContingency(three, 'stuart-maxwell', api).changes.rows.length, 3);
-  assert.equal(pairedShares([[0, 0], [0, 0]], ['a', 'b'], 0.95, qnorm), null);
+  assert.equal(pairedShares([[0, 0], [0, 0]], ['a', 'b'], 0.95, pairedPropDiffCI), null);
 });
 
 test('Games–Howell has the differences with simultaneous intervals', async () => {
@@ -79,7 +81,7 @@ test('Games–Howell has the differences with simultaneous intervals', async () 
 test('a cut-off has exact intervals, and a point between two of the curve none', () => {
   const curve = api.tests.roc({ controls: [1, 2, 2, 3, 5, 7], cases: [2, 4, 5, 5, 8, 9, 10] });
   assert.ok(asksLevel('coords') && asksLevel('mcnemarTest'));
-  const at = (x, options) => besideOf('coords', api.tests.coords(curve, x, options), [], { level: 0.95, tests: api.tests, qnorm }).cutoffs;
+  const at = (x, options) => besideOf('coords', api.tests.coords(curve, x, options), [], { level: 0.95, tests: api.tests }).cutoffs;
   const { rows: [row] } = at([4]);
   // binom.test(6, 7), binom.test(4, 6)
   near(row.sensitivity.confInt, [0.4212768, 0.9963897], 1e-6, 'sensitivity');
@@ -94,7 +96,7 @@ test('a cut-off has exact intervals, and a point between two of the curve none',
 test('a paired test of two columns shows them by their names, and says when only the test is corrected', () => {
   const given = [[1, 1, 0, 0, 1, null], [0, 1, 0, 1, 0, 1]];
   const values = api.tests.mcnemarTest(given[0].slice(0, 5), given[1].slice(0, 5));
-  const record = { section: 'rs:mcnemarTest', result: { kind: 'generated', fn: 'mcnemarTest', values, beside: besideOf('mcnemarTest', values, given, { names: ['before', 'after'], level: 0.95, tests: api.tests, qnorm }) } };
+  const record = { section: 'rs:mcnemarTest', result: { kind: 'generated', fn: 'mcnemarTest', values, beside: besideOf('mcnemarTest', values, given, { names: ['before', 'after'], level: 0.95, tests: api.tests }) } };
   const [table] = tablesOf(record);
   assert.deepEqual(table.columns.map(({ label }) => label).slice(1, 3), ['before', 'after']);
   assert.deepEqual(table.rows.map(({ name, first, second }) => [name, first, second]), [['0', 0.4, 0.6], ['1', 0.6, 0.4]]);

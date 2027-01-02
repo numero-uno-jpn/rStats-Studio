@@ -27,9 +27,9 @@ function cutoffsOf(value, { binomTest }, confLevel) {
 
 const isBlank = (value) => value === null || value === undefined || value === '' || Number.isNaN(value);
 /** The square table of two columns, or the one that was given. `names`: of the chosen columns. */
-function changesOf([x, y, options], names, confLevel, qnorm) {
+function changesOf([x, y, options], names, confLevel, pairedPropDiffCI) {
   if (Array.isArray(x?.[0])) {
-    const shares = pairedShares(x.map((row) => Array.from(row)), names.length === x.length ? names : x.map((_, i) => i + 1), confLevel, qnorm);
+    const shares = pairedShares(x.map((row) => Array.from(row)), names.length === x.length ? names : x.map((_, i) => i + 1), confLevel, pairedPropDiffCI);
     return shares && { ...shares, table: true };
   }
   if (!x?.length || x.length !== y?.length) return null;
@@ -40,15 +40,15 @@ function changesOf([x, y, options], names, confLevel, qnorm) {
   const at = new Map(levels.map((level, i) => [level, i]));
   const counts = levels.map(() => levels.map(() => 0));
   for (const [first, second] of pairs) counts[at.get(String(first))][at.get(String(second))] += 1;
-  const shares = pairedShares(counts, levels, confLevel, qnorm);
+  const shares = pairedShares(counts, levels, confLevel, pairedPropDiffCI);
   return shares && { ...shares, columns: names };
 }
 
 /** `given`: the arguments of the call; `names`: of the chosen columns, in their order. Undefined for the other functions. */
-export function besideOf(fn, value, given, { names = [], level, tests, qnorm }) {
+export function besideOf(fn, value, given, { names = [], level, tests }) {
   if (fn === 'coords') return { cutoffs: cutoffsOf(value, tests, level) };
   if (fn !== 'mcnemarTest') return undefined;
-  const changes = changesOf(given, names, level, qnorm);
+  const changes = changesOf(given, names, level, tests.pairedPropDiffCI);
   return changes ? { changes } : undefined;
 }
 

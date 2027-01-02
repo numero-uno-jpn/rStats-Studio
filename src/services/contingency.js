@@ -175,5 +175,5 @@ export function runContingency(table, test, rs, given = {}) {
   }[used];
   if (!calculate) throw new RangeError(`Unknown test: ${used}`);
   return { test: used, values: calculate(), expected, small: expectedTooSmall(expected), effects: expected ? effectsOf(table, rs, confLevel, methods) : null, cramerV: expected ? cramerV(counts, rs) : null,
-    changes: CHANGES.includes(used) ? pairedShares(counts, rows, confLevel, rs.core.qnorm) : null };
+    changes: CHANGES.includes(used) ? pairedShares(counts, rows, confLevel, rs.tests.pairedPropDiffCI) : null };
 }

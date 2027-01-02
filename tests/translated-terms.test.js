@@ -43,7 +43,7 @@ test('the texts of every kind of file are found', () => {
 });
 
 test('the risk ratio is not called by the name of the hazard ratio', () => {
-  // „Risikoverhältnis“ is the word of the engine for the risk ratio (rStats.js 1.52.2).
+  // „Risikoverhältnis“ is the word of the engine for the risk ratio (rStats.js 1.52.3).
   const hazardRatio = {
     ja: /ハザード比/, zh: /风险比|风险率比/, ko: /위험비|위험도비/, es: /raz[oó]n(es)? (y diferencia )?de(l)? riesgos?/i, de: /hazard/i,
     fr: /rapports? de risques?|hazard/i, 'pt-BR': /raz(ão|ões) (e diferença )?de riscos?|hazard/i,

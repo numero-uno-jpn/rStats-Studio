@@ -1,8 +1,8 @@
 # rStats Studio 開発計画
 
-- 更新日: 2027-01-01 (基準エンジンの版だけ。本文は書かれた日のまま)
+- 更新日: 2027-01-02 (基準エンジンの版だけ。本文は書かれた日のまま)
 - 作業ブランチ: `work/vue3-dashboard-foundation` (PR #1 は Draft。明示的な許可なくマージしない)
-- 基準エンジン: `@numero-uno-jpn/rstats@1.52.2` (2027-01-01 に 1.52.1 から更新)、`@numero-uno-jpn/rstats-ui@0.7.0`
+- 基準エンジン: `@numero-uno-jpn/rstats@1.52.3` (2027-01-02 に 1.52.2 から更新)、`@numero-uno-jpn/rstats-ui@0.7.0`
 - 公開サイト (`main`): https://rstats-studio.emuyn.net/ (2026-12-26 に移した。前の https://numero-uno-jpn.github.io/rStats-Studio/ は案内ページ。`docs/DEPLOYMENT.ja.md`)
 
 この文書が開発計画の正本です。2026-12-15 に、それまでの計画書 4 本 (`DEVELOPMENT_PLAN.md` 旧版、`NEXT_WORK_PLAN.ja.md`、`NEXT_QUALITY_PLAN.ja.md`、`UI_IMPLEMENTATION_GAP.ja.md`) を統合しました。旧版は `docs/archive/` に残しています。画面の詳細な要件は `docs/UI_SPECIFICATION.ja.md` を参照しますが、優先順位はこの文書に従います。

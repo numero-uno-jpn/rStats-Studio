@@ -1,7 +1,7 @@
 # rStats.js I/O and output capability audit
 
 Audit date: 2026-12-12  
-Audited engine: rStats.js 1.44.7 (the app now pins 1.52.2; the audit was not repeated)
+Audited engine: rStats.js 1.44.7 (the app now pins 1.52.3; the audit was not repeated)
 
 Evidence: upstream `package.json`, `src/entries/io.ts`, `src/io/delim.ts`, `src/io/readxl.ts`, `src/io/haven.ts`, `src/entries/format.ts`, `src/format/index.ts`, `docs/guide/12-printing-results.md`, and README capability tables. This is an API-level inventory; each integration still needs application fixtures and browser tests.
 

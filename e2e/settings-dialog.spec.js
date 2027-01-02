@@ -80,7 +80,7 @@ test('Settings > About shows the versions and links to the rStats.js demo and th
   await page.getByRole('button', { name: 'Settings' }).click();
   const about = page.locator('.settings-about');
   await expect(about).toContainText('About this app');
-  await expect(about).toContainText('rStats.js 1.52.2');
+  await expect(about).toContainText('rStats.js 1.52.3');
   await expect(about.locator('dd').first()).toHaveText('1.0.1');
   await expect(page.locator('.topbar .app-version')).toHaveText('1.0.1'); // also next to the app's name
   await expect(about).toContainText('PolyForm Noncommercial');
