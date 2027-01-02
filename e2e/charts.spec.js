@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
 
 // The shared chart component (components/PlotChart.vue), checked on the Bland–Altman plot.
@@ -86,4 +87,27 @@ test('a report gets the figures as drawn in the app, in the standard colours', a
   await expect(figure.locator('svg[role="img"]')).toHaveAttribute('aria-label', 'Kaplan–Meier survival curve');
   // Standard colours whatever the screen shows: the chart background is white.
   expect(await figure.locator('svg[role="img"]').evaluate((svg) => svg.style.background || getComputedStyle(svg).backgroundColor)).toMatch(/255, 255, 255|#fff/i);
+});
+
+// Firefox counts the buttons beside the confidence level in the least width of the row. CI has only Chromium: skipped there.
+for (const name of ['chromium', 'firefox', 'webkit']) test(`the chart settings stay inside their pane in ${name}`, async ({ playwright, baseURL }) => {
+  test.skip(!existsSync(playwright[name].executablePath()), `${name} is not installed`);
+  const browser = await playwright[name].launch();
+  try {
+    for (const width of [1440, 1100]) {
+      const page = await browser.newPage({ viewport: { width, height: 860 }, locale: 'de-DE' });
+      await page.goto(baseURL);
+      await page.locator('.centre-view-switch [data-view="chart"]:visible').first().click();
+      await page.locator('.chart-type-picker-button:visible, #centre-nav-picker button:visible').first().click();
+      await page.locator('[data-section="scatter"]:visible').first().click();
+      const settings = page.locator('.chart-options');
+      await expect(settings).toBeVisible();
+      await settings.locator('details').evaluateAll((all) => all.forEach((details) => { details.open = true; }));
+      await page.locator('#chart-option-trend').check();
+      await expect(page.locator('#chart-option-bandLevel')).toBeVisible();
+      await expect.poll(() => settings.evaluate((pane) => pane.scrollWidth - pane.clientWidth)).toBe(0);
+      await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+      await page.close();
+    }
+  } finally { await browser.close(); }
 });

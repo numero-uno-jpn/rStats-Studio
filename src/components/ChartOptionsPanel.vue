@@ -133,15 +133,15 @@ function reset() {
 .chart-options { display: grid; gap: 10px; align-content: start; min-width: 0; font-size: 14px; }
 .chart-options-section { border-bottom: 1px solid var(--line); padding-bottom: 8px; }
 .chart-options-section > summary { cursor: pointer; padding: 4px 0; font-weight: 700; }
-.chart-options-fields { display: grid; gap: 10px; padding-top: 6px; }
-.chart-options-field { display: grid; gap: 4px; }
+.chart-options-fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding-top: 6px; }
+.chart-options-field { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; } /* or the row of the confidence level widens the pane in Firefox */
 .chart-options-field > span { display: flex; justify-content: space-between; gap: 8px; color: var(--theme-text-secondary); }
 .chart-options-field output { color: var(--theme-text-primary); font-variant-numeric: tabular-nums; }
 .chart-options-field select, .chart-options-field input[type="text"], .chart-options-field input[type="number"] {
   min-width: 0; min-height: 36px; padding: 6px 8px; border: 1px solid var(--theme-input-border); border-radius: 6px;
   background: var(--theme-bg-primary); color: var(--theme-text-primary); font: inherit;
 }
-.chart-options-field input[type="range"] { width: 100%; accent-color: var(--theme-brand-primary); }
+.chart-options-field input[type="range"] { width: 100%; margin-inline: 0; accent-color: var(--theme-brand-primary); }
 .chart-options-check { display: flex; align-items: center; gap: 8px; }
 .chart-options-note { color: var(--theme-text-secondary); font-size: 14px; line-height: 1.5; }
 .chart-options-reset { justify-self: start; }
