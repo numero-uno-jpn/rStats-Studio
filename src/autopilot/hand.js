@@ -83,6 +83,49 @@ export function createHand(stage, pace, { rate = () => 1, held: stopped = () => 
     }
     return null;
   }
+  /** The part of the window in which the places around an element let it be seen. */
+  function viewOf(element) {
+    const view = { left: 0, right: innerWidth, top: 0, bottom: innerHeight };
+    for (let node = element; node && !node.matches('dialog[open]') && getComputedStyle(node).position !== 'fixed'; node = node.parentElement) {
+      const around = node.parentElement;
+      if (!around || around === document.documentElement || around === document.body || getComputedStyle(around).overflow === 'visible') continue;
+      const box = around.getBoundingClientRect();
+      Object.assign(view, { left: Math.max(view.left, box.left), right: Math.min(view.right, box.right), top: Math.max(view.top, box.top), bottom: Math.min(view.bottom, box.bottom) });
+    }
+    return view;
+  }
+  /** Can all of it and of its label be seen, so that who watches knows what is pressed? What is larger than its place needs not. */
+  function whole(element) {
+    return [element, ...(element.labels ?? [])].every((part) => {
+      const box = part.getBoundingClientRect();
+      if (box.width < 4 || box.height < 4) return true;
+      const view = viewOf(part);
+      const [x, y] = [box.left + box.width / 2, box.top + box.height / 2];
+      const high = box.height > view.bottom - view.top;
+      const wide = box.width > view.right - view.left;
+      if (!high && (box.top < view.top - 1 || box.bottom > view.bottom + 1)) return false;
+      if (!wide && (box.left < view.left - 1 || box.right > view.right + 1)) return false;
+      // Nor may anything that stays in its place lie over an end of it, as the foot of a dialog.
+      return high || wide || [[x, box.top + 2], [x, box.bottom - 2]].every(([across, down]) => { const hit = under(across, down); return belongs(hit, part) || hit.contains(part) || part.parentElement.contains(hit); });
+    });
+  }
+  /** What closes a notice that lies over an element, also over a part of it: a person closes it first. */
+  function noticeOver(element) {
+    if (element.closest('.app-toast')) return null;
+    const box = element.getBoundingClientRect();
+    return findAll('.app-toast').find((toast) => {
+      const own = toast.getBoundingClientRect();
+      return own.left < box.right && own.right > box.left && own.top < box.bottom && own.bottom > box.top && toast.contains(under(Math.max(own.left, box.left) + 1, Math.max(own.top, box.top) + 1));
+    })?.querySelector('.toast-close');
+  }
+  /** Closes a notice. It may leave by itself meanwhile, which does as well. */
+  async function dismiss(close) {
+    try { await hand.click(close); } catch (error) {
+      await pause(400); // it may be on its way out
+      if (close.isConnected) throw error;
+    }
+    await pause(300);
+  }
   async function steady(element) {
     await motion.still();
     let before = '';
@@ -94,16 +137,20 @@ export function createHand(stage, pace, { rate = () => 1, held: stopped = () => 
       await frame();
     }
   }
-  /** Scrolls an element into sight and moves the pointer onto it. */
+  /** Scrolls an element into sight, all of it, and moves the pointer onto it. */
   async function reach(wanted, tip = false) {
     if (wanted.closest(FORBIDDEN)) throw new HandError('forbidden', selectorOf(wanted));
     if (!reachable(wanted)) throw new HandError('behind', `${selectorOf(wanted)} (${nameOf(wanted)})`);
     const element = face(wanted);
     await steady(element);
+    const over = noticeOver(element);
+    if (over) { await dismiss(over); return reach(wanted, tip); }
     let spot = spotOf(element);
     for (const block of ['nearest', 'center']) {
-      if (spot) break;
-      await motion.reveal(element, { block, inline: 'nearest' });
+      if (spot && whole(element)) break;
+      const margin = element.style.scrollMargin;
+      element.style.scrollMargin = '12px'; // not at the very edge
+      try { await motion.reveal(element, { block, inline: 'nearest' }); } finally { element.style.scrollMargin = margin; }
       await steady(element);
       spot = spotOf(element);
     }
@@ -112,9 +159,9 @@ export function createHand(stage, pace, { rate = () => 1, held: stopped = () => 
     if (!spot) {
       const { left, width, top, height } = element.getBoundingClientRect();
       const hit = under(left + width / 2, top + height / 2);
-      // A notice over it: closed first, as a person does.
-      const notice = wanted.closest('.app-toast') ? null : hit.closest('.app-toast')?.querySelector('.toast-close');
-      if (notice) { await hand.click(notice); await pause(300); return reach(wanted); }
+      // A notice that came over it, or to which it was scrolled.
+      const notice = noticeOver(element);
+      if (notice) { await dismiss(notice); return reach(wanted); }
       // An explanation that is open over it: Esc closes it.
       if (!tip && hit.closest('.info-tip-panel')) { await hand.press('Escape'); await pause(100); return reach(wanted, true); }
       throw new HandError('covered', `${selectorOf(wanted)} (${nameOf(wanted)}) by ${selectorOf(hit)}`);

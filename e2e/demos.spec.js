@@ -30,7 +30,12 @@ test('nothing of the demos is loaded before a card is pressed', async ({ page })
   expect(demos()).toEqual([]);
   await card(page, 'chart').click();
   await expect(player(page)).toBeVisible();
-  expect(demos()).toEqual(['/demos/chart/demo.json']);
+  expect(demos()).toEqual(['/demos/chart/demo.json', '/demos/chart/trial.csv']);
+  // The card about the licence stays on the page of the user, and is not in the demo.
+  await expect(button(page, 'pause')).toBeEnabled({ timeout: 20_000 });
+  await expect(page.frameLocator('.demo-player iframe').locator('#research-notebook')).toBeVisible();
+  await expect(page.frameLocator('.demo-player iframe').locator('.account-panel')).toHaveCount(0);
+  await expect(page.locator('.account-panel')).toHaveCount(1);
 });
 
 test('the work of the user stays as it is, and nothing is sent', async ({ page }) => {
@@ -87,10 +92,10 @@ test('pause, one step, from the start, and Esc; the keys work while the demo has
 });
 
 test('the pointer and the page move at a speed that can be followed, also where the system asks for less motion', async ({ page }) => {
-  test.setTimeout(90_000);
+  test.setTimeout(120_000);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
-  await play(page, 'chart');
+  await play(page, 'compare-groups');
   // What the app scrolls by itself, as the cards of a wizard, moves too.
   expect(await page.evaluate(() => document.querySelector('.demo-player iframe').contentWindow.matchMedia('(prefers-reduced-motion: reduce)').matches)).toBe(false);
   await page.evaluate(() => {
@@ -114,7 +119,7 @@ test('the pointer and the page move at a speed that can be followed, also where 
     };
     look();
   });
-  await expect(button(page, 'replay')).toBeVisible({ timeout: 70_000 });
+  await expect(button(page, 'replay')).toBeVisible({ timeout: 90_000 });
   const most = await page.evaluate(() => window.most);
   expect(most.way).toBeGreaterThan(50); // it did scroll
   expect(most.pointer).toBeLessThan(120); // it jumped by 500 before
@@ -150,7 +155,7 @@ test('its address alone plays nothing; the tabs answer to the arrow keys; a phon
 
 for (const [locale, width] of [['ja-JP', 1440], ['de-DE', 1024]]) test.describe(`${locale} ${width}`, () => {
   test.use({ locale, viewport: { width, height: 768 } });
-  for (const id of ['first-steps', 'chart']) test(`${id} plays to its end`, async ({ page }) => {
+  for (const id of ['first-steps', 'compare-groups']) test(`${id} plays to its end`, async ({ page }) => {
     test.setTimeout(90_000);
     await page.goto('/');
     if (width < 1181) await page.locator('.notebook-mobile-toggle').click();

@@ -59,8 +59,8 @@ test('it leaves the works and settings of the user as they are, and sends nothin
     { do: 'click', at: '.work-menu-button' }, { do: 'click', at: '.work-menu-list [data-action="export"]' },
     { do: 'click', at: '.settings-button' }, { do: 'choose', at: '#settings-locale', value: 'de' },
   ])).toMatchObject({ ok: true });
-  // The file was made, and only looked at.
-  expect(await other.evaluate(() => window.rStatsAutopilot.outside().map(({ kind }) => kind))).toEqual(['file']);
+  // The files (the picture of the chart demo, the project) were made, and only looked at.
+  expect(await other.evaluate(() => window.rStatsAutopilot.outside().map(({ kind }) => kind))).toEqual(['file', 'file']);
   await expect(other.locator('html')).toHaveAttribute('lang', 'de');
   expect([...hosts]).toEqual([new URL(page.url()).host]);
   // The sign-in is not pressed, and its server is out of reach.
@@ -71,6 +71,47 @@ test('it leaves the works and settings of the user as they are, and sends nothin
   expect(await kept(page)).toEqual(before);
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+});
+
+test('what is pressed is seen whole first: scrolled out of the edge of its place, and out from under a foot that stays', async ({ page }) => {
+  await open(page);
+  const seen = await page.evaluate(async () => {
+    const dialog = Object.assign(document.createElement('dialog'), { innerHTML: `<div id="try-place" style="height:200px;width:300px;overflow:auto;position:relative">
+      <div style="height:190px"></div><button id="try-edge" style="display:block;height:40px">Edge</button><div style="height:120px"></div>
+      <button id="try-foot" style="display:block;height:40px">Foot</button><div style="height:300px"></div>
+      <div style="position:sticky;bottom:0;height:50px;background:#fff">Foot of the dialog</div></div>` });
+    document.body.append(dialog);
+    dialog.showModal();
+    const place = dialog.querySelector('#try-place');
+    const pressed = {};
+    for (const button of dialog.querySelectorAll('button')) button.addEventListener('pointerdown', () => {
+      const [box, around] = [button.getBoundingClientRect(), place.getBoundingClientRect()];
+      pressed[button.id] = box.top >= around.top && box.bottom <= around.bottom - 50;
+    });
+    const told = await window.rStatsAutopilot.do([{ do: 'click', at: '#try-edge' }, { do: 'click', at: '#try-foot' }]);
+    dialog.remove();
+    return { ok: told.ok, pressed };
+  });
+  expect(seen).toEqual({ ok: true, pressed: { 'try-edge': true, 'try-foot': true } });
+});
+
+test('a notice that leaves by itself while it is being closed stops nothing', async ({ page }) => {
+  await open(page);
+  const told = await page.evaluate(async () => {
+    const box = document.createElement('div');
+    box.innerHTML = '<button id="try-under" style="position:fixed;z-index:9998;left:300px;top:300px;width:200px;height:60px">Under</button><div class="app-toast" style="position:fixed;z-index:9999;left:280px;top:280px;width:240px;height:100px;background:#fff"><button class="toast-close">Close</button></div>';
+    document.body.append(box);
+    // Gone just when the pointer has set out for it.
+    const toast = box.querySelector('.app-toast');
+    const { getBoundingClientRect } = toast.querySelector('button');
+    toast.querySelector('button').getBoundingClientRect = function gone() { toast.remove(); return getBoundingClientRect.call(this); };
+    let pressed = 0;
+    box.querySelector('#try-under').addEventListener('click', () => { pressed += 1; });
+    const { ok, error } = await window.rStatsAutopilot.do([{ do: 'click', at: '#try-under' }]);
+    box.remove();
+    return { ok, error, pressed };
+  });
+  expect(told).toMatchObject({ ok: true, pressed: 1 });
 });
 
 for (const locale of ['ja-JP', 'de-DE']) test.describe(locale, () => {

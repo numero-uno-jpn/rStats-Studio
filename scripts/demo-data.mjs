@@ -65,6 +65,19 @@ async function write(id, name, list) {
   }));
 }
 {
+  const { next, normal, chance } = draws(97);
+  const level = (value, cuts, names) => names[cuts.filter((cut) => value >= cut).length];
+  await write('chart', 'trial.csv', rows(160, () => {
+    const fresh = chance(0.5); const age = Math.round(Math.min(84, Math.max(34, normal(60, 11)))); const bmi = normal(25, 3.5);
+    const before = 118 + 0.45 * age + 0.5 * bmi + normal(0, 9); const change = (fresh ? -14 : -6) + normal(0, 8);
+    return {
+      treatment: fresh ? 'New drug' : 'Standard', sex: next() < 0.5 ? 'Female' : 'Male', age, bmi: bmi.toFixed(1),
+      sbp_before: Math.round(before), sbp_after: Math.round(before + change), severity: level(before + normal(0, 6), [152, 164], ['Mild', 'Moderate', 'Severe']),
+      response: level(-change + normal(0, 4), [5, 14], ['Poor', 'Partial', 'Good']),
+    };
+  }));
+}
+{
   const { normal, chance } = draws(59);
   await write('tidy', 'pain-scores.csv', rows(24, (i) => {
     const arm = i % 2 ? 'Active' : 'Placebo';

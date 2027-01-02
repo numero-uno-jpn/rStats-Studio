@@ -944,7 +944,8 @@ const { sampleDialogOpen, presetBusy, currentPresets, openSampleDataset, loadPre
 // Loaded when it is first opened, with the words of all its questions.
 const TestWizard = defineAsyncComponent(() => import('./components/TestWizard.vue'));
 // Not in the published app yet (.env, docs/account/PLAN.ja.md).
-const AccountArea = import.meta.env.VITE_ACCOUNT === '1' ? defineAsyncComponent(() => import('./components/AccountArea.vue')) : null;
+// A demo shows what the app does: no card about the licence in it.
+const AccountArea = import.meta.env.VITE_ACCOUNT === '1' && !demoOn ? defineAsyncComponent(() => import('./components/AccountArea.vue')) : null;
 const { openWithModel, testWizardOpen, testWizardData, testWizardAnswers, openTestWizard, closeTestWizard, applyTestWizard } = useTestWizard({
   analysisOptionRefs: analysisOptionState.analysisOptionRefs, dataset: analysisChoiceDataset, navigate, runAndShowResults, updateVariableDefinition,
 });

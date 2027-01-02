@@ -1,0 +1,161 @@
+treatment,sex,age,bmi,sbp_before,sbp_after,severity,response
+Standard,Female,64,23.1,154,152,Mild,Partial
+Standard,Female,59,22.1,146,137,Mild,Good
+New drug,Female,57,30.2,173,164,Severe,Good
+New drug,Male,62,25.4,167,152,Severe,Good
+Standard,Male,66,23.1,165,158,Severe,Partial
+New drug,Male,43,19.3,151,123,Moderate,Good
+Standard,Female,57,23.5,150,153,Moderate,Poor
+New drug,Male,64,31.8,157,142,Moderate,Good
+New drug,Female,50,23.2,152,139,Mild,Partial
+New drug,Male,56,21.4,148,134,Mild,Good
+New drug,Male,62,23.3,143,135,Mild,Partial
+New drug,Male,66,20.4,162,155,Moderate,Poor
+New drug,Male,69,31.8,186,180,Severe,Poor
+Standard,Male,70,24.3,167,143,Severe,Good
+Standard,Male,78,28.6,189,173,Severe,Partial
+Standard,Male,47,24.3,148,142,Mild,Partial
+New drug,Male,63,25.0,144,120,Mild,Good
+New drug,Male,66,28.4,152,141,Moderate,Poor
+New drug,Female,65,24.2,159,148,Moderate,Good
+Standard,Male,67,20.5,161,147,Moderate,Partial
+New drug,Male,39,25.8,148,136,Moderate,Good
+New drug,Female,38,21.1,144,130,Mild,Poor
+Standard,Male,79,24.4,166,171,Severe,Poor
+New drug,Female,60,27.8,138,129,Mild,Poor
+New drug,Female,55,21.0,132,127,Mild,Partial
+New drug,Female,62,28.9,158,145,Moderate,Poor
+New drug,Male,57,25.7,142,149,Mild,Poor
+Standard,Female,54,25.0,151,139,Mild,Partial
+Standard,Male,57,28.5,132,127,Mild,Partial
+New drug,Female,68,19.4,173,161,Severe,Partial
+New drug,Female,65,24.7,160,141,Moderate,Good
+Standard,Female,66,26.8,162,154,Severe,Partial
+Standard,Female,63,23.7,157,158,Moderate,Poor
+Standard,Male,84,23.7,175,164,Severe,Partial
+New drug,Female,61,26.3,150,125,Mild,Good
+Standard,Male,59,30.2,153,149,Moderate,Partial
+New drug,Male,39,23.8,158,137,Severe,Good
+Standard,Female,48,15.2,137,124,Mild,Partial
+Standard,Male,50,24.2,154,138,Mild,Good
+New drug,Female,54,21.6,157,135,Moderate,Good
+New drug,Female,80,22.3,160,144,Moderate,Partial
+Standard,Male,69,25.3,158,153,Moderate,Poor
+Standard,Female,59,18.9,161,147,Severe,Poor
+Standard,Male,67,18.3,176,174,Severe,Poor
+New drug,Female,84,21.5,173,168,Severe,Poor
+New drug,Female,49,21.7,147,132,Mild,Partial
+Standard,Male,72,19.1,167,162,Severe,Poor
+New drug,Female,55,17.7,148,132,Mild,Partial
+New drug,Female,73,25.6,162,130,Severe,Good
+Standard,Male,62,24.6,153,133,Moderate,Good
+New drug,Male,64,31.6,161,151,Moderate,Good
+Standard,Female,64,20.6,155,145,Moderate,Poor
+New drug,Male,64,23.0,165,145,Moderate,Good
+New drug,Female,57,26.9,168,156,Severe,Partial
+New drug,Male,52,25.2,152,144,Moderate,Poor
+Standard,Female,45,21.9,154,165,Mild,Poor
+New drug,Male,67,26.5,156,149,Mild,Partial
+New drug,Male,59,29.0,151,149,Moderate,Poor
+Standard,Male,83,25.1,164,159,Moderate,Partial
+New drug,Female,55,27.7,145,120,Moderate,Good
+New drug,Female,68,28.7,170,166,Severe,Partial
+New drug,Female,54,26.2,152,129,Moderate,Good
+Standard,Female,36,29.1,144,135,Mild,Poor
+Standard,Female,81,27.2,152,134,Moderate,Good
+Standard,Female,72,27.9,161,151,Moderate,Partial
+Standard,Male,67,22.1,155,150,Moderate,Partial
+New drug,Male,67,28.1,155,137,Moderate,Good
+New drug,Female,77,25.9,170,166,Severe,Poor
+New drug,Female,67,20.3,139,115,Mild,Good
+Standard,Female,52,23.2,158,163,Moderate,Poor
+Standard,Male,63,28.4,161,158,Severe,Poor
+New drug,Female,60,27.2,137,115,Mild,Good
+New drug,Female,66,25.3,176,162,Severe,Good
+New drug,Female,68,20.5,149,131,Mild,Partial
+New drug,Female,47,28.3,150,125,Mild,Good
+Standard,Female,69,26.0,152,150,Moderate,Poor
+New drug,Female,49,31.2,161,130,Severe,Good
+New drug,Male,74,21.8,166,161,Severe,Partial
+Standard,Male,51,19.5,143,136,Mild,Partial
+Standard,Female,63,28.8,166,169,Severe,Poor
+New drug,Male,65,28.3,176,154,Severe,Good
+New drug,Male,76,25.9,165,145,Severe,Good
+New drug,Female,61,29.5,148,132,Mild,Good
+New drug,Male,55,20.7,164,143,Moderate,Good
+New drug,Female,78,24.0,166,155,Moderate,Partial
+Standard,Male,67,27.9,157,139,Mild,Good
+Standard,Male,64,22.7,159,155,Moderate,Poor
+Standard,Female,64,29.8,144,130,Mild,Good
+New drug,Female,60,17.0,157,132,Mild,Good
+Standard,Male,62,26.3,156,129,Mild,Good
+New drug,Female,57,27.7,161,148,Severe,Partial
+Standard,Female,65,25.1,168,161,Severe,Partial
+Standard,Male,57,31.6,157,144,Moderate,Good
+Standard,Female,55,25.5,157,156,Mild,Poor
+Standard,Female,60,24.5,169,160,Severe,Partial
+Standard,Female,51,27.2,140,123,Mild,Good
+New drug,Male,38,19.0,154,145,Moderate,Partial
+Standard,Female,52,21.6,162,142,Moderate,Good
+New drug,Female,61,23.4,154,133,Moderate,Good
+New drug,Male,77,25.9,163,161,Moderate,Poor
+Standard,Male,57,28.0,150,143,Mild,Poor
+New drug,Male,72,28.5,167,152,Moderate,Partial
+New drug,Female,66,20.0,154,146,Mild,Poor
+New drug,Female,65,24.6,160,140,Severe,Partial
+New drug,Male,64,20.2,163,160,Severe,Poor
+New drug,Male,58,24.9,159,151,Moderate,Partial
+Standard,Male,55,26.9,149,150,Moderate,Poor
+New drug,Male,65,30.5,156,146,Moderate,Partial
+Standard,Male,76,29.7,171,190,Severe,Poor
+Standard,Male,50,27.5,166,151,Severe,Good
+Standard,Male,62,29.0,142,135,Mild,Partial
+New drug,Female,75,25.7,167,150,Moderate,Good
+New drug,Male,48,28.1,139,111,Mild,Good
+Standard,Male,70,21.8,168,158,Severe,Partial
+Standard,Male,58,26.0,156,156,Moderate,Poor
+Standard,Male,60,30.2,153,149,Mild,Poor
+Standard,Female,67,25.5,168,154,Severe,Partial
+Standard,Male,51,28.6,169,166,Severe,Poor
+New drug,Male,47,24.2,150,135,Mild,Partial
+Standard,Female,75,25.1,156,147,Moderate,Poor
+Standard,Female,74,16.5,160,163,Mild,Poor
+New drug,Female,45,24.2,174,167,Severe,Poor
+New drug,Female,67,27.0,164,149,Severe,Partial
+New drug,Female,42,26.9,144,109,Mild,Good
+Standard,Female,74,24.0,160,153,Moderate,Partial
+Standard,Male,82,20.2,167,170,Moderate,Poor
+New drug,Female,55,30.2,151,136,Mild,Good
+Standard,Female,52,30.8,162,148,Moderate,Partial
+New drug,Male,55,27.3,156,145,Moderate,Partial
+New drug,Male,49,21.2,155,131,Mild,Good
+Standard,Female,74,27.1,170,149,Severe,Good
+Standard,Female,73,24.4,164,154,Moderate,Partial
+New drug,Male,54,30.6,151,153,Moderate,Poor
+Standard,Male,55,33.0,158,156,Moderate,Poor
+New drug,Male,55,27.8,147,127,Moderate,Good
+Standard,Male,65,23.7,156,158,Mild,Poor
+New drug,Male,52,23.5,155,145,Moderate,Partial
+Standard,Male,49,25.5,168,168,Severe,Poor
+Standard,Female,61,20.6,158,156,Moderate,Poor
+Standard,Female,36,33.8,150,141,Mild,Partial
+Standard,Female,46,22.2,152,139,Mild,Partial
+New drug,Female,52,15.6,156,127,Moderate,Good
+Standard,Female,73,18.0,151,141,Moderate,Partial
+Standard,Female,83,21.8,163,158,Moderate,Partial
+New drug,Female,54,24.9,139,127,Mild,Partial
+Standard,Male,52,23.5,153,154,Moderate,Poor
+New drug,Female,50,24.7,152,132,Severe,Good
+Standard,Male,34,31.5,154,143,Mild,Partial
+Standard,Female,59,25.9,146,147,Mild,Poor
+Standard,Male,65,25.7,160,140,Mild,Good
+New drug,Male,36,28.1,140,117,Mild,Good
+Standard,Female,57,22.8,166,165,Severe,Poor
+New drug,Female,41,28.5,141,129,Mild,Good
+Standard,Female,58,23.3,165,150,Severe,Partial
+New drug,Male,58,25.4,162,152,Moderate,Partial
+New drug,Female,77,23.4,162,154,Moderate,Good
+Standard,Female,51,26.7,162,152,Severe,Partial
+New drug,Female,72,21.8,152,136,Mild,Good
+Standard,Female,74,29.3,171,162,Severe,Good
+Standard,Male,66,20.1,156,145,Mild,Partial

@@ -53,6 +53,8 @@ const verbsOf = (hand, stage, go, verify, words, fileOf) => ({
   },
   async chart(step) {
     if (!find('.chart-builder')) await go({ do: 'view', id: 'chart' });
+    // The settings of another type are shorter or longer: from the top, the page has nowhere to jump to.
+    if (hand.slow()) await hand.scroll(await hand.find('.chart-builder-heading'));
     await go({ do: 'click', at: '#chart-type-picker-button' });
     await go({ do: 'click', at: `#chart-type-picker-panel [data-section="${step.id}"]` });
   },
